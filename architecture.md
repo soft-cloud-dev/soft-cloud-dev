@@ -12,48 +12,48 @@ Software Cloud computational pipeline, repository scaffold, and build environmen
 
 ## 1. Overview and Design Principles
 
-The **Software Cloud** publishing platform is engineered around strict computational determinism, reproducibility, and security. Built upon **Jupyter Book 2 (JB2)** and the **MyST Markdown** ecosystem, every component—from environment dependency resolution to static HTML artifact generation—is verified before deployment.
+The **Software Cloud Reference Platform** ([my.softcloud.dev](https://my.softcloud.dev/)) is engineered around strict computational determinism, reproducibility, and security. Built upon **Jupyter Book 2 (JB2)**, **MyST Markdown**, **Web Awesome 3.14.0 (Lit SSR DSD)**, and the **Visual Identity System (`1.0.0-rc.4`)**, every artifact—from environment dependency resolution and localized prose to static HTML and SVG assets—is verified before deployment.
+
+It anchors four active SoftCloud engineering pillars under one shared specification contract:
+1. **Systems & Laboratories (`Triskelion`)**: [SoftCloud Node Linux](projects/linux.md) and [FreeBSD Laboratory](/projects/freebsd-lab).
+2. **Internet Registries (`Path`)**: [NSDB & RIRDB](/projects/registries) daily DNS delegation and 5-RIR allocation datasets.
+3. **Lexical Intelligence (`Asterisk`)**: [TokenDB & Lexical Market](/projects/tokendb) content-addressed segmentation lexicons and Viterbi engines.
+4. **Security, Access & Routing (`Cross` / `Junction`)**: [Browser Gateway](/projects/browser-gateway), [FreeIPA Laboratory](projects/freeipa.md), and `networks.solutions`.
 
 ### Core Architectural Tenants
 
 1. **Deterministic Dependency Locking**: All runtime Python distributions and their transitive dependencies are pinned with exact versions and cryptographic SHA-256 digests (`--require-hashes`, `--only-binary=:all:`).
 2. **Canonical Execution Environment**: Builds and notebook executions target **CPython 3.12.14 on Linux x86-64**, isolating execution state and preventing architecture drift.
-3. **Explicit Profile Validation**: A standalone preflight validator (`tools/check_profile.py`) enforces schema integrity, kernelspec registration, TOC exhaustiveness, and execution control compliance prior to artifact compilation.
-4. **Reproducible Continuous Delivery**: GitHub Actions runs the verified pipeline in an isolated runner, builds the static publication artifact under `--strict` mode, and deploys to [my.softcloud.dev](https://my.softcloud.dev/).
+3. **Explicit Profile & Asset Validation**: Standalone validators (`tools/check_profile.py`, `scripts/verify-identity-assets.py`, `scripts/validate-build.py`) enforce schema integrity, deterministic identity geometry, WCAG contrast, SSR DSD hydration, and TOC completeness prior to artifact publication.
+4. **Reproducible Continuous Delivery**: GitHub Actions runs the verified multilingual pipeline in an isolated runner, builds static artifacts under `--strict` mode, and deploys to [my.softcloud.dev](https://my.softcloud.dev/).
 
 ---
 
 ## 2. Repository Layout & Topology
 
-The repository follows a clean, minimal directory topology designed for auditability:
+The repository organizes documentation layers, executable laboratories, design tokens, localized sources, and verification tools into an auditable directory topology:
 
 ```text
 soft-cloud-dev/
-├── .github/
-│   └── workflows/
-│       └── deploy.yml            # Automated CI/CD deployment workflow
-├── images/
-│   ├── favicon.ico               # Multi-resolution browser icon
-│   ├── favicon-32x32.png         # Standard desktop browser favicon
-│   ├── favicon-192x192.png       # High-DPI web app icon
-│   ├── logo.svg                  # Primary horizontal brand lockup
-│   ├── logo-dark.svg             # Contrast-adapted dark mode lockup
-│   ├── logo-mark.svg             # Minimal icon mark
-│   └── logo-mark-dark.svg        # Dark mode icon mark
-├── notebooks/
-│   └── experiment.ipynb          # Verified CPython 3.12.14 computational notebook
-├── tools/
-│   ├── build.sh                  # Hermetic publication build runner
-│   ├── check_profile.py          # Profile compliance & integrity validator
-│   └── lock_from_wheels.py       # Wheelhouse hash resolver & lockfile generator
-├── .gitignore                    # Artifact & virtual environment exclusions
+├── .github/workflows/deploy.yml  # Automated CI/CD build & Pages deployment
+├── assets/
+│   ├── plugins/                  # MyST plugins (Web Awesome SSR bridge)
+│   ├── python/                   # softcloud_ui & URL/attribute policy helpers
+│   └── static/identity/rc.4/     # Versioned rc.4 SVG, CSS, JSON & motion assets
+├── components/                   # Web Awesome 3.14.0 catalog & design tokens
+├── design-system/                # Unified tokens, layouts, WCAG & integration docs
+├── i18n/                         # Glossary & localized docs (pl, de, es, fr)
+├── identity/                     # Canonical marks, grammar & interactive specimen
+├── notebooks/                    # experiment.ipynb, webawesome-docs.ipynb, identity-geometry.ipynb
+├── projects/                     # Linux, FreeBSD Lab, Registries, TokenDB, Browser Gateway, FreeIPA
+├── scripts/                      # Lit SSR transform, staging & build/asset validators
+├── tests/                        # Python, Node.js, and Playwright conformance suites
+├── tools/                        # build_locales.py, check_profile.py, translate_sources.py, generate_audio.py
+├── widgets/                      # identity-lab.mjs, identity-showcase.mjs, voice-player.mjs, language-switcher.mjs
 ├── architecture.md               # Architecture reference & memorandum specifications
 ├── CNAME                         # Custom domain mapping (my.softcloud.dev)
-├── introduction.md               # Project background and operational scope
-├── LICENSE                       # BSD 2-Clause License
 ├── myst.yml                      # Jupyter Book 2 project configuration
-├── README.md                     # Platform overview and landing page
-├── requirements.in               # Top-level dependency declarations
+├── requirements.in               # Top-level Python dependencies
 └── requirements.lock             # Cryptographically pinned wheel lockfile
 ```
 

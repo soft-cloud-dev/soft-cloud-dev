@@ -1,7 +1,8 @@
 /**
  * widgets/identity-showcase.mjs
- * Self-hosted MyST anywidget integrating SoftCloud Visual Identity rc.4 marks
- * and geometric grammar patterns into the homepage and project pages.
+ * Self-hosted MyST anywidget framing the SoftCloud World Model across the
+ * homepage, projects directory, and individual capability pillar dossiers
+ * using Visual Identity rc.4 marks and geometric grammar patterns.
  * Uses pure DOM constructors (no HTML string injection, no external network requests).
  */
 
@@ -45,134 +46,223 @@ function isDarkActive() {
 
 const COPY = {
   en: {
-    eyebrow: 'SOFTCLOUD REFERENCE PLATFORM · IDENTITY SYSTEM 1.0.0-RC.4',
-    heading: 'Visual identity & design system, executable by default.',
+    eyebrow: 'SOFTCLOUD REFERENCE PLATFORM · FOUR ENGINEERING PILLARS & IDENTITY RC.4',
+    heading: 'One reproducible world across systems, registries, lexicons, and access.',
     cards: [
-      ['asterisk', 'Visual Identity System', '/identity', 'Canonical 512-unit marks, geometric grammar primitives, typography, and SHA-256 verified rc.4 assets.'],
-      ['cross', 'Geometric Identity Lab', '/identity/specimen', 'Interactive construction, composition, pattern generation, chromatic switching, motion, and SVG export.'],
-      ['junction', 'Unified Design System', '/design-system', 'Identity tokens bridged to Web Awesome 3.14.0, Lit SSR components, quiet-zone layouts, and WCAG gates.'],
-      ['path', 'Construction Notebook', '/identity-geometry', 'Executable Python proof verifying safe-area bounds, sector clipping, channel widths, and contrast ratios.'],
+      [
+        'triskelion',
+        'Systems & Laboratories',
+        '/projects/freebsd-lab',
+        'SoftCloud Node Linux VMs and privilege-separated FreeBSD VNET jail / vm-bhyve notebooks.',
+        [['Node Linux', '/linux'], ['FreeBSD Lab', '/projects/freebsd-lab']],
+      ],
+      [
+        'path',
+        'Internet Registries',
+        '/projects/registries',
+        'Verifiable daily DNS delegations (NSDB) and merged 5-RIR IPv4/IPv6/ASN datasets (RIRDB).',
+        [['NSDB & RIRDB', '/projects/registries']],
+      ],
+      [
+        'asterisk',
+        'Lexical Intelligence',
+        '/projects/tokendb',
+        'CAS segmentation lexicons, CT Names Tiles, C Viterbi decoders, and holdout backtests (TokenDB).',
+        [['TokenDB & Market', '/projects/tokendb']],
+      ],
+      [
+        'cross',
+        'Security, Access & Routing',
+        '/projects/browser-gateway',
+        'Isolated Firefox ESR MCP gateway with Ed25519 audit logs, FreeIPA, and networks.solutions.',
+        [['Browser Gateway', '/projects/browser-gateway'], ['FreeIPA', '/freeipa']],
+      ],
+    ],
+    layersLabel: 'Reference Platform foundation:',
+    layers: [
+      ['asterisk', 'Visual Identity rc.4', '/identity'],
+      ['cross', 'Identity Lab', '/identity/specimen'],
+      ['junction', 'Unified Design System', '/design-system'],
+      ['path', 'Geometry Proof', '/identity-geometry'],
     ],
     projects: [
-      ['triskelion', 'canonical', 'Triskelion · Lifecycle & flow', 'Node Linux & FreeBSD Lab', 'Reproducible node builds and lifecycle workflows using the triskelion lattice and arc-sweep grammar.', null],
-      ['path', 'canonical', 'Path · Routing & transit', 'NSDB & RIRDB', 'DNS delegation and RIR allocation pipelines framed with hexagonal path lattice patterns.', null],
-      ['asterisk', 'canonical', 'Asterisk · Intelligence', 'TokenDB & Index Realms', 'Lexicon discovery and federated search using pentagonal asterisk rhythm compositions.', null],
-      ['cross', 'canonical', 'Cross · Exchange & security', 'Browser & Identity Gateways', 'Controlled exchange and attestation surfaces; upstream FreeIPA retains its own identity.', ['/identity/applications', 'Registry details']],
-      ['junction', 'experimental', 'Junction · Conditional', 'networks.solutions', 'Routing and classification logic retaining crimson/coral junction architecture and HC variants.', null],
+      [
+        'triskelion',
+        'canonical',
+        'Triskelion · Systems & Labs',
+        'Node Linux & FreeBSD Lab',
+        'Reproducible Linux Kubernetes node builds and VNET jail / vm-bhyve JupyterLab execution.',
+        [['Node Linux', '/linux'], ['FreeBSD Lab', '/projects/freebsd-lab']],
+      ],
+      [
+        'path',
+        'canonical',
+        'Path · Internet Registries',
+        'NSDB & RIRDB',
+        'Daily ICANN CZDS DNS delegations and merged 5-RIR number allocations with SHA-256 provenance.',
+        [['Registries dossier', '/projects/registries']],
+      ],
+      [
+        'asterisk',
+        'canonical',
+        'Asterisk · Lexical Intelligence',
+        'TokenDB & Lexical Market',
+        'Content-addressed DNS/CT segmentation lexicons, Viterbi/compound engines, and appraisal backtests.',
+        [['TokenDB dossier', '/projects/tokendb']],
+      ],
+      [
+        'cross',
+        'canonical',
+        'Cross · Security & Access',
+        'Browser Gateway & FreeIPA',
+        'Isolated Firefox ESR MCP gateway with Ed25519 audit chain; FreeIPA keeps upstream identity.',
+        [['Browser Gateway', '/projects/browser-gateway'], ['FreeIPA', '/freeipa']],
+      ],
+      [
+        'junction',
+        'experimental',
+        'Junction · Conditional',
+        'networks.solutions',
+        'Network routing and classification workspace retaining crimson/coral junction architecture and HC.',
+        [['Registry details', '/identity/applications']],
+      ],
     ],
-    linuxBadge: 'Triskelion · Lifecycle & flow',
-    linuxTitle: 'Capability Identity',
-    linuxBody: 'Node Linux maps to the triskelion capability family (3-fold symmetry, 120° step, #14523E/#42A574 light, #1F7055/#62D99D dark) paired with the lattice pattern for reproducible image build and enrollment documentation.',
-    freeipaBadge: 'Cross · Conditional Gateway',
-    freeipaTitle: 'Identity & Attestation Boundary',
-    freeipaBody: 'Upstream FreeIPA retains its own independent project identity. First-party SoftCloud identity and attestation gateway wrappers map to the cross capability family (#103F50/#0A9BE5 light, #24758D/#59C4FF dark).',
-    marksLink: 'Marks',
-    patternsLink: 'Patterns',
-    registryLink: 'Registry',
+    panels: {
+      'project-linux': ['triskelion', 'lattice', 'canonical', 'Triskelion · Lifecycle & flow', 'Capability Identity', 'Node Linux maps to triskelion (3-fold symmetry, 120° step) with lattice backdrops for reproducible VM builds.', [['Marks', '/identity/marks'], ['Patterns', '/identity/patterns']]],
+      'project-freebsd': ['triskelion', 'lattice', 'experimental', 'Triskelion · Conditional Lab', 'Execution Isolation Identity', 'FreeBSD Laboratory aligns with triskelion (3-fold lifecycle separation) to frame jail and bhyve trust boundaries.', [['Systems & Labs', '/projects'], ['Marks', '/identity/marks']]],
+      'project-registries': ['path', 'lattice', 'canonical', 'Path · Routing & transit', 'Registry Dataset Identity', 'NSDB and RIRDB share the hexagonal path capability family (2-fold symmetry, 180° step) and lattice framing.', [['Applications', '/identity/applications'], ['All projects', '/projects']]],
+      'project-tokendb': ['asterisk', 'rhythm', 'canonical', 'Asterisk · Intelligence', 'Lexical Search Identity', 'TokenDB and Lexical Market map to pentagonal asterisk (5-fold symmetry, 72° step) and rhythm geometry.', [['Identity Lab', '/identity/specimen'], ['All projects', '/projects']]],
+      'project-browser-gateway': ['cross', 'architecture', 'canonical', 'Cross · Exchange & security', 'Gateway & Attestation Boundary', 'SoftCloud Browser Gateway maps to cross (4-fold security quadrant geometry, architecture backdrop).', [['Browser Gateway', '/projects/browser-gateway'], ['Registry', '/identity/applications']]],
+      'project-freeipa': ['cross', 'lattice', 'canonical', 'Cross · Conditional Gateway', 'Identity & Attestation Boundary', 'Upstream FreeIPA retains its own independent identity; first-party SoftCloud wrappers use cross (#103F50/#0A9BE5 light, #24758D/#59C4FF dark).', [['Registry', '/identity/applications']]],
+    },
   },
   pl: {
-    eyebrow: 'PLATFORMA REFERENCYJNA SOFTCLOUD · SYSTEM TOŻSAMOŚCI 1.0.0-RC.4',
-    heading: 'Tożsamość wizualna i system projektowy jako kod wykonywalny.',
+    eyebrow: 'PLATFORMA REFERENCYJNA SOFTCLOUD · CZTERY FILARY I SYSTEM TOŻSAMOŚCI RC.4',
+    heading: 'Spójny ekosystem systemów, rejestrów danych, leksykonów i bramek dostępu.',
     cards: [
-      ['asterisk', 'System tożsamości wizualnej', '/identity', 'Kanoniczne znaki 512-jednostkowe, prymitywy gramatyki geometrycznej, typografia i zasoby rc.4 z SHA-256.'],
-      ['cross', 'Laboratorium geometryczne', '/identity/specimen', 'Interaktywna konstrukcja, kompozycja, generowanie wzorów, transformacje barwne, ruch i eksport SVG.'],
-      ['junction', 'Zunifikowany system projektowy', '/design-system', 'Tokeny tożsamości połączone z Web Awesome 3.14.0, komponenty Lit SSR, układy i testy kontrastu WCAG.'],
-      ['path', 'Notatnik konstrukcyjny', '/identity-geometry', 'Wykonywalny dowód w Pythonie weryfikujący bezpieczny obszar, wycinanie sektorów, kanały i kontrast.'],
+      ['triskelion', 'Systemy i laboratoria', '/projects/freebsd-lab', 'Obrazy węzłów Node Linux oraz izolowane jądra VNET jail / vm-bhyve w FreeBSD Lab.', [['Node Linux', '/pl/linux'], ['FreeBSD Lab', '/projects/freebsd-lab']]],
+      ['path', 'Rejestry internetowe', '/projects/registries', 'Codzienne delegacje DNS (NSDB) oraz połączone zasoby 5 RIR IPv4/IPv6/ASN (RIRDB).', [['NSDB i RIRDB', '/projects/registries']]],
+      ['asterisk', 'Inteligencja leksykalna', '/projects/tokendb', 'Leksykony segmentacji CAS, CT Names Tiles, dekodery Viterbiego i backtesty (TokenDB).', [['TokenDB i rynek', '/projects/tokendb']]],
+      ['cross', 'Bezpieczeństwo i dostęp', '/projects/browser-gateway', 'Izolowana brama MCP Firefox ESR z łańcuchem Ed25519, FreeIPA i networks.solutions.', [['Browser Gateway', '/projects/browser-gateway'], ['FreeIPA', '/pl/freeipa']]],
+    ],
+    layersLabel: 'Fundamenty platformy:',
+    layers: [
+      ['asterisk', 'Identyfikacja wizualna rc.4', '/identity'],
+      ['cross', 'Laboratorium geometrii', '/identity/specimen'],
+      ['junction', 'System projektowy', '/design-system'],
+      ['path', 'Dowód konstrukcji', '/identity-geometry'],
     ],
     projects: [
-      ['triskelion', 'canonical', 'Triskelion · Cykl życia', 'Node Linux i FreeBSD Lab', 'Powtarzalne obrazy węzłów i przepływy pracy wykorzystujące siatkę i gramatykę triskelion.', null],
-      ['path', 'canonical', 'Path · Trasowanie i dane', 'NSDB i RIRDB', 'Potoki delegacji DNS i alokacji RIR w oprawie heksagonalnej siatki path.', null],
-      ['asterisk', 'canonical', 'Asterisk · Wyszukiwanie', 'TokenDB i Index Realms', 'Eksploracja leksykonu i wyszukiwanie federacyjne z pięciokątnym rytmem asterisk.', null],
-      ['cross', 'canonical', 'Cross · Bramy i bezpieczeństwo', 'Browser & Identity Gateways', 'Kontrolowana wymiana i atestacja; projekt FreeIPA zachowuje własną tożsamość.', ['/identity/applications', 'Rejestr']],
-      ['junction', 'experimental', 'Junction · Warunkowy', 'networks.solutions', 'Logika trasowania i klasyfikacji zachowująca architekturę i wariant HC znaku junction.', null],
+      ['triskelion', 'canonical', 'Triskelion · Systemy i laboratoria', 'Node Linux i FreeBSD Lab', 'Powtarzalne obrazy węzłów Kubernetes i wykonanie w jailach VNET / vm-bhyve.', [['Node Linux', '/pl/linux'], ['FreeBSD Lab', '/projects/freebsd-lab']]],
+      ['path', 'canonical', 'Path · Rejestry danych', 'NSDB i RIRDB', 'Dzienne migawki delegacji DNS CZDS i alokacji RIR z sumami kontrolnymi SHA-256.', [['Dokumentacja rejestrów', '/projects/registries']]],
+      ['asterisk', 'canonical', 'Asterisk · Analiza leksykalna', 'TokenDB i Lexical Market', 'Leksykony segmentacji CAS, indeksy złożeń w C oraz walidacja wycen domen.', [['Dokumentacja TokenDB', '/projects/tokendb']]],
+      ['cross', 'canonical', 'Cross · Bezpieczeństwo i bramy', 'Browser Gateway i FreeIPA', 'Izolowana brama Firefox ESR z audytem Ed25519; FreeIPA zachowuje własną tożsamość.', [['Browser Gateway', '/projects/browser-gateway'], ['FreeIPA', '/pl/freeipa']]],
+      ['junction', 'experimental', 'Junction · Warunkowy', 'networks.solutions', 'Logika trasowania i klasyfikacji zachowująca architekturę i wariant HC znaku junction.', [['Rejestr', '/identity/applications']]],
     ],
-    linuxBadge: 'Triskelion · Cykl życia',
-    linuxTitle: 'Tożsamość możliwości',
-    linuxBody: 'Node Linux należy do rodziny triskelion (symetria 3-krotna, krok 120°, #14523E/#42A574 jasny, #1F7055/#62D99D ciemny) z wzorem lattice dla dokumentacji powtarzalnego budowania obrazów.',
-    freeipaBadge: 'Cross · Brama warunkowa',
-    freeipaTitle: 'Granica tożsamości i atestacji',
-    freeipaBody: 'Projekt FreeIPA zachowuje własną niezależną tożsamość. Własne bramy atestacji i tożsamości SoftCloud należą do rodziny cross (#103F50/#0A9BE5 jasny, #24758D/#59C4FF ciemny).',
-    marksLink: 'Znaki',
-    patternsLink: 'Wzory',
-    registryLink: 'Rejestr',
+    panels: {
+      'project-linux': ['triskelion', 'lattice', 'canonical', 'Triskelion · Cykl życia', 'Tożsamość możliwości', 'Node Linux należy do rodziny triskelion (symetria 3-krotna, krok 120°) z wzorem lattice.', [['Znaki', '/identity/marks'], ['Wzory', '/identity/patterns']]],
+      'project-freebsd': ['triskelion', 'lattice', 'experimental', 'Triskelion · Laboratorium', 'Izolacja wykonania', 'FreeBSD Laboratory korzysta z gramatyki triskelion dla granic zaufania VNET jail i bhyve.', [['Projekty', '/pl/projects'], ['Znaki', '/identity/marks']]],
+      'project-registries': ['path', 'lattice', 'canonical', 'Path · Rejestry i dane', 'Tożsamość zbiorów danych', 'NSDB i RIRDB należą do heksagonalnej rodziny path (symetria 2-krotna, krok 180°).', [['Zastosowania', '/identity/applications']]],
+      'project-tokendb': ['asterisk', 'rhythm', 'canonical', 'Asterisk · Wyszukiwanie', 'Tożsamość analizy leksykonu', 'TokenDB i Lexical Market wykorzystują pięciokątny znak asterisk oraz wzór rhythm.', [['Laboratorium', '/identity/specimen']]],
+      'project-browser-gateway': ['cross', 'architecture', 'canonical', 'Cross · Bramy i bezpieczeństwo', 'Granica izolacji bramy', 'SoftCloud Browser Gateway należy do rodziny cross (symetria 4-krotna) na tle architecture.', [['Rejestr', '/identity/applications']]],
+      'project-freeipa': ['cross', 'lattice', 'canonical', 'Cross · Brama warunkowa', 'Granica tożsamości i atestacji', 'Projekt FreeIPA zachowuje własną niezależną tożsamość; bramy SoftCloud używają rodziny cross.', [['Rejestr', '/identity/applications']]],
+    },
   },
   de: {
-    eyebrow: 'SOFTCLOUD-REFERENZPLATTFORM · IDENTITÄTSSYSTEM 1.0.0-RC.4',
-    heading: 'Visuelle Identität & Designsystem, standardmäßig ausführbar.',
+    eyebrow: 'SOFTCLOUD-REFERENZPLATTFORM · VIER SÄULEN & IDENTITÄTSSYSTEM RC.4',
+    heading: 'Eine reproduzierbare Plattform für Systeme, Registerdaten, Lexika und Zugriff.',
     cards: [
-      ['asterisk', 'Visuelles Identitätssystem', '/identity', 'Kanonische 512-Einheiten-Zeichen, geometrische Grammatik, Typografie und SHA-256-geprüfte rc.4-Assets.'],
-      ['cross', 'Geometrisches Labor', '/identity/specimen', 'Interaktive Konstruktion, Komposition, Mustererzeugung, Farbwechsel, Bewegung und SVG-Export.'],
-      ['junction', 'Einheitliches Designsystem', '/design-system', 'Identitäts-Tokens mit Web Awesome 3.14.0 verknüpft, Lit-SSR-Komponenten, Layouts und WCAG-Prüfungen.'],
-      ['path', 'Konstruktions-Notebook', '/identity-geometry', 'Ausführbarer Python-Nachweis für Schutzbereich, Sektor-Clipping, Kanalbreiten und Kontrastwerte.'],
+      ['triskelion', 'Systeme & Labore', '/projects/freebsd-lab', 'Node-Linux-Images und privileggetrennte FreeBSD-VNET-Jail- / vm-bhyve-Notebooks.', [['Node Linux', '/de/linux'], ['FreeBSD Lab', '/projects/freebsd-lab']]],
+      ['path', 'Internet-Register', '/projects/registries', 'Tägliche DNS-Delegationen (NSDB) und vereinte 5-RIR-IPv4/IPv6/ASN-Datensätze (RIRDB).', [['NSDB & RIRDB', '/projects/registries']]],
+      ['asterisk', 'Lexikalische Intelligenz', '/projects/tokendb', 'CAS-Lexika, CT Names Tiles, C-Viterbi-Decoder und Backtests (TokenDB).', [['TokenDB & Markt', '/projects/tokendb']]],
+      ['cross', 'Sicherheit & Zugang', '/projects/browser-gateway', 'Isoliertes Firefox-ESR-MCP-Gateway mit Ed25519-Audit, FreeIPA und networks.solutions.', [['Browser Gateway', '/projects/browser-gateway'], ['FreeIPA', '/de/freeipa']]],
+    ],
+    layersLabel: 'Plattform-Fundament:',
+    layers: [
+      ['asterisk', 'Visuelle Identität rc.4', '/identity'],
+      ['cross', 'Geometrisches Labor', '/identity/specimen'],
+      ['junction', 'Designsystem', '/design-system'],
+      ['path', 'Konstruktionsbeweis', '/identity-geometry'],
     ],
     projects: [
-      ['triskelion', 'canonical', 'Triskelion · Lebenszyklus', 'Node Linux & FreeBSD Lab', 'Reproduzierbare Node-Builds und Abläufe mit triskelion-Gitter und Bogengeometrie.', null],
-      ['path', 'canonical', 'Path · Routing & Transit', 'NSDB & RIRDB', 'DNS-Delegations- und RIR-Datenpipelines mit hexagonalen path-Gittern.', null],
-      ['asterisk', 'canonical', 'Asterisk · Intelligenz', 'TokenDB & Index Realms', 'Lexikon-Analyse und föderierte Suche mit pentagonalen asterisk-Rhythmusmustern.', null],
-      ['cross', 'canonical', 'Cross · Austausch & Schutz', 'Browser & Identity Gateways', 'Kontrollierter Austausch und Attestierung; FreeIPA behält seine eigene Marke.', ['/identity/applications', 'Register']],
-      ['junction', 'experimental', 'Junction · Bedingt', 'networks.solutions', 'Routing- und Klassifizierungslogik mit karminroter junction-Architektur und HC-Variante.', null],
+      ['triskelion', 'canonical', 'Triskelion · Systeme & Labore', 'Node Linux & FreeBSD Lab', 'Reproduzierbare Kubernetes-Nodes und VNET-Jail- / vm-bhyve-Ausführung.', [['Node Linux', '/de/linux'], ['FreeBSD Lab', '/projects/freebsd-lab']]],
+      ['path', 'canonical', 'Path · Internet-Register', 'NSDB & RIRDB', 'Tägliche ICANN-CZDS-Delegationen und 5-RIR-Allokationen mit SHA-256-Nachweisen.', [['Register-Dossier', '/projects/registries']]],
+      ['asterisk', 'canonical', 'Asterisk · Lexik & Suche', 'TokenDB & Lexical Market', 'Inhaltsadressierte DNS/CT-Lexika, Viterbi-Dekomposition und Bewertungs-Backtests.', [['TokenDB-Dossier', '/projects/tokendb']]],
+      ['cross', 'canonical', 'Cross · Sicherheit & Zugang', 'Browser Gateway & FreeIPA', 'Isoliertes Firefox-ESR-Gateway mit Ed25519-Prüfkette; FreeIPA behält eigene Marke.', [['Browser Gateway', '/projects/browser-gateway'], ['FreeIPA', '/de/freeipa']]],
+      ['junction', 'experimental', 'Junction · Bedingt', 'networks.solutions', 'Routing- und Klassifizierungslogik mit karminroter junction-Architektur und HC.', [['Register', '/identity/applications']]],
     ],
-    linuxBadge: 'Triskelion · Lebenszyklus',
-    linuxTitle: 'Fähigkeitsidentität',
-    linuxBody: 'Node Linux gehört zur Familie triskelion (3-zählige Symmetrie, 120°-Schritt, #14523E/#42A574 hell, #1F7055/#62D99D dunkel) mit dem Muster lattice für reproduzierbare Image-Builds.',
-    freeipaBadge: 'Cross · Bedingtes Gateway',
-    freeipaTitle: 'Identitäts- & Attestierungsgrenze',
-    freeipaBody: 'Upstream-FreeIPA behält seine eigene unabhängige Projektidentität. Eigene SoftCloud-Identitäts- und Attestierungs-Gateways nutzen die Familie cross (#103F50/#0A9BE5 hell, #24758D/#59C4FF dunkel).',
-    marksLink: 'Zeichen',
-    patternsLink: 'Muster',
-    registryLink: 'Register',
+    panels: {
+      'project-linux': ['triskelion', 'lattice', 'canonical', 'Triskelion · Lebenszyklus', 'Fähigkeitsidentität', 'Node Linux nutzt die Familie triskelion (3-zählige Symmetrie, 120°) mit lattice-Muster.', [['Zeichen', '/identity/marks'], ['Muster', '/identity/patterns']]],
+      'project-freebsd': ['triskelion', 'lattice', 'experimental', 'Triskelion · Labor', 'Ausführungsisolation', 'FreeBSD Laboratory nutzt triskelion zur Darstellung von Jail- und bhyve-Vertrauensgrenzen.', [['Projekte', '/de/projects'], ['Zeichen', '/identity/marks']]],
+      'project-registries': ['path', 'lattice', 'canonical', 'Path · Routing & Daten', 'Registerdaten-Identität', 'NSDB und RIRDB teilen die hexagonale Familie path (2-zählige Symmetrie, 180°).', [['Register', '/identity/applications']]],
+      'project-tokendb': ['asterisk', 'rhythm', 'canonical', 'Asterisk · Intelligenz', 'Lexikalische Suchidentität', 'TokenDB nutzt das fünfeckige asterisk-Zeichen (72°-Schritt) mit rhythm-Geometrie.', [['Labor', '/identity/specimen']]],
+      'project-browser-gateway': ['cross', 'architecture', 'canonical', 'Cross · Schutz & Zugang', 'Gateway-Schutzgrenze', 'SoftCloud Browser Gateway nutzt cross (4-zählig) auf architecture-Hintergrund.', [['Register', '/identity/applications']]],
+      'project-freeipa': ['cross', 'lattice', 'canonical', 'Cross · Bedingtes Gateway', 'Identitäts- & Attestierungsgrenze', 'Upstream-FreeIPA behält seine eigene Projektidentität; SoftCloud-Gateways nutzen cross.', [['Register', '/identity/applications']]],
+    },
   },
   es: {
-    eyebrow: 'PLATAFORMA DE REFERENCIA SOFTCLOUD · SISTEMA DE IDENTIDAD 1.0.0-RC.4',
-    heading: 'Identidad visual y sistema de diseño, ejecutables por defecto.',
+    eyebrow: 'PLATAFORMA DE REFERENCIA SOFTCLOUD · CUATRO PILARES E IDENTIDAD RC.4',
+    heading: 'Un entorno reproducible entre sistemas, registros, léxicos y acceso.',
     cards: [
-      ['asterisk', 'Sistema de identidad visual', '/identity', 'Marcas canónicas de 512 unidades, gramática geométrica, tipografía y recursos rc.4 verificados con SHA-256.'],
-      ['cross', 'Laboratorio geométrico', '/identity/specimen', 'Construcción interactiva, composición, generación de patrones, paletas, movimiento y exportación SVG.'],
-      ['junction', 'Sistema de diseño unificado', '/design-system', 'Tokens de identidad enlazados con Web Awesome 3.14.0, componentes Lit SSR, diseños y contraste WCAG.'],
-      ['path', 'Cuaderno de construcción', '/identity-geometry', 'Prueba ejecutable en Python que verifica límites seguros, recorte de sectores, canales y contraste.'],
+      ['triskelion', 'Sistemas y laboratorios', '/projects/freebsd-lab', 'Imágenes Node Linux y ejecución aislada en cárceles VNET / vm-bhyve.', [['Node Linux', '/es/linux'], ['FreeBSD Lab', '/projects/freebsd-lab']]],
+      ['path', 'Registros de Internet', '/projects/registries', 'Delegaciones DNS diarias (NSDB) y asignaciones IP/ASN de los 5 RIR (RIRDB).', [['NSDB y RIRDB', '/projects/registries']]],
+      ['asterisk', 'Inteligencia léxica', '/projects/tokendb', 'Léxicos CAS, CT Names Tiles, decodificadores Viterbi y backtesting (TokenDB).', [['TokenDB y mercado', '/projects/tokendb']]],
+      ['cross', 'Seguridad y acceso', '/projects/browser-gateway', 'Pasarela MCP aislada Firefox ESR con cadena Ed25519, FreeIPA y networks.solutions.', [['Browser Gateway', '/projects/browser-gateway'], ['FreeIPA', '/es/freeipa']]],
+    ],
+    layersLabel: 'Base de la plataforma:',
+    layers: [
+      ['asterisk', 'Identidad visual rc.4', '/identity'],
+      ['cross', 'Laboratorio geométrico', '/identity/specimen'],
+      ['junction', 'Sistema de diseño', '/design-system'],
+      ['path', 'Prueba geométrica', '/identity-geometry'],
     ],
     projects: [
-      ['triskelion', 'canonical', 'Triskelion · Ciclo de vida', 'Node Linux y FreeBSD Lab', 'Compilaciones reproducibles y flujos de ciclo de vida con retícula y arcos triskelion.', null],
-      ['path', 'canonical', 'Path · Enrutamiento', 'NSDB y RIRDB', 'Canalizaciones de delegación DNS y asignaciones RIR con retícula hexagonal path.', null],
-      ['asterisk', 'canonical', 'Asterisk · Descubrimiento', 'TokenDB e Index Realms', 'Exploración léxica y búsqueda federada con patrones pentagonales de ritmo asterisk.', null],
-      ['cross', 'canonical', 'Cross · Intercambio y seguridad', 'Browser & Identity Gateways', 'Intercambio controlado y atestación; FreeIPA conserva su propia identidad.', ['/identity/applications', 'Registro']],
-      ['junction', 'experimental', 'Junction · Condicional', 'networks.solutions', 'Lógica de enrutamiento y clasificación con arquitectura carmesí junction y variante HC.', null],
+      ['triskelion', 'canonical', 'Triskelion · Sistemas', 'Node Linux y FreeBSD Lab', 'Compilaciones reproducibles Kubernetes y ejecución aislada VNET / vm-bhyve.', [['Node Linux', '/es/linux'], ['FreeBSD Lab', '/projects/freebsd-lab']]],
+      ['path', 'canonical', 'Path · Registros', 'NSDB y RIRDB', 'Delegaciones DNS de ICANN CZDS y recursos RIR con verificación SHA-256.', [['Registros', '/projects/registries']]],
+      ['asterisk', 'canonical', 'Asterisk · Léxicos', 'TokenDB y Lexical Market', 'Léxicos CAS de segmentación, motores Viterbi en C y backtesting de dominios.', [['TokenDB', '/projects/tokendb']]],
+      ['cross', 'canonical', 'Cross · Seguridad', 'Browser Gateway y FreeIPA', 'Pasarela aislada Firefox ESR con auditoría Ed25519; FreeIPA mantiene su identidad.', [['Browser Gateway', '/projects/browser-gateway'], ['FreeIPA', '/es/freeipa']]],
+      ['junction', 'experimental', 'Junction · Condicional', 'networks.solutions', 'Enrutamiento y clasificación con arquitectura junction y variante de alto contraste.', [['Registro', '/identity/applications']]],
     ],
-    linuxBadge: 'Triskelion · Ciclo de vida',
-    linuxTitle: 'Identidad de capacidad',
-    linuxBody: 'Node Linux pertenece a la familia triskelion (simetría de orden 3, paso de 120°, #14523E/#42A574 claro, #1F7055/#62D99D oscuro) con el patrón lattice para compilación reproducible de imágenes.',
-    freeipaBadge: 'Cross · Pasarela condicional',
-    freeipaTitle: 'Límite de identidad y atestación',
-    freeipaBody: 'FreeIPA conserva su propia identidad independiente. Las pasarelas de identidad y atestación propias de SoftCloud usan la familia cross (#103F50/#0A9BE5 claro, #24758D/#59C4FF oscuro).',
-    marksLink: 'Marcas',
-    patternsLink: 'Patrones',
-    registryLink: 'Registro',
+    panels: {
+      'project-linux': ['triskelion', 'lattice', 'canonical', 'Triskelion · Ciclo de vida', 'Identidad de capacidad', 'Node Linux usa triskelion (simetría de orden 3, paso de 120°) con patrón lattice.', [['Marcas', '/identity/marks'], ['Patrones', '/identity/patterns']]],
+      'project-freebsd': ['triskelion', 'lattice', 'experimental', 'Triskelion · Laboratorio', 'Aislamiento de ejecución', 'FreeBSD Laboratory usa la gramática triskelion para delimitar VNET jails y bhyve.', [['Proyectos', '/es/projects']]],
+      'project-registries': ['path', 'lattice', 'canonical', 'Path · Enrutamiento y datos', 'Identidad de registros', 'NSDB y RIRDB comparten la familia hexagonal path (simetría de orden 2, 180°).', [['Registro', '/identity/applications']]],
+      'project-tokendb': ['asterisk', 'rhythm', 'canonical', 'Asterisk · Descubrimiento', 'Identidad léxica', 'TokenDB y Lexical Market emplean asterisk (simetría de orden 5, 72°) y ritmo.', [['Laboratorio', '/identity/specimen']]],
+      'project-browser-gateway': ['cross', 'architecture', 'canonical', 'Cross · Protección', 'Frontera de acceso', 'SoftCloud Browser Gateway mapea a cross (4 ejes) con marco arquitectónico.', [['Registro', '/identity/applications']]],
+      'project-freeipa': ['cross', 'lattice', 'canonical', 'Cross · Pasarela condicional', 'Límite de identidad', 'FreeIPA conserva su propia identidad; las pasarelas SoftCloud usan la familia cross.', [['Registro', '/identity/applications']]],
+    },
   },
   fr: {
-    eyebrow: 'PLATEFORME DE RÉFÉRENCE SOFTCLOUD · SYSTÈME D\'IDENTITÉ 1.0.0-RC.4',
-    heading: 'Identité visuelle et système de design, exécutables par défaut.',
+    eyebrow: 'PLATEFORME DE RÉFÉRENCE SOFTCLOUD · QUATRE PILIERS ET IDENTITÉ RC.4',
+    heading: 'Un univers reproductible : systèmes, registres Internet, lexiques et accès.',
     cards: [
-      ['asterisk', 'Système d\'identité visuelle', '/identity', 'Marques canoniques 512 unités, grammaire géométrique, typographie et ressources rc.4 vérifiées par SHA-256.'],
-      ['cross', 'Laboratoire géométrique', '/identity/specimen', 'Construction interactive, composition, génération de motifs, palettes, mouvement et exportation SVG.'],
-      ['junction', 'Système de design unifié', '/design-system', 'Jetons d\'identité reliés à Web Awesome 3.14.0, composants Lit SSR, mises en page et contraste WCAG.'],
-      ['path', 'Notebook de construction', '/identity-geometry', 'Preuve exécutable en Python vérifiant la zone sûre, le découpage sectoriel, les canaux et le contraste.'],
+      ['triskelion', 'Systèmes et laboratoires', '/projects/freebsd-lab', 'Nœuds Node Linux et carnets isolés sous cages VNET FreeBSD / vm-bhyve.', [['Node Linux', '/fr/linux'], ['FreeBSD Lab', '/projects/freebsd-lab']]],
+      ['path', 'Registres Internet', '/projects/registries', 'Délégations DNS quotidiennes (NSDB) et allocations IP/ASN 5-RIR (RIRDB).', [['NSDB et RIRDB', '/projects/registries']]],
+      ['asterisk', 'Intelligence lexicale', '/projects/tokendb', 'Lexiques CAS, CT Names Tiles, décodeurs Viterbi en C et backtests (TokenDB).', [['TokenDB et marché', '/projects/tokendb']]],
+      ['cross', 'Sécurité et accès', '/projects/browser-gateway', 'Passerelle MCP Firefox ESR isolée avec chaîne Ed25519, FreeIPA et networks.solutions.', [['Browser Gateway', '/projects/browser-gateway'], ['FreeIPA', '/fr/freeipa']]],
+    ],
+    layersLabel: 'Socle de la plateforme :',
+    layers: [
+      ['asterisk', 'Identité visuelle rc.4', '/identity'],
+      ['cross', 'Laboratoire géométrique', '/identity/specimen'],
+      ['junction', 'Système de design', '/design-system'],
+      ['path', 'Preuve géométrique', '/identity-geometry'],
     ],
     projects: [
-      ['triskelion', 'canonical', 'Triskelion · Cycle de vie', 'Node Linux et FreeBSD Lab', 'Builds reproductibles et flux continus dotés du treillis et des arcs triskelion.', null],
-      ['path', 'canonical', 'Path · Routage et transit', 'NSDB et RIRDB', 'Pipelines de délégation DNS et d\'allocations RIR encadrés par le treillis hexagonal path.', null],
-      ['asterisk', 'canonical', 'Asterisk · Découverte', 'TokenDB et Index Realms', 'Exploration lexicale et recherche fédérée avec les motifs pentagonaux rythmés asterisk.', null],
-      ['cross', 'canonical', 'Cross · Échange et sécurité', 'Browser & Identity Gateways', 'Échange contrôlé et attestation ; FreeIPA conserve son identité amont.', ['/identity/applications', 'Registre']],
-      ['junction', 'experimental', 'Junction · Conditionnel', 'networks.solutions', 'Logique de routage et de classification conservant l\'architecture junction et la variante HC.', null],
+      ['triskelion', 'canonical', 'Triskelion · Systèmes', 'Node Linux et FreeBSD Lab', 'Builds reproductibles Kubernetes et exécution isolée sous VNET / vm-bhyve.', [['Node Linux', '/fr/linux'], ['FreeBSD Lab', '/projects/freebsd-lab']]],
+      ['path', 'canonical', 'Path · Registres Internet', 'NSDB et RIRDB', 'Délégations DNS CZDS et allocations 5-RIR accompagnées de preuves SHA-256.', [['Registres', '/projects/registries']]],
+      ['asterisk', 'canonical', 'Asterisk · Lexiques', 'TokenDB et Lexical Market', 'Lexiques CAS de segmentation, moteurs Viterbi C et évaluation temporelle.', [['TokenDB', '/projects/tokendb']]],
+      ['cross', 'canonical', 'Cross · Sécurité', 'Browser Gateway et FreeIPA', 'Passerelle Firefox ESR isolée avec audit Ed25519 ; FreeIPA garde son identité.', [['Browser Gateway', '/projects/browser-gateway'], ['FreeIPA', '/fr/freeipa']]],
+      ['junction', 'experimental', 'Junction · Conditionnel', 'networks.solutions', 'Logique de routage et classification conservant junction et la variante HC.', [['Registre', '/identity/applications']]],
     ],
-    linuxBadge: 'Triskelion · Cycle de vie',
-    linuxTitle: 'Identité de capacité',
-    linuxBody: 'Node Linux est associé à la famille triskelion (symétrie d\'ordre 3, pas de 120°, #14523E/#42A574 clair, #1F7055/#62D99D sombre) et au motif lattice pour les builds reproductibles.',
-    freeipaBadge: 'Cross · Passerelle conditionnelle',
-    freeipaTitle: 'Frontière d\'identité et d\'attestation',
-    freeipaBody: 'Le projet FreeIPA conserve sa propre identité indépendante. Les passerelles d\'identité et d\'attestation SoftCloud relèvent de la famille cross (#103F50/#0A9BE5 clair, #24758D/#59C4FF sombre).',
-    marksLink: 'Marques',
-    patternsLink: 'Motifs',
-    registryLink: 'Registre',
+    panels: {
+      'project-linux': ['triskelion', 'lattice', 'canonical', 'Triskelion · Cycle de vie', 'Identité de capacité', 'Node Linux relève de triskelion (symétrie d\'ordre 3, pas de 120°) avec motif lattice.', [['Marques', '/identity/marks'], ['Motifs', '/identity/patterns']]],
+      'project-freebsd': ['triskelion', 'lattice', 'experimental', 'Triskelion · Laboratoire', 'Isolation d\'exécution', 'FreeBSD Laboratory utilise triskelion pour matérialiser les frontières VNET et bhyve.', [['Projets', '/fr/projects']]],
+      'project-registries': ['path', 'lattice', 'canonical', 'Path · Transit et registres', 'Identité des jeux de données', 'NSDB et RIRDB partagent la famille hexagonale path (symétrie d\'ordre 2, 180°).', [['Registre', '/identity/applications']]],
+      'project-tokendb': ['asterisk', 'rhythm', 'canonical', 'Asterisk · Découverte', 'Identité lexicale', 'TokenDB et Lexical Market s\'appuient sur asterisk (ordre 5, pas de 72°) et rhythm.', [['Laboratoire', '/identity/specimen']]],
+      'project-browser-gateway': ['cross', 'architecture', 'canonical', 'Cross · Sécurité', 'Frontière d\'isolation', 'SoftCloud Browser Gateway relève de cross (ordre 4) sur fond architectural.', [['Registre', '/identity/applications']]],
+      'project-freeipa': ['cross', 'lattice', 'canonical', 'Cross · Passerelle', 'Frontière d\'attestation', 'FreeIPA conserve son identité propre ; les passerelles SoftCloud utilisent cross.', [['Registre', '/identity/applications']]],
+    },
   },
 };
 
@@ -278,13 +368,39 @@ const SHOWCASE_CSS = `
   text-decoration: none;
 }
 .sc-show-card a:hover { text-decoration: underline; }
-.sc-show-card a:focus-visible { outline: 2px solid #2458ae; outline-offset: 2px; border-radius: 3px; }
+.sc-show-card a:focus-visible, .sc-show-layers a:focus-visible { outline: 2px solid #2458ae; outline-offset: 2px; border-radius: 3px; }
 .sc-show-card p, .sc-show-panel p {
   margin: 0;
   font-size: 0.84rem;
   line-height: 1.5;
   color: var(--s-muted);
 }
+.sc-show-sublinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.75rem;
+  font-size: 0.78rem;
+  margin-top: 0.15rem;
+}
+.sc-show-layers {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1.15rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--s-border);
+  font-size: 0.82rem;
+  color: var(--s-muted);
+}
+.sc-show-layer-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--s-link);
+  font-weight: 600;
+  text-decoration: none;
+}
+.sc-show-layer-link:hover { text-decoration: underline; }
 .sc-show-badge {
   display: inline-flex;
   align-items: center;
@@ -366,6 +482,14 @@ export default {
     function patternUrl(name, pattern, dark) {
       return `${base}graphics/${dark ? 'dark' : 'light'}/${name}/pattern/${pattern}.svg`;
     }
+    function renderLinkRow(linkPairs) {
+      const children = [];
+      linkPairs.forEach(([label, href], idx) => {
+        if (idx > 0) children.push(' · ');
+        children.push(el('a', { href, textContent: label }));
+      });
+      return el('div', { className: 'sc-show-sublinks' }, children);
+    }
 
     function paint() {
       const dark = isDarkActive();
@@ -379,15 +503,29 @@ export default {
         const grid = el(
           'div',
           { className: 'sc-show-grid' },
-          t.cards.map(([mark, title, href, desc]) =>
+          t.cards.map(([mark, title, href, desc, sublinks]) =>
             el('div', { className: 'sc-show-card' }, [
               el('div', { className: 'sc-show-card-head' }, [
                 el('img', { src: markUrl(mark, dark), alt: '', width: 24, height: 24 }),
                 el('a', { href, textContent: title }),
               ]),
               el('p', { textContent: desc }),
+              renderLinkRow(sublinks),
             ])
           )
+        );
+        const layersStrip = el(
+          'div',
+          { className: 'sc-show-layers' },
+          [
+            el('strong', { textContent: t.layersLabel }),
+            ...t.layers.map(([mark, label, href]) =>
+              el('a', { className: 'sc-show-layer-link', href }, [
+                el('img', { src: markUrl(mark, dark), alt: '', width: 16, height: 16 }),
+                label,
+              ])
+            ),
+          ]
         );
         wrapper.append(
           el('section', { className: 'sc-show-platform', 'aria-labelledby': 'sc-show-platform-heading' }, [
@@ -401,6 +539,7 @@ export default {
                 el('div', { className: 'sc-show-marks', 'aria-label': 'SoftCloud capability marks' }, marks),
               ]),
               grid,
+              layersStrip,
             ]),
           ])
         );
@@ -408,50 +547,44 @@ export default {
         const grid = el(
           'div',
           { className: 'sc-show-grid' },
-          t.projects.map(([mark, badgeKind, badgeText, title, desc, linkSpec]) => {
-            const pChildren = [desc];
-            if (linkSpec) {
-              pChildren.push(' ');
-              pChildren.push(el('a', { href: linkSpec[0], textContent: linkSpec[1] }));
-            }
-            return el('article', { className: 'sc-show-card' }, [
+          t.projects.map(([mark, badgeKind, badgeText, title, desc, linkPairs]) =>
+            el('article', { className: 'sc-show-card' }, [
               el('span', { className: 'sc-show-badge', 'data-kind': badgeKind, textContent: badgeText }),
               el('div', { className: 'sc-show-card-head' }, [
                 el('img', { src: markUrl(mark, dark), alt: `${mark} capability mark`, width: 32, height: 32 }),
                 el('strong', { textContent: title }),
               ]),
-              el('p', {}, pChildren),
-            ]);
-          })
+              el('p', { textContent: desc }),
+              renderLinkRow(linkPairs),
+            ])
+          )
         );
         wrapper.append(
-          el('section', { className: 'sc-show-panel', 'aria-label': 'SoftCloud project capability marks' }, [
+          el('section', { className: 'sc-show-panel', 'aria-label': 'SoftCloud engineering pillars and capability marks' }, [
             el('img', { className: 'sc-show-bg', src: patternUrl('path', 'lattice', dark), alt: '' }),
             el('div', { className: 'sc-show-frame' }, [grid]),
           ])
         );
-      } else if (mode === 'project-linux' || mode === 'project-freeipa') {
-        const isLinux = mode === 'project-linux';
-        const family = isLinux ? 'triskelion' : 'cross';
-        const badgeText = isLinux ? t.linuxBadge : t.freeipaBadge;
-        const titleText = isLinux ? t.linuxTitle : t.freeipaTitle;
-        const bodyText = isLinux ? t.linuxBody : t.freeipaBody;
-        const links = isLinux
-          ? [el('a', { href: '/identity/marks', textContent: t.marksLink }), ' · ', el('a', { href: '/identity/patterns', textContent: t.patternsLink })]
-          : [el('a', { href: '/identity/applications', textContent: t.registryLink })];
+      } else if (t.panels && t.panels[mode]) {
+        const [family, pattern, badgeKind, badgeText, titleText, bodyText, linkPairs] = t.panels[mode];
+        const linkChildren = [];
+        linkPairs.forEach(([label, href], idx) => {
+          if (idx > 0) linkChildren.push(' · ');
+          linkChildren.push(el('a', { href, textContent: label }));
+        });
 
         wrapper.append(
           el('section', { className: 'sc-show-panel', 'aria-label': titleText }, [
-            el('img', { className: 'sc-show-bg', src: patternUrl(family, 'lattice', dark), alt: '' }),
+            el('img', { className: 'sc-show-bg', src: patternUrl(family, pattern, dark), alt: '' }),
             el('div', { className: 'sc-show-panel-card' }, [
               el('div', { className: 'sc-show-card-head' }, [
                 el('img', { src: markUrl(family, dark), alt: `${family} capability mark`, width: 44, height: 44 }),
                 el('div', {}, [
-                  el('span', { className: 'sc-show-badge', 'data-kind': 'canonical', textContent: badgeText }),
+                  el('span', { className: 'sc-show-badge', 'data-kind': badgeKind, textContent: badgeText }),
                   el('h3', { textContent: titleText }),
                 ]),
               ]),
-              el('p', {}, [bodyText, ' ', ...links]),
+              el('p', {}, [bodyText, ' ', ...linkChildren]),
             ]),
           ])
         );

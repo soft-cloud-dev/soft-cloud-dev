@@ -104,6 +104,10 @@ test('project pages display approved capability marks and associated patterns cl
     ['/projects/', '_build/screenshots/projects-desktop.png'],
     ['/linux/', '_build/screenshots/linux-desktop.png'],
     ['/freeipa/', '_build/screenshots/freeipa-desktop.png'],
+    ['/projects/freebsd-lab/', '_build/screenshots/freebsd-lab-desktop.png'],
+    ['/projects/registries/', '_build/screenshots/registries-desktop.png'],
+    ['/projects/tokendb/', '_build/screenshots/tokendb-desktop.png'],
+    ['/projects/browser-gateway/', '_build/screenshots/browser-gateway-desktop.png'],
   ] as const) {
     const res = await page.goto(route, { waitUntil: 'networkidle' });
     expect(res?.ok(), `Route ${route}`).toBeTruthy();

@@ -33,10 +33,10 @@
     },
     "architecture.md": {
       "code_block_count": 11,
-      "code_fingerprint_sha256": "7665a5145535432596bc21f6e74f83336de969e8ee2173f4f564a8bbf296df50",
+      "code_fingerprint_sha256": "a7cd5a7215a4fc63f986933025df047ef7451236332b41d3cdbc72133c92efe1",
       "dependency_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
       "glossary_sha256": "8dc6cc12c28ae9f6cf5d6fc63f98374375c984dd79f518c5b2bbe7e0ee56d173",
-      "localized_code_fingerprint_sha256": "7665a5145535432596bc21f6e74f83336de969e8ee2173f4f564a8bbf296df50",
+      "localized_code_fingerprint_sha256": "a7cd5a7215a4fc63f986933025df047ef7451236332b41d3cdbc72133c92efe1",
       "localized_path": "i18n/pl/architecture.md",
       "policy_sha256": "bf4115911eca60f7a480990ca224e61e1b3501d0b0dc74019bd5bc9c11408775",
       "revision_state": "reviewed",
@@ -51,23 +51,23 @@
         {
           "index": "1",
           "source_heading": "1. Overview and Design Principles",
-          "source_sha256": "cd4e260efddc88cf4edd12269fce665aa7b499310500f9d90ce3f6408cc74ce6",
+          "source_sha256": "e9f5b5929ce4b817490af32bdf2255b1b8c0b0f5e1c27524fa6ed21d71f241f0",
           "translated_heading": "1. Przegląd i zasady projektowe",
-          "translated_sha256": "eb7e4e3f505777cece2bdf8c445830420d1f19574c8a491ecbcbb21fb706824c"
+          "translated_sha256": "14fab38faa85cc873ea56a52c4ee8656dcb8d251884e73ebfdb6f7da3dd8ffe6"
         },
         {
           "index": "2",
           "source_heading": "Core Architectural Tenants",
-          "source_sha256": "9c933407ee22978af93984d0bf5ea357faa364ed8a6377b9fe5d7430c07ca32c",
+          "source_sha256": "827cef12a24ebd972b9993acbc94e0d17b09e81790d63d679a14b3381e2f41d9",
           "translated_heading": "Główne założenia architektoniczne",
-          "translated_sha256": "79cb0d8182b49faf50136cbea160998ddbb21dda7cf328617c0dc6ba985dc85e"
+          "translated_sha256": "2a0c26d7fcb2167b75120443ada3677811adeabc067923e8e7a4c8d5057bbc8b"
         },
         {
           "index": "3",
           "source_heading": "2. Repository Layout & Topology",
-          "source_sha256": "bf5d35e52b3f742f1c33fb1bc7d3f4b3a455b5b3e1268fc7bfaab86fab073d52",
+          "source_sha256": "cfe873ff71d6b02bfd1c13c4594c7c90cfcfedf8bd1f509109bca49397e94e30",
           "translated_heading": "2. Układ i topologia repozytorium",
-          "translated_sha256": "aa4cd625f82a7e7ca36bcdce6dc241b957e6869b9537f2202df36dfadde0c595"
+          "translated_sha256": "092d688f4e21983ed52d9bbacc31a1a7d2913d445d821811b797e780a5f4838a"
         },
         {
           "index": "4",
@@ -154,10 +154,10 @@
           "translated_sha256": "cced284827088ccc7903d8a3a6b6bce44f115890191bb8adf2928cd4ec5a4beb"
         }
       ],
-      "source_commit": "7549ba55b14f63cb645324a35ae2ab98e2bd9fe8",
+      "source_commit": "137dc9dec5dfaf761acf5ed7f4e635c5937a7d9b",
       "source_path": "architecture.md",
-      "source_sha256": "c3900cbebb67d81d307f9c45e5cb55a4a992975b1fe7380f9668c9b3230bbb71",
-      "translated_sha256": "4f1daea97290b87a3460350f2d22f11c1eed970d23fddf15bea7753e78d073c2",
+      "source_sha256": "7a60d504bd028f15318895a5ab5ad45ec9742fb0aab5aa4c8bf11e99ffc5bc06",
+      "translated_sha256": "3270cc83949fcfcf99ca1c90dd2cbcba7c9fbc62fad59bff2b1e608dfc0a084a",
       "translation_model": "gemini-2.5-flash"
     },
     "contributing.md": {
@@ -907,7 +907,7 @@
   },
   "glossary_sha256": "8dc6cc12c28ae9f6cf5d6fc63f98374375c984dd79f518c5b2bbe7e0ee56d173",
   "locale": "pl",
-  "provenance_sha256": "1c2d34f96ca5ed33d15afb362524caad0a7b64456d96f650bebb26f9276a5c4d",
+  "provenance_sha256": "cfdc30f02d76607ad54190fe2d869207972729bf3c88d4fad61c936538e8a4f2",
   "schema_version": "1.0",
   "source_locale": "en"
 }
