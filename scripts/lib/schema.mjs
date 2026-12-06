@@ -39,9 +39,6 @@ export function normalizeComponentMetadata(rawMeta, options = {}) {
 
   // 2. Reject conflicting legacy and canonical parameters
   if (component === 'wa-button') {
-    if (meta.variant === 'primary' && meta.variant === 'brand') {
-      throw new Error(`Conflicting legacy and canonical variant parameters for '${component}'${ctx}`);
-    }
     if (meta.outline && meta.appearance && meta.appearance !== 'outlined') {
       throw new Error(
         `Conflicting button outline=true with appearance='${meta.appearance}' in '${component}'${ctx}`

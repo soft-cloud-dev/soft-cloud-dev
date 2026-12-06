@@ -1,9 +1,9 @@
 ---
-title: "Guía de colaboradores"
+title: "Guía de contribución"
 description: "Operaciones de publicación, configuración del entorno, validación y flujo de trabajo de revisión."
 ---
 
-# Guía de colaboradores
+# Guía de contribución
 
 ```{anywidget} ./widgets/voice-player.mjs
 {

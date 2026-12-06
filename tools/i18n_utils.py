@@ -689,8 +689,8 @@ def _extract_inline_protected_from_prose(prose_slices: list[str]) -> dict[str, l
         for m in re.finditer(r"(?<!\\)\$(?!\s)([^\$\n]+?)(?<!\s|\\)\$", without_inline_code):
             inline_math.append(m.group(1).strip())
 
-        # 5. Extract Markdown link and image targets
-        for m in re.finditer(r"(!?\[[^\]]*\])\(([^)]+)\)", without_inline_code):
+        # 5. Extract Markdown link and image targets (supporting single-level balanced parens in URLs)
+        for m in re.finditer(r"(!?\[[^\]]*\])\(((?:\([^)\s]*\)|[^)])+)\)", without_inline_code):
             links.append(m.group(2).strip())
 
     return {
@@ -771,6 +771,13 @@ def extract_code_fingerprint(path: Path) -> dict[str, Any]:
     raise ValueError(f"Unsupported document type for code fingerprint: {path}")
 
 
+_NON_PROSE_SECTION_DIRECTIVES = (
+    CODE_DIRECTIVE_NAMES
+    | MATH_DIRECTIVE_NAMES
+    | frozenset({"raw", "mermaid", "anywidget", "iframe", "include", "literalinclude"})
+)
+
+
 def split_markdown_sections(markdown_text: str) -> tuple[str, list[dict[str, str]]]:
     """Split a Markdown document into (frontmatter_block, list of sections) for section-level provenance."""
     frontmatter, body, _ = _strip_frontmatter_with_offset(markdown_text)
@@ -782,16 +789,36 @@ def split_markdown_sections(markdown_text: str) -> tuple[str, list[dict[str, str
     in_fence = False
     fence_char = ""
     fence_len = 0
+    colon_nesting = 0
 
     for line in lines:
         if not in_fence:
-            fm = re.match(r"^([ \t]*)(`{3,}|~{3,}|:{3,})", line)
+            fm = re.match(r"^([ \t]*)(`{3,}|~{3,}|:{3,})[ \t]*(.*?)[ \t]*\r?\n?$", line)
             if fm:
-                in_fence = True
-                fence_char = fm.group(2)[0]
-                fence_len = len(fm.group(2))
-                curr_lines.append(line)
-                continue
+                fc = fm.group(2)[0]
+                flen = len(fm.group(2))
+                info = fm.group(3)
+                if not (fc == "`" and "`" in info):
+                    is_prose_container = False
+                    if fc == ":":
+                        if not info:
+                            # Bare closing colon fence of an unwrapped prose container
+                            curr_lines.append(line)
+                            continue
+                        dm = re.match(r"^\{?([a-zA-Z0-9_-]+)\}?", info)
+                        if dm and dm.group(1).lower() not in _NON_PROSE_SECTION_DIRECTIVES:
+                            is_prose_container = True
+                    elif fc in ("`", "~"):
+                        dm = re.match(r"^\{([a-zA-Z0-9_-]+)\}", info)
+                        if dm and dm.group(1).lower() not in _NON_PROSE_SECTION_DIRECTIVES:
+                            is_prose_container = True
+                    if not is_prose_container:
+                        in_fence = True
+                        fence_char = fc
+                        fence_len = flen
+                        colon_nesting = 0
+                        curr_lines.append(line)
+                        continue
             hm = re.match(r"^(#{1,6})\s+(.+?)\s*$", line.strip())
             if hm:
                 if curr_lines:
@@ -807,7 +834,19 @@ def split_markdown_sections(markdown_text: str) -> tuple[str, list[dict[str, str
                 curr_lines = [line]
                 continue
         else:
+            if fence_char == ":":
+                open_colon = re.match(
+                    r"^[ \t]*(:{3,})[ \t]*(\{[a-zA-Z0-9_-]+\}|[a-zA-Z0-9_-]+)", line
+                )
+                if open_colon and len(open_colon.group(1)) == fence_len:
+                    colon_nesting += 1
+                    curr_lines.append(line)
+                    continue
             if re.match(rf"^[ \t]*{re.escape(fence_char)}{{{fence_len},}}[ \t]*\r?\n?$", line):
+                if fence_char == ":" and colon_nesting > 0:
+                    colon_nesting -= 1
+                    curr_lines.append(line)
+                    continue
                 in_fence = False
         curr_lines.append(line)
 

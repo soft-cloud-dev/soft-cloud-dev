@@ -26,12 +26,14 @@ import copy
 import html as html_lib
 import json
 import os
+import posixpath
 import re
 import shutil
 import subprocess
 import sys
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit
 
 TOOLS_DIR = Path(__file__).resolve().parent
 if str(TOOLS_DIR) not in sys.path:
@@ -440,6 +442,150 @@ def _safe_rmtree(path: Path) -> None:
         subprocess.run(["rm", "-rf", str(path)], check=False)
 
 
+def _canonical_route_for_toc_file(
+    root: Path, rel_file: str, canonical_domain: str
+) -> str:
+    """Resolve the canonical English publication URL for a repository TOC document."""
+    domain = canonical_domain.rstrip("/")
+    explicit_slug = extract_explicit_frontmatter_slug(root / rel_file)
+    if explicit_slug:
+        return f"{domain}/{explicit_slug.strip('/')}"
+    raw_slug = page_slug_from_rel_path(rel_file)
+    if not raw_slug:
+        return f"{domain}/"
+    flat_name = Path(raw_slug).name
+    flat_slug = "index-1" if flat_name.lower() in ("index", "readme") else flat_name
+    return f"{domain}/{flat_slug}"
+
+
+def _rewrite_unstaged_links_in_markdown(
+    md_text: str,
+    rel_file: str,
+    unstaged_routes: dict[str, str],
+) -> str:
+    """Rewrite relative Markdown links targeting unstaged English-only TOC docs to canonical URLs."""
+    if not unstaged_routes:
+        return md_text
+
+    doc_dir = Path(rel_file).parent.as_posix()
+    if doc_dir == ".":
+        doc_dir = ""
+
+    link_re = re.compile(
+        r"(\]\()((?:\([^)\s]*\)|[^)\s])+)((?:\s+(?:\([^)]*\)|[^)])*)?\))"
+    )
+    inline_code_re = re.compile(r"(`+)(?!`)(.+?)(?<!`)\1(?!`)")
+
+    def _replace_link(m: re.Match[str]) -> str:
+        prefix, target, suffix = m.group(1), m.group(2), m.group(3)
+        parts = urlsplit(target)
+        if parts.scheme or parts.netloc or not parts.path or target.startswith(("#", "/", "?")):
+            return m.group(0)
+        joined = f"{doc_dir}/{parts.path}" if doc_dir else parts.path
+        norm_target = posixpath.normpath(joined).lstrip("./")
+        canonical = unstaged_routes.get(norm_target)
+        if not canonical:
+            return m.group(0)
+        rebuilt = canonical
+        if parts.query:
+            rebuilt += f"?{parts.query}"
+        if parts.fragment:
+            rebuilt += f"#{parts.fragment}"
+        return f"{prefix}{rebuilt}{suffix}"
+
+    def _rewrite_prose_segment(seg: str) -> str:
+        stashed: list[str] = []
+
+        def _stash(mm: re.Match[str]) -> str:
+            stashed.append(mm.group(0))
+            return f"\x00SC_CODE_{len(stashed) - 1}\x00"
+
+        masked = inline_code_re.sub(_stash, seg)
+        rewritten = link_re.sub(_replace_link, masked)
+        return re.sub(r"\x00SC_CODE_(\d+)\x00", lambda mm: stashed[int(mm.group(1))], rewritten)
+
+    lines = md_text.splitlines(keepends=True)
+    out: list[str] = []
+    in_fence = False
+    fence_char = ""
+    fence_len = 0
+    prose_buf: list[str] = []
+
+    def _flush_prose() -> None:
+        if prose_buf:
+            out.append(_rewrite_prose_segment("".join(prose_buf)))
+            prose_buf.clear()
+
+    for line in lines:
+        stripped_eol = line.rstrip("\r\n")
+        if not in_fence:
+            fm = re.match(r"^[ \t]*(`{3,}|~{3,}|:{3,})[ \t]*(.*?)[ \t]*$", stripped_eol)
+            if fm:
+                fc = fm.group(1)[0]
+                flen = len(fm.group(1))
+                info = fm.group(2)
+                if not (fc == "`" and "`" in info):
+                    is_prose_container = False
+                    if fc == ":":
+                        if not info:
+                            prose_buf.append(line)
+                            continue
+                        dm = re.match(r"^\{?([a-zA-Z0-9_-]+)\}?", info)
+                        if dm and dm.group(1).lower() not in (
+                            "code-block", "code", "code-cell", "sourcecode",
+                            "math", "amsmath", "raw", "mermaid", "anywidget",
+                            "iframe", "include", "literalinclude",
+                        ):
+                            is_prose_container = True
+                    elif fc in ("`", "~"):
+                        dm = re.match(r"^\{([a-zA-Z0-9_-]+)\}", info)
+                        if dm and dm.group(1).lower() not in (
+                            "code-block", "code", "code-cell", "sourcecode",
+                            "math", "amsmath", "raw", "mermaid", "anywidget",
+                            "iframe", "include", "literalinclude",
+                        ):
+                            is_prose_container = True
+                    if not is_prose_container:
+                        _flush_prose()
+                        in_fence = True
+                        fence_char = fc
+                        fence_len = flen
+                        out.append(line)
+                        continue
+            prose_buf.append(line)
+        else:
+            if re.match(rf"^[ \t]*{re.escape(fence_char)}{{{fence_len},}}[ \t]*$", stripped_eol):
+                in_fence = False
+            out.append(line)
+
+    _flush_prose()
+    return "".join(out)
+
+
+def _rewrite_unstaged_links_in_document(
+    text_content: str,
+    rel_file: str,
+    unstaged_routes: dict[str, str],
+) -> str:
+    if not unstaged_routes:
+        return text_content
+    if rel_file.endswith(".ipynb"):
+        try:
+            nb = json.loads(text_content)
+            changed = False
+            for cell in nb.get("cells", []):
+                if cell.get("cell_type") == "markdown":
+                    src = "".join(cell.get("source", []))
+                    updated = _rewrite_unstaged_links_in_markdown(src, rel_file, unstaged_routes)
+                    if updated != src:
+                        cell["source"] = updated.splitlines(keepends=True)
+                        changed = True
+            return (json.dumps(nb, ensure_ascii=False, indent=2) + "\n") if changed else text_content
+        except Exception:
+            return text_content
+    return _rewrite_unstaged_links_in_markdown(text_content, rel_file, unstaged_routes)
+
+
 def stage_locale_workspace(
     root: Path,
     locale_code: str,
@@ -447,12 +593,21 @@ def stage_locale_workspace(
     base_myst: dict[str, Any],
     default_locale: str,
     staging_root: Path,
+    canonical_domain: str = "",
 ) -> Path:
     """Create an isolated MyST workspace for a single locale."""
     ws = staging_root / locale_code / "workspace"
     if ws.exists():
         _safe_rmtree(ws)
     ws.mkdir(parents=True, exist_ok=True)
+
+    if not canonical_domain:
+        try:
+            canonical_domain = str(
+                load_locales_config(root).get("canonical_domain", "https://my.softcloud.dev")
+            )
+        except Exception:
+            canonical_domain = "https://my.softcloud.dev"
 
     # 1. Copy TOC source files from authoritative root (en) or i18n/<locale>/
     toc_files = discover_toc_files(base_myst.get("project", {}).get("toc", []))
@@ -472,6 +627,20 @@ def stage_locale_workspace(
             raise FileNotFoundError(
                 f"Missing source file for locale '{locale_code}': {src_path.relative_to(root)}"
             )
+        staged_files.add(rel_file)
+
+    unstaged_routes: dict[str, str] = {}
+    if locale_code != default_locale:
+        for rel_file in toc_files:
+            if rel_file not in staged_files:
+                unstaged_routes[rel_file] = _canonical_route_for_toc_file(
+                    root, rel_file, canonical_domain
+                )
+
+    for rel_file in toc_files:
+        if rel_file not in staged_files:
+            continue
+        src_path = source_root / rel_file
         dst_path = ws / rel_file
         dst_path.parent.mkdir(parents=True, exist_ok=True)
 
@@ -479,6 +648,10 @@ def stage_locale_workspace(
         text_content = src_path.read_text(encoding="utf-8")
         if not is_page_narration_current(root, locale_code, default_locale, rel_file):
             text_content = strip_voice_player_widget(text_content)
+        if unstaged_routes:
+            text_content = _rewrite_unstaged_links_in_document(
+                text_content, rel_file, unstaged_routes
+            )
         edit_url, source_url = authoritative_github_urls(
             base_myst, locale_code, default_locale, locale_info, rel_file
         )
@@ -486,7 +659,6 @@ def stage_locale_workspace(
             text_content, rel_file, edit_url, source_url
         )
         atomic_write_text(dst_path, text_content)
-        staged_files.add(rel_file)
 
     # 2. Write localized myst.yml with pruned TOC matching staged files
     localized_myst = build_localized_myst_config(
@@ -654,7 +826,7 @@ def run_jupyter_book_in_workspace(ws: Path, locale_code: str, locale_base_url: s
 def _clean_inline_markdown(text: str) -> str:
     """Strip inline Markdown markers from headings/titles for plain-text breadcrumb labels."""
     cleaned = re.sub(r"`([^`]+)`", r"\1", text)
-    cleaned = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", cleaned)
+    cleaned = re.sub(r"\[([^\]]+)\]\((?:\([^)\s]*\)|[^)\s])+(?:\s+(?:\"[^\"]*\"|'[^']*'))?\)", r"\1", cleaned)
     cleaned = re.sub(r"\*\*([^*]+)\*\*", r"\1", cleaned)
     cleaned = re.sub(r"\*([^*]+)\*", r"\1", cleaned)
     return re.sub(r"\s+", " ", cleaned).strip()
@@ -1374,6 +1546,7 @@ def main(argv: list[str] | None = None) -> int:
     staging_root = (root / args.staging_dir).resolve()
     output_html_dir = (root / args.output_dir).resolve()
 
+    canonical_domain = str(locales_cfg.get("canonical_domain", "https://my.softcloud.dev"))
     staged_workspaces: dict[str, Path] = {}
     for code in target_locales:
         if code not in enabled_locales:
@@ -1385,6 +1558,7 @@ def main(argv: list[str] | None = None) -> int:
             base_myst=base_myst,
             default_locale=default_locale,
             staging_root=staging_root,
+            canonical_domain=canonical_domain,
         )
         staged_workspaces[code] = ws
         ws_disp = ws.relative_to(root) if ws.is_relative_to(root) else ws

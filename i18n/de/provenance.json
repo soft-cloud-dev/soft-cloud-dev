@@ -4,7 +4,7 @@
       "code_block_count": 1,
       "code_fingerprint_sha256": "ea703053c1c22c311d7e87f64368491feb9f15ecec56c065abe2da88b45e5fbf",
       "dependency_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
-      "glossary_sha256": "49d88d6d5cc4d25bd538b6e7621497026343e7944687c1c6758b3f91848eadc4",
+      "glossary_sha256": "d5df2af437f5a70b5a6b32d0ae93fceddd5e29a453d37a3adb1abe9fceffec20",
       "localized_code_fingerprint_sha256": "ea703053c1c22c311d7e87f64368491feb9f15ecec56c065abe2da88b45e5fbf",
       "localized_path": "i18n/de/README.md",
       "policy_sha256": "bf4115911eca60f7a480990ca224e61e1b3501d0b0dc74019bd5bc9c11408775",
@@ -20,12 +20,68 @@
         {
           "index": "0",
           "source_heading": "__preamble__",
-          "source_sha256": "c337a2efe8c9e40eb7053d8bb38b1b034b61836e3ef6f6f0f76634a9e7751652",
+          "source_sha256": "b80718844f64db5a9c287223c84c3f787dde35b1ad448650300c24189f6fedd7",
           "translated_heading": "__preamble__",
-          "translated_sha256": "2a1009a7304efd677616da7d7357f4e602971b3fb0b01b4b3f5862c5253d3d12"
+          "translated_sha256": "5aa524de1fee4ecf0e3cc924d7e6833d5e405fce3016f3c7f90734aecb2397c5"
+        },
+        {
+          "index": "1",
+          "source_heading": "Engineering knowledge you can reproduce.",
+          "source_sha256": "a4d93df697af2e64ba4f835d7707fc86e7af31dfcc2d9de435cf3f6cbd6ccb9b",
+          "translated_heading": "Ingenieurwissen, das sich reproduzieren lässt.",
+          "translated_sha256": "ed4d990116e6b64ba7fb12d742e3a2394e294bb65111c577a386339d91ad231c"
+        },
+        {
+          "index": "2",
+          "source_heading": "Computational verification",
+          "source_sha256": "e89fee9f90e4d5c793cd1f5289b11dc4d26213dc1404b1119280864a89dd6cd9",
+          "translated_heading": "Rechnerische Verifikation",
+          "translated_sha256": "432d2a536c9b8a666a358978794f1f91d1b531f4613ce73316b89d703957cb99"
+        },
+        {
+          "index": "3",
+          "source_heading": "Choose a starting point",
+          "source_sha256": "6e9f54fc455440436f122a653a2e369323f33a785325484af0c4a0b15e4b485f",
+          "translated_heading": "Einen Einstieg wählen",
+          "translated_sha256": "8bbd1b7086cb108c64dc159733514aed9871f4aa1091c134c71148b72af503ef"
+        },
+        {
+          "index": "4",
+          "source_heading": "[Publish your first page](guides.md)",
+          "source_sha256": "2b9ce306c458e58aff22bc6c13370004a428f4eda213dd6929900afdd39a39d5",
+          "translated_heading": "[Erste Seite veröffentlichen](guides.md)",
+          "translated_sha256": "39e25dcaceb85c77d34931b428889847d651ff4f86c39734aac87ec68b6a8517"
+        },
+        {
+          "index": "5",
+          "source_heading": "[Reproduce an environment check](notebooks/experiment.ipynb)",
+          "source_sha256": "b8a5c99759014bca3e41a268ba1b0515605cba89ed925b47d6716726af188fbb",
+          "translated_heading": "[Umgebungsprüfung reproduzieren](notebooks/experiment.ipynb)",
+          "translated_sha256": "fe07974812e0cffbfb8f65590054a2d6b84dbaaec8ffe171b9dd2b17e9bcc964"
+        },
+        {
+          "index": "6",
+          "source_heading": "[Find a reusable UI pattern](ui-library.md)",
+          "source_sha256": "d68ff25bbc6fdb764825bb7c9cb25055bff890287147b8eed2f971ef23fbff4f",
+          "translated_heading": "[Wiederverwendbares UI-Muster finden](ui-library.md)",
+          "translated_sha256": "8cf7394ccc972cea7204f0125b13b30c16e900f5ce3eca5ad9e3c9774212146d"
+        },
+        {
+          "index": "7",
+          "source_heading": "[Explore SoftCloud projects](projects.md)",
+          "source_sha256": "1abfe6b370dfe9821dc99e1961f965bcdfde8efd029b09754455207e48aae5bb",
+          "translated_heading": "[SoftCloud-Projekte entdecken](projects.md)",
+          "translated_sha256": "6b7a61a4589b1976e61c253420470a1bd2a4d4ffdfaf0608cedfac493cf50ed5"
+        },
+        {
+          "index": "8",
+          "source_heading": "Reproducible engineering, accountable results",
+          "source_sha256": "c014c11936eaf85e4d0d8506c9bf2d82bc3a493fc3139ca778623d2f97e1e8b5",
+          "translated_heading": "Reproduzierbare Entwicklung, überprüfbare Ergebnisse",
+          "translated_sha256": "f669b3fa2857bd175bc1ba2821a93b4fefa25d97d96f274de8bac8d9978f9843"
         }
       ],
-      "source_commit": "46dbc3fd63ba64f15b6eef10a9599b9362ee1b28",
+      "source_commit": "52d13c2004f7de1e645cc0a2946e0c6e21e54dbf",
       "source_path": "README.md",
       "source_sha256": "587b763fb082bbc5bd585a99d821db0f4aec189852a8bb48ed05d69c7115a8b6",
       "translated_sha256": "94a911e85854d6702f87715e214e33efa56f0f3652a9492710ec778d0982a440",
@@ -35,7 +91,7 @@
       "code_block_count": 11,
       "code_fingerprint_sha256": "7665a5145535432596bc21f6e74f83336de969e8ee2173f4f564a8bbf296df50",
       "dependency_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
-      "glossary_sha256": "49d88d6d5cc4d25bd538b6e7621497026343e7944687c1c6758b3f91848eadc4",
+      "glossary_sha256": "d5df2af437f5a70b5a6b32d0ae93fceddd5e29a453d37a3adb1abe9fceffec20",
       "localized_code_fingerprint_sha256": "7665a5145535432596bc21f6e74f83336de969e8ee2173f4f564a8bbf296df50",
       "localized_path": "i18n/de/architecture.md",
       "policy_sha256": "bf4115911eca60f7a480990ca224e61e1b3501d0b0dc74019bd5bc9c11408775",
@@ -108,8 +164,8 @@
           "index": "9",
           "source_heading": "3.5. Computational Notebook: `notebooks/experiment.ipynb`",
           "source_sha256": "a89f68b088587bc9acf21d6346355d68303037792540cc9aad3c942b6afc371c",
-          "translated_heading": "3.5. Berechnungs-Notebook: `notebooks/experiment.ipynb`",
-          "translated_sha256": "7d2c1dd0f5fedb3695ed59261513cb4e90e175664035447e64ca0a8f2e98932b"
+          "translated_heading": "3.5. Rechen-Notebook: `notebooks/experiment.ipynb`",
+          "translated_sha256": "faa1a2dfdc654c4d9556856d958d74a81b7c804292618731923f0c45d8688396"
         },
         {
           "index": "10",
@@ -154,17 +210,17 @@
           "translated_sha256": "ae94d61f7c0983e95f1b1733141378b926513c07f59b34f82a4f9fc9d0b79906"
         }
       ],
-      "source_commit": "46dbc3fd63ba64f15b6eef10a9599b9362ee1b28",
+      "source_commit": "52d13c2004f7de1e645cc0a2946e0c6e21e54dbf",
       "source_path": "architecture.md",
       "source_sha256": "c3900cbebb67d81d307f9c45e5cb55a4a992975b1fe7380f9668c9b3230bbb71",
-      "translated_sha256": "5f2c49553cfb1f5958eb490237622dcf7e489732f31d469252d7b906f1ab1040",
+      "translated_sha256": "f61f7cda8e89c79a2c6a7b7a5f8836130d8822aaa25838c0edd4345c92470322",
       "translation_model": "gemini-2.5-flash"
     },
     "contributing.md": {
       "code_block_count": 1,
       "code_fingerprint_sha256": "831e984de9d7fcfd40235f8964264159a920e73c0e8ece3b0513206c5ba1c97c",
       "dependency_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
-      "glossary_sha256": "49d88d6d5cc4d25bd538b6e7621497026343e7944687c1c6758b3f91848eadc4",
+      "glossary_sha256": "d5df2af437f5a70b5a6b32d0ae93fceddd5e29a453d37a3adb1abe9fceffec20",
       "localized_code_fingerprint_sha256": "831e984de9d7fcfd40235f8964264159a920e73c0e8ece3b0513206c5ba1c97c",
       "localized_path": "i18n/de/contributing.md",
       "policy_sha256": "bf4115911eca60f7a480990ca224e61e1b3501d0b0dc74019bd5bc9c11408775",
@@ -175,7 +231,7 @@
           "source_heading": "__frontmatter__",
           "source_sha256": "94943d39e41da3378848d9efd59e1f37e923ec774fde22fad3ab7050eaf52be7",
           "translated_heading": "__frontmatter__",
-          "translated_sha256": "e8c3c6965399729874e2d38c4459f39865c0047762f8d033df56f070c9fdc4d0"
+          "translated_sha256": "4b9be77f28454159b62e25ba5a9f04ddac4617d71bd62762a99cdcc0c3640301"
         },
         {
           "index": "0",
@@ -220,17 +276,17 @@
           "translated_sha256": "ad8f1abe92ec7156712d9be9960f5aa978262e5a620209683aa50aadfb9a0390"
         }
       ],
-      "source_commit": "46dbc3fd63ba64f15b6eef10a9599b9362ee1b28",
+      "source_commit": "52d13c2004f7de1e645cc0a2946e0c6e21e54dbf",
       "source_path": "contributing.md",
       "source_sha256": "ad2e228338aefadfaf826af45a544b244aae595a4074373e91be294fd0ef2f10",
-      "translated_sha256": "c962a8e57e8da9dc6e0d0b33ca5b566a95164874177fcc8c818517dd98223ed2",
+      "translated_sha256": "d83df16928179439634db63bf86d35bff2a27622050fbd9763748eb775546a6d",
       "translation_model": "gemini-2.5-flash"
     },
     "guides.md": {
       "code_block_count": 16,
       "code_fingerprint_sha256": "741991203f9e2c611326c63f2129d258de0cea61dd7c17af8e0a7600a3d25cbc",
       "dependency_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
-      "glossary_sha256": "49d88d6d5cc4d25bd538b6e7621497026343e7944687c1c6758b3f91848eadc4",
+      "glossary_sha256": "d5df2af437f5a70b5a6b32d0ae93fceddd5e29a453d37a3adb1abe9fceffec20",
       "localized_code_fingerprint_sha256": "741991203f9e2c611326c63f2129d258de0cea61dd7c17af8e0a7600a3d25cbc",
       "localized_path": "i18n/de/guides.md",
       "policy_sha256": "bf4115911eca60f7a480990ca224e61e1b3501d0b0dc74019bd5bc9c11408775",
@@ -346,20 +402,20 @@
           "source_heading": "Further reading",
           "source_sha256": "9fef4c06944752344705aaf0f7568ffef42a9475d20bcc73aa8759461578850b",
           "translated_heading": "Weitere Informationen",
-          "translated_sha256": "92887c451a2bea5f5fd2c52f142b27f53d644af5a54d07d6c010aee9129f675b"
+          "translated_sha256": "a408653b13657d3192f4e39b3c285ff1b62fcf24a3c6cd81e257c9b75dcf5acc"
         }
       ],
-      "source_commit": "e1749bd0ccdd3f56ff485c59e755aa2263290f82",
+      "source_commit": "52d13c2004f7de1e645cc0a2946e0c6e21e54dbf",
       "source_path": "guides.md",
       "source_sha256": "b41bba9c9043d47b48f1960e039be1dd32e01e93b06f4dc7f7bb4b44641a018f",
-      "translated_sha256": "12b31ec301c7e52fce848e30ca1b904ae389fad0d05e539f3660dbd5332579c8",
+      "translated_sha256": "cc42fb561a939d00bf5470653cc8ee8fa7c87137feb2ab88309345ff8aaba549",
       "translation_model": "gemini-2.5-flash"
     },
     "introduction.md": {
       "code_block_count": 0,
       "code_fingerprint_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
       "dependency_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
-      "glossary_sha256": "49d88d6d5cc4d25bd538b6e7621497026343e7944687c1c6758b3f91848eadc4",
+      "glossary_sha256": "d5df2af437f5a70b5a6b32d0ae93fceddd5e29a453d37a3adb1abe9fceffec20",
       "localized_code_fingerprint_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
       "localized_path": "i18n/de/introduction.md",
       "policy_sha256": "bf4115911eca60f7a480990ca224e61e1b3501d0b0dc74019bd5bc9c11408775",
@@ -394,7 +450,7 @@
           "translated_sha256": "6466915cb456c007007e4f8cf87aa669d5d48aa11ae1420bf94493a40069031c"
         }
       ],
-      "source_commit": "7b425385d4fa616934c0af712cea68b4d26dbe56",
+      "source_commit": "52d13c2004f7de1e645cc0a2946e0c6e21e54dbf",
       "source_path": "introduction.md",
       "source_sha256": "d0195cf0f53e04fd1041bbfac2fd7d570e61c15e9921701f806c0a7ca50d8d6e",
       "translated_sha256": "07e9e5a9de1211f5de427c0779e08da0126fb1d13ec965f2c134524573135cdc",
@@ -404,7 +460,7 @@
       "code_block_count": 0,
       "code_fingerprint_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
       "dependency_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
-      "glossary_sha256": "49d88d6d5cc4d25bd538b6e7621497026343e7944687c1c6758b3f91848eadc4",
+      "glossary_sha256": "d5df2af437f5a70b5a6b32d0ae93fceddd5e29a453d37a3adb1abe9fceffec20",
       "localized_code_fingerprint_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
       "localized_path": "i18n/de/notebooks.md",
       "policy_sha256": "bf4115911eca60f7a480990ca224e61e1b3501d0b0dc74019bd5bc9c11408775",
@@ -434,22 +490,22 @@
         {
           "index": "2",
           "source_heading": "Execution and evidence",
-          "source_sha256": "90ffc756eff5f2514c712cb10810acd26ae7d4b1d3ce652d772ad152f740fed7",
+          "source_sha256": "95d345c7f8697f3f75ea6db12c27d64b2beca6b02dc6280753897f4cdf5b05ab",
           "translated_heading": "Ausführung und Nachweise",
-          "translated_sha256": "b60f98e7946db81114e0e985d6e5306fad240d3b06036b7ad3002df8a2cca003"
+          "translated_sha256": "964eb950c2a093c22c90fe353ed9faa6aa277b41f5535ff663798c6364cd4700"
         }
       ],
-      "source_commit": "46dbc3fd63ba64f15b6eef10a9599b9362ee1b28",
+      "source_commit": "52d13c2004f7de1e645cc0a2946e0c6e21e54dbf",
       "source_path": "notebooks.md",
-      "source_sha256": "a309e1c212fcdda03cffd73512874f35e5ffb0912bdb9f629186e723defffc4c",
-      "translated_sha256": "84de9c3f9e4c2e09561f3f0bbdab60c3c72fc720856320647ec1279e98a63eb8",
+      "source_sha256": "b92fb347b93a77d6820aa6a75903ce8b008b942476b669ed9bb26f29bfec14bb",
+      "translated_sha256": "7b6f3fc831fa3458b7eab0cedc9094bdd5e21cb9e1767a478b91c9279e574ea9",
       "translation_model": "gemini-2.5-flash"
     },
     "notebooks/experiment.ipynb": {
       "code_block_count": 1,
       "code_fingerprint_sha256": "fa3a16215aeedd4000b4cdf1afde9a1a37da0f4a6c0cdfe0ea8830244b8453db",
       "dependency_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
-      "glossary_sha256": "49d88d6d5cc4d25bd538b6e7621497026343e7944687c1c6758b3f91848eadc4",
+      "glossary_sha256": "d5df2af437f5a70b5a6b32d0ae93fceddd5e29a453d37a3adb1abe9fceffec20",
       "localized_code_fingerprint_sha256": "fa3a16215aeedd4000b4cdf1afde9a1a37da0f4a6c0cdfe0ea8830244b8453db",
       "localized_path": "i18n/de/notebooks/experiment.ipynb",
       "policy_sha256": "bf4115911eca60f7a480990ca224e61e1b3501d0b0dc74019bd5bc9c11408775",
@@ -470,7 +526,7 @@
           "translated_sha256": "31564136ac03c149021e40936dd23675ab5c03aed2653ee35d80fbfb8f75721b"
         }
       ],
-      "source_commit": "d6884008eda9ef4cd996b72a2061a67e4e5386f0",
+      "source_commit": "52d13c2004f7de1e645cc0a2946e0c6e21e54dbf",
       "source_path": "notebooks/experiment.ipynb",
       "source_sha256": "695ba03765e5a751a39c7b4880d504edaad4d99a8c3167c1a5bd3c9f854a7a73",
       "translated_sha256": "acce53518768b9b0e48ccbc5e3c7862272594014ae2edb2a2ba264e9cc365143",
@@ -480,7 +536,7 @@
       "code_block_count": 16,
       "code_fingerprint_sha256": "3bb4615d2ffdb5c536bcedad4ff27a2b9f6b0201c01deecc9ee1d8c0e3f98e14",
       "dependency_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
-      "glossary_sha256": "49d88d6d5cc4d25bd538b6e7621497026343e7944687c1c6758b3f91848eadc4",
+      "glossary_sha256": "d5df2af437f5a70b5a6b32d0ae93fceddd5e29a453d37a3adb1abe9fceffec20",
       "localized_code_fingerprint_sha256": "3bb4615d2ffdb5c536bcedad4ff27a2b9f6b0201c01deecc9ee1d8c0e3f98e14",
       "localized_path": "i18n/de/notebooks/webawesome-docs.ipynb",
       "policy_sha256": "bf4115911eca60f7a480990ca224e61e1b3501d0b0dc74019bd5bc9c11408775",
@@ -491,7 +547,7 @@
           "source_heading": "markdown-0",
           "source_sha256": "84c72d8c3b39fad5d02ab08e6b72350c4ee13e2c4034c680d00ed8782d44514b",
           "translated_heading": "markdown-0",
-          "translated_sha256": "84c72d8c3b39fad5d02ab08e6b72350c4ee13e2c4034c680d00ed8782d44514b"
+          "translated_sha256": "6a08d6edfc88e2ba73bb9e85b4a6647a68c5e1dea84309f430e48b7b19bfd81c"
         },
         {
           "index": "cell-1",
@@ -503,9 +559,9 @@
         {
           "index": "cell-2",
           "source_heading": "markdown-2",
-          "source_sha256": "d86542d2a5dfee92ac507891277c111c746f50a345c0c94f876a35b495b260a8",
+          "source_sha256": "930300da44a4d752ad585d130dee519cc685ae7df7f21a6ec0269b6f7d39823e",
           "translated_heading": "markdown-2",
-          "translated_sha256": "d86542d2a5dfee92ac507891277c111c746f50a345c0c94f876a35b495b260a8"
+          "translated_sha256": "b72e626a0fa8b0f5ce32047975b2286f66979a2102e4c57eed0d3a630881cb83"
         },
         {
           "index": "cell-3",
@@ -519,7 +575,7 @@
           "source_heading": "markdown-4",
           "source_sha256": "3cc1e6f064000defef8be9ceaa3636215b1791b9ac275911c5d5ae4cf0520ac6",
           "translated_heading": "markdown-4",
-          "translated_sha256": "3cc1e6f064000defef8be9ceaa3636215b1791b9ac275911c5d5ae4cf0520ac6"
+          "translated_sha256": "d20ec28cca67247adfc62069a880e97255cb8fe3e46dd0d42c8bda3729c70d3d"
         },
         {
           "index": "cell-5",
@@ -540,7 +596,7 @@
           "source_heading": "markdown-7",
           "source_sha256": "7871506664e97254d55efe6e13f17f2ea5bd559a7f63ed95f18274cdb6147c29",
           "translated_heading": "markdown-7",
-          "translated_sha256": "7871506664e97254d55efe6e13f17f2ea5bd559a7f63ed95f18274cdb6147c29"
+          "translated_sha256": "849e326bf3728fc336ef10c48f24418c4ca31a63c4efb147170504cda999f605"
         },
         {
           "index": "cell-8",
@@ -554,7 +610,7 @@
           "source_heading": "markdown-9",
           "source_sha256": "fc362af23b4b91d73fa338d27decb9b8f64a7269a74d0ed6c60a2a796d8d31df",
           "translated_heading": "markdown-9",
-          "translated_sha256": "fc362af23b4b91d73fa338d27decb9b8f64a7269a74d0ed6c60a2a796d8d31df"
+          "translated_sha256": "6fb0b90f3cde457ac7fb8c22928c7bccb509a01b8bd2f291cae56e8992ed5722"
         },
         {
           "index": "cell-10",
@@ -575,7 +631,7 @@
           "source_heading": "markdown-12",
           "source_sha256": "de04f10bfea0e2ec6c597b4edc47e9f97a14f5762876e9089a0390d957101a47",
           "translated_heading": "markdown-12",
-          "translated_sha256": "de04f10bfea0e2ec6c597b4edc47e9f97a14f5762876e9089a0390d957101a47"
+          "translated_sha256": "0dcd955da2eace689484b6c207df26b26e5ff9a6cf0efc0a92492cc7048937e1"
         },
         {
           "index": "cell-13",
@@ -610,7 +666,7 @@
           "source_heading": "markdown-17",
           "source_sha256": "24b641a1cfadd2fd7cba2c7e4dfb2a6d328ff380dc4c6dd09102fa2572d8f6ea",
           "translated_heading": "markdown-17",
-          "translated_sha256": "24b641a1cfadd2fd7cba2c7e4dfb2a6d328ff380dc4c6dd09102fa2572d8f6ea"
+          "translated_sha256": "1be393f073865c71d2e1181cf4220a13f1eb90549c5aa70f852c30309ea86d0e"
         },
         {
           "index": "cell-18",
@@ -624,7 +680,7 @@
           "source_heading": "markdown-19",
           "source_sha256": "18875ff6b5bc4cfde040a8e4dfa5329a63a4974cc4b07016a6c4c1d5d55a057c",
           "translated_heading": "markdown-19",
-          "translated_sha256": "18875ff6b5bc4cfde040a8e4dfa5329a63a4974cc4b07016a6c4c1d5d55a057c"
+          "translated_sha256": "34be4ebccd911f4039901dc15fa92239b92313392a0e06590e1ad056c0b31de9"
         },
         {
           "index": "cell-20",
@@ -638,7 +694,7 @@
           "source_heading": "markdown-21",
           "source_sha256": "7aa8bab25c049230f36bb36506dca87212a81bf30d89d34b3154049f7c0f4366",
           "translated_heading": "markdown-21",
-          "translated_sha256": "7aa8bab25c049230f36bb36506dca87212a81bf30d89d34b3154049f7c0f4366"
+          "translated_sha256": "cf3e8e76a025593afe5a620149abd8bf04ce7b89d9a6f4c816a1c58831f345da"
         },
         {
           "index": "cell-22",
@@ -652,7 +708,7 @@
           "source_heading": "markdown-23",
           "source_sha256": "19878026027ccbea0d630bffdb274a1599c1867b4d24fbac2f3511b3728c2021",
           "translated_heading": "markdown-23",
-          "translated_sha256": "19878026027ccbea0d630bffdb274a1599c1867b4d24fbac2f3511b3728c2021"
+          "translated_sha256": "c416003b639254661e7d9481679f48daee4f50d15504c80de3ea8458235de8e5"
         },
         {
           "index": "cell-24",
@@ -669,17 +725,17 @@
           "translated_sha256": "cc18bd43b3140dcf9855dce7b95a621439a4de730e95891265d534f5e634d870"
         }
       ],
-      "source_commit": "be9ac4d13ab993b96d7da0344dc3e850801d56e2",
+      "source_commit": "52d13c2004f7de1e645cc0a2946e0c6e21e54dbf",
       "source_path": "notebooks/webawesome-docs.ipynb",
-      "source_sha256": "44b9896ef8261a0f4e6bccbc50b4acf80c276b41eac20e77cf4a32978cca5533",
-      "translated_sha256": "44b9896ef8261a0f4e6bccbc50b4acf80c276b41eac20e77cf4a32978cca5533",
+      "source_sha256": "cbb75581fa3d0e146382da0d985e84e1d7ac8bd72b7e8b24cb7666c079476278",
+      "translated_sha256": "8f604bbec6c9c0b07f744d74539a135e8bd957b8ad896d89a22d9f549e555a5d",
       "translation_model": "gemini-2.5-flash"
     },
     "projects.md": {
       "code_block_count": 0,
       "code_fingerprint_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
       "dependency_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
-      "glossary_sha256": "49d88d6d5cc4d25bd538b6e7621497026343e7944687c1c6758b3f91848eadc4",
+      "glossary_sha256": "d5df2af437f5a70b5a6b32d0ae93fceddd5e29a453d37a3adb1abe9fceffec20",
       "localized_code_fingerprint_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
       "localized_path": "i18n/de/projects.md",
       "policy_sha256": "bf4115911eca60f7a480990ca224e61e1b3501d0b0dc74019bd5bc9c11408775",
@@ -721,7 +777,7 @@
           "translated_sha256": "d296108b9a3e0923e3bb8a0761bc7bd6539486e1ca023250695a13ed15585f4b"
         }
       ],
-      "source_commit": "46dbc3fd63ba64f15b6eef10a9599b9362ee1b28",
+      "source_commit": "52d13c2004f7de1e645cc0a2946e0c6e21e54dbf",
       "source_path": "projects.md",
       "source_sha256": "36d83b6cfab55f63572de53401b93bf6e35cc8deb68aacb1f003cd1934b641f8",
       "translated_sha256": "d0c116350a73e059bb3b944fbfb9665d458b231fb5210a4ce5313eee30179011",
@@ -731,7 +787,7 @@
       "code_block_count": 0,
       "code_fingerprint_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
       "dependency_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
-      "glossary_sha256": "49d88d6d5cc4d25bd538b6e7621497026343e7944687c1c6758b3f91848eadc4",
+      "glossary_sha256": "d5df2af437f5a70b5a6b32d0ae93fceddd5e29a453d37a3adb1abe9fceffec20",
       "localized_code_fingerprint_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
       "localized_path": "i18n/de/projects/freeipa.md",
       "policy_sha256": "bf4115911eca60f7a480990ca224e61e1b3501d0b0dc74019bd5bc9c11408775",
@@ -766,7 +822,7 @@
           "translated_sha256": "dea4273583bd2458c59af651f166eba01c789845efd2b61d831e4fddae01ca37"
         }
       ],
-      "source_commit": "36a0bf1724f5bda9997cf9a9d24431096de2b907",
+      "source_commit": "52d13c2004f7de1e645cc0a2946e0c6e21e54dbf",
       "source_path": "projects/freeipa.md",
       "source_sha256": "bf484e5f3e167464649599642dd073894ab08d01504a940217eb6e8a1e57d81e",
       "translated_sha256": "dc31ce6a13737ee440808b85cd6825983144bc69a77da701ab786f9980eaf279",
@@ -776,7 +832,7 @@
       "code_block_count": 0,
       "code_fingerprint_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
       "dependency_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
-      "glossary_sha256": "49d88d6d5cc4d25bd538b6e7621497026343e7944687c1c6758b3f91848eadc4",
+      "glossary_sha256": "d5df2af437f5a70b5a6b32d0ae93fceddd5e29a453d37a3adb1abe9fceffec20",
       "localized_code_fingerprint_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
       "localized_path": "i18n/de/projects/linux.md",
       "policy_sha256": "bf4115911eca60f7a480990ca224e61e1b3501d0b0dc74019bd5bc9c11408775",
@@ -818,7 +874,7 @@
           "translated_sha256": "0943578eca6108882e88f70e9be13b82c81109f05c0cfadc747ee478adad1acf"
         }
       ],
-      "source_commit": "36a0bf1724f5bda9997cf9a9d24431096de2b907",
+      "source_commit": "52d13c2004f7de1e645cc0a2946e0c6e21e54dbf",
       "source_path": "projects/linux.md",
       "source_sha256": "ab6cb3d31327735e571f3a8c29d9fd96461d39a924d909c3cbe953f20e13a6dc",
       "translated_sha256": "d2b55e99c05624092766b0fe277b628959237530976df93049f21f172d58aa3d",
@@ -828,7 +884,7 @@
       "code_block_count": 0,
       "code_fingerprint_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
       "dependency_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
-      "glossary_sha256": "49d88d6d5cc4d25bd538b6e7621497026343e7944687c1c6758b3f91848eadc4",
+      "glossary_sha256": "d5df2af437f5a70b5a6b32d0ae93fceddd5e29a453d37a3adb1abe9fceffec20",
       "localized_code_fingerprint_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
       "localized_path": "i18n/de/ui-library.md",
       "policy_sha256": "bf4115911eca60f7a480990ca224e61e1b3501d0b0dc74019bd5bc9c11408775",
@@ -870,16 +926,40 @@
           "translated_sha256": "7861742050a0e32620377b203df2c4a052c0f7372cb9794db35d4772305018fa"
         }
       ],
-      "source_commit": "46dbc3fd63ba64f15b6eef10a9599b9362ee1b28",
+      "source_commit": "52d13c2004f7de1e645cc0a2946e0c6e21e54dbf",
       "source_path": "ui-library.md",
       "source_sha256": "00af2df8584c79677c32d0e21be597faea909ee40c6bdafde0be60f3cdb79c25",
       "translated_sha256": "0aa46e0710a0f6d0a0b6d8c3c49244d696aa46ea73394df96da35126ee603488",
       "translation_model": "gemini-2.5-flash"
+    },
+    "video-player.md": {
+      "code_block_count": 0,
+      "code_fingerprint_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "dependency_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "glossary_sha256": "d5df2af437f5a70b5a6b32d0ae93fceddd5e29a453d37a3adb1abe9fceffec20",
+      "localized_code_fingerprint_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "localized_path": "i18n/de/video-player.md",
+      "policy_sha256": "bf4115911eca60f7a480990ca224e61e1b3501d0b0dc74019bd5bc9c11408775",
+      "revision_state": "reviewed",
+      "sections": [
+        {
+          "index": "0",
+          "source_heading": "Video",
+          "source_sha256": "f2f11abb4204d0dabceb5c864da5966feb2fb07b78865f098a5870f03db7f742",
+          "translated_heading": "Video",
+          "translated_sha256": "70d719e2b6127d626db9477985e7dcb076d1328a6d22b8b54a9c44b75ad1816b"
+        }
+      ],
+      "source_commit": "52d13c2004f7de1e645cc0a2946e0c6e21e54dbf",
+      "source_path": "video-player.md",
+      "source_sha256": "fb500c49ccd2960996222f97d5f7fad9b3e64b30c5bb64bc36228fe2fb87e441",
+      "translated_sha256": "daa00440674442391c2d5af8213e442af244d11a4d7ee004f039b3250f633a7a",
+      "translation_model": "gemini-2.5-flash"
     }
   },
-  "glossary_sha256": "49d88d6d5cc4d25bd538b6e7621497026343e7944687c1c6758b3f91848eadc4",
+  "glossary_sha256": "d5df2af437f5a70b5a6b32d0ae93fceddd5e29a453d37a3adb1abe9fceffec20",
   "locale": "de",
-  "provenance_sha256": "15f4d3658b209d6eab084e43a9c9a845ae4e146111a81a355aeb764084e4d536",
+  "provenance_sha256": "023fa1d21b3d2d346ccc4b0fb4087297951706459bca7261b56c321622df1d54",
   "schema_version": "1.0",
   "source_locale": "en"
 }

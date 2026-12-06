@@ -144,7 +144,7 @@ site:
 
 *(Hinweis: Das ursprüngliche Memorandum definierte den Titel als `Research Book` und das Repository als `https://github.com/OWNER/REPOSITORY`; dies wurde an die aktive Bereitstellung von Software Cloud und die benutzerdefinierte Domain angepasst.)*
 
-### 3.5. Berechnungs-Notebook: `notebooks/experiment.ipynb`
+### 3.5. Rechen-Notebook: `notebooks/experiment.ipynb`
 
 Ein ausführbares Verifikations-Notebook, das während des Build-Prozesses von Jupyter Book ausgeführt wird, um die Integrität der Laufzeitumgebung sicherzustellen:
 

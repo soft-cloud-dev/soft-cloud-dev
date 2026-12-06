@@ -19,6 +19,6 @@ Los cuadernos son artefactos comprobados durante la compilación. El manual est�
 El cuaderno de referencia documenta las comprobaciones del intérprete y del núcleo en el entorno de publicación fijado.
 
 - [Abrir cuaderno de verificación computacional](notebooks/experiment.ipynb).
-- [Abrir cuaderno Web Awesome (en inglés)](https://my.softcloud.dev/webawesome-docs).
+- [Abrir cuaderno de documentación Web Awesome](notebooks/webawesome-docs.ipynb).
 
-El cuaderno de integración de interfaz se publica actualmente en inglés. Este enlace conduce deliberadamente a la edición inglesa. [Arquitectura y especificación](architecture.md).
+Para consultar las garantías arquitectónicas y el entorno de ejecución, véase [Arquitectura y especificación](architecture.md).

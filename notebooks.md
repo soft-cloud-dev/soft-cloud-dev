@@ -18,6 +18,6 @@ Notebooks are build-time verification artifacts. The browser does not execute Py
 The reference notebook records interpreter and kernel checks in the locked publication environment.
 
 - [Open computational verification notebook](notebooks/experiment.ipynb).
-- [Open Web Awesome documentation notebook (English)](https://my.softcloud.dev/webawesome-docs).
+- [Open Web Awesome documentation notebook](notebooks/webawesome-docs.ipynb).
 
-The UI integration notebook is currently published in English. This link intentionally opens the English publication. [Architecture & Specification](architecture.md).
+For architectural guarantees and execution environment details, see [Architecture & Specification](architecture.md).

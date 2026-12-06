@@ -1,5 +1,5 @@
 ---
-title: "Przewodnik współtwórcy"
+title: "Przewodnik dla współtwórców"
 description: "Operacje publikacyjne, konfiguracja środowiska, walidacja i przepływ pracy recenzji."
 ---
 

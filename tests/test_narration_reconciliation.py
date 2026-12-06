@@ -234,50 +234,54 @@ locales:
         pl_rels = {p.relative_to(ROOT / "i18n" / "pl").as_posix() for p in pl_pages}
         self.assertEqual(pl_rels, expected_pl)
 
-        # German remains on the baseline 64k config, so current introduction.md is skipped.
+        # German was also upgraded to 128k + de-DE + speech_style, so existing
+        # audio/de/introduction is pending CI regeneration alongside un-narrated pages.
         de_pages = ga.discover_enabled_pages(
             root=ROOT,
             locale="de",
             plan_needed_only=True,
         )
         de_names = [p.name for p in de_pages]
-        self.assertNotIn("introduction.md", de_names)
+        self.assertIn("introduction.md", de_names)
         self.assertIn("README.md", de_names)
         self.assertIn("architecture.md", de_names)
 
     def test_locale_tts_quality_config_and_hash_compatibility(self) -> None:
         import json
 
-        en_cfg = ga.resolve_locale_narration_config(ROOT, "en")
-        self.assertEqual(en_cfg.tts_model, "gemini-3.8-flash-tts")
-        self.assertEqual(en_cfg.mp3_bitrate, "128k")
-        self.assertEqual(en_cfg.sample_rate, 24000)
-        self.assertEqual(en_cfg.language_code, "en-US")
-        self.assertTrue(en_cfg.speech_style)
+        expected_codes = {
+            "en": "en-US",
+            "pl": "pl-PL",
+            "de": "de-DE",
+            "es": "es-ES",
+            "fr": "fr-FR",
+        }
+        for loc, bcp47 in expected_codes.items():
+            cfg = ga.resolve_locale_narration_config(ROOT, loc)
+            self.assertEqual(cfg.tts_model, "gemini-3.8-flash-tts")
+            self.assertEqual(cfg.mp3_bitrate, "128k")
+            self.assertEqual(cfg.sample_rate, 24000)
+            self.assertEqual(cfg.language_code, bcp47)
+            self.assertTrue(cfg.speech_style)
 
-        pl_cfg = ga.resolve_locale_narration_config(ROOT, "pl")
-        self.assertEqual(pl_cfg.tts_model, "gemini-3.8-flash-tts")
-        self.assertEqual(pl_cfg.mp3_bitrate, "128k")
-        self.assertEqual(pl_cfg.sample_rate, 24000)
-        self.assertEqual(pl_cfg.language_code, "pl-PL")
-        self.assertTrue(pl_cfg.speech_style)
-
-        # Unchanged locales preserve exact baseline config hash so existing audio stays valid.
-        de_cfg = ga.resolve_locale_narration_config(ROOT, "de")
-        self.assertEqual(de_cfg.mp3_bitrate, "64k")
-        self.assertEqual(de_cfg.language_code, "")
-        self.assertEqual(de_cfg.speech_style, "")
-        self.assertNotIn("language_code", de_cfg.tts_config_dict())
-        self.assertNotIn("speech_style", de_cfg.tts_config_dict())
+        # Earlier baseline manifests on disk preserve exact recorded config hash for --progressive.
         manifest = json.loads((ROOT / "audio/de/introduction/manifest.json").read_text(encoding="utf-8"))
-        self.assertEqual(manifest["chunks"][0]["tts_config_hash"], de_cfg.tts_config_hash())
+        de_cfg = ga.resolve_locale_narration_config(ROOT, "de")
+        recorded_cfg = ga._recorded_config_from_manifest(manifest, de_cfg)
+        self.assertIsNotNone(recorded_cfg)
+        self.assertEqual(recorded_cfg.mp3_bitrate, "64k")
+        self.assertEqual(recorded_cfg.language_code, "")
+        self.assertEqual(recorded_cfg.speech_style, "")
+        self.assertNotIn("language_code", recorded_cfg.tts_config_dict())
+        self.assertNotIn("speech_style", recorded_cfg.tts_config_dict())
+        self.assertEqual(manifest["chunks"][0]["tts_config_hash"], recorded_cfg.tts_config_hash())
 
     def test_synthesize_speech_sends_style_and_language_code(self) -> None:
         import base64
         from unittest import mock
 
         en_cfg = ga.resolve_locale_narration_config(ROOT, "en")
-        de_cfg = ga.resolve_locale_narration_config(ROOT, "de")
+        bare_cfg = ga.NarrationConfig(locale="de", mp3_bitrate="64k", language_code="", speech_style="")
         client = ga.GeminiClient(api_key="AIzaSyDummyKeyForUnitTesting123456")
 
         recorded: list[tuple[str, str, dict | None]] = []
@@ -311,7 +315,7 @@ locales:
             self.assertEqual(audio_en, b"RIFFdemo")
             self.assertEqual(mime_en, "audio/wav")
 
-            audio_de, _ = client.synthesize_speech("SoftCloud Überblick.", de_cfg)
+            audio_de, _ = client.synthesize_speech("SoftCloud Überblick.", bare_cfg)
             self.assertEqual(audio_de, b"RIFFdemo")
 
         post_calls = [p for m, _, p in recorded if m == "POST"]

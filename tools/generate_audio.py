@@ -15,6 +15,7 @@ import argparse
 import base64
 import copy
 import hashlib
+from html.parser import HTMLParser
 import json
 import os
 import re
@@ -387,23 +388,114 @@ class ExtractedDocument:
         }
 
 
+_HTML_VOID_TAGS = frozenset(
+    {
+        "area",
+        "base",
+        "br",
+        "col",
+        "embed",
+        "hr",
+        "img",
+        "input",
+        "link",
+        "meta",
+        "param",
+        "source",
+        "track",
+        "wbr",
+    }
+)
+_HTML_SUPPRESS_TAGS = frozenset({"script", "style", "svg"})
+
+
+class _PlainTextHTMLStripper(HTMLParser):
+    """Extract readable prose from raw HTML fragments while suppressing aria-hidden subtrees."""
+
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self._parts: list[str] = []
+        self._stack: list[tuple[str, bool]] = []
+        self._suppress_depth = 0
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        t = tag.lower()
+        attr_map = {k.lower(): (v or "").strip().lower() for k, v in attrs}
+        suppressed = (t in _HTML_SUPPRESS_TAGS) or (attr_map.get("aria-hidden") == "true")
+        if t not in _HTML_VOID_TAGS:
+            self._stack.append((t, suppressed))
+            if suppressed:
+                self._suppress_depth += 1
+        if self._suppress_depth == 0:
+            self._parts.append(" ")
+
+    def handle_startendtag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if self._suppress_depth == 0:
+            self._parts.append(" ")
+
+    def handle_endtag(self, tag: str) -> None:
+        t = tag.lower()
+        for idx in range(len(self._stack) - 1, -1, -1):
+            st_tag, was_suppressed = self._stack[idx]
+            if st_tag == t:
+                del self._stack[idx:]
+                if was_suppressed:
+                    self._suppress_depth = sum(1 for _, sup in self._stack if sup)
+                break
+        if self._suppress_depth == 0:
+            self._parts.append(" ")
+
+    def handle_data(self, data: str) -> None:
+        if self._suppress_depth == 0 and data:
+            self._parts.append(data)
+
+    def get_text(self) -> str:
+        return "".join(self._parts)
+
+
+def _strip_raw_html(text: str) -> str:
+    stripper = _PlainTextHTMLStripper()
+    try:
+        stripper.feed(text)
+        stripper.close()
+        return stripper.get_text()
+    except Exception:
+        return re.sub(r"<[^>]+>", " ", text)
+
+
 def clean_inline_markdown(text: str) -> str:
     """Preserve original textual content and inline code identifiers while stripping structural Markdown."""
     # Remove HTML comments
     s = re.sub(r"<!--.*?-->", "", text, flags=re.S)
+    # Stash MyST roles {role}`content` and inline code spans `code` in a single left-to-right pass
+    # so adjacent backticked spans are never merged across commas and code identifiers
+    # (e.g. __html__, sc-tokens__swatches, {note}) are never mutated by emphasis/HTML regexes.
+    code_stash: list[str] = []
+    token_re = re.compile(
+        r"\{[a-zA-Z0-9_-]+\}(?P<rc>`+)(?P<role_body>.+?)(?P=rc)|(?P<cc>`+)(?!`)(?P<code_body>.+?)(?<!`)(?P=cc)(?!`)"
+    )
+
+    def _stash_token(m: re.Match[str]) -> str:
+        inner = m.group("role_body") if m.group("role_body") is not None else m.group("code_body")
+        code_stash.append(inner)
+        return f"\x00SC_CODE_{len(code_stash) - 1}\x00"
+
+    s = token_re.sub(_stash_token, s)
     # Image alt text describes visual media; it is not spoken article content.
-    s = re.sub(r"!\[[^\]]*\]\([^)]+\)", "", s)
-    # Replace hyperlinks [label](url) -> label (handling nested bold/code inside label)
-    s = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", s)
-    # Replace MyST roles {role}`content` -> content
-    s = re.sub(r"\{[a-zA-Z0-9_-]+\}`([^`]+)`", r"\1", s)
-    # Preserve inline code content without backticks
-    s = re.sub(r"`([^`]+)`", r"\1", s)
-    # Strip bold/italic markers (**text**, __text__, *text*, _text_)
+    s = re.sub(r"!\[[^\]]*\]\((?:\([^)\s]*\)|[^)\s])+(?:\s+(?:\"[^\"]*\"|'[^']*'))?\)", "", s)
+    # Replace hyperlinks [label](url) -> label (supporting balanced single-level parens in URL)
+    s = re.sub(r"\[([^\]]+)\]\((?:\([^)\s]*\)|[^)\s])+(?:\s+(?:\"[^\"]*\"|'[^']*'))?\)", r"\1", s)
+    # Strip raw HTML blocks/tags (honoring aria-hidden="true") only on non-code prose
+    if "<" in s and ">" in s:
+        s = _strip_raw_html(s)
+    # Strip bold/italic markers (**text**, __text__, *text*, _text_) only on non-code prose
     s = re.sub(r"\*\*([^*]+)\*\*", r"\1", s)
     s = re.sub(r"__([^_]+)__", r"\1", s)
     s = re.sub(r"(?<!\w)\*([^*]+)\*(?!\w)", r"\1", s)
     s = re.sub(r"(?<!\w)_([^_]+)_(?!\w)", r"\1", s)
+    # Restore stashed code/role text without running Markdown regexes over identifiers
+    if code_stash:
+        s = re.sub(r"\x00SC_CODE_(\d+)\x00", lambda m: code_stash[int(m.group(1))], s)
     # Collapse whitespace
     s = re.sub(r"[ \t]+", " ", s)
     s = re.sub(r"\s*\n\s*", " ", s)
@@ -413,12 +505,14 @@ def clean_inline_markdown(text: str) -> str:
 def render_inline_ast_children(children: list[dict[str, Any]]) -> str:
     """Extract verbatim text from mistune AST inline nodes."""
     parts: list[str] = []
+    code_stash: list[str] = []
     for node in children:
         ntype = node.get("type", "")
         if ntype == "text":
             parts.append(node.get("raw", ""))
         elif ntype == "codespan":
-            parts.append(node.get("raw", ""))
+            code_stash.append(node.get("raw", ""))
+            parts.append(f"\x00SC_AST_CODE_{len(code_stash) - 1}\x00")
         elif ntype == "image":
             # Ignore image-only content so visual edits do not invalidate narration.
             continue
@@ -431,11 +525,40 @@ def render_inline_ast_children(children: list[dict[str, Any]]) -> str:
         elif "raw" in node:
             parts.append(clean_inline_markdown(node["raw"]))
     joined = "".join(parts)
-    return clean_inline_markdown(joined)
+    cleaned = clean_inline_markdown(joined)
+    if code_stash:
+        cleaned = re.sub(
+            r"\x00SC_AST_CODE_(\d+)\x00",
+            lambda m: code_stash[int(m.group(1))],
+            cleaned,
+        )
+    return cleaned
 
 
-def parse_markdown_table_lines(lines: list[str]) -> str:
-    """Read textual contents of a Markdown table in logical row/column order."""
+def _chunk_text_parts(parts: list[str], max_chars: int, sep: str = " ") -> list[str]:
+    """Group pre-formatted sentences/items into chunks not exceeding max_chars when possible."""
+    chunks: list[str] = []
+    current: list[str] = []
+    current_len = 0
+    for part in parts:
+        p = part.strip()
+        if not p:
+            continue
+        add_len = len(p) + (len(sep) if current else 0)
+        if current and current_len + add_len > max_chars:
+            chunks.append(sep.join(current))
+            current = [p]
+            current_len = len(p)
+        else:
+            current.append(p)
+            current_len += add_len
+    if current:
+        chunks.append(sep.join(current))
+    return chunks
+
+
+def _parse_markdown_table_parts(lines: list[str]) -> list[str]:
+    """Read textual contents of a Markdown table as a list of formatted row sentences."""
     rows: list[list[str]] = []
     for line in lines:
         stripped = line.strip()
@@ -450,12 +573,13 @@ def parse_markdown_table_lines(lines: list[str]) -> str:
         rows.append(cleaned_cells)
 
     if not rows:
-        return ""
+        return []
     headers = rows[0]
     body = rows[1:]
-    narration_parts: list[str] = []
     if not body:
-        return ". ".join(c for c in headers if c)
+        header_line = ". ".join(c for c in headers if c)
+        return [header_line] if header_line else []
+    narration_parts: list[str] = []
     for row in body:
         row_items: list[str] = []
         for idx, cell in enumerate(row):
@@ -471,14 +595,48 @@ def parse_markdown_table_lines(lines: list[str]) -> str:
             if not row_str.endswith((".", "!", "?")):
                 row_str += "."
             narration_parts.append(row_str)
-    return " ".join(narration_parts)
+    return narration_parts
 
 
-def extract_markdown_blocks(markdown_text: str) -> list[dict[str, Any]]:
+def parse_markdown_table_lines(lines: list[str]) -> str:
+    """Read textual contents of a Markdown table in logical row/column order."""
+    return " ".join(_parse_markdown_table_parts(lines))
+
+
+_NON_PROSE_DIRECTIVES = frozenset(
+    {
+        "toctree",
+        "anywidget",
+        "audio-player",
+        "iframe",
+        "raw",
+        "mermaid",
+        "math",
+        "amsmath",
+        "include",
+        "literalinclude",
+    }
+)
+_LAYOUT_CONTAINER_DIRECTIVES = frozenset(
+    {
+        "div",
+        "grid",
+        "grid-item",
+        "card",
+        "wa-card",
+        "wa-callout",
+    }
+)
+
+
+def extract_markdown_blocks(
+    markdown_text: str,
+    max_element_chars: int = DEFAULT_MAX_CHUNK_CHARS,
+) -> list[dict[str, Any]]:
     """Parse MyST Markdown into an ordered list of structural block dictionaries.
 
-    Uses mistune AST when available (with table plugin) and handles MyST directives,
-    tables, lists, headings, paragraphs, and fenced code blocks accurately.
+    Handles MyST directives (code, non-prose, layout containers, admonitions),
+    tables, lists, headings, paragraphs, and backtick/tilde fenced code blocks accurately.
     """
     # Strip YAML frontmatter
     front_match = re.match(r"\A---\r?\n(.*?)\r?\n---(?:\r?\n|\Z)", markdown_text, re.S)
@@ -498,36 +656,72 @@ def extract_markdown_blocks(markdown_text: str) -> list[dict[str, Any]]:
             i += 1
             continue
 
-        # Fenced block or MyST directive (``` or :::)
-        fence_match = re.match(r"^(\s*)(`{3,}|:{3,})\s*(.*)$", line)
+        # Fenced block or MyST directive (```, ~~~, or :::)
+        fence_match = re.match(r"^(\s*)(`{3,}|~{3,}|:{3,})\s*(.*)$", line)
         if fence_match:
             indent, fence_chars, info = fence_match.groups()
             fence_char = fence_chars[0]
             fence_len = len(fence_chars)
             info_stripped = info.strip()
+            if fence_char == "`" and "`" in info_stripped:
+                # Per CommonMark/MyST spec, backtick fence info strings cannot contain backticks
+                fence_match = None
+        if fence_match:
             i += 1
             block_lines: list[str] = []
+            colon_nesting = 0
             while i < n:
+                cand = lines[i]
+                if fence_char == ":":
+                    open_colon = re.match(
+                        r"^\s*(:{3,})\s*(\{[a-zA-Z0-9_-]+\}|[a-zA-Z0-9_-]+)", cand
+                    )
+                    if open_colon and len(open_colon.group(1)) == fence_len:
+                        colon_nesting += 1
+                        block_lines.append(cand)
+                        i += 1
+                        continue
                 close_match = re.match(
-                    rf"^\s*{re.escape(fence_char)}{{{fence_len},}}\s*$", lines[i]
+                    rf"^\s*{re.escape(fence_char)}{{{fence_len},}}\s*$", cand
                 )
                 if close_match:
+                    if fence_char == ":" and colon_nesting > 0:
+                        colon_nesting -= 1
+                        block_lines.append(cand)
+                        i += 1
+                        continue
                     i += 1
                     break
-                block_lines.append(lines[i])
+                block_lines.append(cand)
                 i += 1
 
             # Check if MyST directive: e.g. ```{note} or :::{admonition} Title
             dir_match = re.match(r"^\{([a-zA-Z0-9_-]+)\}\s*(.*)$", info_stripped)
             if dir_match or fence_char == ":":
-                dir_name = dir_match.group(1).lower() if dir_match else info_stripped.split()[0].lower() if info_stripped else "directive"
-                dir_arg = dir_match.group(2).strip() if dir_match else ""
-                # Strip directive option lines (:option: value) at start of block
+                if dir_match:
+                    dir_name = dir_match.group(1).lower()
+                    dir_arg = dir_match.group(2).strip()
+                elif info_stripped:
+                    parts_info = info_stripped.split(None, 1)
+                    dir_name = parts_info[0].lower()
+                    dir_arg = parts_info[1].strip() if len(parts_info) > 1 else ""
+                else:
+                    dir_name = "directive"
+                    dir_arg = ""
+
+                # Strip directive option lines (:option: value or --- ... ---) at start of block
                 content_start = 0
-                while content_start < len(block_lines) and re.match(
-                    r"^\s*:[a-zA-Z0-9_-]+:\s*.*$", block_lines[content_start]
-                ):
-                    content_start += 1
+                if block_lines and re.match(r"^\s*---\s*$", block_lines[0]):
+                    end_yaml = 1
+                    while end_yaml < len(block_lines) and not re.match(r"^\s*---\s*$", block_lines[end_yaml]):
+                        end_yaml += 1
+                    if end_yaml < len(block_lines):
+                        content_start = end_yaml + 1
+                else:
+                    while content_start < len(block_lines) and re.match(
+                        r"^\s*:[a-zA-Z0-9_.-]+:\s*.*$", block_lines[content_start]
+                    ):
+                        content_start += 1
                 inner_content = "\n".join(block_lines[content_start:]).strip()
                 if dir_name in ("code-block", "code", "code-cell", "sourcecode"):
                     lang = dir_arg or "python"
@@ -538,12 +732,24 @@ def extract_markdown_blocks(markdown_text: str) -> list[dict[str, Any]]:
                             "text": inner_content,
                         }
                     )
-                elif dir_name in ("toctree", "anywidget", "audio-player"):
-                    # Non-narratable structural or player directives
+                elif dir_name in _NON_PROSE_DIRECTIVES:
+                    # Non-narratable structural, media embed, raw HTML, math, diagram, or player directives
                     continue
+                elif dir_name in _LAYOUT_CONTAINER_DIRECTIVES:
+                    # Unwrap layout containers so nested headings and code blocks remain top-level elements
+                    if dir_arg and not re.match(r"^https?://", dir_arg, re.I):
+                        cleaned_arg = clean_inline_markdown(dir_arg)
+                        if cleaned_arg:
+                            raw_blocks.append({"kind": "paragraph", "text": cleaned_arg})
+                    if inner_content:
+                        raw_blocks.extend(
+                            extract_markdown_blocks(inner_content, max_element_chars=max_element_chars)
+                        )
                 else:
                     # Narrate relevant rendered content inside directive
-                    sub_blocks = extract_markdown_blocks(inner_content)
+                    sub_blocks = extract_markdown_blocks(
+                        inner_content, max_element_chars=max_element_chars
+                    )
                     spoken_parts: list[str] = []
                     if dir_arg:
                         spoken_parts.append(clean_inline_markdown(dir_arg))
@@ -595,12 +801,12 @@ def extract_markdown_blocks(markdown_text: str) -> list[dict[str, Any]]:
             while i < n and lines[i].strip().startswith("|"):
                 table_lines.append(lines[i])
                 i += 1
-            table_text = parse_markdown_table_lines(table_lines)
-            if table_text:
+            table_parts = _parse_markdown_table_parts(table_lines)
+            for table_chunk in _chunk_text_parts(table_parts, max_element_chars):
                 raw_blocks.append(
                     {
                         "kind": "table",
-                        "text": table_text,
+                        "text": table_chunk,
                     }
                 )
             continue
@@ -634,11 +840,11 @@ def extract_markdown_blocks(markdown_text: str) -> list[dict[str, Any]]:
                     if not c_item.endswith((".", "!", "?", ":", ";")):
                         c_item += "."
                     cleaned_items.append(c_item)
-            if cleaned_items:
+            for list_chunk in _chunk_text_parts(cleaned_items, max_element_chars):
                 raw_blocks.append(
                     {
                         "kind": "list",
-                        "text": " ".join(cleaned_items),
+                        "text": list_chunk,
                     }
                 )
             continue
@@ -651,7 +857,7 @@ def extract_markdown_blocks(markdown_text: str) -> list[dict[str, Any]]:
             if (
                 not curr_s
                 or re.match(r"^(?:-{3,}|\*{3,}|_{3,})$", curr_s)
-                or re.match(r"^(\s*)(`{3,}|:{3,})", curr)
+                or re.match(r"^(\s*)(`{3,}|~{3,}|:{3,})", curr)
                 or re.match(r"^#{1,6}\s+", curr_s)
                 or curr_s.startswith("|")
                 or re.match(r"^\s*(?:[-*+]|\d+[.)])\s+", curr)
@@ -662,16 +868,7 @@ def extract_markdown_blocks(markdown_text: str) -> list[dict[str, Any]]:
 
         if para_lines:
             joined_para = " ".join(para_lines)
-            if mistune is not None:
-                md_ast = mistune.create_markdown(renderer="ast")
-                ast_nodes = md_ast(joined_para)
-                para_text = ""
-                for node in ast_nodes:
-                    if "children" in node:
-                        para_text += render_inline_ast_children(node["children"]) + " "
-                para_text = para_text.strip() or clean_inline_markdown(joined_para)
-            else:
-                para_text = clean_inline_markdown(joined_para)
+            para_text = clean_inline_markdown(joined_para)
             if para_text:
                 raw_blocks.append(
                     {
@@ -1662,6 +1859,51 @@ def _recorded_config_from_manifest(
         return None
 
 
+def _validate_stored_bundle_integrity(
+    page_audio_dir: Path,
+    stored_manifest: dict[str, Any],
+    recorded_config: NarrationConfig,
+) -> bool:
+    """Verify internal cryptographic and MP3 integrity of an existing narration bundle on disk."""
+    transcript_rel = str(stored_manifest.get("transcript_file") or "transcript.json")
+    transcript_path = page_audio_dir / transcript_rel
+    if not transcript_path.is_file():
+        return False
+    try:
+        stored_transcript = json.loads(transcript_path.read_text(encoding="utf-8"))
+    except Exception:
+        return False
+    if not isinstance(stored_transcript, dict):
+        return False
+    if stored_manifest.get("locale") != recorded_config.locale:
+        return False
+    if stored_transcript.get("locale") != recorded_config.locale:
+        return False
+
+    m_copy = dict(stored_manifest)
+    m_sha = m_copy.pop("manifest_sha256", None)
+    if not m_sha or m_sha != sha256_json(m_copy):
+        return False
+    t_copy = dict(stored_transcript)
+    t_sha = t_copy.pop("transcript_sha256", None)
+    if not t_sha or t_sha != sha256_json(t_copy):
+        return False
+    if stored_manifest.get("transcript_sha256") != t_sha:
+        return False
+
+    m_chunks = stored_manifest.get("chunks")
+    t_chunks = stored_transcript.get("chunks")
+    if not isinstance(m_chunks, list) or not isinstance(t_chunks, list) or not m_chunks:
+        return False
+    if len(m_chunks) != len(t_chunks):
+        return False
+
+    for m_ch, t_ch in zip(m_chunks, t_chunks):
+        if not validate_chunk_artifact(m_ch, t_ch, page_audio_dir, recorded_config):
+            return False
+    return True
+
+
 def process_page(
     source_path: Path,
     root: Path,
@@ -1687,7 +1929,8 @@ def process_page(
         if not (check_only and progressive):
             raise
         doc = extract_document(source_path, root, locale=config.locale)
-        manifest_path = audio_root / doc.page_id / "manifest.json"
+        page_audio_dir = audio_root / doc.page_id
+        manifest_path = page_audio_dir / "manifest.json"
         if not manifest_path.is_file():
             raise
         try:
@@ -1697,17 +1940,24 @@ def process_page(
         if not isinstance(stored_manifest, dict):
             raise
         recorded_config = _recorded_config_from_manifest(stored_manifest, config)
-        if recorded_config is None or recorded_config.config_hash() == config.config_hash():
+        if recorded_config is None:
             raise
-        return _process_page_with_config(
-            source_path=source_path,
-            root=root,
-            audio_root=audio_root,
-            config=recorded_config,
-            client=None,
-            check_only=True,
-            offline_mode=offline_mode,
-        )
+        if recorded_config.config_hash() != config.config_hash():
+            try:
+                return _process_page_with_config(
+                    source_path=source_path,
+                    root=root,
+                    audio_root=audio_root,
+                    config=recorded_config,
+                    client=None,
+                    check_only=True,
+                    offline_mode=offline_mode,
+                )
+            except NarrationError:
+                pass
+        if _validate_stored_bundle_integrity(page_audio_dir, stored_manifest, recorded_config):
+            return stored_manifest
+        raise
 
 
 def _process_page_with_config(

@@ -110,6 +110,15 @@ def audio_state(
         reasons.append("manifest locale mismatch")
     if manifest.get("source_file_sha256") != sha256_file(text_path):
         reasons.append("spoken text changed since narration")
+    elif manifest.get("page_source_hash"):
+        try:
+            import generate_audio as ga
+
+            extracted = ga.extract_document(text_path, root, locale=locale)
+            if manifest.get("page_source_hash") != extracted.page_source_hash:
+                reasons.append("narration extraction changed")
+        except Exception:
+            pass
     if voice.get("voice_name") and cfg.get("voice_name") != voice["voice_name"]:
         reasons.append("voice changed")
     if voice.get("tts_model") and cfg.get("tts_model") != voice["tts_model"]:
@@ -245,7 +254,8 @@ def build_plan(root: Path, only_locale: str | None = None) -> dict[str, Any]:
             if t["state"] in ("stale+edit",):
                 actions.append("manual_refresh_required")
             if a_state in ("missing", "stale", "corrupt") or (
-                t["state"] in ("human_edit", "missing", "stale", "invalid", "policy_changed")
+                t["state"] in ("human_edit", "stale", "invalid", "policy_changed")
+                and a_state != "blocked"
                 and rel in narrated
             ):
                 actions.append("narrate")

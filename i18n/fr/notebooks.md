@@ -19,6 +19,6 @@ Les notebooks sont des artefacts vérifiés lors de la compilation. Le manuel st
 Le notebook de référence documente les contrôles de l'interpréteur et du noyau dans l'environnement de publication verrouillé.
 
 - [Ouvrir le notebook de vérification computationnelle](notebooks/experiment.ipynb).
-- [Ouvrir le notebook Web Awesome (anglais)](https://my.softcloud.dev/webawesome-docs).
+- [Ouvrir le notebook de documentation Web Awesome](notebooks/webawesome-docs.ipynb).
 
-Le notebook d'intégration UI est actuellement publié en anglais. Ce lien mène volontairement à la version anglaise. [Architecture et spécification](architecture.md).
+Pour les garanties architecturales et les détails de l'environnement d'exécution, consultez [Architecture et spécification](architecture.md).

@@ -77,6 +77,11 @@ def validate_url(url: str, context: str = "link") -> Tuple[bool, str]:
                 return False, "Parsed protocol mismatch"
             if not parsed.hostname:
                 return False, "Missing hostname in absolute URL"
+            if any(c.isspace() for c in parsed.hostname) or any(c.isspace() for c in parsed.netloc):
+                return False, "Malformed absolute URL"
+            port = parsed.port
+            if port is not None and not (0 <= port <= 65535):
+                return False, "Malformed absolute URL"
             if parsed.username or parsed.password:
                 return False, "Credentials in URL are forbidden"
             return True, ""

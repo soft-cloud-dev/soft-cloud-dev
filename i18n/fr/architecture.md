@@ -144,9 +144,9 @@ site:
 
 *(Remarque : Le mémorandum fondateur définissait initialement le titre comme `Research Book` et le dépôt comme `https://github.com/OWNER/REPOSITORY` ; cela a été mis à jour pour correspondre au déploiement actif de Software Cloud et à son domaine personnalisé).*
 
-### 3.5. Carnet de calcul : `notebooks/experiment.ipynb`
+### 3.5. Notebook de calcul : `notebooks/experiment.ipynb`
 
-Un carnet de vérification exécutable lancé par Jupyter Book pendant le processus de compilation afin de garantir l'intégrité de l'environnement d'exécution :
+Un notebook de vérification exécutable lancé par Jupyter Book pendant le processus de compilation afin de garantir l'intégrité de l'environnement d'exécution :
 
 ```json
 {

@@ -19,6 +19,6 @@ Notatniki są artefaktami weryfikowanymi podczas kompilacji. Statyczny podręczn
 Notatnik referencyjny dokumentuje kontrole interpretera i jądra w zablokowanym środowisku publikacji.
 
 - [Otwórz notatnik weryfikacji obliczeniowej](notebooks/experiment.ipynb).
-- [Otwórz notatnik Web Awesome (po angielsku)](https://my.softcloud.dev/webawesome-docs).
+- [Otwórz notatnik dokumentacji Web Awesome](notebooks/webawesome-docs.ipynb).
 
-Notatnik integracji UI jest obecnie publikowany po angielsku. Ten odnośnik prowadzi celowo do wersji angielskiej. [Architektura i specyfikacja](architecture.md).
+Gwarancje architektoniczne i szczegóły środowiska wykonawczego opisuje dokument [Architektura i specyfikacja](architecture.md).

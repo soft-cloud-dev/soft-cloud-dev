@@ -6,6 +6,8 @@ from __future__ import annotations
 
 import html
 import json
+import os
+import re
 from pathlib import Path
 from typing import Any, Optional
 
@@ -20,6 +22,79 @@ except Exception:
     SCHEMA = {"allowedComponents": ["wa-card", "wa-callout", "wa-button", "wa-icon"], "normalization": {}}
 
 NORMALIZATION: dict[str, dict[str, str]] = SCHEMA.get("normalization", {})
+DEFINITIONS: dict[str, dict[str, Any]] = SCHEMA.get("definitions", {})
+_ICON_NAME_RE = re.compile(r"^[a-zA-Z0-9_-]+$")
+_ICON_ALIAS_CACHE: dict[str, str] | None = None
+
+
+def _find_fontawesome_root() -> Path | None:
+    """Locate local Font Awesome Free package directory matching scripts/lib/icon-validator.mjs."""
+    candidates: list[Path] = []
+    env_root = os.environ.get("REPO_ROOT")
+    if env_root:
+        candidates.append(Path(env_root))
+    for start in (Path(__file__).resolve().parent, Path.cwd().resolve()):
+        cur = start
+        while True:
+            candidates.append(cur)
+            if cur.parent == cur:
+                break
+            cur = cur.parent
+    for base in candidates:
+        svgs = base / "node_modules" / "@fortawesome" / "fontawesome-free" / "svgs"
+        if svgs.is_dir():
+            return base / "node_modules" / "@fortawesome" / "fontawesome-free"
+        staged = base / "_build" / "html" / "vendor" / "fontawesome" / "svgs"
+        if staged.is_dir():
+            return base / "_build" / "html" / "vendor" / "fontawesome"
+    return None
+
+
+def _get_icon_alias_map() -> dict[str, str]:
+    global _ICON_ALIAS_CACHE
+    if _ICON_ALIAS_CACHE is not None:
+        return _ICON_ALIAS_CACHE
+    aliases: dict[str, str] = {}
+    fa_root = _find_fontawesome_root()
+    if fa_root is not None:
+        meta_path = fa_root / "metadata" / "icon-families.json"
+        if meta_path.is_file():
+            try:
+                data = json.loads(meta_path.read_text(encoding="utf-8"))
+                for canonical, info in data.items():
+                    for alias in info.get("aliases", {}).get("names", []):
+                        aliases[str(alias)] = str(canonical)
+            except Exception:
+                pass
+    _ICON_ALIAS_CACHE = aliases
+    return aliases
+
+
+def _validate_enum(component: str, field: str, value: str) -> None:
+    prop_def = DEFINITIONS.get(component, {}).get("properties", {}).get(field, {})
+    allowed = prop_def.get("enum")
+    if isinstance(allowed, list) and value not in allowed:
+        raise ValueError(f"Invalid value '{value}' for '{field}' in '{component}'. Allowed: {', '.join(allowed)}")
+
+
+def _validate_icon_asset(name: str, family: str = "classic", variant: Optional[str] = "solid") -> str:
+    clean = name.strip()
+    if not clean:
+        raise ValueError("Icon name must be a non-empty string")
+    clean = NORMALIZATION.get("iconNames", {}).get(clean, clean)
+    if not _ICON_NAME_RE.match(clean):
+        raise ValueError(f"Invalid icon name '{clean}': must match {_ICON_NAME_RE.pattern}")
+    folder = "brands" if (family == "brands" or variant == "brands") else ("regular" if variant == "regular" else "solid")
+    fa_root = _find_fontawesome_root()
+    if fa_root is not None:
+        svgs_dir = fa_root / "svgs" / folder
+        if svgs_dir.is_dir():
+            lookup = clean.lower()
+            canonical = _get_icon_alias_map().get(lookup, lookup)
+            candidates = [lookup] if lookup == canonical else [lookup, canonical]
+            if not any((svgs_dir / f"{cand}.svg").is_file() for cand in candidates):
+                raise ValueError(f"Icon '{lookup}' not found in local Font Awesome {folder} library")
+    return clean
 
 
 class TrustedHTML:
@@ -98,8 +173,6 @@ class UI:
         if not isinstance(name, str) or not name.strip():
             raise ValueError("Icon name must be a non-empty string")
 
-        clean_name = NORMALIZATION.get("iconNames", {}).get(name.strip(), name.strip())
-
         canonical_family = family or "classic"
         canonical_variant = variant or "solid"
 
@@ -112,6 +185,11 @@ class UI:
         elif style == "solid":
             canonical_family = family or "classic"
             canonical_variant = "solid"
+
+        _validate_enum("wa-icon", "family", canonical_family)
+        if canonical_variant:
+            _validate_enum("wa-icon", "variant", canonical_variant)
+        clean_name = _validate_icon_asset(name, family=canonical_family, variant=canonical_variant)
 
         meta: dict[str, Any] = {
             "schema_version": "2.0.0",
@@ -150,13 +228,18 @@ class UI:
         if not isinstance(label, str):
             raise TypeError("Button label must be a string")
 
-        canonical_variant = NORMALIZATION.get("buttonVariants", {}).get(variant, variant)
-        if canonical_variant == "default":
-            canonical_variant = "neutral"
+        canonical_variant: Optional[str]
+        if variant is None or variant == "default":
+            canonical_variant = None
+        else:
+            canonical_variant = NORMALIZATION.get("buttonVariants", {}).get(variant, variant)
+            _validate_enum("wa-button", "variant", canonical_variant)
 
         canonical_appearance = NORMALIZATION.get("buttonAppearances", {}).get(appearance or "", appearance) if appearance else None
         if outline:
             canonical_appearance = "outlined"
+        if canonical_appearance:
+            _validate_enum("wa-button", "appearance", canonical_appearance)
 
         final_classes = []
         if class_name:
@@ -168,14 +251,18 @@ class UI:
         meta: dict[str, Any] = {
             "schema_version": "2.0.0",
             "component": "wa-button",
-            "variant": canonical_variant,
         }
+        if canonical_variant is not None:
+            meta["variant"] = canonical_variant
         if canonical_appearance:
             meta["appearance"] = canonical_appearance
         if size:
             size_map = NORMALIZATION.get("buttonSizes", {"small": "s", "medium": "m", "large": "l"})
-            meta["size"] = size_map.get(size.strip().lower(), size.strip().lower())
+            norm_size = size_map.get(size.strip().lower(), size.strip().lower())
+            _validate_enum("wa-button", "size", norm_size)
+            meta["size"] = norm_size
         if target:
+            _validate_enum("wa-button", "target", target)
             meta["target"] = target
             rel = sanitize_rel(rel, target)
         if rel:
@@ -248,27 +335,31 @@ class UI:
         appearance: str = "outlined",
         class_name: Optional[str] = None,
     ) -> HTMLOutput:
-        canonical_appearance = appearance
+        canonical_appearance: Optional[str] = appearance
         final_classes = []
         if class_name:
             final_classes.append(class_name)
 
         card_appearances = NORMALIZATION.get("cardAppearances", {"elevated": "filled-outlined", "flat": "plain"})
-        if canonical_appearance == "elevated":
+        if canonical_appearance is None or canonical_appearance == "default":
+            canonical_appearance = None
+        elif canonical_appearance == "elevated":
             canonical_appearance = card_appearances.get("elevated", "filled-outlined")
             final_classes.append("sc-elevation")
         elif canonical_appearance in card_appearances:
             canonical_appearance = card_appearances[canonical_appearance]
-        elif canonical_appearance == "default":
-            canonical_appearance = "outlined"
+
+        if canonical_appearance is not None:
+            _validate_enum("wa-card", "appearance", canonical_appearance)
 
         combined_class = " ".join(final_classes) if final_classes else None
 
         meta: dict[str, Any] = {
             "schema_version": "2.0.0",
             "component": "wa-card",
-            "appearance": canonical_appearance,
         }
+        if canonical_appearance is not None:
+            meta["appearance"] = canonical_appearance
         if header:
             meta["header"] = header
         if footer:
@@ -330,24 +421,29 @@ class UI:
         icon: Optional[str] = None,
         class_name: Optional[str] = None,
     ) -> HTMLOutput:
+        _validate_enum("wa-callout", "variant", variant)
         callout_appearances = NORMALIZATION.get(
             "calloutAppearances",
             {"soft": "filled-outlined", "solid": "filled", "outline": "outlined"},
         )
-        canonical_appearance = callout_appearances.get(
-            appearance, "outlined" if appearance == "default" else appearance
-        )
+        canonical_appearance: Optional[str]
+        if appearance is None or appearance == "default":
+            canonical_appearance = None
+        else:
+            canonical_appearance = callout_appearances.get(appearance, appearance)
+            _validate_enum("wa-callout", "appearance", canonical_appearance)
 
         meta: dict[str, Any] = {
             "schema_version": "2.0.0",
             "component": "wa-callout",
             "variant": variant,
-            "appearance": canonical_appearance,
         }
+        if canonical_appearance is not None:
+            meta["appearance"] = canonical_appearance
         if title:
             meta["title"] = title
         if icon:
-            meta["icon"] = icon
+            meta["icon"] = _validate_icon_asset(icon, family="classic", variant="solid")
         if class_name:
             meta["class"] = class_name
 

@@ -1,5 +1,5 @@
 ---
-title: "Mitwirkenden-Leitfaden"
+title: "Leitfaden für Mitwirkende"
 description: "Publikationsvorgänge, Einrichtung der Umgebung, Validierung und Überprüfungsworkflow."
 ---
 
