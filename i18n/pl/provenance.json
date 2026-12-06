@@ -227,11 +227,11 @@
       "translation_model": "gemini-2.5-flash"
     },
     "guides.md": {
-      "code_block_count": 0,
-      "code_fingerprint_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "code_block_count": 16,
+      "code_fingerprint_sha256": "741991203f9e2c611326c63f2129d258de0cea61dd7c17af8e0a7600a3d25cbc",
       "dependency_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
       "glossary_sha256": "49d88d6d5cc4d25bd538b6e7621497026343e7944687c1c6758b3f91848eadc4",
-      "localized_code_fingerprint_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "localized_code_fingerprint_sha256": "741991203f9e2c611326c63f2129d258de0cea61dd7c17af8e0a7600a3d25cbc",
       "localized_path": "i18n/pl/guides.md",
       "policy_sha256": "bf4115911eca60f7a480990ca224e61e1b3501d0b0dc74019bd5bc9c11408775",
       "revision_state": "reviewed",
@@ -239,9 +239,9 @@
         {
           "index": "frontmatter",
           "source_heading": "__frontmatter__",
-          "source_sha256": "f41be7122dc7a275dadb71a6bdd182cc9e3a98912b88f293f6ac2d9a08b6a460",
+          "source_sha256": "7b0db453a13f316b9dcf8af9636edff4fd5cc14fa7f0e7c3eeecbc63e0a0e54a",
           "translated_heading": "__frontmatter__",
-          "translated_sha256": "1bc0a515600316ab049eb01f47ae342df6dd4159c3425dfc56cecafbafff8d73"
+          "translated_sha256": "731c16afb1638e589d5710ffc8af93d7b81ea9b3e857bade7cfb4039a9b0bec6"
         },
         {
           "index": "0",
@@ -253,29 +253,106 @@
         {
           "index": "1",
           "source_heading": "Guides",
-          "source_sha256": "9521c092c0bff3246d65567e81ceafce82d36fb2329f6d5c034926eca62ef4e7",
+          "source_sha256": "f676c00ca882bd2080c319c43e9020690e478a5db4db6685d82817e540571355",
           "translated_heading": "Poradniki",
-          "translated_sha256": "22e814b598df41acf57ada2e0ca02eef7151846137c32ecbc04c0dfaba71bebb"
+          "translated_sha256": "2c213fcaa932f3ad85fd998316bc0116ea983bc7e33b2c5a6365e470b9c80515"
         },
         {
           "index": "2",
           "source_heading": "Publish your first page",
-          "source_sha256": "fd3e8e8623c433407b549108ef8b1b183634af0f35ed18304c92f1f5b1ebdb38",
+          "source_sha256": "a291a8d763195f27ba17a6a0bbb8cabd115fcf61dfb3ee7bb14f11e10518fc68",
           "translated_heading": "Opublikuj pierwszą stronę",
-          "translated_sha256": "bd2921e736af941d5eff6c15c47277d1f1f7cda0947684fa25c00b2c86e15051"
+          "translated_sha256": "1aa8e9f7b3f2329e3f26b005d0d1d702e21fd7774d1b72ea9a4dc8e95199851d"
         },
         {
           "index": "3",
+          "source_heading": "Publish your own standalone web",
+          "source_sha256": "ae39d1ef98bd2a8aedc5bce6d0181af26e75a669efaf26a35253bdc8a9117ead",
+          "translated_heading": "Opublikuj własną samodzielną witrynę",
+          "translated_sha256": "f29e3e11fc098359ab5c455465f5985796a22ebf14083552aa9606876b3602f2"
+        },
+        {
+          "index": "4",
+          "source_heading": "Prerequisites and shell variables",
+          "source_sha256": "9c4a6739ecd7f0690cc32a91e4d3348c51fa6904ad9cfd46b854715a375f8ade",
+          "translated_heading": "Wymagania wstępne i zmienne powłoki",
+          "translated_sha256": "f54d548f31775b28a73b2ba9c3eff17db2e402cd26d7e87dacb87da564e77f26"
+        },
+        {
+          "index": "5",
+          "source_heading": "Step 1. Initialize repository and direct dependencies",
+          "source_sha256": "6811cd997b3af8b07529604b25bcb208d6130ea34045583ac5114fdb71b4700d",
+          "translated_heading": "Krok 1. Zainicjuj repozytorium i bezpośrednie zależności",
+          "translated_sha256": "d1255bb244d2b374b8d57355ac367f4bb475430ccf708b3b0163a0d0529dd829"
+        },
+        {
+          "index": "6",
+          "source_heading": "Step 2. Write Markdown content and myst.yml",
+          "source_sha256": "136df099e5e67d029d9affcef4586bca578674d15e8e108b641719badaf3445d",
+          "translated_heading": "Krok 2. Napisz treść Markdown i plik myst.yml",
+          "translated_sha256": "61d92c55c76daf3df2b69b80f5cc5081f52485bf1ef870f82bbf561b6f02ac55"
+        },
+        {
+          "index": "7",
+          "source_heading": "Step 3. Preview locally and add the strict build script",
+          "source_sha256": "d35cfbeaf60bca076e946e657942b504c10128f71b7443a7a7639fd281e1e5d4",
+          "translated_heading": "Krok 3. Uruchom podgląd lokalny i dodaj ścisły skrypt budowania",
+          "translated_sha256": "68c86dfc7f01112e33e0fa013159d3d7eec4321836dc6904a82343112bfd7598"
+        },
+        {
+          "index": "8",
+          "source_heading": "Step 4. Lock SHA-256 wheels for Linux x86-64",
+          "source_sha256": "75a852c6e94116a30f4172c57416266087b8b66c6e0ab156bcf4ddd91887ee9e",
+          "translated_heading": "Krok 4. Zablokuj koła SHA-256 dla platformy Linux x86-64",
+          "translated_sha256": "24c51e560c87f12dd8f422111fa98e70b3f5e4ae39554cb2f1dc629138ed8a55"
+        },
+        {
+          "index": "9",
+          "source_heading": "Step 5. Add the GitHub Actions Pages workflow",
+          "source_sha256": "3c1c35e94921ec5eb4975131c8adefa43c8c8e9816a3be2d93410442bc14c1ea",
+          "translated_heading": "Krok 5. Dodaj przepływ wdrożeniowy GitHub Actions Pages",
+          "translated_sha256": "d89a55a4a49e3ec0e0d178fe526094e8efead472275e38d58a16cce058fed2e4"
+        },
+        {
+          "index": "10",
+          "source_heading": "Step 6. Create the repository, enable Pages, and deploy",
+          "source_sha256": "f64cd4c67faced1c38f7d4e0fb822106d17bc4e6bf93c60cb56ff7d1f1c8990c",
+          "translated_heading": "Krok 6. Utwórz repozytorium, włącz Pages i wdróż witrynę",
+          "translated_sha256": "f7b88842031646c25b32a614e58d3a7c1060cb08dee3e0b19c537f5351aa2c71"
+        },
+        {
+          "index": "11",
+          "source_heading": "Step 7. Attach a custom domain and Cloudflare proxy",
+          "source_sha256": "945c5eee57c9e07f1feb4bc66caae36c530b503dafccd0a12c487ff3f1f455c3",
+          "translated_heading": "Krok 7. Podłącz własną domenę i proxy Cloudflare",
+          "translated_sha256": "8fc6d9d7329e62bcb5b7c6398548b2531dfa362243a7018cf57a4a5785896d9c"
+        },
+        {
+          "index": "12",
+          "source_heading": "Customize layout, theme, and motion in book-theme",
+          "source_sha256": "c8b2150b6e779552cc9fed7a2cfc851b2e46c6f84702637f092a6cd4b8985d0d",
+          "translated_heading": "Dostosuj układ, motyw i animacje w book-theme",
+          "translated_sha256": "90694a0bcf0a15f42d813a14b25a69fdf46c1005f4015fdbb4efa0858e564dd8"
+        },
+        {
+          "index": "13",
+          "source_heading": "Troubleshooting",
+          "source_sha256": "51d8c49fd135746efe9e808927542f4b44290a5550d1907738d016d9c246c2af",
+          "translated_heading": "Rozwiązywanie problemów",
+          "translated_sha256": "97fdc5f7c7b153f8ac19a52e6f535185044dc7f501399c835879b63401a9c2c2"
+        },
+        {
+          "index": "14",
           "source_heading": "Further reading",
-          "source_sha256": "00d9130c071191e8bf6a5596f5665cd253b5efdd0a1977671d05d1da2304271c",
+          "source_sha256": "9fef4c06944752344705aaf0f7568ffef42a9475d20bcc73aa8759461578850b",
           "translated_heading": "Dalsza lektura",
-          "translated_sha256": "9a0cc7e0641c0432f2ad2144b0b7983e444ce5a664ff523a848af16e2d2c7f6b"
+          "translated_sha256": "3c2ad2231d07de88bc771ab021eed297c26b0b5544440056c4a15eea64290980"
         }
       ],
-      "source_commit": "46dbc3fd63ba64f15b6eef10a9599b9362ee1b28",
+      "source_commit": "e1749bd0ccdd3f56ff485c59e755aa2263290f82",
       "source_path": "guides.md",
-      "source_sha256": "17a8b0fc317f31e515d4235361d310f0657eaf4f242d8a9b89ac4ea14cca0a3b",
-      "translated_sha256": "e8a497802bde7ad6e05ced5a4b74e2e357b95a2f100e5ca591134161fc1445d5",
+      "source_sha256": "b41bba9c9043d47b48f1960e039be1dd32e01e93b06f4dc7f7bb4b44641a018f",
+      "translated_sha256": "fa8636c01d21cc57d83d5df43c0f1b0fe9835667745290c19d36d7017ca060d4",
       "translation_model": "gemini-2.5-flash"
     },
     "introduction.md": {
@@ -802,7 +879,7 @@
   },
   "glossary_sha256": "49d88d6d5cc4d25bd538b6e7621497026343e7944687c1c6758b3f91848eadc4",
   "locale": "pl",
-  "provenance_sha256": "22060cf39150fdfdb5c380849666c378031bdeb7c6f385257bad3588e9fdc8d8",
+  "provenance_sha256": "ad3987052827f70720743bc2afb8f99c094f477ed9ce92f120f72b971175950c",
   "schema_version": "1.0",
   "source_locale": "en"
 }
