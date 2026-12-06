@@ -164,3 +164,37 @@ test('interactive Geometric Identity Laboratory supports all 7 exploration modes
   expect(animName).toBe('none');
   expect(errors).toEqual([]);
 });
+
+test('webawesome-docs renders SSR components unified with rc.4 identity marks, palette swatches, and quiet-zone isolation', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.setViewportSize({ width: 1440, height: 900 });
+
+  for (const route of ['/webawesome-docs/', '/pl/webawesome-docs/']) {
+    const res = await page.goto(route, { waitUntil: 'networkidle' });
+    expect(res?.ok(), `Route ${route}`).toBeTruthy();
+
+    await expect(page.locator('#interface-parity-python-api-vs-myst-directives')).toBeVisible();
+    await expect(page.locator('.sc-id-mark-grid .sc-id-mark-card')).toHaveCount(6);
+    await expect(page.locator('.sc-id-swatch-chip')).toHaveCount(6);
+
+    const accessPanel = page.locator('.sc-id-access-panel').first();
+    await expect(accessPanel).toBeVisible();
+    await expect(accessPanel.locator('.sc-id-surface wa-callout')).toBeVisible();
+    await expect(accessPanel.locator('.sc-id-surface wa-button')).toBeVisible();
+    await expect(page.locator('wa-callout[did-ssr]').first()).toBeVisible();
+    await expect(page.locator('wa-button[did-ssr]').first()).toBeVisible();
+    await expect(page.locator('wa-card[did-ssr]').first()).toBeVisible();
+
+    const loadedVisibleImages = await page.locator('.sc-id-mark-grid img, .sc-id-access-panel img:visible').evaluateAll((imgs) =>
+      imgs.every((img) => (img as HTMLImageElement).complete && (img as HTMLImageElement).naturalWidth > 0)
+    );
+    expect(loadedVisibleImages, `Loaded identity images on ${route}`).toBeTruthy();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBeTruthy();
+
+    if (route === '/webawesome-docs/') {
+      await page.screenshot({ path: '_build/screenshots/webawesome-docs-desktop.png', fullPage: true });
+    }
+  }
+  expect(errors).toEqual([]);
+});
