@@ -22,3 +22,9 @@ SoftCloud Node Linux untersucht Linux-Kubernetes-Knoten, die als virtuelle Masch
 ## Implementierungsstatus
 
 Die Projektdokumentation unterscheidet zwischen implementierten Funktionen, validiertem Verhalten, bekannten Einschränkungen und geplanten Arbeiten.
+
+```{anywidget} ../widgets/identity-showcase.mjs
+{
+  "mode": "project-linux"
+}
+```

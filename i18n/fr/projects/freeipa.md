@@ -21,3 +21,9 @@ Cette page est un **point d'entrée de découverte**, et non un duplicata de la 
 - [Retour à tous les projets](../projects.md)
 
 La destination est un site indépendant ; sa disponibilité est vérifiée séparément de la compilation du manuel.
+
+```{anywidget} ../widgets/identity-showcase.mjs
+{
+  "mode": "project-freeipa"
+}
+```

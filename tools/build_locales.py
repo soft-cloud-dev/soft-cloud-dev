@@ -398,6 +398,8 @@ def build_localized_myst_config(
         "Notebooks": "notebooks.md",
         "UI Library": "ui-library.md",
         "Projects": "projects.md",
+        "Identity": "identity.md",
+        "Design System": "design-system.md",
     }
     nav_titles = (
         site_meta.get("nav_titles", {}) if isinstance(site_meta, dict) else {}

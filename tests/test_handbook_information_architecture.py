@@ -64,6 +64,8 @@ class HandbookInformationArchitectureTests(unittest.TestCase):
                 ("Notebooks", "/notebooks"),
                 ("UI Library", "/ui-library"),
                 ("Projects", "/projects"),
+                ("Identity", "/identity"),
+                ("Design System", "/design-system"),
             ],
         )
 
@@ -78,7 +80,7 @@ class HandbookInformationArchitectureTests(unittest.TestCase):
                 )
                 self.assertEqual(
                     [item["url"] for item in cfg["site"]["nav"]],
-                    ["/guides", "/notebooks", "/ui-library", "/projects"],
+                    ["/guides", "/notebooks", "/ui-library", "/projects", "/identity", "/design-system"],
                 )
 
     def test_stylesheet_and_document_links_exist(self):
@@ -138,7 +140,7 @@ class HandbookInformationArchitectureTests(unittest.TestCase):
                     canonical_domain=canonical_domain,
                 )
                 for md_path in sorted(ws.rglob("*.md")):
-                    if "_build" in md_path.parts:
+                    if "_build" in md_path.parts or md_path.relative_to(ws).parts[:1] == ("assets",):
                         continue
                     rel_doc = md_path.relative_to(ws).as_posix()
                     _, body, _ = _strip_frontmatter_with_offset(md_path.read_text(encoding="utf-8"))

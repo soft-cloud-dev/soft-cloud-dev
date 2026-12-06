@@ -1,0 +1,104 @@
+{
+  "version": "1.0.0-rc.3",
+  "status": "proposed",
+  "products": [
+    {
+      "id": "software-cloud",
+      "name": "Software Cloud / softcloud.dev",
+      "mark": "pinwheel",
+      "tier": "corporate",
+      "status": "hold"
+    },
+    {
+      "id": "foundation",
+      "name": "Software Cloud Foundation",
+      "mark": null,
+      "tier": "organization",
+      "status": "proposed"
+    },
+    {
+      "id": "index-realms",
+      "name": "Search / Index Realms",
+      "mark": "asterisk",
+      "tier": "capability",
+      "status": "proposed"
+    },
+    {
+      "id": "tokendb",
+      "name": "TokenDB",
+      "mark": "asterisk",
+      "tier": "capability",
+      "status": "proposed"
+    },
+    {
+      "id": "sc-linux",
+      "name": "SoftCloud Node Linux",
+      "mark": "triskelion",
+      "tier": "capability",
+      "status": "proposed"
+    },
+    {
+      "id": "freebsd-laboratory",
+      "name": "FreeBSD Laboratory",
+      "mark": "triskelion",
+      "tier": "capability",
+      "status": "conditional"
+    },
+    {
+      "id": "nsdb",
+      "name": "NSDB",
+      "mark": "path",
+      "tier": "capability",
+      "status": "proposed"
+    },
+    {
+      "id": "rirdb",
+      "name": "RIRDB",
+      "mark": "path",
+      "tier": "capability",
+      "status": "proposed"
+    },
+    {
+      "id": "commoncrawl-pipeline",
+      "name": "Common Crawl pipeline",
+      "mark": "path",
+      "tier": "capability",
+      "status": "conditional"
+    },
+    {
+      "id": "networks-solutions",
+      "name": "networks.solutions",
+      "mark": "junction",
+      "tier": "capability",
+      "status": "conditional"
+    },
+    {
+      "id": "classification",
+      "name": "Network classification engine",
+      "mark": "junction",
+      "tier": "capability",
+      "status": "conditional"
+    },
+    {
+      "id": "browser-gateway",
+      "name": "SoftCloud Browser Gateway",
+      "mark": "cross",
+      "tier": "capability",
+      "status": "proposed"
+    },
+    {
+      "id": "identity-attestation",
+      "name": "SoftCloud identity / attestation gateway",
+      "mark": "cross",
+      "tier": "capability",
+      "status": "conditional"
+    },
+    {
+      "id": "emojiquery",
+      "name": "EmojiQuery",
+      "mark": null,
+      "tier": "independent",
+      "status": "retain-existing"
+    }
+  ]
+}

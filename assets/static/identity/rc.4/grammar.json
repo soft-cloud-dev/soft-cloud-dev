@@ -1,0 +1,23 @@
+{
+  "version": "1.0.0-rc.4",
+  "status": "proposed-decorative-extension",
+  "source": "canonical-geometry.json",
+  "sourceVersion": "1.0.0-rc.3",
+  "palette": "tokens.json",
+  "themes": ["light", "dark", "mono-light", "mono-dark"],
+  "sizes": {"primitive": [512, 512], "module": [720, 480], "pattern": [1440, 810], "motion": [720, 480]},
+  "primitives": ["field", "facet", "branch", "contour"],
+  "modules": ["fragment", "sequence", "frame", "scale"],
+  "patterns": ["architecture", "rhythm", "lattice"],
+  "quietZone": {"architecture": [440, 180, 1000, 630], "policy": "no full-strength accent in this rectangle; low-contrast structures allowed"},
+  "toneMix": {"quiet": 0.08, "structure": 0.19, "layer": 0.38},
+  "motion": {"durationMs": 900, "easing": "cubic-bezier(.22,1,.36,1)", "iterations": 1, "trigger": "explicit-play-fragment", "reducedMotion": "static", "maxActivePerView": 1},
+  "families": {
+    "pinwheel": {"axis": -62, "motion": "quarter-turn", "description": "Orchestration and engines", "cue": "Rotated planes and angular fragments", "status": "hold-corporate-review"},
+    "asterisk": {"axis": 90, "motion": "radial-release", "description": "Intelligence and discovery", "cue": "Fivefold branching and pentagonal contours"},
+    "triskelion": {"axis": -55, "motion": "arc-sweep", "description": "Lifecycle and flow", "cue": "Circular fields and swept blades"},
+    "path": {"axis": -90, "motion": "transit", "description": "Routing and transit", "cue": "Hexagonal facets and segmented channels"},
+    "junction": {"axis": 0, "motion": "branch-out", "description": "Decision and branching", "cue": "Triangular fields and three-way channels"},
+    "cross": {"axis": -45, "motion": "convergence", "description": "Exchange and validation", "cue": "Diamond fields and diagonal exchange"}
+  }
+}

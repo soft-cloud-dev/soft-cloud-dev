@@ -106,6 +106,12 @@ Découvrez le catalogue Web Awesome, les jetons de conception et les exemples d'
 
 ::::::
 
+```{anywidget} ./widgets/identity-showcase.mjs
+{
+  "mode": "homepage"
+}
+```
+
 ::::::{div}
 :class: sc-handbook__overview
 

@@ -21,3 +21,9 @@ SoftCloud Node Linux explores Linux Kubernetes nodes running as virtual machines
 ## Implementation status
 
 The project documentation distinguishes implemented capabilities, validated behavior, known limitations, and planned work.
+
+```{anywidget} ../widgets/identity-showcase.mjs
+{
+  "mode": "project-linux"
+}
+```

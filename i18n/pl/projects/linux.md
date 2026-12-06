@@ -22,3 +22,9 @@ Projekt SoftCloud Node Linux bada węzły Kubernetes z systemem Linux działają
 ## Status implementacji
 
 Dokumentacja projektu rozróżnia zaimplementowane możliwości, zweryfikowane działanie, znane ograniczenia oraz planowane prace.
+
+```{anywidget} ../widgets/identity-showcase.mjs
+{
+  "mode": "project-linux"
+}
+```
