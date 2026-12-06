@@ -22,3 +22,9 @@ SoftCloud Node Linux explore l'exécution de nœuds Kubernetes sous Linux en tan
 ## État de l'implémentation
 
 La documentation du projet distingue les fonctionnalités implémentées, le comportement validé, les limitations connues et les travaux prévus.
+
+```{anywidget} ../widgets/identity-showcase.mjs
+{
+  "mode": "project-linux"
+}
+```

@@ -25,7 +25,7 @@
   "config_hash": "d5baac4fad1f9b181890c898934a905b75aa725dee29a66f520b062347b9bd18",
   "locale": "en",
   "logical_source_path": "README.md",
-  "manifest_sha256": "2f64b10d6d477f02e76e19b55346fc5118d9f01b459e2667d4e44fdd0f0c161c",
+  "manifest_sha256": "cf6e2962e54dadc64f94675a16399c5ddb67cf5cb2ef8543bf5dd4490eee3c6a",
   "narration_config": {
     "audio_format": "mp3",
     "locale": "en",
@@ -42,11 +42,11 @@
   "page_id": "readme",
   "page_source_hash": "a72474d9b82987ed386a843e553f56fc0279cdcf61c1357dcc2ded77d20d63cf",
   "schema_version": "1.0.0",
-  "source_file_sha256": "587b763fb082bbc5bd585a99d821db0f4aec189852a8bb48ed05d69c7115a8b6",
+  "source_file_sha256": "709ecb81e4ecafd1d1df5bc30fa55debc10c1b8e73b3725292ccbf7803caef70",
   "source_path": "README.md",
   "status": "complete",
   "total_chunks": 1,
   "total_duration_seconds": 113.544,
   "transcript_file": "transcript.json",
-  "transcript_sha256": "d515dc0af676f1d97faec4da4cae38e9654bec684b52aa5813a1fab804534036"
+  "transcript_sha256": "1fb07b2de3fe3e5deb2a1cbff790692c7cb771427d75618c90aadbc6d86ea8fe"
 }

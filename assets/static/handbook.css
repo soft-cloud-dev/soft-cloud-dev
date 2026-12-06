@@ -815,3 +815,338 @@ body:has(.sc-handbook) article.article-grid {
     display: none !important;
   }
 }
+
+/* ==========================================================================
+ * SoftCloud Visual Identity rc.4 — Global Documentation Tokens & Surfaces
+ * Applies consistent typography, spacing, semantic colors, and geometric
+ * grammar integration across every page of my.softcloud.dev.
+ * ========================================================================== */
+
+:root {
+  --sc-id-surface: #ffffff;
+  --sc-id-panel: #f3f5f8;
+  --sc-id-text-primary: #0b0f19;
+  --sc-id-text-secondary: #4b5565;
+  --sc-id-border: #d9dfe7;
+  --sc-id-font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --sc-id-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --sc-id-ease-settle: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --pinwheel-base: #182747;
+  --pinwheel-cutter: #d37f0e;
+  --asterisk-base: #162e7a;
+  --asterisk-cutter: #069fca;
+  --triskelion-base: #14523e;
+  --triskelion-cutter: #42a574;
+  --path-base: #391868;
+  --path-cutter: #9b7efb;
+  --junction-base: #c14c4d;
+  --junction-cutter: #e27174;
+  --cross-base: #103f50;
+  --cross-cutter: #0a9be5;
+}
+
+:root.dark,
+:root.wa-dark,
+:root[data-theme="dark"] {
+  --sc-id-surface: #0b0f19;
+  --sc-id-panel: #101725;
+  --sc-id-text-primary: #e8ecf4;
+  --sc-id-text-secondary: #a3adbf;
+  --sc-id-border: #303c50;
+
+  --pinwheel-base: #3e5fa1;
+  --pinwheel-cutter: #ffb84d;
+  --asterisk-base: #2e55d3;
+  --asterisk-cutter: #47d4ff;
+  --triskelion-base: #1f7055;
+  --triskelion-cutter: #62d99d;
+  --path-base: #793ecb;
+  --path-cutter: #b49eff;
+  --junction-base: #b83b3d;
+  --junction-cutter: #ff9496;
+  --cross-base: #24758d;
+  --cross-cutter: #59c4ff;
+}
+
+/* Consistent typography, tabular metrics, and code fonts across documentation pages */
+main article {
+  font-family: var(--sc-id-font-sans);
+}
+
+main article :is(h1, h2, h3) {
+  letter-spacing: -0.015em;
+}
+
+main article :is(code, pre, kbd, samp) {
+  font-family: var(--sc-id-font-mono);
+}
+
+main article table {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Polarity-matched mark switching */
+.sc-id-mark-dark {
+  display: none !important;
+}
+:root.dark .sc-id-mark-light,
+:root.wa-dark .sc-id-mark-light,
+:root[data-theme="dark"] .sc-id-mark-light {
+  display: none !important;
+}
+:root.dark .sc-id-mark-dark,
+:root.wa-dark .sc-id-mark-dark,
+:root[data-theme="dark"] .sc-id-mark-dark {
+  display: inline-block !important;
+}
+
+/* Shared identity surface, grid, badge, and quiet-zone pattern containers */
+.sc-id-surface {
+  background: var(--sc-id-surface);
+  color: var(--sc-id-text-primary);
+  border: 1px solid var(--sc-id-border);
+  border-radius: 12px;
+  padding: 1.5rem;
+}
+
+.sc-id-mark-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: 1rem;
+  margin-block: 1rem;
+}
+
+.sc-id-mark-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  padding: 1rem 1.15rem;
+  border: 1px solid var(--sc-id-border);
+  border-radius: 12px;
+  background: var(--sc-id-surface);
+  color: var(--sc-id-text-primary);
+  min-width: 0;
+}
+
+.sc-id-mark-card h3,
+.sc-id-mark-card h4 {
+  margin: 0;
+  font-size: 1.05rem;
+  line-height: 1.25;
+}
+
+.sc-id-mark-card p {
+  margin: 0;
+  color: var(--sc-id-text-secondary);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.sc-id-badge {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  padding: 0.15rem 0.55rem;
+  border-radius: 9999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.sc-id-badge--canonical {
+  background: #e8f3ec;
+  color: #14523e;
+  border: 1px solid #b8dec6;
+}
+
+.sc-id-badge--experimental {
+  background: #fef3c7;
+  color: #78350f;
+  border: 1px solid #fcd34d;
+}
+
+.sc-id-badge--hold {
+  background: #f9e9eb;
+  color: #881337;
+  border: 1px solid #f5c2c7;
+}
+
+:root.dark .sc-id-badge--canonical,
+:root.wa-dark .sc-id-badge--canonical,
+:root[data-theme="dark"] .sc-id-badge--canonical {
+  background: #133022;
+  color: #a7f3d0;
+  border-color: #1f7055;
+}
+
+:root.dark .sc-id-badge--experimental,
+:root.wa-dark .sc-id-badge--experimental,
+:root[data-theme="dark"] .sc-id-badge--experimental {
+  background: #422006;
+  color: #fde68a;
+  border-color: #92400e;
+}
+
+:root.dark .sc-id-badge--hold,
+:root.wa-dark .sc-id-badge--hold,
+:root[data-theme="dark"] .sc-id-badge--hold {
+  background: #4a1822;
+  color: #ffd0d6;
+  border-color: #9f1239;
+}
+
+.sc-id-access-panel {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 16rem;
+  display: grid;
+  place-items: center;
+  padding: 1.75rem;
+  border-radius: 12px;
+  border: 1px solid var(--sc-id-border);
+  background-color: var(--sc-id-surface);
+  margin-block: 1.25rem;
+}
+
+.sc-id-access-panel > img,
+.sc-id-access-panel__bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.sc-id-access-panel > .sc-id-surface {
+  max-width: 34rem;
+  width: 100%;
+  box-shadow: 0 12px 28px rgb(0 0 0 / 0.14);
+}
+
+/* Homepage architectural Reference Platform composition */
+.sc-handbook__platform {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  margin: 1.5rem 0 0;
+  padding: clamp(1.25rem, 3vw, 2rem);
+  border: 1px solid var(--sc-id-border);
+  border-radius: 12px;
+  background: var(--sc-id-surface);
+}
+
+.sc-handbook__platform::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.72;
+  background-image: url("../static/identity/rc.4/graphics/light/asterisk/pattern/architecture.svg");
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+
+:root.dark .sc-handbook__platform::before,
+:root.wa-dark .sc-handbook__platform::before,
+:root[data-theme="dark"] .sc-handbook__platform::before {
+  background-image: url("../static/identity/rc.4/graphics/dark/asterisk/pattern/architecture.svg");
+}
+
+@media (forced-colors: active) {
+  .sc-handbook__platform::before {
+    display: none;
+  }
+}
+
+.sc-handbook__platform-frame {
+  background: var(--sc-id-surface);
+  color: var(--sc-id-text-primary);
+  border: 1px solid var(--sc-id-border);
+  border-radius: 10px;
+  padding: clamp(1.1rem, 2.5vw, 1.75rem);
+  display: grid;
+  gap: 1.15rem;
+}
+
+.sc-handbook__platform-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1rem;
+}
+
+.sc-handbook__platform-eyebrow {
+  display: block;
+  margin-bottom: 0.35rem;
+  font-family: var(--sc-id-font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--sc-id-text-secondary);
+}
+
+.sc-handbook__platform-head h2,
+.sc-handbook__platform-head h3 {
+  margin: 0;
+  font-size: clamp(1.3rem, 2.1vw, 1.65rem);
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+  color: var(--sc-id-text-primary);
+}
+
+.sc-handbook__platform-marks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.sc-handbook__platform-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13.5rem, 1fr));
+  gap: 0.85rem;
+}
+
+.sc-handbook__platform-card {
+  display: grid;
+  gap: 0.4rem;
+  align-content: start;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--sc-id-border);
+  border-radius: 8px;
+  background: var(--sc-id-panel);
+  color: var(--sc-id-text-primary);
+  transition: border-color 180ms var(--sc-id-ease-settle);
+}
+
+.sc-handbook__platform-card:hover {
+  border-color: var(--sc-h-link-red);
+}
+
+.sc-handbook__platform-card a {
+  color: var(--sc-h-link-red);
+  font-weight: 650;
+  font-size: 0.96rem;
+}
+
+.sc-handbook__platform-card p {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: var(--sc-id-text-secondary);
+}
+
+.sc-handbook__platform-card .sc-handbook__platform-card-head {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}

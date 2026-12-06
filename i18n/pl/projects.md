@@ -28,3 +28,9 @@ Tożsamość, usługi katalogowe, uwierzytelnianie i zasady dostępu.
 - [Niezależna publikacja FreeIPA](https://freeipa.softcloud.dev/).
 
 Subdomeny laboratoriów nie są przenoszone do podręcznika.
+
+```{anywidget} ./widgets/identity-showcase.mjs
+{
+  "mode": "projects"
+}
+```

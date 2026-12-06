@@ -73,7 +73,7 @@
   "config_hash": "d5baac4fad1f9b181890c898934a905b75aa725dee29a66f520b062347b9bd18",
   "locale": "en",
   "logical_source_path": "projects.md",
-  "manifest_sha256": "3cd8e8d397d683860008e7b50d81bbacd0b693e8ae0a21344000a763badaee66",
+  "manifest_sha256": "9a6e43aa72bfc2c3d164d4c1435969f786c6c1e179fb3ba2bf734e6d9c19c83e",
   "narration_config": {
     "audio_format": "mp3",
     "locale": "en",
@@ -90,11 +90,11 @@
   "page_id": "projects",
   "page_source_hash": "5bdf46c1d0a0d635328a0d3dcc62778158121be762ee93814bd870016e92ca86",
   "schema_version": "1.0.0",
-  "source_file_sha256": "36d83b6cfab55f63572de53401b93bf6e35cc8deb68aacb1f003cd1934b641f8",
+  "source_file_sha256": "f0795bb198849e60c44c41eaef6c4afa6770062739cf7e2d456ea060d6cdc723",
   "source_path": "projects.md",
   "status": "complete",
   "total_chunks": 3,
   "total_duration_seconds": 38.208,
   "transcript_file": "transcript.json",
-  "transcript_sha256": "d4fa467a93bc456931acf8b58247154046202152386235806856e23cbc2a3e3b"
+  "transcript_sha256": "75c1b51c6271f14319f7d0496658579bc1ccce4e324cc8a3025c7480710618ca"
 }

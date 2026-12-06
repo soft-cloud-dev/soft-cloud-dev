@@ -20,15 +20,15 @@
         {
           "index": "0",
           "source_heading": "__preamble__",
-          "source_sha256": "c337a2efe8c9e40eb7053d8bb38b1b034b61836e3ef6f6f0f76634a9e7751652",
+          "source_sha256": "3654dc01dacf6a845060bc9027c563eb4069b05fdacf97ebfa8afc2fa52c08fa",
           "translated_heading": "__preamble__",
-          "translated_sha256": "285bf180c619568a3abff053700c9acdccd4edd0a040e2c5afe70fa0698fecee"
+          "translated_sha256": "f4fad351ec661774ef010a0e20badf518e95ab0ba929be310daeadef17722f62"
         }
       ],
-      "source_commit": "46dbc3fd63ba64f15b6eef10a9599b9362ee1b28",
+      "source_commit": "57a902682de2309a35c5e5e1e058b5a54a304e21",
       "source_path": "README.md",
-      "source_sha256": "587b763fb082bbc5bd585a99d821db0f4aec189852a8bb48ed05d69c7115a8b6",
-      "translated_sha256": "bc931d4a22fdef330280458f7af96619a3f2c7586731aa39fe08ad99ef426ade",
+      "source_sha256": "709ecb81e4ecafd1d1df5bc30fa55debc10c1b8e73b3725292ccbf7803caef70",
+      "translated_sha256": "decf7263a37860509a15424ac7439f23b05f32b91e2c77fd9b1b1a4c17ec1bd6",
       "translation_model": "gemini-2.5-flash"
     },
     "architecture.md": {
@@ -716,15 +716,15 @@
         {
           "index": "3",
           "source_heading": "FreeIPA",
-          "source_sha256": "13b5dd4aba5cb8848b76af1177831acab0a8c300e8529e9716f2d918417a98c6",
+          "source_sha256": "6be8b00b2fda2d1598b30691f9f56470305018dd1c696585e318aecb336bb1da",
           "translated_heading": "FreeIPA",
-          "translated_sha256": "4c92f1092ed61a086bb0348323a560d04febeb1ca98f2229ab94296d7e7bc5ef"
+          "translated_sha256": "1076db2a4dc43c123a12847c555c885baf609a1259328f53a5af4f86cc172025"
         }
       ],
-      "source_commit": "46dbc3fd63ba64f15b6eef10a9599b9362ee1b28",
+      "source_commit": "57a902682de2309a35c5e5e1e058b5a54a304e21",
       "source_path": "projects.md",
-      "source_sha256": "36d83b6cfab55f63572de53401b93bf6e35cc8deb68aacb1f003cd1934b641f8",
-      "translated_sha256": "99f3517bd38952e8b2236a0883da796998bac7bd4234482744c08e35a393c860",
+      "source_sha256": "f0795bb198849e60c44c41eaef6c4afa6770062739cf7e2d456ea060d6cdc723",
+      "translated_sha256": "f0c8fc6f119211f2b1f82ad619fa204acae316dac166b6f9405c42508f5e7f43",
       "translation_model": "gemini-2.5-flash"
     },
     "projects/freeipa.md": {
@@ -761,15 +761,15 @@
         {
           "index": "2",
           "source_heading": "Start here",
-          "source_sha256": "4519119403a0afb0f2e00744a323a48388ba575e5510ef4a2692862fd7bbdc0c",
+          "source_sha256": "45b6ffbb993a57e5373a478e4e72d9c07d44e20f115547fdab58f4885e3f4021",
           "translated_heading": "Commencez ici",
-          "translated_sha256": "a4dab0417f432bde84bdf2c2aea246a7c797477cd91e9d141185dc7fa9397d45"
+          "translated_sha256": "3fff81687dff420095729e668e8d547e2bfb4e16297953e86c99c5ff6e39fbed"
         }
       ],
-      "source_commit": "36a0bf1724f5bda9997cf9a9d24431096de2b907",
+      "source_commit": "57a902682de2309a35c5e5e1e058b5a54a304e21",
       "source_path": "projects/freeipa.md",
-      "source_sha256": "bf484e5f3e167464649599642dd073894ab08d01504a940217eb6e8a1e57d81e",
-      "translated_sha256": "7f29a66f56d8549cdcc6227b2fe7b7bdc977aff76aa95ae91c0f76ee0c2352a0",
+      "source_sha256": "fa3c4a12ff2eddd4932711d1be007c158d51648539f0696e54ed03354573ed76",
+      "translated_sha256": "94226666639ed80b11aad33b9064e45db7301c39918ba6b514fbaa9ac0bed2a3",
       "translation_model": "gemini-2.5-flash"
     },
     "projects/linux.md": {
@@ -813,15 +813,15 @@
         {
           "index": "3",
           "source_heading": "Implementation status",
-          "source_sha256": "52fc72b524e473476860a1c155fd9b6fdd3377e490cb6016cc5a0ecd0552ee97",
+          "source_sha256": "7d285cc20eef5b43915bf0bfc15b6677187de9d2fe15d56daf52aa8896ff6e2d",
           "translated_heading": "État de l'implémentation",
-          "translated_sha256": "4c23787df7314d0f0c9ae446f551d52ad723eca1dc6cbf7d61106a9c5580b938"
+          "translated_sha256": "d4e5c967a78332ea1b390e05ff94d920a48b3dc613c2cc51241f40e02e75cf3b"
         }
       ],
-      "source_commit": "36a0bf1724f5bda9997cf9a9d24431096de2b907",
+      "source_commit": "57a902682de2309a35c5e5e1e058b5a54a304e21",
       "source_path": "projects/linux.md",
-      "source_sha256": "ab6cb3d31327735e571f3a8c29d9fd96461d39a924d909c3cbe953f20e13a6dc",
-      "translated_sha256": "8c07340919cf6d5c69802c12b69383f772b546a4ac3e978e94d04beb7f8d979e",
+      "source_sha256": "8d67c990937014b98525ddddc92b11afb25b10a5e4429b770d305106ae70eda6",
+      "translated_sha256": "5e298ebb7a9986e79731f6e0ee05056034fd2de98dbc8bcbfd07aa3ecbde3b67",
       "translation_model": "gemini-2.5-flash"
     },
     "ui-library.md": {
@@ -879,7 +879,7 @@
   },
   "glossary_sha256": "49d88d6d5cc4d25bd538b6e7621497026343e7944687c1c6758b3f91848eadc4",
   "locale": "fr",
-  "provenance_sha256": "f6146095a4e44642fc222dfc13bb2e8c9892c1f82032112928e7d5d75bc8a492",
+  "provenance_sha256": "38e236dabc55e87da805f3e50d674a8a8fa801aded79718290c9bcf07cb797e6",
   "schema_version": "1.0",
   "source_locale": "en"
 }

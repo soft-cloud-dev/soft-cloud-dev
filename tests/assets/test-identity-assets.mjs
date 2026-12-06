@@ -53,11 +53,14 @@ test('Stages rc.4 identity assets cleanly under /static/identity/rc.4/', () => {
   fs.rmSync(tmpStageDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 });
 });
 
-test('identity-lab widget uses safe DOM/SVG constructors without innerHTML or external links', () => {
+test('identity-lab and identity-showcase widgets use safe DOM/SVG constructors without innerHTML or external links', () => {
+  for (const widgetFile of ['widgets/identity-lab.mjs', 'widgets/identity-showcase.mjs']) {
+    const src = fs.readFileSync(path.join(rootDir, widgetFile), 'utf8');
+    assert.ok(!src.includes('innerHTML'), `${widgetFile} must not use innerHTML`);
+    assert.ok(!src.includes('outerHTML'), `${widgetFile} must not use outerHTML`);
+    assert.ok(!/https?:\/\//i.test(src.replace('http://www.w3.org/2000/svg', '')), `${widgetFile} has external URLs`);
+  }
   const labSrc = fs.readFileSync(path.join(rootDir, 'widgets/identity-lab.mjs'), 'utf8');
-  assert.ok(!labSrc.includes('innerHTML'), 'identity-lab.mjs must not use innerHTML');
-  assert.ok(!labSrc.includes('outerHTML'), 'identity-lab.mjs must not use outerHTML');
-  assert.ok(!/https?:\/\//i.test(labSrc.replace('http://www.w3.org/2000/svg', '')), 'no external URLs');
-  assert.ok(labSrc.includes("createElementNS(SVG_NS"), 'uses SVG namespace constructors');
+  assert.ok(labSrc.includes('createElementNS(SVG_NS'), 'uses SVG namespace constructors');
   assert.ok(labSrc.includes('Experimental Derivative'), 'distinguishes experimental derivatives');
 });

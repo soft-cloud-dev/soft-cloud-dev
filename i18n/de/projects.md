@@ -28,3 +28,9 @@ Identität, Verzeichnisdienste, Authentifizierung und Zugriffsrichtlinien.
 - [Eigenständige FreeIPA-Publikation](https://freeipa.softcloud.dev/).
 
 Die Labor-Subdomains bleiben vom Handbuch unabhängig.
+
+```{anywidget} ./widgets/identity-showcase.mjs
+{
+  "mode": "projects"
+}
+```
