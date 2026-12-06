@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" shape-rendering="geometricPrecision">
+  <style>
+    svg { --mark-mask-stroke: 24; }
+    @media (max-width: 43px) { svg { --mark-mask-stroke: 26; } }
+    @media (max-width: 40px) { svg { --mark-mask-stroke: 32; } }
+    @media (max-width: 32px) { svg { --mark-mask-stroke: 37; } }
+    @media (max-width: 28px) { svg { --mark-mask-stroke: 43; } }
+    @media (max-width: 24px) { svg { --mark-mask-stroke: 52; } }
+    @media (max-width: 20px) { svg { --mark-mask-stroke: 64; } }
+  </style>
+  <defs>
+    <polygon id="junction-cutter" points="122.82,97.33 185.18,61.33 276.78,220.00 460.00,220.00 460.00,292.00 276.78,292.00 185.18,450.67 122.82,414.67 214.43,256.00"/>
+    <mask id="junction-mask" maskUnits="userSpaceOnUse" mask-type="luminance" x="0" y="0" width="512" height="512">
+      <rect width="512" height="512" fill="#FFFFFF"/>
+      <use href="#junction-cutter" fill="#000000" stroke="#000000" stroke-width="var(--mark-mask-stroke, 24)" stroke-linejoin="miter"/>
+    </mask>
+  </defs>
+  <polygon fill="#B83B3D" fill-opacity="1" mask="url(#junction-mask)" points="75.87,152.00 436.13,152.00 256.00,464.00"/>
+  <use href="#junction-cutter" fill="#FF9496"/>
+</svg>
