@@ -21,3 +21,9 @@ Ta strona jest **punktem wejścia i odkrywania**, a nie duplikatem dokumentacji 
 - [Wróć do wszystkich projektów](../projects.md)
 
 Docelowa witryna jest niezależna; jej dostępność jest sprawdzana niezależnie od budowania podręcznika.
+
+```{anywidget} ../widgets/identity-showcase.mjs
+{
+  "mode": "project-freeipa"
+}
+```

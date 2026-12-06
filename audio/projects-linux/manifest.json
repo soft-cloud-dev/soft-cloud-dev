@@ -70,7 +70,7 @@
   "config_hash": "d5baac4fad1f9b181890c898934a905b75aa725dee29a66f520b062347b9bd18",
   "locale": "en",
   "logical_source_path": "projects/linux.md",
-  "manifest_sha256": "f8993f7a5ebf0200c0ab0a8ff86b4e195d8dbb001323420cad5edbcaff43e3ff",
+  "manifest_sha256": "64e32e65055b412a9a634e2856c3c8474500bf18e9836d3deb47bdebffb8f64d",
   "narration_config": {
     "audio_format": "mp3",
     "locale": "en",
@@ -87,11 +87,11 @@
   "page_id": "projects-linux",
   "page_source_hash": "70438b99fd63c2077cd4582bd49a6a28777b2ae289e2b7da94265a278de1c501",
   "schema_version": "1.0.0",
-  "source_file_sha256": "ab6cb3d31327735e571f3a8c29d9fd96461d39a924d909c3cbe953f20e13a6dc",
+  "source_file_sha256": "8d67c990937014b98525ddddc92b11afb25b10a5e4429b770d305106ae70eda6",
   "source_path": "projects/linux.md",
   "status": "complete",
   "total_chunks": 3,
   "total_duration_seconds": 34.8,
   "transcript_file": "transcript.json",
-  "transcript_sha256": "3e83a61fc998c9632b8a3b5020ef5a16cc4ad20fbd0d2aebb935e7179406e2d1"
+  "transcript_sha256": "cbb951c12dc16eb88bec579dc8c7a433874bc92d2c19d794725432aeca888a14"
 }

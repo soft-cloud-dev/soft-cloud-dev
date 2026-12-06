@@ -105,6 +105,12 @@ Explore the Web Awesome catalog, design tokens, and reusable interface examples.
 
 ::::::
 
+```{anywidget} ./widgets/identity-showcase.mjs
+{
+  "mode": "homepage"
+}
+```
+
 ::::::{div}
 :class: sc-handbook__overview
 

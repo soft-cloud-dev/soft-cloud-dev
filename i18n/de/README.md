@@ -106,6 +106,12 @@ Entdecken Sie den Web-Awesome-Katalog, Design-Tokens und wiederverwendbare Oberf
 
 ::::::
 
+```{anywidget} ./widgets/identity-showcase.mjs
+{
+  "mode": "homepage"
+}
+```
+
 ::::::{div}
 :class: sc-handbook__overview
 

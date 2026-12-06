@@ -21,3 +21,9 @@ Diese Seite ist ein **Entdeckungs-Einstiegspunkt** und keine Kopie der technisch
 - [Zurück zu allen Projekten](../projects.md)
 
 Das Ziel ist eine eigenständige Website; die Verfügbarkeit wird unabhängig vom Handbuch-Build überprüft.
+
+```{anywidget} ../widgets/identity-showcase.mjs
+{
+  "mode": "project-freeipa"
+}
+```

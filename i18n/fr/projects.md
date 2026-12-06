@@ -28,3 +28,9 @@ Identité, annuaire, authentification et politiques d'accès.
 - [Publication indépendante FreeIPA](https://freeipa.softcloud.dev/).
 
 Les sous-domaines des laboratoires restent indépendants du manuel.
+
+```{anywidget} ./widgets/identity-showcase.mjs
+{
+  "mode": "projects"
+}
+```

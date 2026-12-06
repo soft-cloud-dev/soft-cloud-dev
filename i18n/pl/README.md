@@ -106,6 +106,12 @@ Przeglądaj katalog Web Awesome, tokeny projektowe i przykłady interfejsów do 
 
 ::::::
 
+```{anywidget} ./widgets/identity-showcase.mjs
+{
+  "mode": "homepage"
+}
+```
+
 ::::::{div}
 :class: sc-handbook__overview
 

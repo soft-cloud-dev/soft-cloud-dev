@@ -21,3 +21,9 @@ This page is a **discovery entry point**, not a duplicate of the laboratory's te
 - [Return to all projects](../projects.md)
 
 The destination is an independent site; availability is checked separately from the handbook build.
+
+```{anywidget} ../widgets/identity-showcase.mjs
+{
+  "mode": "project-freeipa"
+}
+```

@@ -28,3 +28,9 @@ Identidad, directorio, autenticación y políticas de acceso.
 - [Publicación independiente de FreeIPA](https://freeipa.softcloud.dev/).
 
 Los subdominios de los laboratorios permanecen independientes del manual.
+
+```{anywidget} ./widgets/identity-showcase.mjs
+{
+  "mode": "projects"
+}
+```

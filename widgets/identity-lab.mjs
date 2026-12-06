@@ -291,8 +291,14 @@ function buildCanonicalMarkSvg(family, theme, useHc, size, maskId, canon, pal, a
 
 async function loadIdentitySpec() {
   const candidates = [];
+  if (typeof window !== 'undefined' && typeof window.__SC_ROOT_BASE_URL__ === 'string') {
+    const clean = window.__SC_ROOT_BASE_URL__.replace(/\/+$/, '');
+    candidates.push(`${clean}/static/identity/rc.4/`);
+  }
   try {
-    candidates.push(new URL('../static/identity/rc.4/', import.meta.url).href);
+    let raw = new URL('../', import.meta.url).pathname.replace(/\/+$/, '');
+    raw = raw.replace(/\/(?:en|pl|de|es|fr)$/, '');
+    candidates.push(`${raw}/static/identity/rc.4/`);
   } catch {
     // ignore
   }
@@ -949,6 +955,13 @@ export default {
           el('p', {
             className: 'sc-id-lab__note',
             textContent: `Base geometry type: ${sym.base.type}. Cutter type: ${sym.cutter.type}. Spatial cue: ${famSpec.cue}.`,
+          }),
+          el('pre', {
+            className: 'sc-id-lab__code',
+            textContent:
+              sym.base.type === 'circle'
+                ? `Base circle: cx=${sym.base.cx}, cy=${sym.base.cy}, r=${sym.base.r} (maxRadius=${canon.safeArea.maxRadius})\nBlade path: ${sym.cutter.bladePath}`
+                : `Base vertices (${parsePoints(sym.base.points).length}): ${sym.base.points}\nMax radius from (256,256): ${Math.max(...parsePoints(sym.base.points).map(([x, y]) => Math.hypot(x - 256, y - 256))).toFixed(2)} / ${canon.safeArea.maxRadius}\nCutter vertices (${parsePoints(sym.cutter.points).length}): ${sym.cutter.points}`,
           })
         );
       } else if (state.mode === 'composition') {

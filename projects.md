@@ -27,3 +27,9 @@ Identity, directory services, authentication, and access policy.
 - [Independent FreeIPA publication](https://freeipa.softcloud.dev/).
 
 Laboratory subdomains are not relocated into the handbook.
+
+```{anywidget} ./widgets/identity-showcase.mjs
+{
+  "mode": "projects"
+}
+```

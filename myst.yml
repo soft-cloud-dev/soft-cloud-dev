@@ -214,6 +214,10 @@ site:
       url: /ui-library
     - title: Projects
       url: /projects
+    - title: Identity
+      url: /identity
+    - title: Design System
+      url: /design-system
   options:
     style: assets/static/handbook.css
     favicon: images/favicon.ico

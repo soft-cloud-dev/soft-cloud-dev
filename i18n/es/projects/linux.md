@@ -22,3 +22,9 @@ SoftCloud Node Linux explora nodos de Kubernetes con Linux ejecutándose como m�
 ## Estado de la implementación
 
 La documentación del proyecto distingue las capacidades implementadas, el comportamiento validado, las limitaciones conocidas y el trabajo planificado.
+
+```{anywidget} ../widgets/identity-showcase.mjs
+{
+  "mode": "project-linux"
+}
+```
