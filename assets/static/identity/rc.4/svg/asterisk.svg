@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" shape-rendering="geometricPrecision">
+  <style>
+    svg { --mark-mask-stroke: 24; }
+    @media (max-width: 43px) { svg { --mark-mask-stroke: 26; } }
+    @media (max-width: 40px) { svg { --mark-mask-stroke: 32; } }
+    @media (max-width: 32px) { svg { --mark-mask-stroke: 37; } }
+    @media (max-width: 28px) { svg { --mark-mask-stroke: 43; } }
+    @media (max-width: 24px) { svg { --mark-mask-stroke: 52; } }
+    @media (max-width: 20px) { svg { --mark-mask-stroke: 64; } }
+  </style>
+  <defs>
+    <polygon id="asterisk-cutter" points="282.00,472.00 230.00,472.00 230.00,291.79 58.60,347.48 42.54,298.02 213.93,242.33 108.01,96.53 150.07,65.97 256.00,211.77 361.93,65.97 403.99,96.53 298.07,242.33 469.46,298.02 453.40,347.48 282.00,291.79"/>
+    <mask id="asterisk-mask" maskUnits="userSpaceOnUse" mask-type="luminance" x="0" y="0" width="512" height="512">
+      <rect width="512" height="512" fill="#FFFFFF"/>
+      <use href="#asterisk-cutter" fill="#000000" stroke="#000000" stroke-width="var(--mark-mask-stroke, 24)" stroke-linejoin="miter"/>
+    </mask>
+  </defs>
+  <polygon fill="#162E7A" fill-opacity="1" mask="url(#asterisk-mask)" points="256.00,56.00 446.21,194.20 373.56,417.80 138.44,417.80 65.79,194.20"/>
+  <use href="#asterisk-cutter" fill="#069FCA"/>
+</svg>

@@ -1,0 +1,72 @@
+/* GENERATED. Only #FFFFFF and #0B0F19 are approved colour surfaces. */
+:root, [data-theme="light"], [data-theme="color"] {
+  --mark-base-opacity: 1;
+  --pinwheel-base: #182747;
+  --pinwheel-cutter: #D37F0E;
+  --asterisk-base: #162E7A;
+  --asterisk-cutter: #069FCA;
+  --triskelion-base: #14523E;
+  --triskelion-cutter: #42A574;
+  --path-base: #391868;
+  --path-cutter: #9B7EFB;
+  --junction-base: #C14C4D;
+  --junction-hc-base: #540C10;
+  --junction-cutter: #E27174;
+  --junction-hc-cutter: #E27174;
+  --cross-base: #103F50;
+  --cross-cutter: #0A9BE5;
+}
+
+[data-theme="dark"] {
+  --mark-base-opacity: 1;
+  --pinwheel-base: #3E5FA1;
+  --pinwheel-cutter: #FFB84D;
+  --asterisk-base: #2E55D3;
+  --asterisk-cutter: #47D4FF;
+  --triskelion-base: #1F7055;
+  --triskelion-cutter: #62D99D;
+  --path-base: #793ECB;
+  --path-cutter: #B49EFF;
+  --junction-base: #B83B3D;
+  --junction-hc-base: #A93C3E;
+  --junction-cutter: #FF9496;
+  --junction-hc-cutter: #FFD5D6;
+  --cross-base: #24758D;
+  --cross-cutter: #59C4FF;
+}
+
+[data-theme="mono"] {
+  --mark-base-opacity: 0.38;
+  --pinwheel-base: currentColor;
+  --pinwheel-cutter: currentColor;
+  --asterisk-base: currentColor;
+  --asterisk-cutter: currentColor;
+  --triskelion-base: currentColor;
+  --triskelion-cutter: currentColor;
+  --path-base: currentColor;
+  --path-cutter: currentColor;
+  --junction-base: currentColor;
+  --junction-hc-base: currentColor;
+  --junction-cutter: currentColor;
+  --junction-hc-cutter: currentColor;
+  --cross-base: currentColor;
+  --cross-cutter: currentColor;
+}
+
+.brand-mark { flex: none; display: inline-block; vertical-align: middle; }
+@media (prefers-reduced-motion: no-preference) {
+  .brand-mark--animated .mark-action {
+    transform-box: view-box;
+    transform-origin: 256px 256px;
+  }
+  .brand-mark--animated:hover .mark-action {
+    animation: mark-symmetry-step 520ms cubic-bezier(0.22, 1, 0.36, 1) 1;
+  }
+  @keyframes mark-symmetry-step { to { transform: rotate(var(--mark-turn)); } }
+  .brand-mark--pinwheel { --mark-turn: 90deg; }
+  .brand-mark--asterisk { --mark-turn: 72deg; }
+  .brand-mark--triskelion { --mark-turn: 120deg; }
+  .brand-mark--path { --mark-turn: 180deg; }
+  .brand-mark--junction { --mark-turn: 120deg; }
+  .brand-mark--cross { --mark-turn: 90deg; }
+}

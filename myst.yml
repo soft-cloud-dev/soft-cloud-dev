@@ -42,6 +42,43 @@ project:
           children:
             - file: notebooks/experiment.ipynb
             - file: notebooks/webawesome-docs.ipynb
+            - file: notebooks/identity-geometry.ipynb
+        - title: Visual Identity
+          children:
+            - file: identity.md
+              title: Identity System
+            - file: identity/marks.md
+              title: Canonical Marks
+            - file: identity/geometry.md
+              title: Geometric Construction
+            - file: identity/primitives.md
+              title: Primitives & Modules
+            - file: identity/patterns.md
+              title: Patterns & Quiet Zones
+            - file: identity/typography.md
+              title: Typography
+            - file: identity/palettes.md
+              title: Palettes & Contrast
+            - file: identity/motion.md
+              title: Motion Specification
+            - file: identity/specimen.md
+              title: Interactive Specimen & Lab
+            - file: identity/applications.md
+              title: Applications & Governance
+        - title: Design System
+          children:
+            - file: design-system.md
+              title: Design System
+            - file: design-system/tokens.md
+              title: Unified Tokens
+            - file: design-system/component-architecture.md
+              title: Components
+            - file: design-system/layouts.md
+              title: Layouts & Surfaces
+            - file: design-system/accessibility.md
+              title: Accessibility
+            - file: design-system/integration.md
+              title: Project Integration
         - file: contributing.md
           title: Contributor Guide
         - file: introduction.md

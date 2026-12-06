@@ -1,0 +1,24 @@
+{
+  "families": {
+    "sans": "'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
+    "mono": "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
+  },
+  "scale": {
+    "hero":    {"size": 60, "line": 64, "weight": 600, "tracking": "-0.02em"},
+    "display": {"size": 48, "line": 56, "weight": 600, "tracking": "-0.02em"},
+    "h1":      {"size": 38, "line": 46, "weight": 600, "tracking": "-0.02em"},
+    "h2":      {"size": 30, "line": 38, "weight": 600, "tracking": "-0.015em"},
+    "h3":      {"size": 24, "line": 32, "weight": 600, "tracking": "-0.01em"},
+    "lead":    {"size": 20, "line": 30, "weight": 400, "tracking": "0"},
+    "body":    {"size": 16, "line": 24, "weight": 400, "tracking": "0"},
+    "small":   {"size": 14, "line": 20, "weight": 400, "tracking": "0"},
+    "caption": {"size": 12, "line": 16, "weight": 500, "tracking": "0.02em"},
+    "label":   {"size": 12, "line": 16, "weight": 600, "tracking": "0.06em", "uppercase": true},
+    "code":    {"size": 14, "line": 20, "weight": 400, "tracking": "0", "mono": true}
+  },
+  "text": {
+    "light": {"surface": "#FFFFFF", "primary": "#0B0F19", "secondary": "#4B5565"},
+    "dark":  {"surface": "#0B0F19", "primary": "#E8ECF4", "secondary": "#A3ADBF"}
+  },
+  "wordmark": {"weight": 600, "tracking": "-0.02em", "capHeightRatio": 0.4375, "interCapHeightEm": 0.727, "gapRatio": 0.375, "clearSpaceRatio": 0.5}
+}
