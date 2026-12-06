@@ -4,7 +4,7 @@
       "code_block_count": 1,
       "code_fingerprint_sha256": "ea703053c1c22c311d7e87f64368491feb9f15ecec56c065abe2da88b45e5fbf",
       "dependency_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
-      "glossary_sha256": "8dc6cc12c28ae9f6cf5d6fc63f98374375c984dd79f518c5b2bbe7e0ee56d173",
+      "glossary_sha256": "13910d0373af8e48fa8fa3384494b216eea3b1a453b71b20366b427cd580cd1e",
       "localized_code_fingerprint_sha256": "ea703053c1c22c311d7e87f64368491feb9f15ecec56c065abe2da88b45e5fbf",
       "localized_path": "i18n/pl/README.md",
       "policy_sha256": "bf4115911eca60f7a480990ca224e61e1b3501d0b0dc74019bd5bc9c11408775",
@@ -20,12 +20,68 @@
         {
           "index": "0",
           "source_heading": "__preamble__",
-          "source_sha256": "3654dc01dacf6a845060bc9027c563eb4069b05fdacf97ebfa8afc2fa52c08fa",
+          "source_sha256": "b80718844f64db5a9c287223c84c3f787dde35b1ad448650300c24189f6fedd7",
           "translated_heading": "__preamble__",
-          "translated_sha256": "f8286027df5591cee1ee4a68833ab868b35e9562fcd4fa260101ac7baec6d468"
+          "translated_sha256": "429604df598fa43c9c675e9f558db0ebbb1ee6b92ff4cfb88d317d08c5362d77"
+        },
+        {
+          "index": "1",
+          "source_heading": "Engineering knowledge you can reproduce.",
+          "source_sha256": "a4d93df697af2e64ba4f835d7707fc86e7af31dfcc2d9de435cf3f6cbd6ccb9b",
+          "translated_heading": "Wiedza inżynierska, którą można odtworzyć.",
+          "translated_sha256": "e595603990990c598d3598042434bbc669e1f7fe910e4742e8c7cea46af3e690"
+        },
+        {
+          "index": "2",
+          "source_heading": "Computational verification",
+          "source_sha256": "e89fee9f90e4d5c793cd1f5289b11dc4d26213dc1404b1119280864a89dd6cd9",
+          "translated_heading": "Weryfikacja obliczeniowa",
+          "translated_sha256": "c34dea86ece311ee6839c310a80ee4c92dd5df5a318665e425425c2c206087f8"
+        },
+        {
+          "index": "3",
+          "source_heading": "Choose a starting point",
+          "source_sha256": "6e9f54fc455440436f122a653a2e369323f33a785325484af0c4a0b15e4b485f",
+          "translated_heading": "Wybierz punkt początkowy",
+          "translated_sha256": "1602b6b1a44550b4bb41632a6acf35e2005a48b308cac33821915695b3197e8b"
+        },
+        {
+          "index": "4",
+          "source_heading": "[Publish your first page](guides.md)",
+          "source_sha256": "2b9ce306c458e58aff22bc6c13370004a428f4eda213dd6929900afdd39a39d5",
+          "translated_heading": "[Opublikuj pierwszą stronę](guides.md)",
+          "translated_sha256": "244f32c0fa409eeb8860d14566bd623a848ee28bb5f906910bc1e8cb6625a0b4"
+        },
+        {
+          "index": "5",
+          "source_heading": "[Reproduce an environment check](notebooks/experiment.ipynb)",
+          "source_sha256": "b8a5c99759014bca3e41a268ba1b0515605cba89ed925b47d6716726af188fbb",
+          "translated_heading": "[Odtwórz kontrolę środowiska](notebooks/experiment.ipynb)",
+          "translated_sha256": "2d43a4577cb9a1aedea471c0312dbd2c78106f4cb8f64d1364a6fa8d65a4d01e"
+        },
+        {
+          "index": "6",
+          "source_heading": "[Find a reusable UI pattern](ui-library.md)",
+          "source_sha256": "d68ff25bbc6fdb764825bb7c9cb25055bff890287147b8eed2f971ef23fbff4f",
+          "translated_heading": "[Znajdź wzorzec interfejsu](ui-library.md)",
+          "translated_sha256": "bfeec34bcb7a7c6e612719c5fa264d732e2e413282c29cf062bb6523c6084292"
+        },
+        {
+          "index": "7",
+          "source_heading": "[Explore SoftCloud projects](projects.md)",
+          "source_sha256": "091f2de2bd9d191fe90b3bfd2bc625eec7f9d394d19f587e61e6de2923f38ddb",
+          "translated_heading": "[Poznaj projekty SoftCloud](projects.md)",
+          "translated_sha256": "e12359a1c5fb698726184b139f6426ebcedb34d8b9b920b2c65e13076d2f0384"
+        },
+        {
+          "index": "8",
+          "source_heading": "Reproducible engineering, accountable results",
+          "source_sha256": "c014c11936eaf85e4d0d8506c9bf2d82bc3a493fc3139ca778623d2f97e1e8b5",
+          "translated_heading": "Powtarzalna inżynieria, weryfikowalne wyniki",
+          "translated_sha256": "5e6d5732947ee7e0682306b6d9a29f0ca60112a660235a4eb6a92800edf32990"
         }
       ],
-      "source_commit": "7549ba55b14f63cb645324a35ae2ab98e2bd9fe8",
+      "source_commit": "d4444add7347f8ea2a820423d14487ea50d25046",
       "source_path": "README.md",
       "source_sha256": "709ecb81e4ecafd1d1df5bc30fa55debc10c1b8e73b3725292ccbf7803caef70",
       "translated_sha256": "81df512126b8e9836046ba63627ee15bc2cb7fd47187b830acd603cb6d8403b3",
@@ -35,7 +91,7 @@
       "code_block_count": 11,
       "code_fingerprint_sha256": "a7cd5a7215a4fc63f986933025df047ef7451236332b41d3cdbc72133c92efe1",
       "dependency_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
-      "glossary_sha256": "8dc6cc12c28ae9f6cf5d6fc63f98374375c984dd79f518c5b2bbe7e0ee56d173",
+      "glossary_sha256": "13910d0373af8e48fa8fa3384494b216eea3b1a453b71b20366b427cd580cd1e",
       "localized_code_fingerprint_sha256": "a7cd5a7215a4fc63f986933025df047ef7451236332b41d3cdbc72133c92efe1",
       "localized_path": "i18n/pl/architecture.md",
       "policy_sha256": "bf4115911eca60f7a480990ca224e61e1b3501d0b0dc74019bd5bc9c11408775",
@@ -154,7 +210,7 @@
           "translated_sha256": "cced284827088ccc7903d8a3a6b6bce44f115890191bb8adf2928cd4ec5a4beb"
         }
       ],
-      "source_commit": "137dc9dec5dfaf761acf5ed7f4e635c5937a7d9b",
+      "source_commit": "d4444add7347f8ea2a820423d14487ea50d25046",
       "source_path": "architecture.md",
       "source_sha256": "7a60d504bd028f15318895a5ab5ad45ec9742fb0aab5aa4c8bf11e99ffc5bc06",
       "translated_sha256": "3270cc83949fcfcf99ca1c90dd2cbcba7c9fbc62fad59bff2b1e608dfc0a084a",
@@ -164,7 +220,7 @@
       "code_block_count": 1,
       "code_fingerprint_sha256": "831e984de9d7fcfd40235f8964264159a920e73c0e8ece3b0513206c5ba1c97c",
       "dependency_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
-      "glossary_sha256": "8dc6cc12c28ae9f6cf5d6fc63f98374375c984dd79f518c5b2bbe7e0ee56d173",
+      "glossary_sha256": "13910d0373af8e48fa8fa3384494b216eea3b1a453b71b20366b427cd580cd1e",
       "localized_code_fingerprint_sha256": "831e984de9d7fcfd40235f8964264159a920e73c0e8ece3b0513206c5ba1c97c",
       "localized_path": "i18n/pl/contributing.md",
       "policy_sha256": "bf4115911eca60f7a480990ca224e61e1b3501d0b0dc74019bd5bc9c11408775",
@@ -175,7 +231,7 @@
           "source_heading": "__frontmatter__",
           "source_sha256": "94943d39e41da3378848d9efd59e1f37e923ec774fde22fad3ab7050eaf52be7",
           "translated_heading": "__frontmatter__",
-          "translated_sha256": "7e4941807b7d4f8dca2487c65bf9011965052c168ec97767b1009448b887eff0"
+          "translated_sha256": "7aefdcf26a06b58dd0f45c89e2d604859d34db03544006f00390f40f3bb25870"
         },
         {
           "index": "0",
@@ -220,17 +276,17 @@
           "translated_sha256": "c693bd0422573a63d0ef4e98d05e912688d18876bc22270c8b0cbbde85acb9b9"
         }
       ],
-      "source_commit": "7549ba55b14f63cb645324a35ae2ab98e2bd9fe8",
+      "source_commit": "d4444add7347f8ea2a820423d14487ea50d25046",
       "source_path": "contributing.md",
       "source_sha256": "ad2e228338aefadfaf826af45a544b244aae595a4074373e91be294fd0ef2f10",
-      "translated_sha256": "260e88cc9c923e8cdde83037631c1fba11d9b4e186c7900d01e6863bf99b6bef",
+      "translated_sha256": "518deb133a86230934bd0236d986ada543ef41c9e893c38d2568ad162b20dd3e",
       "translation_model": "gemini-2.5-flash"
     },
     "guides.md": {
       "code_block_count": 16,
       "code_fingerprint_sha256": "741991203f9e2c611326c63f2129d258de0cea61dd7c17af8e0a7600a3d25cbc",
       "dependency_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
-      "glossary_sha256": "8dc6cc12c28ae9f6cf5d6fc63f98374375c984dd79f518c5b2bbe7e0ee56d173",
+      "glossary_sha256": "13910d0373af8e48fa8fa3384494b216eea3b1a453b71b20366b427cd580cd1e",
       "localized_code_fingerprint_sha256": "741991203f9e2c611326c63f2129d258de0cea61dd7c17af8e0a7600a3d25cbc",
       "localized_path": "i18n/pl/guides.md",
       "policy_sha256": "bf4115911eca60f7a480990ca224e61e1b3501d0b0dc74019bd5bc9c11408775",
@@ -346,20 +402,20 @@
           "source_heading": "Further reading",
           "source_sha256": "9fef4c06944752344705aaf0f7568ffef42a9475d20bcc73aa8759461578850b",
           "translated_heading": "Dalsza lektura",
-          "translated_sha256": "3c2ad2231d07de88bc771ab021eed297c26b0b5544440056c4a15eea64290980"
+          "translated_sha256": "c018f94d997b70170f33e9537b945b47af6a20b68bc5c1ac4855aa22bec6ece3"
         }
       ],
-      "source_commit": "7549ba55b14f63cb645324a35ae2ab98e2bd9fe8",
+      "source_commit": "d4444add7347f8ea2a820423d14487ea50d25046",
       "source_path": "guides.md",
       "source_sha256": "b41bba9c9043d47b48f1960e039be1dd32e01e93b06f4dc7f7bb4b44641a018f",
-      "translated_sha256": "fa8636c01d21cc57d83d5df43c0f1b0fe9835667745290c19d36d7017ca060d4",
+      "translated_sha256": "aa9ca802aabeb1fe4dd374f45ff642c2c28b5c8dfd3fd14c71c2c54c103bd970",
       "translation_model": "gemini-2.5-flash"
     },
     "introduction.md": {
       "code_block_count": 0,
       "code_fingerprint_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
       "dependency_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
-      "glossary_sha256": "8dc6cc12c28ae9f6cf5d6fc63f98374375c984dd79f518c5b2bbe7e0ee56d173",
+      "glossary_sha256": "13910d0373af8e48fa8fa3384494b216eea3b1a453b71b20366b427cd580cd1e",
       "localized_code_fingerprint_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
       "localized_path": "i18n/pl/introduction.md",
       "policy_sha256": "bf4115911eca60f7a480990ca224e61e1b3501d0b0dc74019bd5bc9c11408775",
@@ -394,7 +450,7 @@
           "translated_sha256": "c33a2d8db53a2cd5219c5e3d1b5cf37b889221266b1bb0b4e85b2443ba9a4b93"
         }
       ],
-      "source_commit": "7549ba55b14f63cb645324a35ae2ab98e2bd9fe8",
+      "source_commit": "d4444add7347f8ea2a820423d14487ea50d25046",
       "source_path": "introduction.md",
       "source_sha256": "d0195cf0f53e04fd1041bbfac2fd7d570e61c15e9921701f806c0a7ca50d8d6e",
       "translated_sha256": "05d846860c5164534612cc619ca1f127699678a172547b64d21b5eff69d61124",
@@ -404,7 +460,7 @@
       "code_block_count": 0,
       "code_fingerprint_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
       "dependency_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
-      "glossary_sha256": "8dc6cc12c28ae9f6cf5d6fc63f98374375c984dd79f518c5b2bbe7e0ee56d173",
+      "glossary_sha256": "13910d0373af8e48fa8fa3384494b216eea3b1a453b71b20366b427cd580cd1e",
       "localized_code_fingerprint_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
       "localized_path": "i18n/pl/notebooks.md",
       "policy_sha256": "bf4115911eca60f7a480990ca224e61e1b3501d0b0dc74019bd5bc9c11408775",
@@ -434,22 +490,22 @@
         {
           "index": "2",
           "source_heading": "Execution and evidence",
-          "source_sha256": "90ffc756eff5f2514c712cb10810acd26ae7d4b1d3ce652d772ad152f740fed7",
+          "source_sha256": "95d345c7f8697f3f75ea6db12c27d64b2beca6b02dc6280753897f4cdf5b05ab",
           "translated_heading": "Wykonanie i dowody",
-          "translated_sha256": "e7b8dde3d3ca695252a13d81c2c163a5e4a4c0c5be0018229e41c757d2a93445"
+          "translated_sha256": "8b6e130e70533579d2f53d6c1c33108047d70db86c4d8de76afa757c5f4ae8f8"
         }
       ],
-      "source_commit": "7549ba55b14f63cb645324a35ae2ab98e2bd9fe8",
+      "source_commit": "d4444add7347f8ea2a820423d14487ea50d25046",
       "source_path": "notebooks.md",
-      "source_sha256": "a309e1c212fcdda03cffd73512874f35e5ffb0912bdb9f629186e723defffc4c",
-      "translated_sha256": "89b5735003b6298622361409f2d63a5e55f8b86832c6e4b5c9276c5d61973497",
+      "source_sha256": "b92fb347b93a77d6820aa6a75903ce8b008b942476b669ed9bb26f29bfec14bb",
+      "translated_sha256": "a580b2caafa7811de03321d644a7c691f62c67fa1bdf1b052d8ec5a96ea4b00f",
       "translation_model": "gemini-2.5-flash"
     },
     "notebooks/experiment.ipynb": {
       "code_block_count": 1,
       "code_fingerprint_sha256": "fa3a16215aeedd4000b4cdf1afde9a1a37da0f4a6c0cdfe0ea8830244b8453db",
       "dependency_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
-      "glossary_sha256": "8dc6cc12c28ae9f6cf5d6fc63f98374375c984dd79f518c5b2bbe7e0ee56d173",
+      "glossary_sha256": "13910d0373af8e48fa8fa3384494b216eea3b1a453b71b20366b427cd580cd1e",
       "localized_code_fingerprint_sha256": "fa3a16215aeedd4000b4cdf1afde9a1a37da0f4a6c0cdfe0ea8830244b8453db",
       "localized_path": "i18n/pl/notebooks/experiment.ipynb",
       "policy_sha256": "bf4115911eca60f7a480990ca224e61e1b3501d0b0dc74019bd5bc9c11408775",
@@ -470,7 +526,7 @@
           "translated_sha256": "31564136ac03c149021e40936dd23675ab5c03aed2653ee35d80fbfb8f75721b"
         }
       ],
-      "source_commit": "7549ba55b14f63cb645324a35ae2ab98e2bd9fe8",
+      "source_commit": "d4444add7347f8ea2a820423d14487ea50d25046",
       "source_path": "notebooks/experiment.ipynb",
       "source_sha256": "695ba03765e5a751a39c7b4880d504edaad4d99a8c3167c1a5bd3c9f854a7a73",
       "translated_sha256": "487085619e244931dd91cbe9f1072de58119d7ddf477c5bfe0215c6e5af3ccde",
@@ -480,7 +536,7 @@
       "code_block_count": 19,
       "code_fingerprint_sha256": "40a6265ed53b745d663e2cd4a76f6f0b37f1db48d14a6bb3bb420c48dbf082fd",
       "dependency_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
-      "glossary_sha256": "8dc6cc12c28ae9f6cf5d6fc63f98374375c984dd79f518c5b2bbe7e0ee56d173",
+      "glossary_sha256": "13910d0373af8e48fa8fa3384494b216eea3b1a453b71b20366b427cd580cd1e",
       "localized_code_fingerprint_sha256": "40a6265ed53b745d663e2cd4a76f6f0b37f1db48d14a6bb3bb420c48dbf082fd",
       "localized_path": "i18n/pl/notebooks/webawesome-docs.ipynb",
       "policy_sha256": "bf4115911eca60f7a480990ca224e61e1b3501d0b0dc74019bd5bc9c11408775",
@@ -491,7 +547,7 @@
           "source_heading": "markdown-0",
           "source_sha256": "f407fcfe6aad5f93368cd6635a7479d4db1bf05ef66e74c70d8f6050fe5699aa",
           "translated_heading": "markdown-0",
-          "translated_sha256": "f407fcfe6aad5f93368cd6635a7479d4db1bf05ef66e74c70d8f6050fe5699aa"
+          "translated_sha256": "e4fdc75fbcb42387005863ac4a10bde579ba7a2be4b996fd033d277f16d73705"
         },
         {
           "index": "cell-1",
@@ -503,9 +559,9 @@
         {
           "index": "cell-2",
           "source_heading": "markdown-2",
-          "source_sha256": "f0def2106755cc4d5fb41aa6bd75af4dcead8a05c8017e6b79e91a77084069a3",
+          "source_sha256": "3ad1436a58c9685f789deef930fe4a5f0de984ad8e6b20032fc9b00d879d6dde",
           "translated_heading": "markdown-2",
-          "translated_sha256": "f0def2106755cc4d5fb41aa6bd75af4dcead8a05c8017e6b79e91a77084069a3"
+          "translated_sha256": "719a0cfcef90ecbcde1c576151a4bd9866fde8d29c32a322a1d987af78205b9e"
         },
         {
           "index": "cell-3",
@@ -519,7 +575,7 @@
           "source_heading": "markdown-4",
           "source_sha256": "de19bd94fcf86464d4136dcb6323c78892fd26c783939ecb208a16f4150a7ac5",
           "translated_heading": "markdown-4",
-          "translated_sha256": "de19bd94fcf86464d4136dcb6323c78892fd26c783939ecb208a16f4150a7ac5"
+          "translated_sha256": "3399189dee012ea98ec877e59328d5e6351c7b110a3ce4d2ff2de8285fb58962"
         },
         {
           "index": "cell-5",
@@ -540,7 +596,7 @@
           "source_heading": "markdown-7",
           "source_sha256": "ce41865d1de9757f688f88611366ea759a1425889f687e6afd60a1f7535a2693",
           "translated_heading": "markdown-7",
-          "translated_sha256": "ce41865d1de9757f688f88611366ea759a1425889f687e6afd60a1f7535a2693"
+          "translated_sha256": "46d7b1a5300078b62e419dcf84e7f87eefc2c860ca247525356e5f40d4c28559"
         },
         {
           "index": "cell-8",
@@ -554,7 +610,7 @@
           "source_heading": "markdown-9",
           "source_sha256": "e901389a4f2d2508333b2ef0f9d62dab8712c7c766b518de7b6cacc0400e4dea",
           "translated_heading": "markdown-9",
-          "translated_sha256": "e901389a4f2d2508333b2ef0f9d62dab8712c7c766b518de7b6cacc0400e4dea"
+          "translated_sha256": "93dfe94ead5c97968cede62321f3a9f4ed95aa629ae8feec4bb9fe8f30ead09e"
         },
         {
           "index": "cell-10",
@@ -575,7 +631,7 @@
           "source_heading": "markdown-12",
           "source_sha256": "e78b79c27a825f311a925a59f7c67c44d7120ca0ea67855a88d87357d7c892df",
           "translated_heading": "markdown-12",
-          "translated_sha256": "e78b79c27a825f311a925a59f7c67c44d7120ca0ea67855a88d87357d7c892df"
+          "translated_sha256": "7309cf0ad461d0b1dae8f4d7d7329c5f9535a22e227f8f17ee93406e2552e567"
         },
         {
           "index": "cell-13",
@@ -617,7 +673,7 @@
           "source_heading": "markdown-18",
           "source_sha256": "894aa908808728aac247196ed2b3b0d28a9ef11567fb5421058d1bc0bf419c97",
           "translated_heading": "markdown-18",
-          "translated_sha256": "894aa908808728aac247196ed2b3b0d28a9ef11567fb5421058d1bc0bf419c97"
+          "translated_sha256": "fd2ba2e38ce0c01655c71b6e549a88f37dfa82594821957f61a419a8623282ae"
         },
         {
           "index": "cell-19",
@@ -638,7 +694,7 @@
           "source_heading": "markdown-21",
           "source_sha256": "fb9ab92b0307604fd57402d87cdecccd898726dc3ec5bbc2941b21202bb4445a",
           "translated_heading": "markdown-21",
-          "translated_sha256": "fb9ab92b0307604fd57402d87cdecccd898726dc3ec5bbc2941b21202bb4445a"
+          "translated_sha256": "541c336436149fdfb37aa2c3b68cdaceb0768edaa78fa921ca96e16c511ec3bd"
         },
         {
           "index": "cell-22",
@@ -652,7 +708,7 @@
           "source_heading": "markdown-23",
           "source_sha256": "23419781fa82a3c6add323584bc427219b2a15fef8f064cc04fe01d2024e77b4",
           "translated_heading": "markdown-23",
-          "translated_sha256": "23419781fa82a3c6add323584bc427219b2a15fef8f064cc04fe01d2024e77b4"
+          "translated_sha256": "6c36ce9b866ab3d7422c65a8057d7ff028ffc116da958a35ec3638f2f340017b"
         },
         {
           "index": "cell-24",
@@ -666,7 +722,7 @@
           "source_heading": "markdown-25",
           "source_sha256": "3ec4166740600d069a0678fa4e01c6554afc8b34687e33ec9332c7d0d58c871a",
           "translated_heading": "markdown-25",
-          "translated_sha256": "3ec4166740600d069a0678fa4e01c6554afc8b34687e33ec9332c7d0d58c871a"
+          "translated_sha256": "142575f8b8d782f27e69dec0758e8000a554fc88f75f370595bb2e3e6856f821"
         },
         {
           "index": "cell-26",
@@ -680,7 +736,7 @@
           "source_heading": "markdown-27",
           "source_sha256": "38bb0240596df32c9ecc51fec356a3cf9a0204988943415d954d75ec994e643b",
           "translated_heading": "markdown-27",
-          "translated_sha256": "38bb0240596df32c9ecc51fec356a3cf9a0204988943415d954d75ec994e643b"
+          "translated_sha256": "b2e6eb6f7e4b21116d8f56df88f7cfb8141a475a2a855970a4d8741311966d4d"
         },
         {
           "index": "cell-28",
@@ -697,17 +753,17 @@
           "translated_sha256": "f8945b133a99e9bf14111efa54c181a4d0a750f16707f8b847e552a2306fe843"
         }
       ],
-      "source_commit": "7549ba55b14f63cb645324a35ae2ab98e2bd9fe8",
+      "source_commit": "d4444add7347f8ea2a820423d14487ea50d25046",
       "source_path": "notebooks/webawesome-docs.ipynb",
-      "source_sha256": "6612cd1a470176d4d1f02b209ab7e1bbd771b945ebef4c9abd89a610d4bc3ba6",
-      "translated_sha256": "6612cd1a470176d4d1f02b209ab7e1bbd771b945ebef4c9abd89a610d4bc3ba6",
+      "source_sha256": "be7ce23bb9637d0eb397e6b46b2c8337e6b044bd26969497b69e18f1237d6c69",
+      "translated_sha256": "3087fc43264390a8b02c121a34b08bcebec61b61996affd8a3d447d826cf2195",
       "translation_model": "gemini-2.5-flash"
     },
     "projects.md": {
       "code_block_count": 0,
       "code_fingerprint_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
       "dependency_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
-      "glossary_sha256": "8dc6cc12c28ae9f6cf5d6fc63f98374375c984dd79f518c5b2bbe7e0ee56d173",
+      "glossary_sha256": "13910d0373af8e48fa8fa3384494b216eea3b1a453b71b20366b427cd580cd1e",
       "localized_code_fingerprint_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
       "localized_path": "i18n/pl/projects.md",
       "policy_sha256": "bf4115911eca60f7a480990ca224e61e1b3501d0b0dc74019bd5bc9c11408775",
@@ -749,7 +805,7 @@
           "translated_sha256": "9c2fba55c7e7624c4de22564605913e4828cfd6a6c578ff1502e6f977f7e81f2"
         }
       ],
-      "source_commit": "7549ba55b14f63cb645324a35ae2ab98e2bd9fe8",
+      "source_commit": "d4444add7347f8ea2a820423d14487ea50d25046",
       "source_path": "projects.md",
       "source_sha256": "f0795bb198849e60c44c41eaef6c4afa6770062739cf7e2d456ea060d6cdc723",
       "translated_sha256": "2d082d3dc0d0ec98a55661baff9a84f1c64824223cd7529eaca740b9a78b0c26",
@@ -759,7 +815,7 @@
       "code_block_count": 0,
       "code_fingerprint_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
       "dependency_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
-      "glossary_sha256": "8dc6cc12c28ae9f6cf5d6fc63f98374375c984dd79f518c5b2bbe7e0ee56d173",
+      "glossary_sha256": "13910d0373af8e48fa8fa3384494b216eea3b1a453b71b20366b427cd580cd1e",
       "localized_code_fingerprint_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
       "localized_path": "i18n/pl/projects/freeipa.md",
       "policy_sha256": "bf4115911eca60f7a480990ca224e61e1b3501d0b0dc74019bd5bc9c11408775",
@@ -794,7 +850,7 @@
           "translated_sha256": "1b3a7e35874edc3993feb84c0901140550592306613c635cf8f5fa9bdef6cc94"
         }
       ],
-      "source_commit": "7549ba55b14f63cb645324a35ae2ab98e2bd9fe8",
+      "source_commit": "d4444add7347f8ea2a820423d14487ea50d25046",
       "source_path": "projects/freeipa.md",
       "source_sha256": "fa3c4a12ff2eddd4932711d1be007c158d51648539f0696e54ed03354573ed76",
       "translated_sha256": "b35c3d26f8162ad2011a875a7a5a0ee053edc0fd8db06199b7090791adaac457",
@@ -804,7 +860,7 @@
       "code_block_count": 0,
       "code_fingerprint_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
       "dependency_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
-      "glossary_sha256": "8dc6cc12c28ae9f6cf5d6fc63f98374375c984dd79f518c5b2bbe7e0ee56d173",
+      "glossary_sha256": "13910d0373af8e48fa8fa3384494b216eea3b1a453b71b20366b427cd580cd1e",
       "localized_code_fingerprint_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
       "localized_path": "i18n/pl/projects/linux.md",
       "policy_sha256": "bf4115911eca60f7a480990ca224e61e1b3501d0b0dc74019bd5bc9c11408775",
@@ -846,7 +902,7 @@
           "translated_sha256": "91ccbd9b5eeaa326644f82a4f33ac9326ad42b1604ebcc0a101b726d4fbda732"
         }
       ],
-      "source_commit": "7549ba55b14f63cb645324a35ae2ab98e2bd9fe8",
+      "source_commit": "d4444add7347f8ea2a820423d14487ea50d25046",
       "source_path": "projects/linux.md",
       "source_sha256": "8d67c990937014b98525ddddc92b11afb25b10a5e4429b770d305106ae70eda6",
       "translated_sha256": "55872e4e6d7704da01ad556ea8d9e70035de378e62915f43e0317a78efbc8a1c",
@@ -856,7 +912,7 @@
       "code_block_count": 0,
       "code_fingerprint_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
       "dependency_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
-      "glossary_sha256": "8dc6cc12c28ae9f6cf5d6fc63f98374375c984dd79f518c5b2bbe7e0ee56d173",
+      "glossary_sha256": "13910d0373af8e48fa8fa3384494b216eea3b1a453b71b20366b427cd580cd1e",
       "localized_code_fingerprint_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
       "localized_path": "i18n/pl/ui-library.md",
       "policy_sha256": "bf4115911eca60f7a480990ca224e61e1b3501d0b0dc74019bd5bc9c11408775",
@@ -898,16 +954,40 @@
           "translated_sha256": "01c27baa7b4abd23e06ad221cdaf6ef3dfc84662b6e8d59e0ea3a8ea53bfbb45"
         }
       ],
-      "source_commit": "7549ba55b14f63cb645324a35ae2ab98e2bd9fe8",
+      "source_commit": "d4444add7347f8ea2a820423d14487ea50d25046",
       "source_path": "ui-library.md",
       "source_sha256": "00af2df8584c79677c32d0e21be597faea909ee40c6bdafde0be60f3cdb79c25",
       "translated_sha256": "4f1cc467a102657563efe51422bd0457c7cb040f1f1d87c8ff5a59089e4fe006",
       "translation_model": "gemini-2.5-flash"
+    },
+    "video-player.md": {
+      "code_block_count": 0,
+      "code_fingerprint_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "dependency_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "glossary_sha256": "13910d0373af8e48fa8fa3384494b216eea3b1a453b71b20366b427cd580cd1e",
+      "localized_code_fingerprint_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "localized_path": "i18n/pl/video-player.md",
+      "policy_sha256": "bf4115911eca60f7a480990ca224e61e1b3501d0b0dc74019bd5bc9c11408775",
+      "revision_state": "reviewed",
+      "sections": [
+        {
+          "index": "0",
+          "source_heading": "Video",
+          "source_sha256": "f2f11abb4204d0dabceb5c864da5966feb2fb07b78865f098a5870f03db7f742",
+          "translated_heading": "Wideo",
+          "translated_sha256": "b44756d78d615bb829d373944732f588963c521fc17f4e576afc8c9c680ae434"
+        }
+      ],
+      "source_commit": "d4444add7347f8ea2a820423d14487ea50d25046",
+      "source_path": "video-player.md",
+      "source_sha256": "fb500c49ccd2960996222f97d5f7fad9b3e64b30c5bb64bc36228fe2fb87e441",
+      "translated_sha256": "b7dd538dcf1dc82bc751c356d856ac799119a5c870f27228927288aeeffb11ca",
+      "translation_model": "gemini-2.5-flash"
     }
   },
-  "glossary_sha256": "8dc6cc12c28ae9f6cf5d6fc63f98374375c984dd79f518c5b2bbe7e0ee56d173",
+  "glossary_sha256": "13910d0373af8e48fa8fa3384494b216eea3b1a453b71b20366b427cd580cd1e",
   "locale": "pl",
-  "provenance_sha256": "cfdc30f02d76607ad54190fe2d869207972729bf3c88d4fad61c936538e8a4f2",
+  "provenance_sha256": "ff0d67fab689f99c5b44db6905056ead3e8b3a748b8a5d141ab3458634f6567f",
   "schema_version": "1.0",
   "source_locale": "en"
 }

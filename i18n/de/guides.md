@@ -401,4 +401,4 @@ Wenn Sie ein maßgeschneidertes visuelles Design auf Basis von `book-theme` umse
 
 ## Weitere Informationen
 
-[Architektur und Spezifikation](architecture.md) · [Leitfaden für Mitwirkende](contributing.md) · [UI-Autorenleitfaden](components/authoring-guide.md) · [Rechen-Notebooks](notebooks.md) · [UI-Bibliothek](ui-library.md) · [Projekte](projects.md).
+[Architektur und Spezifikation](architecture.md) · [Leitfaden für Mitwirkende](contributing.md) · [Web-Awesome-Autorenleitfaden](components/authoring-guide.md) · [Rechen-Notebooks](notebooks.md) · [UI-Bibliothek](ui-library.md) · [Projekte](projects.md).

@@ -401,4 +401,4 @@ Lorsque vous recréez un design sur mesure au-dessus de `book-theme` — à l'im
 
 ## Pour aller plus loin
 
-[Architecture et spécification](architecture.md) · [Guide de contribution](contributing.md) · [Guide de rédaction UI](components/authoring-guide.md) · [Notebooks de calcul](notebooks.md) · [Bibliothèque UI](ui-library.md) · [Projets](projects.md).
+[Architecture et spécification](architecture.md) · [Guide de contribution](contributing.md) · [Guide de rédaction Web Awesome](components/authoring-guide.md) · [Notebooks de calcul](notebooks.md) · [Bibliothèque UI](ui-library.md) · [Projets](projects.md).

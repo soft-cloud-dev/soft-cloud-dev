@@ -24,6 +24,10 @@ if str(TOOLS_DIR) not in sys.path:
 import subprocess
 import generate_audio as ga
 from i18n_utils import (
+    BREADCRUMB_LABELS,
+    DEFAULT_LOCALE_FLAGS,
+    _parse_myst_document_slice,
+    _strip_frontmatter_with_offset,
     canonical_url_for_page,
     extract_fenced_code_blocks_from_markdown,
     get_enabled_locales,
@@ -31,12 +35,14 @@ from i18n_utils import (
     load_locales_config,
     load_yaml_file,
     page_slug_from_rel_path,
+    sha256_text,
 )
 from build_locales import (
     authoritative_github_urls,
     extract_explicit_frontmatter_slug,
 )
 from translate_sources import (
+    ACCEPTED_REVISION_STATES,
     build_translation_prompt,
     check_locale_provenance,
     discover_source_documents,
@@ -138,6 +144,156 @@ def verify_locales_configuration(root: Path) -> list[str]:
     if len(b_nested_1) != 1 or b_nested_1 == b_nested_2:
         errors.append("Code-preservation extractor failed to inspect code blocks nested inside ::: directives")
 
+    errors.extend(verify_ui_lexicon_sync(root, enabled))
+
+    return errors
+
+
+def verify_ui_lexicon_sync(root: Path, enabled: dict[str, dict[str, Any]] | None = None) -> list[str]:
+    """Verify UI dictionaries in i18n_utils.py, voice-player.mjs, and language-switcher.mjs match i18n/locales.yml."""
+    import shutil
+
+    errors: list[str] = []
+    if enabled is None:
+        enabled = get_enabled_locales(load_locales_config(root))
+
+    for code, info in enabled.items():
+        ui = info.get("ui") or {}
+        if code in BREADCRUMB_LABELS and ui.get("breadcrumbs_label") != BREADCRUMB_LABELS[code]:
+            errors.append(
+                f"[{code}] i18n_utils.BREADCRUMB_LABELS ({BREADCRUMB_LABELS[code]!r}) != "
+                f"i18n/locales.yml ui.breadcrumbs_label ({ui.get('breadcrumbs_label')!r})"
+            )
+        if code not in DEFAULT_LOCALE_FLAGS:
+            errors.append(f"[{code}] Missing flag in i18n_utils.DEFAULT_LOCALE_FLAGS")
+
+    vp_path = root / "widgets" / "voice-player.mjs"
+    ls_path = root / "widgets" / "language-switcher.mjs"
+    node_bin = shutil.which("node")
+    if node_bin and vp_path.is_file() and ls_path.is_file():
+        script = (
+            f"import {{ PLAYER_STRINGS }} from {json.dumps(vp_path.as_uri())};"
+            f"import {{ DEFAULT_LOCALES }} from {json.dumps(ls_path.as_uri())};"
+            "console.log(JSON.stringify({ PLAYER_STRINGS, DEFAULT_LOCALES }));"
+        )
+        proc = subprocess.run(
+            [node_bin, "--input-type=module", "-e", script],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if proc.returncode != 0:
+            errors.append(f"Failed to load widget UI lexicons via node: {proc.stderr.strip()}")
+            return errors
+        try:
+            widget_data = json.loads(proc.stdout)
+        except Exception as exc:
+            errors.append(f"Invalid JSON from widget UI lexicon check: {exc}")
+            return errors
+
+        player_strings = widget_data.get("PLAYER_STRINGS") or {}
+        default_locales = widget_data.get("DEFAULT_LOCALES") or {}
+        for code, info in enabled.items():
+            ui = info.get("ui") or {}
+            ps = player_strings.get(code)
+            if not isinstance(ps, dict):
+                errors.append(f"[{code}] Missing locale entry in widgets/voice-player.mjs PLAYER_STRINGS")
+            else:
+                for k, v in ps.items():
+                    if ui.get(k) != v:
+                        errors.append(
+                            f"[{code}] voice-player.mjs PLAYER_STRINGS.{code}.{k}={v!r} "
+                            f"!= i18n/locales.yml ui.{k}={ui.get(k)!r}"
+                        )
+            dl = default_locales.get(code)
+            if not isinstance(dl, dict):
+                errors.append(f"[{code}] Missing locale entry in widgets/language-switcher.mjs DEFAULT_LOCALES")
+            else:
+                for k in ("code", "name", "native_name", "html_lang", "prefix"):
+                    if info.get(k) != dl.get(k):
+                        errors.append(
+                            f"[{code}] language-switcher.mjs DEFAULT_LOCALES.{code}.{k}={dl.get(k)!r} "
+                            f"!= i18n/locales.yml {k}={info.get(k)!r}"
+                        )
+                dl_ui = dl.get("ui") or {}
+                for k, v in dl_ui.items():
+                    if ui.get(k) != v:
+                        errors.append(
+                            f"[{code}] language-switcher.mjs DEFAULT_LOCALES.{code}.ui.{k}={v!r} "
+                            f"!= i18n/locales.yml ui.{k}={ui.get(k)!r}"
+                        )
+
+    return errors
+
+
+def _extract_translatable_prose(doc_path: Path) -> str:
+    """Extract normalized translatable prose from a Markdown or Notebook file for identity checks."""
+    raw = doc_path.read_text(encoding="utf-8")
+    if doc_path.suffix == ".ipynb":
+        nb = json.loads(raw)
+        md_parts = [
+            "".join(cell.get("source", []))
+            for cell in nb.get("cells", [])
+            if cell.get("cell_type") == "markdown"
+        ]
+        prose = "\n".join(md_parts)
+    else:
+        fm, body, _ = _strip_frontmatter_with_offset(raw)
+        fm_prose: list[str] = []
+        for line in fm.splitlines():
+            m = re.match(r"^(?:title|description|subtitle|short_title):\s*(.+?)\s*$", line)
+            if m:
+                fm_prose.append(m.group(1).strip("\"'"))
+        parsed = _parse_myst_document_slice(body)
+        prose = "\n".join(fm_prose + parsed["prose_slices"])
+    return re.sub(r"\s+", " ", prose).strip()
+
+
+def verify_no_untranslated_reviewed_documents(
+    root: Path, locale: str, docs: list[str]
+) -> list[str]:
+    """Flag any non-English document with revision_state in ('approved', 'reviewed')
+    whose prose/markdown cells are 100% identical to English."""
+    errors: list[str] = []
+    locales_cfg = load_locales_config(root)
+    enabled = get_enabled_locales(locales_cfg)
+    if locale not in enabled:
+        return errors
+    loc_root = root / str(enabled[locale].get("source_dir", f"i18n/{locale}"))
+    prov_path = loc_root / "provenance.json"
+    if not prov_path.is_file():
+        return errors
+    try:
+        prov = json.loads(prov_path.read_text(encoding="utf-8"))
+    except Exception:
+        return errors
+    prov_docs = prov.get("documents", {})
+    if not isinstance(prov_docs, dict):
+        return errors
+
+    for rel_doc in docs:
+        doc_entry = prov_docs.get(rel_doc)
+        if not isinstance(doc_entry, dict):
+            continue
+        if doc_entry.get("revision_state") not in ACCEPTED_REVISION_STATES:
+            continue
+        en_path = root / rel_doc
+        loc_path = loc_root / rel_doc
+        if not en_path.is_file() or not loc_path.is_file():
+            continue
+        try:
+            en_prose = _extract_translatable_prose(en_path)
+            loc_prose = _extract_translatable_prose(loc_path)
+        except Exception:
+            continue
+        if not re.search(r"[A-Za-z]{3,}", en_prose):
+            continue
+        if sha256_text(en_prose) == sha256_text(loc_prose):
+            errors.append(
+                f"[{locale}] Document '{rel_doc}' has revision_state={doc_entry.get('revision_state')!r} "
+                f"but its prose/markdown content is 100% identical to English "
+                f"(translated_prose_sha256 == en_prose_sha256)"
+            )
     return errors
 
 
@@ -708,6 +864,7 @@ def main(argv: list[str] | None = None) -> int:
         if code == default_locale:
             continue
         errors.extend(check_locale_provenance(root, code, docs, progressive=args.progressive))
+        errors.extend(verify_no_untranslated_reviewed_documents(root, code, docs))
 
     # 3. Localized Narration Audio Verification across all enabled locales
     ga_args = ["--all-locales", "--narrated-only", "--check-only"]

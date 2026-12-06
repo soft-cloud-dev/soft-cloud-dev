@@ -19,6 +19,6 @@ Notebooks sind bei der Erstellung geprüfte Artefakte. Das statische Handbuch f�
 Das Referenz-Notebook dokumentiert Interpreter- und Kernel-Prüfungen in der gesperrten Publikationsumgebung.
 
 - [Notebook zur rechnerischen Verifikation öffnen](notebooks/experiment.ipynb).
-- [Web-Awesome-Notebook öffnen (Englisch)](https://my.softcloud.dev/webawesome-docs).
+- [Web-Awesome-Dokumentations-Notebook öffnen](notebooks/webawesome-docs.ipynb).
 
-Das UI-Integrations-Notebook wird derzeit auf Englisch veröffentlicht. Dieser Link führt bewusst zur englischen Ausgabe. [Architektur und Spezifikation](architecture.md).
+Architekturgarantien und Details zur Laufzeitumgebung finden Sie unter [Architektur und Spezifikation](architecture.md).

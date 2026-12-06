@@ -52,5 +52,8 @@
   { "url": "<script>alert(1)</script>", "context": "link", "valid": false, "reason": "html tag rejected" },
   { "url": "\" onmouseover=\"alert(1)\"", "context": "link", "valid": false, "reason": "attribute injection rejected" },
   { "url": "'>\"><script>alert(1)</script>", "context": "media", "valid": false, "reason": "tag escape rejected" },
-  { "url": "", "context": "link", "valid": false, "reason": "empty string url rejected" }
+  { "url": "", "context": "link", "valid": false, "reason": "empty string url rejected" },
+  { "url": "https://exa mple.com/path", "context": "link", "valid": false, "reason": "space in hostname rejected" },
+  { "url": "https://example.com:abc/path", "context": "link", "valid": false, "reason": "non-numeric port rejected" },
+  { "url": "https://example.com:99999/path", "context": "link", "valid": false, "reason": "out-of-range port rejected" }
 ]

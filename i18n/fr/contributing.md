@@ -1,9 +1,9 @@
 ---
-title: "Guide des contributeurs"
+title: "Guide de contribution"
 description: "Opérations de publication, configuration de l'environnement, validation et flux de travail de révision."
 ---
 
-# Guide des contributeurs
+# Guide de contribution
 
 ```{anywidget} ./widgets/voice-player.mjs
 {

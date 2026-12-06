@@ -22,20 +22,22 @@ from i18n_utils import sha256_file, sha256_json
 TOKEN_FMT = "\u27e6SC{n}\u27e7"
 TOKEN_RE = re.compile(r"\u27e6SC(\d+)\u27e7")
 
-FENCE_RE = re.compile(r"^(\s*)(`{3,}|~{3,})(.*)$")
+FENCE_RE = re.compile(r"^(\s*)(`{3,}|~{3,}|:{3,})(.*)$")
 DIRECTIVE_INFO_RE = re.compile(r"^\{([\w:.-]+)\}")
+COLON_DIRECTIVE_INFO_RE = re.compile(r"^\{?([\w:.-]+)\}?")
 # Directives whose bodies are code/data/execution input, never prose.
 PROTECTED_DIRECTIVES = frozenset(
     {
         "code-cell", "code-block", "code", "sourcecode", "literalinclude", "include",
-        "anywidget", "math", "mermaid", "raw", "csv-table", "list-table-data",
+        "anywidget", "math", "amsmath", "mermaid", "raw", "csv-table", "list-table-data",
+        "iframe",
     }
 )
 OPTION_LINE_RE = re.compile(r"^\s*:[\w-]+:(?:\s.*)?$")
 DISPLAY_MATH_RE = re.compile(r"\$\$.+?\$\$", re.DOTALL)
 INLINE_CODE_RE = re.compile(r"(`+)(?!`)(.+?)(?<!`)\1(?!`)")
 INLINE_MATH_RE = re.compile(r"(?<![\\$\w])\$(?![\s$])([^$\n]+?)(?<![\s\\])\$(?![\w$])")
-LINK_TARGET_RE = re.compile(r"(\]\()([^)\s]+)((?:\s+[^)]*)?\))")
+LINK_TARGET_RE = re.compile(r"(\]\()((?:\([^)\s]*\)|[^)\s])+)((?:\s+(?:\([^)]*\)|[^)])*)?\))")
 AUTOLINK_RE = re.compile(r"<(?:https?://|mailto:)[^>\s]+>")
 INCLUDE_RE = re.compile(
     r"^\s*(?:`{3,}|:{3,}|~{3,})\s*\{(?:include|literalinclude)\}\s+(\S+)", re.MULTILINE
@@ -62,11 +64,46 @@ def protect_markdown(text: str) -> tuple[str, list[str]]:
         m = FENCE_RE.match(raw)
         if m:
             fence, info = m.group(2), m.group(3).strip()
-            dm = DIRECTIVE_INFO_RE.match(info)
-            if dm is None or dm.group(1) in PROTECTED_DIRECTIVES:
-                close_re = re.compile(r"^\s*" + re.escape(fence[0]) + "{" + str(len(fence)) + r",}\s*$")
+            fence_char = fence[0]
+            fence_len = len(fence)
+            if fence_char == "`" and "`" in info:
+                out.append(lines[i])
+                i += 1
+                continue
+            if fence_char == ":" and not info:
+                # Closing colon fence for an unwrapped prose container (e.g. :::{note}, :::::::{div})
+                out.append(lines[i])
+                i += 1
+                continue
+            dm = (
+                COLON_DIRECTIVE_INFO_RE.match(info)
+                if fence_char == ":"
+                else DIRECTIVE_INFO_RE.match(info)
+            )
+            is_protected = (
+                (fence_char in ("`", "~") and dm is None)
+                or (dm is not None and dm.group(1).lower() in PROTECTED_DIRECTIVES)
+            )
+            if is_protected:
+                close_re = re.compile(r"^\s*" + re.escape(fence_char) + "{" + str(fence_len) + r",}\s*$")
                 j = i + 1
-                while j < len(lines) and not close_re.match(lines[j].rstrip("\r\n")):
+                colon_nesting = 0
+                while j < len(lines):
+                    cand = lines[j].rstrip("\r\n")
+                    if fence_char == ":":
+                        open_colon = re.match(
+                            r"^\s*(:{3,})\s*(\{[a-zA-Z0-9_-]+\}|[a-zA-Z0-9_-]+)", cand
+                        )
+                        if open_colon and len(open_colon.group(1)) == fence_len:
+                            colon_nesting += 1
+                            j += 1
+                            continue
+                    if close_re.match(cand):
+                        if fence_char == ":" and colon_nesting > 0:
+                            colon_nesting -= 1
+                            j += 1
+                            continue
+                        break
                     j += 1
                 end = min(j + 1, len(lines))
                 block = "".join(lines[i:end])
@@ -74,7 +111,7 @@ def protect_markdown(text: str) -> tuple[str, list[str]]:
                 out.append(stash(body) + block[len(body):])
                 i = end
                 continue
-            # Prose-bearing directive (note, admonition...): keep scanning inside it.
+            # Prose-bearing directive (note, admonition, div...): keep scanning inside it.
             out.append(lines[i])
             i += 1
             continue

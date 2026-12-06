@@ -401,4 +401,4 @@ Odtwarzając autorski projekt wizualny na bazie szablonu `book-theme` — tak ja
 
 ## Dalsza lektura
 
-[Architektura i specyfikacja](architecture.md) · [Przewodnik dla współtwórców](contributing.md) · [Przewodnik tworzenia UI](components/authoring-guide.md) · [Notatniki obliczeniowe](notebooks.md) · [Biblioteka UI](ui-library.md) · [Projekty](projects.md).
+[Architektura i specyfikacja](architecture.md) · [Przewodnik dla współtwórców](contributing.md) · [Przewodnik tworzenia Web Awesome](components/authoring-guide.md) · [Notatniki obliczeniowe](notebooks.md) · [Biblioteka UI](ui-library.md) · [Projekty](projects.md).

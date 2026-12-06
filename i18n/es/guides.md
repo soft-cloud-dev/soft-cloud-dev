@@ -401,4 +401,4 @@ Al recrear un diseño visual a medida sobre `book-theme` —como el Routing Atla
 
 ## Más recursos
 
-[Arquitectura y especificación](architecture.md) · [Guía de contribución](contributing.md) · [Guía de autoría de interfaz](components/authoring-guide.md) · [Cuadernos computacionales](notebooks.md) · [Biblioteca UI](ui-library.md) · [Proyectos](projects.md).
+[Arquitectura y especificación](architecture.md) · [Guía de contribución](contributing.md) · [Guía de autoría de Web Awesome](components/authoring-guide.md) · [Cuadernos computacionales](notebooks.md) · [Biblioteca UI](ui-library.md) · [Proyectos](projects.md).

@@ -112,6 +112,51 @@ class HandbookInformationArchitectureTests(unittest.TestCase):
                     expected = ROOT / mandatory if code == "en" else ROOT / "i18n" / code / mandatory
                     self.assertTrue(expected.is_file(), f"Missing core localized source {expected}")
 
+    def test_staged_locale_workspaces_have_no_broken_relative_links(self):
+        import sys
+        import tempfile
+
+        sys.path.insert(0, str(ROOT / "tools"))
+        from build_locales import stage_locale_workspace
+        from i18n_utils import _parse_myst_document_slice, _strip_frontmatter_with_offset
+
+        default_locale = str(self.locales.get("default_locale", "en"))
+        canonical_domain = str(self.locales.get("canonical_domain", "https://my.softcloud.dev"))
+        inline_code_re = re.compile(r"(`+)(?!`)(.+?)(?<!`)\1(?!`)")
+        link_re = re.compile(r"\]\(((?:\([^)\s]*\)|[^)\s])+)(?:\s+(?:\([^)]*\)|[^)])*)?\)")
+
+        with tempfile.TemporaryDirectory(prefix="test_staged_links_") as td:
+            staging_root = Path(td)
+            for code, info in self.locales["locales"].items():
+                if not info.get("enabled", True):
+                    continue
+                ws = stage_locale_workspace(
+                    root=ROOT,
+                    locale_code=code,
+                    locale_info=info,
+                    base_myst=self.config,
+                    default_locale=default_locale,
+                    staging_root=staging_root,
+                    canonical_domain=canonical_domain,
+                )
+                for md_path in sorted(ws.rglob("*.md")):
+                    if "_build" in md_path.parts or md_path.relative_to(ws).parts[:1] == ("assets",):
+                        continue
+                    rel_doc = md_path.relative_to(ws).as_posix()
+                    _, body, _ = _strip_frontmatter_with_offset(md_path.read_text(encoding="utf-8"))
+                    prose = "\n".join(_parse_myst_document_slice(body)["prose_slices"])
+                    prose_no_code = inline_code_re.sub(" ", prose)
+                    for target in link_re.findall(prose_no_code):
+                        parts = urlsplit(target)
+                        if parts.scheme or parts.netloc or not parts.path or target.startswith(("#", "/", "?")):
+                            continue
+                        resolved = (md_path.parent / parts.path).resolve()
+                        with self.subTest(locale=code, doc=rel_doc, target=target):
+                            self.assertTrue(
+                                resolved.is_file(),
+                                f"Broken relative link in staged {code} workspace ({rel_doc}): {target}",
+                            )
+
 
 if __name__ == "__main__":
     unittest.main()
