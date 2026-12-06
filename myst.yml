@@ -26,6 +26,14 @@ project:
           title: Projects
         - file: projects/linux.md
           title: Node Linux
+        - file: projects/freebsd-lab.md
+          title: FreeBSD Laboratory
+        - file: projects/registries.md
+          title: Internet Registries
+        - file: projects/tokendb.md
+          title: Lexical Intelligence
+        - file: projects/browser-gateway.md
+          title: Browser Gateway
         - file: projects/freeipa.md
           title: FreeIPA
     - title: Platform Engineering
