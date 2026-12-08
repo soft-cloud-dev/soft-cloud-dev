@@ -778,7 +778,10 @@ pre {
   justify-content: space-between;
 }
 
-.sc-token-panel-heading { margin-bottom: var(--wa-space-l, 1.5rem); }
+.sc-token-panel-heading {
+  flex-wrap: wrap;
+  margin-bottom: var(--wa-space-l, 1.5rem);
+}
 .sc-token-panel-name { font-weight: var(--wa-font-weight-heading, 700); }
 .sc-token-panel-mode,
 .sc-token-panel-card small,
@@ -788,6 +791,7 @@ pre {
   font-size: var(--wa-font-size-s, 0.875rem);
 }
 .sc-token-panel-card {
+  container-type: inline-size;
   padding: var(--wa-space-l, 1.5rem);
   border: var(--wa-border-width-s, 1px) var(--wa-border-style, solid) var(--wa-color-surface-border);
   border-radius: var(--wa-border-radius-l, 0.75rem);
@@ -800,6 +804,12 @@ pre {
   min-width: 0;
   flex: 1;
   flex-direction: column;
+}
+.sc-token-panel strong,
+.sc-token-color strong,
+.sc-token-radius strong,
+.sc-token-shadow strong {
+  color: var(--wa-color-text-normal);
 }
 .sc-token-panel-topline strong { font-weight: var(--wa-font-weight-heading, 700); }
 .sc-token-panel-appmark {
@@ -822,10 +832,15 @@ pre {
 }
 .sc-token-panel-split {
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--wa-space-m, 1rem);
   align-items: stretch;
   margin-block: var(--wa-space-l, 1.5rem);
+}
+@container (min-width: 24rem) {
+  .sc-token-panel-split {
+    grid-template-columns: 1fr auto;
+  }
 }
 .sc-token-panel-split > div {
   display: flex;
@@ -853,9 +868,11 @@ pre {
   padding-top: var(--wa-space-m, 1rem);
   border-top: var(--wa-border-width-s, 1px) var(--wa-border-style, solid) var(--wa-color-surface-border);
 }
-.sc-token-panel .sc-token-panel-link {
+.sc-token-panel .sc-token-panel-link,
+.sc-token-panel .sc-token-panel-link:hover {
   color: var(--wa-color-text-link);
   text-decoration: underline;
+  text-decoration-color: currentColor;
   text-underline-offset: 0.15em;
 }
 .sc-token-panel-link:focus-visible {
@@ -1053,7 +1070,6 @@ pre {
 
 @media (max-width: 760px) {
   .sc-token-preview-grid { grid-template-columns: minmax(0, 1fr); }
-  .sc-token-panel-split { grid-template-columns: minmax(0, 1fr); }
   .sc-token-types > div { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 460px) {
