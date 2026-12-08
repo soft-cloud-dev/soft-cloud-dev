@@ -50,6 +50,9 @@ test('real SSR components are reused rather than visually approximated', () => {
   assert.equal((page.match(/:::*\{wa-button\}/g) || []).length, 2);
   assert.ok(styles.includes('/* Standalone Design Tokens & Style Preview'));
   assert.match(styles, /\.sc-token-preview-grid/);
+  assert.match(styles, /\.sc-token-panel strong[\s\S]*?color:\s*var\(--wa-color-text-normal\)/);
+  assert.match(styles, /container-type:\s*inline-size/);
+  assert.match(styles, /@container\s*\(min-width:\s*24rem\)/);
   assert.match(styles, /@media print/);
   assert.match(styles, /@media \(max-width: 460px\)/);
   assert.match(page, /\[Official Web Awesome design tokens\]\(https:\/\/webawesome\.com\/docs\/tokens\/\)/);
