@@ -200,49 +200,158 @@ def render_grammar_assets(asset_dir: Path) -> dict[str, bytes]:
 
     def pattern(n: str, k: str, p: dict[str, str]) -> str:
         step = C["symbols"][n]["hoverRotationDeg"]
+        order = C["symbols"][n]["symmetryOrder"]
         half = step / 2.0
         if k == "architecture":
-            items = [
-                ("field", "quiet", 90, 650, 1080, 0),
-                ("field", "structure", 1360, 100, 1030, 0),
-                ("facet", "structure", 520, 130, 920, step),
-                ("facet", "quiet", 870, 700, 1100, 0),
-                ("field", "quiet", 710, 392, 730, 0),
-                ("contour", "structure", 1200, 680, 760, 0),
-                ("facet", "base", -5, 295, 570, half),
-                ("facet", "base", 1460, 760, 740, step),
-                ("field", "accent", 105, 25, 520, 0),
-                ("facet", "accent", 1310, 48, 610, step),
-                ("field", "accent", 1410, 760, 710, 0),
-                ("facet", "accent", -35, 700, 600, half),
-                ("branch", "accent", 1220, 280, 490, step),
-                ("branch", "accent", 710, 870, 520, step),
-                ("branch", "base", 105, 25, 420, half),
-                ("branch", "base", 1410, 760, 530, step),
+            common_underlay = [
+                ("field", "quiet", 110, 660, 1040, 0),
+                ("field", "structure", 1350, 110, 980, 0),
+                ("contour", "quiet", 720, 405, 860, 0),
+                ("contour", "structure", 720, 405, 1120, half),
             ]
+            family_frames = {
+                "pinwheel": [
+                    ("facet", "structure", 310, 120, 760, step),
+                    ("facet", "quiet", 1130, 690, 760, step * 3),
+                    ("base_f", "base", -10, 260, 560, half),
+                    ("base_f", "base", 1450, 550, 560, step + half),
+                    ("field", "accent", 95, 20, 500, 0),
+                    ("facet", "accent", 1325, 45, 590, step),
+                    ("field", "accent", 1415, 765, 680, 0),
+                    ("facet", "accent", -30, 710, 580, half),
+                    ("branch", "accent", 1245, 260, 460, step),
+                    ("branch", "accent", 195, 780, 480, step * 2),
+                    ("branch", "base", 95, 20, 400, half),
+                    ("branch", "base", 1415, 765, 500, step),
+                ],
+                "asterisk": [
+                    ("facet", "structure", 260, 110, 720, step),
+                    ("facet", "quiet", 1180, 700, 760, step * 2),
+                    ("base_f", "base", 40, 390, 520, 0),
+                    ("base_f", "base", 1400, 420, 540, step * 3),
+                    ("field", "accent", 100, 35, 490, 0),
+                    ("facet", "accent", 1320, 60, 580, step),
+                    ("field", "accent", 1390, 760, 640, step),
+                    ("facet", "accent", 60, 740, 560, step * 2),
+                    ("branch", "accent", 1250, 250, 430, step),
+                    ("branch", "accent", 720, 865, 470, 0),
+                    ("branch", "base", 100, 35, 390, step * 2),
+                    ("branch", "base", 1390, 760, 460, step * 4),
+                ],
+                "triskelion": [
+                    ("facet", "structure", 290, 95, 820, step),
+                    ("facet", "quiet", 1150, 715, 840, step * 2),
+                    ("base_f", "base", -20, 310, 580, half),
+                    ("base_f", "base", 1460, 500, 600, step),
+                    ("field", "accent", 95, 25, 510, 0),
+                    ("facet", "accent", 1315, 55, 620, step),
+                    ("field", "accent", 1405, 765, 690, 0),
+                    ("facet", "accent", -20, 705, 600, step * 2),
+                    ("branch", "accent", 1235, 265, 480, step),
+                    ("branch", "accent", 715, 875, 510, step * 2),
+                    ("branch", "base", 95, 25, 410, half),
+                    ("branch", "base", 1405, 765, 520, step),
+                ],
+                "path": [
+                    ("facet", "structure", 330, 100, 820, 0),
+                    ("facet", "quiet", 1110, 710, 820, step),
+                    ("base_f", "base", 10, 300, 560, 0),
+                    ("base_f", "base", 1430, 510, 580, step),
+                    ("field", "accent", 105, 25, 520, 0),
+                    ("facet", "accent", 1310, 48, 610, step),
+                    ("field", "accent", 1410, 760, 710, 0),
+                    ("facet", "accent", -35, 700, 600, half),
+                    ("branch", "accent", 1230, 275, 480, step),
+                    ("branch", "accent", 710, 870, 520, 0),
+                    ("branch", "base", 105, 25, 420, half),
+                    ("branch", "base", 1410, 760, 530, step),
+                ],
+                "junction": [
+                    ("facet", "structure", 280, 120, 780, step),
+                    ("facet", "quiet", 1160, 690, 800, step * 2),
+                    ("base_f", "base", 0, 290, 540, half),
+                    ("base_f", "base", 1440, 520, 560, step),
+                    ("field", "accent", 90, 20, 500, 0),
+                    ("facet", "accent", 1320, 50, 600, step),
+                    ("field", "accent", 1410, 760, 680, 0),
+                    ("facet", "accent", -25, 705, 590, half),
+                    ("branch", "accent", 1240, 280, 460, step),
+                    ("branch", "accent", 710, 875, 500, step * 2),
+                    ("branch", "base", 90, 20, 400, half),
+                    ("branch", "base", 1410, 760, 500, step),
+                ],
+                "cross": [
+                    ("facet", "structure", 300, 110, 780, step),
+                    ("facet", "quiet", 1140, 700, 780, step * 3),
+                    ("base_f", "base", 0, 280, 550, 0),
+                    ("base_f", "base", 1440, 530, 550, step),
+                    ("field", "accent", 100, 25, 510, 0),
+                    ("facet", "accent", 1315, 50, 600, step),
+                    ("field", "accent", 1405, 760, 700, 0),
+                    ("facet", "accent", -30, 700, 590, half),
+                    ("branch", "accent", 1230, 275, 470, step),
+                    ("branch", "accent", 715, 870, 500, step),
+                    ("branch", "base", 100, 25, 410, half),
+                    ("branch", "base", 1405, 760, 510, step),
+                ],
+            }
+            items = list(common_underlay)
+            for kind, role, x, y, sz, r in family_frames[n]:
+                items.append(("facet" if kind == "base_f" else kind, role, x, y, sz, r))
         elif k == "rhythm":
             items = []
+            for i in range(4):
+                ux = 180 + i * 360
+                uy = 160 + (i % 2) * 490
+                items.append(("contour", "quiet", ux, uy, 620, i * step))
+
+            dx, dy, stagger = {
+                "pinwheel": (300, 260, 150),
+                "asterisk": (288, 255, 144),
+                "triskelion": (310, 265, 155),
+                "path": (320, 250, 160),
+                "junction": (305, 270, 152),
+                "cross": (295, 260, 147.5),
+            }[n]
+
             for row in range(-1, 4):
                 for col in range(-1, 6):
-                    x = col * 310 + ((row % 2) * 155) + 45
-                    y = row * 270 + 65
-                    r = (row + col) % C["symbols"][n]["symmetryOrder"] * step
-                    items.append(("field", "quiet", x, y, 335, 0))
-                    items.append(("facet", "layer" if (row + col) % 3 else "base", x - 24, y - 12, 300, r))
+                    x = col * dx + ((row % 2) * stagger) + 50
+                    y = row * dy + 65
+                    idx = (row * 3 + col) % order
+                    r = idx * step
+                    scale_mod = 1.0 + 0.08 * ((row + col) % 3 - 1)
+                    items.append(("field", "quiet", x, y, 330 * scale_mod, 0))
+                    if (row + col) % 2 == 0:
+                        items.append(("contour", "structure", x, y, 345 * scale_mod, r))
+                    facet_role = "base" if (row + col) % 3 == 0 else ("layer" if (row + col) % 3 == 1 else "structure")
+                    items.append(("facet", facet_role, x - 20, y - 10, 295 * scale_mod, r))
                     if (row * 2 + col) % 3 == 0:
-                        items.append(("branch", "accent", x + 108, y + 48, 190, r + half))
+                        items.append(("branch", "accent", x + 104, y + 44, 340 * scale_mod, r + half))
+                    elif (row + col * 2) % 5 == 0:
+                        items.append(("branch", "layer", x - 64, y + 36, 155, r))
         else:
             items = []
             for row in range(-1, 5):
                 for col in range(-1, 8):
-                    x = col * 240 + ((row % 2) * 120)
-                    y = row * 210 + 42
-                    items.append(("contour", "structure", x, y, 340, 0))
+                    x = col * 230 + ((row % 2) * 115) + 15
+                    y = row * 200 + 45
+                    r = ((row + col) % order) * step
+                    items.append(("contour", "structure", x, y, 330, 0))
+                    if (row - col) % 3 == 0:
+                        items.append(("contour", "quiet", x, y, 220, half))
                     if (row + col) % 4 == 0:
-                        items.append(("facet", "quiet", x, y, 260, step * (col % 2)))
-                    if (row * 3 + col) % 7 == 0:
-                        items.append(("branch", "layer", x + 30, y, 160, step * (row % 2)))
-            items.extend([("branch", "accent", 120, 695, 330, 0), ("branch", "accent", 1310, 115, 300, step)])
+                        items.append(("facet", "quiet", x, y, 255, step * (col % order)))
+                    if col - row in (1, 2) and (row + col) % 2 == 1:
+                        items.append(("branch", "layer", x + 24, y - 12, 165, r))
+                    elif (row * 3 + col) % 7 == 0:
+                        items.append(("branch", "structure", x - 20, y + 16, 145, r + half))
+            items.extend([
+                ("facet", "layer", 135, 690, 310, 0),
+                ("facet", "layer", 1305, 120, 290, step),
+                ("branch", "accent", 120, 695, 320, 0),
+                ("branch", "accent", 1310, 115, 295, step),
+            ])
         return "".join(at(n, kind, p[role], x, y, size, r) for kind, role, x, y, size, r in items)
 
     def motion(n: str, p: dict[str, str]) -> tuple[str, str]:

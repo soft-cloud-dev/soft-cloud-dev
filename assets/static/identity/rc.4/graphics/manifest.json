@@ -105,7 +105,7 @@
       "kind": "pattern",
       "name": "architecture",
       "path": "graphics/light/pinwheel/pattern/architecture.svg",
-      "sha256": "94a21bb5ede6b39de8e475a8f708f0c2fcf900b795866927e376706cb714f6ce",
+      "sha256": "ebbc9b6d800891f4d0b1469cb82429dd8366b863a749a117eb1b8ec224019f53",
       "size": [
         1440,
         810
@@ -117,7 +117,7 @@
       "kind": "pattern",
       "name": "rhythm",
       "path": "graphics/light/pinwheel/pattern/rhythm.svg",
-      "sha256": "4b046395b84dce364a3e370ed61b749ea499925aa65017b57950e8194c2e1e47",
+      "sha256": "329a7765601513b6249e06b48c8a16bd7023b689c7ac30a1195a13c63ee65dc0",
       "size": [
         1440,
         810
@@ -129,7 +129,7 @@
       "kind": "pattern",
       "name": "lattice",
       "path": "graphics/light/pinwheel/pattern/lattice.svg",
-      "sha256": "71483aa6544c8f3a95e26ddf4df7c251bcaa59a1bdff23e8fd0e551520f78a5c",
+      "sha256": "ae6bdd38f33bec78c3483a656fab07db34c25cd7081b0f06f1e4197fecbac746",
       "size": [
         1440,
         810
@@ -249,7 +249,7 @@
       "kind": "pattern",
       "name": "architecture",
       "path": "graphics/dark/pinwheel/pattern/architecture.svg",
-      "sha256": "9a96b0de4a16a8136036cb460c8e7efeeeb00099fdb1070b98dd0a304e8ad882",
+      "sha256": "e2d7f53e0fe78347e73779c3a8a516d3ed56fca55e92ac2098e4ee2e6bd7eeed",
       "size": [
         1440,
         810
@@ -261,7 +261,7 @@
       "kind": "pattern",
       "name": "rhythm",
       "path": "graphics/dark/pinwheel/pattern/rhythm.svg",
-      "sha256": "8937652b41a53d5840a7623fb52b60412923ddf65f52a06ea75720afec8bdd60",
+      "sha256": "956b7d0d918bbee01cb02b5773c43344c13d6565a320b74f94d81cd2443227c1",
       "size": [
         1440,
         810
@@ -273,7 +273,7 @@
       "kind": "pattern",
       "name": "lattice",
       "path": "graphics/dark/pinwheel/pattern/lattice.svg",
-      "sha256": "785d589922dde8b791903ea9474c2e29acdfcc653481eaaeae3fc38dc62e1790",
+      "sha256": "07e2df38c2d6eb7308833820d60397ed32b941d84cf16dfcc0618706969323b1",
       "size": [
         1440,
         810
@@ -393,7 +393,7 @@
       "kind": "pattern",
       "name": "architecture",
       "path": "graphics/mono-light/pinwheel/pattern/architecture.svg",
-      "sha256": "6382d6f756f6bef6185c42a1942fcd9bd372c34d7dcd8ed3634613e7b735a6e5",
+      "sha256": "0f9ac84e2d1eb29a0dc27bc6ac2ab173e33f85e77a722b82c3ce637b4d652a60",
       "size": [
         1440,
         810
@@ -405,7 +405,7 @@
       "kind": "pattern",
       "name": "rhythm",
       "path": "graphics/mono-light/pinwheel/pattern/rhythm.svg",
-      "sha256": "eb14ab12e134a4d0cdd166c9bcfe24709334a9b197aaadde8536dc4c4d0a478b",
+      "sha256": "e371848a0c47929cdb2d911785cbab28b8e05036b0e3d82c6f6d1bc40eec7de1",
       "size": [
         1440,
         810
@@ -417,7 +417,7 @@
       "kind": "pattern",
       "name": "lattice",
       "path": "graphics/mono-light/pinwheel/pattern/lattice.svg",
-      "sha256": "6d18337415c2f105a5374973de0f2ca756727819cfb808908b6b95194120c035",
+      "sha256": "d2f5f43d82b0baaed6633f80d13e6dbb31880cb3d895a6d81e3b1b269423e994",
       "size": [
         1440,
         810
@@ -537,7 +537,7 @@
       "kind": "pattern",
       "name": "architecture",
       "path": "graphics/mono-dark/pinwheel/pattern/architecture.svg",
-      "sha256": "67fac953e18ec7806a266cf48fa2de55d4742cc25b5da201bd02ae3386a899f9",
+      "sha256": "c55fa0c69a00c670841beda9f8b09f2f95eac6b4c5559574a8e1ea3b811e2b41",
       "size": [
         1440,
         810
@@ -549,7 +549,7 @@
       "kind": "pattern",
       "name": "rhythm",
       "path": "graphics/mono-dark/pinwheel/pattern/rhythm.svg",
-      "sha256": "69ceb7e544459acadf6dd55278acfe615f4893ed7098bfd1a9d47ec5fd7064be",
+      "sha256": "4a891aa5188b78e493adfac0cc84204b8d66955d3f21b0a6c46cc84c47dd72f1",
       "size": [
         1440,
         810
@@ -561,7 +561,7 @@
       "kind": "pattern",
       "name": "lattice",
       "path": "graphics/mono-dark/pinwheel/pattern/lattice.svg",
-      "sha256": "e0f1f424136c3ede2382b5c8506b7f6abf92ae769448b34c1b710f1be2524c26",
+      "sha256": "56c62a411005566f6ff0aed4178c92736ede34a5ce620c7a707d5dc045681992",
       "size": [
         1440,
         810
@@ -681,7 +681,7 @@
       "kind": "pattern",
       "name": "architecture",
       "path": "graphics/light/asterisk/pattern/architecture.svg",
-      "sha256": "db91fe6babd6d49a8984588d6c900fe0562c1ef7c80e4b348deca9e6dc794e9e",
+      "sha256": "cce2d40c66a49a0125d95508478d7d6b56ef39028d2fc9f7d0134b56c55729cb",
       "size": [
         1440,
         810
@@ -693,7 +693,7 @@
       "kind": "pattern",
       "name": "rhythm",
       "path": "graphics/light/asterisk/pattern/rhythm.svg",
-      "sha256": "47ff1cffede95549ab8434ded517c8b899940162dfed3db54c82b29eb0bb7049",
+      "sha256": "657119104ac67faf7edac690aedb5dcf95015d85621ab8f4e3ac05a93aa364ac",
       "size": [
         1440,
         810
@@ -705,7 +705,7 @@
       "kind": "pattern",
       "name": "lattice",
       "path": "graphics/light/asterisk/pattern/lattice.svg",
-      "sha256": "b05aea6f3d6f14ff30eab56f71da9d2199c177360984e062ea3d4857a14e1be2",
+      "sha256": "56ced66d5dc0fac7db0df7c1e969aa684f87ec4929bc4966d7df16b4cabef5ba",
       "size": [
         1440,
         810
@@ -825,7 +825,7 @@
       "kind": "pattern",
       "name": "architecture",
       "path": "graphics/dark/asterisk/pattern/architecture.svg",
-      "sha256": "621ffa94cf490bab0b140e51095d8bb8d940cc605ec3cc3d0dd42a73a4438698",
+      "sha256": "48709c1df8318b84a8e6b3c44a0f9b7e4fa8767295b4f505bb43a4567dc8213a",
       "size": [
         1440,
         810
@@ -837,7 +837,7 @@
       "kind": "pattern",
       "name": "rhythm",
       "path": "graphics/dark/asterisk/pattern/rhythm.svg",
-      "sha256": "7c968f8992a0c4072b8e026448cd43e259196ced808af5b0d8f5350d977bf0f3",
+      "sha256": "2e1c04980f442b857fee1535aeeb44a48a9f21ecc78d57eea248ce2311b1f068",
       "size": [
         1440,
         810
@@ -849,7 +849,7 @@
       "kind": "pattern",
       "name": "lattice",
       "path": "graphics/dark/asterisk/pattern/lattice.svg",
-      "sha256": "2622984bded1435cd82f2cc0d09af2e0b80bbf07993d20ba483d6a0219dd24ee",
+      "sha256": "ffcbd5737fc3a09361d4edac6c8880a256da1600d69e41785877c11df2c6158a",
       "size": [
         1440,
         810
@@ -969,7 +969,7 @@
       "kind": "pattern",
       "name": "architecture",
       "path": "graphics/mono-light/asterisk/pattern/architecture.svg",
-      "sha256": "48f6aef5bf634dccea15b52972a5d77c9b8edb54aa74e1f89f77b8bab4769f4b",
+      "sha256": "5bfae2a156550333035c58215698c480954f96586cc3dd2f02ec18d251de11fd",
       "size": [
         1440,
         810
@@ -981,7 +981,7 @@
       "kind": "pattern",
       "name": "rhythm",
       "path": "graphics/mono-light/asterisk/pattern/rhythm.svg",
-      "sha256": "8ec13d849afa018adc43674d73935714598d0967b4a97282da71dcb4915a1fba",
+      "sha256": "448e221da8885fbfeb6faf273fd0b39d17642f3f41ad4368dc539b5e6828fd43",
       "size": [
         1440,
         810
@@ -993,7 +993,7 @@
       "kind": "pattern",
       "name": "lattice",
       "path": "graphics/mono-light/asterisk/pattern/lattice.svg",
-      "sha256": "d26f5daa471baaa53bdcf5d01abf5f565739eb0cf5c557cf67b1285f5a9142bc",
+      "sha256": "1c5d809a939415fd1c292950dae5ce241686bbd98362a1750b19200b16adb17a",
       "size": [
         1440,
         810
@@ -1113,7 +1113,7 @@
       "kind": "pattern",
       "name": "architecture",
       "path": "graphics/mono-dark/asterisk/pattern/architecture.svg",
-      "sha256": "005b218844d3f60b612f4e2cca9831cb5f775908a7dbb9ff01c8c8d3e190ffb4",
+      "sha256": "5c3a5e42e9d1cc8d48f1ddfb16550f21aa5714450bfd0c0618897ccd1d957e37",
       "size": [
         1440,
         810
@@ -1125,7 +1125,7 @@
       "kind": "pattern",
       "name": "rhythm",
       "path": "graphics/mono-dark/asterisk/pattern/rhythm.svg",
-      "sha256": "004b1bd997c1a943761ce2dbffe6c46d429ef5e1a6aa4cd175ddb11dd34b5784",
+      "sha256": "80dbdfb287babe30271e64a6c3688d0ff4c431d26a16fddcd6a70de0e3ed9d36",
       "size": [
         1440,
         810
@@ -1137,7 +1137,7 @@
       "kind": "pattern",
       "name": "lattice",
       "path": "graphics/mono-dark/asterisk/pattern/lattice.svg",
-      "sha256": "3c73f2668be36c7f86459325537de04f7e5277871b2306b326a4a0720abb12d5",
+      "sha256": "2c039f729b863ae6f515d2a0e4d1f1b07a07ba301fab266db4e3e344141fb494",
       "size": [
         1440,
         810
@@ -1257,7 +1257,7 @@
       "kind": "pattern",
       "name": "architecture",
       "path": "graphics/light/triskelion/pattern/architecture.svg",
-      "sha256": "374307ce41b2cce6600acdd084b2c81bf3060e83641a7d74f726fecf88b4026d",
+      "sha256": "363f3731bed267b34c6e79a70f9a376666ed94eb68582854675a45ae087e115f",
       "size": [
         1440,
         810
@@ -1269,7 +1269,7 @@
       "kind": "pattern",
       "name": "rhythm",
       "path": "graphics/light/triskelion/pattern/rhythm.svg",
-      "sha256": "6c564c5a01f251cdfeef8bc1098f206ca432a861f13f2fe432913c1f71279861",
+      "sha256": "aabbc0cd736b6ad49a2d97042acdc0f9445bcffd77c74c81fcb33c7685efae46",
       "size": [
         1440,
         810
@@ -1281,7 +1281,7 @@
       "kind": "pattern",
       "name": "lattice",
       "path": "graphics/light/triskelion/pattern/lattice.svg",
-      "sha256": "657c09ebd92a5b232a076596dacd3eefcf93a2c073f6f2ddd36fb0e4570348a3",
+      "sha256": "3f61d171bb3f97aafbcde1a086ab477adca7c2d51597b23eb95292f9cf58acbc",
       "size": [
         1440,
         810
@@ -1401,7 +1401,7 @@
       "kind": "pattern",
       "name": "architecture",
       "path": "graphics/dark/triskelion/pattern/architecture.svg",
-      "sha256": "f1ec5d7ea1c66ee4c1ddc24295d9f1449a54f073a6bd3fd650a7b81a48c56fba",
+      "sha256": "745e1b0beb93ba90799af89363bb2991e442be6ad076ffd6a9a2070cdd466419",
       "size": [
         1440,
         810
@@ -1413,7 +1413,7 @@
       "kind": "pattern",
       "name": "rhythm",
       "path": "graphics/dark/triskelion/pattern/rhythm.svg",
-      "sha256": "53056b41173251f15893299cfe0f1c1baa3c5bb5cd34b90e86d3dec7a0300eb6",
+      "sha256": "e350dd0b0a537d305c8be438418c41b578a8863e0492241282d3bfb29cc4fb75",
       "size": [
         1440,
         810
@@ -1425,7 +1425,7 @@
       "kind": "pattern",
       "name": "lattice",
       "path": "graphics/dark/triskelion/pattern/lattice.svg",
-      "sha256": "234eb6bd0b6ce859059a71d2215004eaff5560da8caf8ec15a2407acc19860c6",
+      "sha256": "a49acde24f1a89877432d9043dbacaa6ae63b4b5252b66e5fd3afa6dadbbb6c6",
       "size": [
         1440,
         810
@@ -1545,7 +1545,7 @@
       "kind": "pattern",
       "name": "architecture",
       "path": "graphics/mono-light/triskelion/pattern/architecture.svg",
-      "sha256": "e7468b7bf4a69ce614f2b8b373a957ec02190625a63d127a32be459dfadb1cc5",
+      "sha256": "802d04583fb9d4eb552d68f529762cadc89bd2ed17307a404533179309191ca7",
       "size": [
         1440,
         810
@@ -1557,7 +1557,7 @@
       "kind": "pattern",
       "name": "rhythm",
       "path": "graphics/mono-light/triskelion/pattern/rhythm.svg",
-      "sha256": "6b1d83e42d6b7e014be9246511e4b369888b57da9606d78426ad778d2641e60f",
+      "sha256": "7f48fdee8d549cbfd198a5b762383a68181b5a8f799d38f70c15be3f3bb31589",
       "size": [
         1440,
         810
@@ -1569,7 +1569,7 @@
       "kind": "pattern",
       "name": "lattice",
       "path": "graphics/mono-light/triskelion/pattern/lattice.svg",
-      "sha256": "154cf75740bd588aac189fb53306d89442f08047ff259f7b4388275b50aaea68",
+      "sha256": "35988e989ca1659e9527f3235bfe0595b6429a02e85d5165cb82aa49944966af",
       "size": [
         1440,
         810
@@ -1689,7 +1689,7 @@
       "kind": "pattern",
       "name": "architecture",
       "path": "graphics/mono-dark/triskelion/pattern/architecture.svg",
-      "sha256": "f8ffd7ceafa04dc04b3d1b0288cc60a1faca114d17201759b48e9537d9f49ebf",
+      "sha256": "330688f224a28c1e74606a8fb387b38031eb0d27a0d89d0508572050b61f71b0",
       "size": [
         1440,
         810
@@ -1701,7 +1701,7 @@
       "kind": "pattern",
       "name": "rhythm",
       "path": "graphics/mono-dark/triskelion/pattern/rhythm.svg",
-      "sha256": "dea9ef8baf1e76201706292c288195fbc0f21b0ae02b61fbab97631352233e86",
+      "sha256": "e3d6bef23b00789271df1743ff93b1fba1af850cb747331f6f9ad0c0a09ecdca",
       "size": [
         1440,
         810
@@ -1713,7 +1713,7 @@
       "kind": "pattern",
       "name": "lattice",
       "path": "graphics/mono-dark/triskelion/pattern/lattice.svg",
-      "sha256": "71b0bb756a6bc417bdfe2bebb006410a38cfcbe3e9a43a961215a1dd47522bdd",
+      "sha256": "1a8c5a87968deeb7ffd8fd8bc326a360bbdae7886a2ffec20950d29810b9cee6",
       "size": [
         1440,
         810
@@ -1833,7 +1833,7 @@
       "kind": "pattern",
       "name": "architecture",
       "path": "graphics/light/path/pattern/architecture.svg",
-      "sha256": "82d70a35b3050873d5c779742f1251d020a9bda9cf0b8c6cb283f35301e57aa6",
+      "sha256": "5574f5b15aa226ae50aba661be446349d74aa1125765ddefab5fbc8b12dfe85a",
       "size": [
         1440,
         810
@@ -1845,7 +1845,7 @@
       "kind": "pattern",
       "name": "rhythm",
       "path": "graphics/light/path/pattern/rhythm.svg",
-      "sha256": "4d572c7f82faad18a4eb905010efa5a0e78f021bb4d780338611d9cd8f10debe",
+      "sha256": "229d055b222f385eec807d922ccdc84f396c57674d3aa33318be33434999b73c",
       "size": [
         1440,
         810
@@ -1857,7 +1857,7 @@
       "kind": "pattern",
       "name": "lattice",
       "path": "graphics/light/path/pattern/lattice.svg",
-      "sha256": "90afc5aba4b91e078e57f70d1c6dcd8c43a5d7530806b8f2b1573bf233ed52ec",
+      "sha256": "ce04e3121c07a835efb15214b3e62a053b4cc1afef9869d5929e98b05837645c",
       "size": [
         1440,
         810
@@ -1977,7 +1977,7 @@
       "kind": "pattern",
       "name": "architecture",
       "path": "graphics/dark/path/pattern/architecture.svg",
-      "sha256": "eb2af5a47a8507312aed3c49c81e2b178cf84d779a7912084a7292673a6a2ed7",
+      "sha256": "95a4ebf4db289dd80c690d0534579ca3b7cc9126d76cee33ade1e5622f64a04d",
       "size": [
         1440,
         810
@@ -1989,7 +1989,7 @@
       "kind": "pattern",
       "name": "rhythm",
       "path": "graphics/dark/path/pattern/rhythm.svg",
-      "sha256": "9a9fed79bb3936b509b38fcbd4204ba4ca3cbbcfa35ddf6e6dec350620476623",
+      "sha256": "2277ef92330522cc5c034273b77d2c330745a64eecd1878ece27a955ddc0296e",
       "size": [
         1440,
         810
@@ -2001,7 +2001,7 @@
       "kind": "pattern",
       "name": "lattice",
       "path": "graphics/dark/path/pattern/lattice.svg",
-      "sha256": "582e0e45d4eacf054fc575bfef270343d4e448e5b89e023e1dc1bea62e940eec",
+      "sha256": "1626e75e82e63442d29b732cb857c35a4df5cf90df87a7d05765e54c65d4f6a5",
       "size": [
         1440,
         810
@@ -2121,7 +2121,7 @@
       "kind": "pattern",
       "name": "architecture",
       "path": "graphics/mono-light/path/pattern/architecture.svg",
-      "sha256": "3efd3afbbd8219ec1b777976d17b3790f9ba5b8ccf86a5df691fcdf907764167",
+      "sha256": "e7700f07e6a76d49776da9e5c425251bc6573ecc63bd480e429c109553803b1d",
       "size": [
         1440,
         810
@@ -2133,7 +2133,7 @@
       "kind": "pattern",
       "name": "rhythm",
       "path": "graphics/mono-light/path/pattern/rhythm.svg",
-      "sha256": "b9495ee960eaa0edfb8f745b74099acdb09fa055d3caa1f5a86732e95b9a205a",
+      "sha256": "c69d6f6617fcd0bd68b3e71e13bb23f0c436f7b200e72f8acbc08121f8c37248",
       "size": [
         1440,
         810
@@ -2145,7 +2145,7 @@
       "kind": "pattern",
       "name": "lattice",
       "path": "graphics/mono-light/path/pattern/lattice.svg",
-      "sha256": "c0f4da15f6a1671d1df490f1027eb31d0e1953941429eee184d78a3ebe093627",
+      "sha256": "3eefee642a2aa916ff33359e7f47473783c84f797a01a35385068b4bc6cbec4e",
       "size": [
         1440,
         810
@@ -2265,7 +2265,7 @@
       "kind": "pattern",
       "name": "architecture",
       "path": "graphics/mono-dark/path/pattern/architecture.svg",
-      "sha256": "6583243458e414b83d2908a8624c3e1cd2febc933d6e2dc969b220d87de3d668",
+      "sha256": "83276f1f4db43c75a0814983e2c799ec0b843821041240cfbc7b47e8a5765fa5",
       "size": [
         1440,
         810
@@ -2277,7 +2277,7 @@
       "kind": "pattern",
       "name": "rhythm",
       "path": "graphics/mono-dark/path/pattern/rhythm.svg",
-      "sha256": "f41e9d7bf1b5c55bcc1a1c79f6b6be28a91b61718b9c4150e4e8f5fe244ed006",
+      "sha256": "1bd10ecf6b8f975ba782a38139152ed87b07da0271aa539cda9b8c6d532653f9",
       "size": [
         1440,
         810
@@ -2289,7 +2289,7 @@
       "kind": "pattern",
       "name": "lattice",
       "path": "graphics/mono-dark/path/pattern/lattice.svg",
-      "sha256": "80fc7e34c22b42e013b80e69142462cd434c6f5212b34d269b1e259b30304408",
+      "sha256": "db7fb1e901d2998ba15ae2d601a311ebb254e51e09236810e8333ef873087ee6",
       "size": [
         1440,
         810
@@ -2409,7 +2409,7 @@
       "kind": "pattern",
       "name": "architecture",
       "path": "graphics/light/junction/pattern/architecture.svg",
-      "sha256": "c48007bac559caff6fc9fefb071828d4667f07b74d037ee974e7d8a9527d4236",
+      "sha256": "457d1e955d21e1366da7440da4f46610598edaa47b7df23e1976afb280bd864e",
       "size": [
         1440,
         810
@@ -2421,7 +2421,7 @@
       "kind": "pattern",
       "name": "rhythm",
       "path": "graphics/light/junction/pattern/rhythm.svg",
-      "sha256": "66044aacac9b2fe2c89c40bd5d9fe9e2f4d916fc477a1d592d7489706840cc4e",
+      "sha256": "ee21d501185b2ecb57ee332ff967ab893a8ae9de8a1f4050f76fcb4d04d12cd5",
       "size": [
         1440,
         810
@@ -2433,7 +2433,7 @@
       "kind": "pattern",
       "name": "lattice",
       "path": "graphics/light/junction/pattern/lattice.svg",
-      "sha256": "7ffe371bd1201fb2ee28c56d0927109f0ab0a0ce196a2f52cd7ad1e7f61bce85",
+      "sha256": "908f0f709a1c7420e2ecd66263ea2a885ad52cce01cfb127ee504cfcc47314d6",
       "size": [
         1440,
         810
@@ -2553,7 +2553,7 @@
       "kind": "pattern",
       "name": "architecture",
       "path": "graphics/dark/junction/pattern/architecture.svg",
-      "sha256": "8729f5b2e0b2142409c7d245ce6b5ef2755e21b4d8f5911e2c7f358ab6bee26e",
+      "sha256": "2f7b59024f0ac700bb60290abecdfd7f5542d42362b6d1e79f9c7bad8afb5933",
       "size": [
         1440,
         810
@@ -2565,7 +2565,7 @@
       "kind": "pattern",
       "name": "rhythm",
       "path": "graphics/dark/junction/pattern/rhythm.svg",
-      "sha256": "dc2bbf99af9d2da3df81659dcdf90392a1a8c57be23926fb131017aa7a6dac5e",
+      "sha256": "a83f577d974657a5b13df3b88798c9c9b01f4d68522ee35902a7362e7138bd22",
       "size": [
         1440,
         810
@@ -2577,7 +2577,7 @@
       "kind": "pattern",
       "name": "lattice",
       "path": "graphics/dark/junction/pattern/lattice.svg",
-      "sha256": "eb3bc158c24eb57cdb8187f290e2ef4f211a5d83c48f8e1de47cd8b110109611",
+      "sha256": "4fe2b6f0bcc70dd3d4f53c04b562fd0bb24fab65da0035e0d6b3f9baa46d23fc",
       "size": [
         1440,
         810
@@ -2697,7 +2697,7 @@
       "kind": "pattern",
       "name": "architecture",
       "path": "graphics/mono-light/junction/pattern/architecture.svg",
-      "sha256": "9a97fa6f26facbc61a2e05d1cbf85b7e57fdbbb540a46f8739594326af62ce7b",
+      "sha256": "dea3081fc82fa58d1eeb852534f7c2cab7d34f00663b76c82052f5f786a51c67",
       "size": [
         1440,
         810
@@ -2709,7 +2709,7 @@
       "kind": "pattern",
       "name": "rhythm",
       "path": "graphics/mono-light/junction/pattern/rhythm.svg",
-      "sha256": "65061f81386586332ea16dc0722fd6a53b655140b341b6edab5778bddf3d4e16",
+      "sha256": "8af36862c3b5020e6866d763bd751bc04520c2381e3ccf43316f2ac4c69bd4c4",
       "size": [
         1440,
         810
@@ -2721,7 +2721,7 @@
       "kind": "pattern",
       "name": "lattice",
       "path": "graphics/mono-light/junction/pattern/lattice.svg",
-      "sha256": "aeda7306ae2c15712ee49b5223d9e89bb42fb88b6c89b6a4b5527de4b3f09726",
+      "sha256": "689b86fbe4ecb8a8e8e5e932cee51b834bafa7da5dfed2129c3695466076f239",
       "size": [
         1440,
         810
@@ -2841,7 +2841,7 @@
       "kind": "pattern",
       "name": "architecture",
       "path": "graphics/mono-dark/junction/pattern/architecture.svg",
-      "sha256": "c388478b4b5491a89bdc8b9fcc14982e9e17ee1d16d47cac0284120b657709b2",
+      "sha256": "bb1c9816fc5b26e7c97ac6847cdb6ba2b6e44f9978ad864d0a703513c868c51a",
       "size": [
         1440,
         810
@@ -2853,7 +2853,7 @@
       "kind": "pattern",
       "name": "rhythm",
       "path": "graphics/mono-dark/junction/pattern/rhythm.svg",
-      "sha256": "b0b65606e8289beb543a2737b93280ca1ab2eaff7309bb1e0e0307e93d97a1ba",
+      "sha256": "0d814d7bb61d3bb1a2f47ca0f1a315d627acb6d7d2f9c370d7271e0d2c6b693f",
       "size": [
         1440,
         810
@@ -2865,7 +2865,7 @@
       "kind": "pattern",
       "name": "lattice",
       "path": "graphics/mono-dark/junction/pattern/lattice.svg",
-      "sha256": "f0756e8ca702c90e8c6e7ca4a8fecac3d61f6133d65327a6712a76e28a2f507e",
+      "sha256": "39586c404b3dcaf5d00b9e5cf1b8958a6a2c2a3f1230b7d4947896e4f2fc470b",
       "size": [
         1440,
         810
@@ -2985,7 +2985,7 @@
       "kind": "pattern",
       "name": "architecture",
       "path": "graphics/light/cross/pattern/architecture.svg",
-      "sha256": "70dc9fbc8e7ba7d95b01de857ac750cc70545bb326be6a835fd345b3d923221a",
+      "sha256": "9fc1a0539fa8e45d4747f60f46cf4f3916bb96b5bc8406d6752ac85e7ee84a7f",
       "size": [
         1440,
         810
@@ -2997,7 +2997,7 @@
       "kind": "pattern",
       "name": "rhythm",
       "path": "graphics/light/cross/pattern/rhythm.svg",
-      "sha256": "dee690584820ee9a1c6d3f41d5fb75c970db6b77b8a6960fa5e8246f1e2f132a",
+      "sha256": "5669cfc211a1fa5c6b4b715cf319c9141b07e2ce20bfbc7b414a5df0f05ea065",
       "size": [
         1440,
         810
@@ -3009,7 +3009,7 @@
       "kind": "pattern",
       "name": "lattice",
       "path": "graphics/light/cross/pattern/lattice.svg",
-      "sha256": "f548728e0f148d26e3f7998421c159090fc768815154c374d6dc5e4b4481bd03",
+      "sha256": "7104da0f3a1b4f1199957350330db147056872da0bb6646c311d9c9c916fe734",
       "size": [
         1440,
         810
@@ -3129,7 +3129,7 @@
       "kind": "pattern",
       "name": "architecture",
       "path": "graphics/dark/cross/pattern/architecture.svg",
-      "sha256": "dae1695feea520bae976798de1baef2bfdeeb146b3038761d2bf0770ea9a39a5",
+      "sha256": "d0ac79fbbc3cb0715ce79127fcdd5b9085364d5706368d06b4c381a3f945e943",
       "size": [
         1440,
         810
@@ -3141,7 +3141,7 @@
       "kind": "pattern",
       "name": "rhythm",
       "path": "graphics/dark/cross/pattern/rhythm.svg",
-      "sha256": "87b09a07a1835e44c5bc840e405d08a38d67c2f40abbd54632ebafe2f0a0eef5",
+      "sha256": "399421fa7b8e9bfbdd687ff8ec7efa59e3fcf2dd0138f7e85dcf3595bbacbd71",
       "size": [
         1440,
         810
@@ -3153,7 +3153,7 @@
       "kind": "pattern",
       "name": "lattice",
       "path": "graphics/dark/cross/pattern/lattice.svg",
-      "sha256": "995faf7057ff2962c43395c371643393d5234c079628d266fe82f7cf16dd130d",
+      "sha256": "07a91149f6abb6915b0808b433e6f8c28e1e86d19a3cdef77ed0e6e33e74c898",
       "size": [
         1440,
         810
@@ -3273,7 +3273,7 @@
       "kind": "pattern",
       "name": "architecture",
       "path": "graphics/mono-light/cross/pattern/architecture.svg",
-      "sha256": "a55b0b6d1c0055ce8190c5b08745826789f44ab0ca51d7d07cba81022e839115",
+      "sha256": "76d20249cbbfd5964f9dad9e71ae73a4be5ef71005e4f14c8880a68dc22ea9a7",
       "size": [
         1440,
         810
@@ -3285,7 +3285,7 @@
       "kind": "pattern",
       "name": "rhythm",
       "path": "graphics/mono-light/cross/pattern/rhythm.svg",
-      "sha256": "a9183d65511136de5bb6ed60ff7786337a89bd303e527d03647745f64eaf2fbb",
+      "sha256": "9209cb32406ed9cb81f43b65044773923a5c2590d808ff026c2b58c2e197ad25",
       "size": [
         1440,
         810
@@ -3297,7 +3297,7 @@
       "kind": "pattern",
       "name": "lattice",
       "path": "graphics/mono-light/cross/pattern/lattice.svg",
-      "sha256": "9c2102006a10909527cf478d6e4d2ce24bc0571a404684fecc62d5d59676088c",
+      "sha256": "6c129ac081d23c6120c1886b8296705c867cf09cad8113b91c2731bdb153e250",
       "size": [
         1440,
         810
@@ -3417,7 +3417,7 @@
       "kind": "pattern",
       "name": "architecture",
       "path": "graphics/mono-dark/cross/pattern/architecture.svg",
-      "sha256": "50fe9f79913d7d4baceda2ec7f459bf2c0a275b500aa7bee88676336ca19b26a",
+      "sha256": "aeb8e5a92b317f6cd6d21d1ee688880177f3095c7a443a18e842bb5c7c327119",
       "size": [
         1440,
         810
@@ -3429,7 +3429,7 @@
       "kind": "pattern",
       "name": "rhythm",
       "path": "graphics/mono-dark/cross/pattern/rhythm.svg",
-      "sha256": "520ad2b130d1530a10ebb0354ed7d8174ddeae334c60c48e66d9f7ba8e59b168",
+      "sha256": "d4635a266e288a606aecdd953d7aa158c12cb1ae2090e81cdad9cef3266b5785",
       "size": [
         1440,
         810
@@ -3441,7 +3441,7 @@
       "kind": "pattern",
       "name": "lattice",
       "path": "graphics/mono-dark/cross/pattern/lattice.svg",
-      "sha256": "b0ada8e0ad5a274f5f276d7839e8809dd060d2fefe5072a07e69ddd0daef636c",
+      "sha256": "9499bbebb0bbf2be2f1cadd4a1778619f7f7559a5009278dda738c54817ab93a",
       "size": [
         1440,
         810
