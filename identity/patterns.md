@@ -9,7 +9,7 @@ description: Level 4 decorative patterns (architecture, rhythm, lattice), quiet-
 :::{wa-callout} Quiet-zone & surface contrast contract
 :variant: brand
 :appearance: outlined
-`architecture` patterns (`1440×810`) reserve a central quiet zone (`x = 440–1000`, `y = 180–630`) with zero full-strength accent pixels in native renders. Always place interactive controls or running prose inside an opaque `#FFFFFF` or `#0B0F19` container rather than directly over pattern artwork.
+`architecture` patterns (`1440×810`) reserve a central quiet zone (`x = 440–1000`, `y = 180–630`) with zero full-strength accent or base pixels in native renders. Always place interactive controls or running prose inside an opaque `#FFFFFF` or `#0B0F19` container rather than directly over pattern artwork.
 :::
 
 ## Pattern grammar (`1440×810`)

@@ -9,7 +9,7 @@
   "primitives": ["field", "facet", "branch", "contour"],
   "modules": ["fragment", "sequence", "frame", "scale"],
   "patterns": ["architecture", "rhythm", "lattice"],
-  "quietZone": {"architecture": [440, 180, 1000, 630], "policy": "no full-strength accent in this rectangle; low-contrast structures allowed"},
+  "quietZone": {"architecture": [440, 180, 1000, 630], "policy": "no full-strength accent or base in this rectangle; low-contrast structures allowed"},
   "toneMix": {"quiet": 0.08, "structure": 0.19, "layer": 0.38},
   "motion": {"durationMs": 900, "easing": "cubic-bezier(.22,1,.36,1)", "iterations": 1, "trigger": "explicit-play-fragment", "reducedMotion": "static", "maxActivePerView": 1},
   "families": {

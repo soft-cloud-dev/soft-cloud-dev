@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased pattern revision — 2026-12-09
+
+- Revised architecture, rhythm and lattice across the six families and four themes. Rhythm uses family-specific spacing on a staggered grid. Lattice uses the same mesh coordinates across families.
+- Added rendered checks for base and accent exclusion in the architecture quiet zone, accent density and multiple visible tones. Updated the offline specimen and review PNGs.
+
 ## 1.0.0-rc.4 — 2026-12-06
 
 - Added a separate, source-derived geometric grammar with 24 primitives, 24 modules, 18 patterns and 6 motion sequences, each in four treatments (288 SVGs).
