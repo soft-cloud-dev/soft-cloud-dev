@@ -6,11 +6,11 @@ Coordinates tab buttons and their corresponding panels.
 
 **Category:** [Navigation](../index.md) · **Availability:** Core · **Maturity:** Stable.
 
-**Source:** [Web Awesome component source](https://github.com/shoelace-style/webawesome/blob/v3.14.0/packages/webawesome/src/components/tab-group/tab-group.ts#L1-L24) (MyST GitHub transformer); [official component documentation](https://webawesome.com/docs/components/tab-group/).
+**Source:** [Web Awesome component source](https://github.com/shoelace-style/webawesome/blob/v3.16.0/packages/webawesome/src/components/tab-group/tab-group.ts#L1-L24) (MyST GitHub transformer); [official component documentation](https://webawesome.com/docs/components/tab-group/).
 
 :::{note} Integration status
 
-Uses the existing self-hosted Web Awesome 3.14.0 and MyST anywidget integration.
+Uses the existing self-hosted Web Awesome 3.16.0 and MyST anywidget integration.
 :::
 
 ## Atomic composition
@@ -147,7 +147,7 @@ Use the `placement` attribute to choose `top` (default), `bottom`, `start`, or `
 </wa-tab-group>
 ```
 
-## Verified API: Web Awesome 3.14.0
+## Verified API: Web Awesome 3.16.0
 
 | Attribute / property | Values / default | Usage |
 | --- | --- | --- |
@@ -189,4 +189,4 @@ kubectl get nodes -o wide
 :::
 ::::
 
-Use Web Awesome tab groups for actual application state, dynamic user interaction, custom placement, or tab-specific events. For source-of-truth API details see [upstream version-pinned reference](https://github.com/shoelace-style/webawesome/blob/v3.14.0/packages/webawesome/docs/docs/components/tab-group.md) and the [official API page](https://webawesome.com/docs/components/tab-group/). Refer to the [SoftCloud authoring guide](../authoring-guide.md) for the page-standard checklist.
+Use Web Awesome tab groups for actual application state, dynamic user interaction, custom placement, or tab-specific events. For source-of-truth API details see [upstream version-pinned reference](https://github.com/shoelace-style/webawesome/blob/v3.16.0/packages/webawesome/docs/docs/components/tab-group.md) and the [official API page](https://webawesome.com/docs/components/tab-group/). Refer to the [SoftCloud authoring guide](../authoring-guide.md) for the page-standard checklist.

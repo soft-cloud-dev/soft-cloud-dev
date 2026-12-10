@@ -1,6 +1,6 @@
 /**
  * assets/static/softcloud-webawesome.mjs
- * Web Awesome 3.14.0 + Font Awesome Free 6.5.2 Runtime Bootstrap.
+ * Web Awesome 3.16.0 + Font Awesome Free 7.3.1 Runtime Bootstrap.
  * Configures self-hosted SVG icon resolution before Web Awesome SSR-aware loader runs.
  */
 

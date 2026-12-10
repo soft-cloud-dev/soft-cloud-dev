@@ -6,11 +6,11 @@ Runs declaratively configured visual effects.
 
 **Category:** [Helpers](../index.md) · **Availability:** Core · **Maturity:** Stable.
 
-**Source:** [Web Awesome component source](https://github.com/shoelace-style/webawesome/blob/v3.14.0/packages/webawesome/src/components/animation/animation.ts#L1-L24) (MyST GitHub transformer); [official component documentation](https://webawesome.com/docs/components/animation/).
+**Source:** [Web Awesome component source](https://github.com/shoelace-style/webawesome/blob/v3.16.0/packages/webawesome/src/components/animation/animation.ts#L1-L24) (MyST GitHub transformer); [official component documentation](https://webawesome.com/docs/components/animation/).
 
 :::{note} Integration status
 
-Uses the existing self-hosted Web Awesome 3.14.0 and MyST anywidget integration.
+Uses the existing self-hosted Web Awesome 3.16.0 and MyST anywidget integration.
 :::
 
 ## Live preview

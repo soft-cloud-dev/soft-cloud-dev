@@ -67,9 +67,9 @@ mkdir "$SITE_NAME" && cd "$SITE_NAME"
 git init -b main
 
 cat > requirements.in <<'EOF'
-jupyter-book==2.1.7
-ipykernel==7.3.0
-PyYAML==6.0.3
+jupyter-book==2.2.0
+ipykernel==8.1.1
+PyYAML==6.0.4
 EOF
 
 cat > .gitignore <<'EOF'

@@ -22,9 +22,9 @@ test('Stages Web Awesome dist-cdn, Font Awesome, and SoftCloud assets', () => {
   const { destRoot, stagedCount, chunkStats } = stageAssets(tmpStageDir);
   assert.equal(destRoot, tmpStageDir);
   assert.equal(stagedCount, 10);
-  assert.equal(chunkStats.initialCount, 320);
-  assert.equal(chunkStats.finalCount, 88);
-  assert.equal(chunkStats.eliminatedCount, 232);
+  assert.equal(chunkStats.initialCount, 396);
+  assert.equal(chunkStats.finalCount, 135);
+  assert.equal(chunkStats.eliminatedCount, 261);
 
   // Verify empty chunks and unused React wrapper directory were pruned
   assert.ok(!fs.existsSync(path.join(tmpStageDir, 'vendor/webawesome/react')));
@@ -41,7 +41,7 @@ test('Stages Web Awesome dist-cdn, Font Awesome, and SoftCloud assets', () => {
   for (const mergedChunk of [
     'chunk.JHZRD2LV.js', // bootstrap core
     'chunk.26QE47KB.js', // merged events
-    'chunk.LBLI4KS5.js', // merged internal & shared styles
+    'chunk.LBLI4KS5.js', // merged shared styles
     'chunk.QVJVDGCX.js', // merged core SSR components + styles
   ]) {
     assert.ok(fs.existsSync(path.join(tmpStageDir, 'vendor/webawesome/chunks', mergedChunk)));

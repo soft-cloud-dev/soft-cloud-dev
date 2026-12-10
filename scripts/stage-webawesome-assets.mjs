@@ -120,7 +120,7 @@ function parseEsmChunk(content) {
  * 2. Prunes the unused `react/` wrapper directory and 74 React-only chunks.
  * 3. Merges the 12 core `webawesome.js` bootstrap chunks into `chunk.JHZRD2LV.js`.
  * 4. Merges all 44 `src/events/*.ts` chunks into `chunk.26QE47KB.js`.
- * 5. Merges all 22 `src/internal/*` and `src/styles/component/*` chunks into `chunk.LBLI4KS5.js`.
+ * 5. Merges shared `src/styles/component/*` chunks into `chunk.LBLI4KS5.js`.
  * 6. Merges all 70 per-component `.styles.ts` chunks and 6 component-internal helper chunks
  *    directly into their owning component chunks.
  * 7. Merges the core SSR component chunks (`icon`, `spinner`, `callout`, `card`, `button`)
@@ -192,24 +192,31 @@ export function mergeWebAwesomeChunks(waDst) {
     }
   }
 
-  // Alias `e` in icon.ts and card.ts so they do not collide with `@state()` `e` in button.ts
-  const iconChunkPath = path.join(chunkDir, 'chunk.SLTXS4GR.js');
-  if (fs.existsSync(iconChunkPath)) {
+  // Alias identifiers from icon and card chunks before combining the core components.
+  const findChunkForSource = (sourcePath) => {
+    const chunk = fs.readdirSync(chunkDir).find((f) =>
+      f.endsWith('.js') &&
+      fs.readFileSync(path.join(chunkDir, f), 'utf8').includes(`// ${sourcePath}`)
+    );
+    return chunk ? path.join(chunkDir, chunk) : null;
+  };
+  const iconChunkPath = findChunkForSource('src/components/icon/icon.ts');
+  if (iconChunkPath && fs.existsSync(iconChunkPath)) {
     let ic = fs.readFileSync(iconChunkPath, 'utf8');
     ic = ic.replace(
-      /import\s+\{\s*e\s*\}\s+from\s+"\.\/chunk\.EFUXUR2V\.js";/,
-      'import {\n  e as __wa_is_template\n} from "./chunk.EFUXUR2V.js";'
+      /import\s+\{\s*e\s*\}\s+from\s+"(\.\/chunk\.[A-Z0-9]+\.js)";/,
+      'import {\n  e as __wa_is_template\n} from "$1";'
     );
     ic = ic.replace(/\bif\s*\(e\(svg\)\)/g, 'if (__wa_is_template(svg))');
     fs.writeFileSync(iconChunkPath, ic, 'utf8');
   }
 
-  const cardChunkPath = path.join(chunkDir, 'chunk.2E2VZMOR.js');
-  if (fs.existsSync(cardChunkPath)) {
+  const cardChunkPath = findChunkForSource('src/components/card/card.ts');
+  if (cardChunkPath && fs.existsSync(cardChunkPath)) {
     let cc = fs.readFileSync(cardChunkPath, 'utf8');
     cc = cc.replace(
-      /import\s+\{\s*e\s*\}\s+from\s+"\.\/chunk\.KWDPKKFO\.js";/,
-      'import {\n  e as e2\n} from "./chunk.KWDPKKFO.js";'
+      /import\s+\{\s*e\s*\}\s+from\s+"(\.\/chunk\.[A-Z0-9]+\.js)";/,
+      'import {\n  e as e2\n} from "$1";'
     );
     cc = cc.replace(/class=\$\{e\(\{/g, 'class=${e2({');
     fs.writeFileSync(cardChunkPath, cc, 'utf8');
@@ -310,15 +317,15 @@ export function mergeWebAwesomeChunks(waDst) {
   });
   mergeChunkGroup(eventGroup, 'chunk.26QE47KB.js');
 
-  // Group 3: All 22 internal & shared component style chunks (src/internal/* + src/styles/component/*) -> chunk.LBLI4KS5.js
+  // Group 3: Shared component styles. Keep runtime modules separate to preserve evaluation order.
   const chunksBeforeInternal = fs.readdirSync(chunkDir).filter((f) => f.endsWith('.js')).sort();
-  const internalGroupRest = chunksBeforeInternal.filter((f) => {
+  const sharedStyleGroup = chunksBeforeInternal.filter((f) => {
     if (f === 'chunk.LBLI4KS5.js' || f === 'chunk.5VKLVAP2.js') return false;
     const c = fs.readFileSync(path.join(chunkDir, f), 'utf8');
     const srcs = [...c.matchAll(/\/\/ (src\/[^\n]+)/g)].map((m) => m[1]);
-    return srcs.length > 0 && srcs.every((s) => s.startsWith('src/internal/') || s.startsWith('src/styles/'));
+    return srcs.length > 0 && srcs.every((s) => s.startsWith('src/styles/'));
   });
-  mergeChunkGroup(['chunk.LBLI4KS5.js', 'chunk.5VKLVAP2.js', ...internalGroupRest], 'chunk.LBLI4KS5.js');
+  mergeChunkGroup(['chunk.LBLI4KS5.js', 'chunk.5VKLVAP2.js', ...sharedStyleGroup], 'chunk.LBLI4KS5.js');
 
   // Group 4: Per-component .styles.ts and 1-to-1 internal component helper chunks into owning component chunk
   const chunksBeforeCompPairs = fs.readdirSync(chunkDir).filter((f) => f.endsWith('.js')).sort();
@@ -354,15 +361,22 @@ export function mergeWebAwesomeChunks(waDst) {
     mergeChunkGroup([...subs, target], target);
   }
 
-  // Group 5: Core SSR components (icon, spinner, callout, card, button) -> chunk.QVJVDGCX.js
+  // Group 5: Core SSR components (icon, spinner, callout, card, button) -> stable chunk.
+  const coreComponentSources = new Set([
+    'src/components/button/button.ts',
+    'src/components/card/card.ts',
+    'src/components/callout/callout.ts',
+    'src/components/icon/icon.ts',
+    'src/components/spinner/spinner.ts',
+  ]);
+  const coreComponentChunks = fs.readdirSync(chunkDir).filter((f) => {
+    if (!f.endsWith('.js')) return false;
+    const c = fs.readFileSync(path.join(chunkDir, f), 'utf8');
+    const srcs = [...c.matchAll(/\/\/ (src\/[^\n]+)/g)].map((m) => m[1]);
+    return srcs.some((src) => coreComponentSources.has(src));
+  });
   mergeChunkGroup(
-    [
-      'chunk.SLTXS4GR.js',
-      'chunk.L2PH6XPF.js',
-      'chunk.BGEID5TE.js',
-      'chunk.2E2VZMOR.js',
-      'chunk.QVJVDGCX.js',
-    ],
+    [...coreComponentChunks, 'chunk.QVJVDGCX.js'],
     'chunk.QVJVDGCX.js'
   );
 

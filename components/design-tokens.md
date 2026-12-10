@@ -11,7 +11,7 @@ keywords:
 
 # Design Tokens
 
-Design tokens are Web Awesome's theme-aware CSS custom properties. They control the visual language shared by components and ordinary HTML: **color, typography, space, borders, shadows, focus, transitions, and component groups**. This page illustrates the eight families from Web Awesome **3.14.0**, the version pinned by SoftCloud, using the existing site stylesheet and MyST documentation primitives.
+Design tokens are Web Awesome's theme-aware CSS custom properties. They control the visual language shared by components and ordinary HTML: **color, typography, space, borders, shadows, focus, transitions, and component groups**. This page illustrates the eight families from Web Awesome **3.16.0**, the version pinned by SoftCloud, using the existing site stylesheet and MyST documentation primitives.
 
 **Source:** [Web Awesome design token index](https://webawesome.com/docs/tokens/) · [Theming documentation](https://webawesome.com/docs/theming/) · [Component catalog](index.md).
 

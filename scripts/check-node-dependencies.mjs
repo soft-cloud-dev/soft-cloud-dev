@@ -12,13 +12,13 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
 
 const REQUIRED_VERSIONS = {
-  '@awesome.me/webawesome': '3.14.0',
+  '@awesome.me/webawesome': '3.16.0',
   '@lit-labs/ssr': '4.1.0',
   '@lit-labs/ssr-client': '1.1.8',
   'lit': '3.3.3',
-  'parse5': '7.3.0',
-  '@fortawesome/fontawesome-free': '6.5.2',
-  '@playwright/test': '1.64.1',
+  'parse5': '8.1.1',
+  '@fortawesome/fontawesome-free': '7.3.1',
+  '@playwright/test': '1.65.2',
 };
 
 // 1. Verify Node version

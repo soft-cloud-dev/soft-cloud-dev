@@ -1,7 +1,7 @@
 /**
  * scripts/lib/component-render-model.mjs
  * Constructs typed Web Awesome custom element nodes from validated/normalized metadata
- * conforming strictly to Web Awesome 3.14.0.
+ * conforming strictly to Web Awesome 3.16.0.
  */
 
 import { createElement, createTextNode, setAttr, getAttr } from './parse5-tree.mjs';
@@ -78,7 +78,7 @@ export function buildCustomElementNode(rawMeta, lightDomChildren = []) {
         footerDiv.parentNode = host;
       }
 
-      // 5. SSR presence attributes for Web Awesome 3.14.0 (WA-004)
+      // 5. SSR presence attributes for Web Awesome 3.16.0 (WA-004)
       if (hasHeader) setAttr(host, 'with-header', '');
       if (hasFooter) setAttr(host, 'with-footer', '');
       if (hasMedia) setAttr(host, 'with-media', '');

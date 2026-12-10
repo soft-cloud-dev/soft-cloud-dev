@@ -1,6 +1,6 @@
 ---
 title: SoftCloud Design System
-description: Unified Web Awesome 3.14.0 and SoftCloud Identity rc.4 design system architecture, tokens, layouts, accessibility, and downstream integration.
+description: Unified Web Awesome 3.16.0 and SoftCloud Identity rc.4 design system architecture, tokens, layouts, accessibility, and downstream integration.
 ---
 
 # SoftCloud Design System
@@ -8,7 +8,7 @@ description: Unified Web Awesome 3.14.0 and SoftCloud Identity rc.4 design syste
 :::{wa-callout} Unified foundation
 :variant: brand
 :appearance: outlined
-The SoftCloud Design System bridges **Web Awesome `3.14.0`** (`--wa-*`, Lit SSR Declarative Shadow DOM) with the **Visual Identity System `1.0.0-rc.4`** (`--sc-id-*`, canonical marks, typography scale, and geometric grammar).
+The SoftCloud Design System bridges **Web Awesome `3.16.0`** (`--wa-*`, Lit SSR Declarative Shadow DOM) with the **Visual Identity System `1.0.0-rc.4`** (`--sc-id-*`, canonical marks, typography scale, and geometric grammar).
 :::
 
 ## Design system layers
