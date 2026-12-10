@@ -194,24 +194,46 @@ export function mergeWebAwesomeChunks(waDst) {
 
   // Alias identifiers from icon and card chunks before combining the core components.
   const findChunkForSource = (sourcePath) => {
+    for (const chunk of fs.readdirSync(chunkDir)) {
+      if (!chunk.endsWith('.js')) continue;
+      const chunkPath = path.join(chunkDir, chunk);
+      const fd = fs.openSync(chunkPath, fs.constants.O_RDWR | fs.constants.O_NOFOLLOW);
+      const content = fs.readFileSync(fd, 'utf8');
+      if (content.includes(`// ${sourcePath}`)) return { fd, content };
+      fs.closeSync(fd);
+    }
+    return null;
+  };
+  const findChunkPathForSource = (sourcePath) => {
     const chunk = fs.readdirSync(chunkDir).find((f) =>
       f.endsWith('.js') &&
       fs.readFileSync(path.join(chunkDir, f), 'utf8').includes(`// ${sourcePath}`)
     );
     return chunk ? path.join(chunkDir, chunk) : null;
   };
-  const iconChunkPath = findChunkForSource('src/components/icon/icon.ts');
-  if (iconChunkPath && fs.existsSync(iconChunkPath)) {
-    let ic = fs.readFileSync(iconChunkPath, 'utf8');
-    ic = ic.replace(
-      /import\s+\{\s*e\s*\}\s+from\s+"(\.\/chunk\.[A-Z0-9]+\.js)";/,
-      'import {\n  e as __wa_is_template\n} from "$1";'
-    );
-    ic = ic.replace(/\bif\s*\(e\(svg\)\)/g, 'if (__wa_is_template(svg))');
-    fs.writeFileSync(iconChunkPath, ic, 'utf8');
+  const writeChunk = (fd, content) => {
+    fs.ftruncateSync(fd, 0);
+    const bytes = Buffer.from(content, 'utf8');
+    for (let offset = 0; offset < bytes.length;) {
+      offset += fs.writeSync(fd, bytes, offset, bytes.length - offset, offset);
+    }
+  };
+  const iconChunk = findChunkForSource('src/components/icon/icon.ts');
+  if (iconChunk) {
+    try {
+      let ic = iconChunk.content;
+      ic = ic.replace(
+        /import\s+\{\s*e\s*\}\s+from\s+"(\.\/chunk\.[A-Z0-9]+\.js)";/,
+        'import {\n  e as __wa_is_template\n} from "$1";'
+      );
+      ic = ic.replace(/\bif\s*\(e\(svg\)\)/g, 'if (__wa_is_template(svg))');
+      writeChunk(iconChunk.fd, ic);
+    } finally {
+      fs.closeSync(iconChunk.fd);
+    }
   }
 
-  const cardChunkPath = findChunkForSource('src/components/card/card.ts');
+  const cardChunkPath = findChunkPathForSource('src/components/card/card.ts');
   if (cardChunkPath && fs.existsSync(cardChunkPath)) {
     let cc = fs.readFileSync(cardChunkPath, 'utf8');
     cc = cc.replace(
