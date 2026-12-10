@@ -6,11 +6,11 @@ Organizes multiple related button atoms into one control strip.
 
 **Category:** [Actions](../index.md) · **Availability:** Core · **Maturity:** Stable.
 
-**Source:** [Web Awesome component source](https://github.com/shoelace-style/webawesome/blob/v3.14.0/packages/webawesome/src/components/button-group/button-group.ts#L1-L24) (MyST GitHub transformer); [official component documentation](https://webawesome.com/docs/components/button-group/).
+**Source:** [Web Awesome component source](https://github.com/shoelace-style/webawesome/blob/v3.16.0/packages/webawesome/src/components/button-group/button-group.ts#L1-L24) (MyST GitHub transformer); [official component documentation](https://webawesome.com/docs/components/button-group/).
 
 :::{note} Integration status
 
-Uses the existing self-hosted Web Awesome 3.14.0 and MyST anywidget integration.
+Uses the existing self-hosted Web Awesome 3.16.0 and MyST anywidget integration.
 :::
 
 ## Atomic composition

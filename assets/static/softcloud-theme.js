@@ -1,7 +1,7 @@
 /**
  * assets/static/softcloud-theme.js
  * Synchronizes MyST book-theme dark/light mode with Web Awesome theme classes (wa-dark / wa-light),
- * and manages client-side Web Awesome placeholder transformation conforming to Web Awesome 3.14.0.
+ * and manages client-side Web Awesome placeholder transformation conforming to Web Awesome 3.16.0.
  */
 
 (function () {

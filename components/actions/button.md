@@ -15,7 +15,7 @@ Triggers a command, submits a choice, or navigates to another page.
 
 **Category:** [Actions](../index.md) · **Availability:** Core · **Maturity:** Stable.
 
-**Source:** [Web Awesome component source](https://github.com/shoelace-style/webawesome/blob/v3.14.0/packages/webawesome/src/components/button/button.ts#L1-L24) (MyST GitHub transformer); [official component documentation](https://webawesome.com/docs/components/button/).
+**Source:** [Web Awesome component source](https://github.com/shoelace-style/webawesome/blob/v3.16.0/packages/webawesome/src/components/button/button.ts#L1-L24) (MyST GitHub transformer); [official component documentation](https://webawesome.com/docs/components/button/).
 
 :::{note} Integration status
 

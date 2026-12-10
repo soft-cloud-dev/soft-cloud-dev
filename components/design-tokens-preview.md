@@ -12,7 +12,7 @@ source_url: https://github.com/soft-cloud-dev/soft-cloud-dev/blob/main/component
 
 # Design Tokens & Style Preview
 
-This page visualizes the **self-hosted Web Awesome 3.14.0 design tokens** used by the SoftCloud documentation theme. Every color, spacing measurement, radius, and shadow below is drawn from a CSS custom property, not a separate palette of fixed sample colors.
+This page visualizes the **self-hosted Web Awesome 3.16.0 design tokens** used by the SoftCloud documentation theme. Every color, spacing measurement, radius, and shadow below is drawn from a CSS custom property, not a separate palette of fixed sample colors.
 
 The visual samples are **illustrative UI**, not live infrastructure telemetry. The color and layout previews render as ordinary HTML/CSS without JavaScript; the examples of `wa-button`, `wa-card`, and `wa-callout` use the existing typed Lit SSR directives.
 

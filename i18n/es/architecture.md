@@ -13,7 +13,7 @@ Especificaciones de la canalización computacional, la estructura base del repos
 
 ## 1. Descripción general y principios de diseño
 
-La **Plataforma de Referencia Software Cloud** ([my.softcloud.dev](https://my.softcloud.dev/)) está diseñada en torno a un estricto determinismo computacional, reproducibilidad y seguridad. Construida sobre **Jupyter Book 2 (JB2)**, **MyST Markdown**, **Web Awesome 3.14.0 (Lit SSR DSD)** y el **Sistema de Identidad Visual (`1.0.0-rc.4`)**, cada artefacto se verifica antes del despliegue.
+La **Plataforma de Referencia Software Cloud** ([my.softcloud.dev](https://my.softcloud.dev/)) está diseñada en torno a un estricto determinismo computacional, reproducibilidad y seguridad. Construida sobre **Jupyter Book 2 (JB2)**, **MyST Markdown**, **Web Awesome 3.16.0 (Lit SSR DSD)** y el **Sistema de Identidad Visual (`1.0.0-rc.4`)**, cada artefacto se verifica antes del despliegue.
 
 Consolida cuatro pilares activos de ingeniería bajo un contrato unificado de especificación:
 1. **Sistemas y laboratorios (`Triskelion`)**: [SoftCloud Node Linux](projects/linux.md) y [Laboratorio FreeBSD](/projects/freebsd-lab).
@@ -41,7 +41,7 @@ soft-cloud-dev/
 │   ├── plugins/                  # MyST plugins (Web Awesome SSR bridge)
 │   ├── python/                   # softcloud_ui & URL/attribute policy helpers
 │   └── static/identity/rc.4/     # Versioned rc.4 SVG, CSS, JSON & motion assets
-├── components/                   # Web Awesome 3.14.0 catalog & design tokens
+├── components/                   # Web Awesome 3.16.0 catalog & design tokens
 ├── design-system/                # Unified tokens, layouts, WCAG & integration docs
 ├── i18n/                         # Glossary & localized docs (pl, de, es, fr)
 ├── identity/                     # Canonical marks, grammar & interactive specimen
@@ -112,9 +112,9 @@ __pycache__/
 Requisitos directos de nivel superior que definen las herramientas del entorno de ejecución computacional:
 
 ```text
-jupyter-book==2.1.7
-ipykernel==7.3.0
-PyYAML==6.0.3
+jupyter-book==2.2.0
+ipykernel==8.1.1
+PyYAML==6.0.4
 ```
 
 ### 3.4. `myst.yml`
@@ -255,7 +255,7 @@ require(sys.implementation.name == "cpython", "CPython required")
 require(sys.version_info[:3] == (3, 12, 14), "Python 3.12.14 required")
 require(sys.prefix != sys.base_prefix, "Activate the project virtualenv")
 for package, expected in {
-    "jupyter-book": "2.1.7", "ipykernel": "7.3.0", "PyYAML": "6.0.3"
+    "jupyter-book": "2.2.0", "ipykernel": "8.1.1", "PyYAML": "6.0.4"
 }.items():
     require(version(package) == expected, f"Wrong version: {package}")
 require(version("jupyter-server"), "Jupyter Server required")

@@ -1,5 +1,5 @@
 """scripts/create-webawesome-notebook.py
-Generates the authoritative Web Awesome 3.14.0, Font Awesome 6.5.2, and
+Generates the authoritative Web Awesome 3.16.0, Font Awesome 7.3.1, and
 SoftCloud Visual Identity 1.0.0-rc.4 reference & showcase notebook.
 Integrates native MyST Markdown directives/roles, the Python softcloud_ui API,
 and unified design system contracts with zero external boilerplate.
@@ -16,7 +16,7 @@ notebook = {
             "source": [
                 "# Web Awesome & Font Awesome Reference & Showcase\n",
                 "\n",
-                "This notebook serves as the executable reference and live component showcase for **Web Awesome 3.14.0** and **Font Awesome Free 6.5.2** inside the unified **SoftCloud Reference Platform Design System (`1.0.0-rc.4`)**.\n",
+                "This notebook serves as the executable reference and live component showcase for **Web Awesome 3.16.0** and **Font Awesome Free 7.3.1** inside the unified **SoftCloud Reference Platform Design System (`1.0.0-rc.4`)**.\n",
                 "\n",
                 "With the introduction of the [Visual Identity Specification](/identity) and [SoftCloud Design System](/design-system), Web Awesome components no longer operate as standalone UI chrome. They share a coordinated polarity, surface, typographic, and spatial contract across two complementary layers:\n",
                 "\n",
@@ -71,7 +71,7 @@ notebook = {
                 "| **System Status & Feedback** | `<wa-callout>` | `brand`, `neutral`, `success`, `warning`, `danger` | High-contrast body (`>= 4.5:1`); do not rely on colour alone without visible status text |\n",
                 "| **Command & Navigation** | `<wa-button>` | `brand`, `neutral`, `success`, `warning`, `danger` | Enforce `:focus-visible` outline (`>= 2px` offset); never render un-isolated directly on SVG lattices |\n",
                 "| **Structured Surface / Entity** | `<wa-card>` | `outlined`, `filled`, `accent`, `filled-outlined`, `plain` | Align metrics with `tabular-nums`; wrap pattern-framed cards inside opaque `.sc-id-surface` |\n",
-                "| **Functional UI Iconography** | `<wa-icon>` / Font Awesome | `solid`, `regular`, `brands` (FA 6.5.2) | Reserved for actions, hardware, and UI state; never substitute for SoftCloud product marks |\n",
+                "| **Functional UI Iconography** | `<wa-icon>` / Font Awesome | `solid`, `regular`, `brands` (FA 7.3.1) | Reserved for actions, hardware, and UI state; never substitute for SoftCloud product marks |\n",
                 "| **Product / Capability Identity** | Canonical SVG Mark (`/static/identity/rc.4/svg/`) | `pinwheel` (hold), `asterisk`, `triskelion`, `path`, `cross`, `junction` | Immutable geometry; approved light (`#FFFFFF`) or dark (`#0B0F19`) polarity only (`>= 3.0:1`) |\n",
                 "| **Decorative Pattern Framing** | Quiet-Zone Container (`.sc-id-access-panel`) | `{family}/pattern/{lattice,architecture,...}.svg` | Background geometry sits behind an opaque `.sc-id-surface` holding interactive UI |\n",
                 "\n",
@@ -340,11 +340,11 @@ notebook = {
             "metadata": {},
             "source": [
                 "---\n",
-                "## 3. Font Awesome 6.5.2 UI Icons vs. Canonical Identity Marks\n",
+                "## 3. Font Awesome 7.3.1 UI Icons vs. Canonical Identity Marks\n",
                 "\n",
-                "SoftCloud uses two strictly separated vector layers — **Font Awesome Free 6.5.2** for functional interface glyphs and **SoftCloud `1.0.0-rc.4` Canonical Marks** for platform capabilities:\n",
+                "SoftCloud uses two strictly separated vector layers — **Font Awesome Free 7.3.1** for functional interface glyphs and **SoftCloud `1.0.0-rc.4` Canonical Marks** for platform capabilities:\n",
                 "\n",
-                "1. **Font Awesome Free 6.5.2 (`vendor/fontawesome/`)**: Over 2,000 UI icons (`solid`, `regular`, `brands`) invoked via `{fa}`, `{icon}`, or `UI.icon_grid(...)` to represent generic infrastructure concepts (servers, locks, terminals, upstream ecosystems).\n",
+                "1. **Font Awesome Free 7.3.1 (`vendor/fontawesome/`)**: Over 2,000 UI icons (`solid`, `regular`, `brands`) invoked via `{fa}`, `{icon}`, or `UI.icon_grid(...)` to represent generic infrastructure concepts (servers, locks, terminals, upstream ecosystems).\n",
                 "2. **Canonical Identity Marks (`/static/identity/rc.4/svg/`)**: Six immutable `512x512` geometric marks (`Pinwheel` on Tier 0 Corporate Hold, `Asterisk`, `Triskelion`, `Path`, `Cross`, `Junction`). Never replace canonical product marks with Font Awesome equivalents; enforce `0.25 x M` clear space (`M >= 16px` standalone, `>= 24px` lockup), load standalone SVGs via `<img>` / `BrandMark.tsx` (never bare inline `<svg>` paste due to `<mask id>` collisions), and match light (`#FFFFFF`) vs. dark (`#0B0F19`) polarity variants.\n",
                 "\n",
                 "### Icon Roles & Syntax\n",
@@ -377,7 +377,7 @@ notebook = {
                 "    (\"sitemap\", \"Network Topology\"),\n",
                 "]\n",
                 "\n",
-                "print(\"Cloud & Infrastructure Icons (Font Awesome Free 6.5.2 Solid):\")\n",
+                "print(\"Cloud & Infrastructure Icons (Font Awesome Free 7.3.1 Solid):\")\n",
                 "display(UI.icon_grid(cloud_icons, family=\"classic\", variant=\"solid\"))"
             ]
         },
@@ -492,7 +492,7 @@ notebook = {
                 "---\n",
                 "## 4. Unified Design Tokens & CSS Utilities (`tokens/`, `utilities/`)\n",
                 "\n",
-                "With `rc.4` visual integration, `assets/static/softcloud.css` and `assets/static/handbook.css` map SoftCloud Identity variables (`--sc-id-*`, `--<family>-*`) directly alongside Web Awesome 3.14.0 semantic design tokens (`--wa-*`). Never hardcode legacy static ramps such as `--wa-color-gray-05`; bind components to semantic tokens so surfaces and text track both polarities automatically.\n",
+                "With `rc.4` visual integration, `assets/static/softcloud.css` and `assets/static/handbook.css` map SoftCloud Identity variables (`--sc-id-*`, `--<family>-*`) directly alongside Web Awesome 3.16.0 semantic design tokens (`--wa-*`). Never hardcode legacy static ramps such as `--wa-color-gray-05`; bind components to semantic tokens so surfaces and text track both polarities automatically.\n",
                 "\n",
                 "### 4.1 Identity-to-Web-Awesome Token Unification Map\n",
                 "\n",
@@ -795,7 +795,7 @@ notebook = {
             "metadata": {},
             "outputs": [],
             "source": [
-                "print(\"✓ Web Awesome 3.14.0, Font Awesome 6.5.2 & SoftCloud Identity rc.4 reference notebook executed cleanly.\")"
+                "print(\"✓ Web Awesome 3.16.0, Font Awesome 7.3.1 & SoftCloud Identity rc.4 reference notebook executed cleanly.\")"
             ]
         }
     ],

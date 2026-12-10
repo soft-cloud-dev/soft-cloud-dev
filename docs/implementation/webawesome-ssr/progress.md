@@ -28,7 +28,7 @@
 - [x] **Phase 11 — Final acceptance, packaging, rollout, and rollback readiness:** Completed. All release gates G1–G10 verified. Rollback procedures documented below.
 
 ## Release gates review (G1–G10)
-- **G1 (Dependencies):** PASS. Web Awesome 3.14.0, Lit SSR 4.1.0, Lit SSR Client 1.1.8, Lit 3.3.3, parse5 7.3.0, Font Awesome Free 6.5.2, Playwright Test 1.64.1 pinned in `package.json` and committed in `package-lock.json`. `scripts/check-node-dependencies.mjs` passes.
+- **G1 (Dependencies):** PASS. Web Awesome 3.16.0, Lit SSR 4.1.0, Lit SSR Client 1.1.8, Lit 3.3.3, parse5 8.1.1, Font Awesome Free 7.3.1, Playwright Test 1.65.2 pinned in `package.json` and committed in `package-lock.json`. `scripts/check-node-dependencies.mjs` passes.
 - **G2 (Python & MyST Compatibility):** PASS. `requirements.lock` intact, `.venv` preserved, `jb2-python` kernelspec registered. MyST plugin runs cleanly without breaking AST or renderer.
 - **G3 (Security Parity):** PASS. 100% agreement across all 46 test cases in `tests/security/url-corpus.json` between JS (`scripts/lib/url-policy.mjs`) and Python (`assets/python/softcloud_security.py`).
 - **G4 (AST Placeholder Contract):** PASS. Plugins and Python helpers emit `.sc-wa-host` with marker class and exactly one direct `.sc-wa-meta` child containing escaped JSON text.

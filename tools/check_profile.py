@@ -17,7 +17,7 @@ require(sys.implementation.name == "cpython", "CPython required")
 require(sys.version_info[:3] == (3, 12, 14), "Python 3.12.14 required")
 require(sys.prefix != sys.base_prefix, "Activate the project virtualenv")
 for package, expected in {
-    "jupyter-book": "2.1.7", "ipykernel": "7.3.0", "PyYAML": "6.0.3"
+    "jupyter-book": "2.2.0", "ipykernel": "7.4.0", "PyYAML": "6.0.4"
 }.items():
     require(version(package) == expected, f"Wrong version: {package}")
 require(version("jupyter-server"), "Jupyter Server required")

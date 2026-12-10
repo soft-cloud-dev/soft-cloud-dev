@@ -1,7 +1,7 @@
 ---
 slug: design-system/tokens
 title: Unified Tokens
-description: Token unification layer connecting Visual Identity rc.4 CSS variables with Web Awesome 3.14.0 design tokens.
+description: Token unification layer connecting Visual Identity rc.4 CSS variables with Web Awesome 3.16.0 design tokens.
 ---
 
 # Unified Tokens

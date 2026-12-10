@@ -42,7 +42,7 @@ The MyST build pipeline standardizes document authoring, transformation, and com
 
 ### 1.2 Jupyter Book 2 & Computational Runtime Relationship
 
-- **Jupyter Book 2 Distribution**: Jupyter Book 2 is the opinionated distribution of the MyST Document Engine. `soft-cloud-dev` runs pinned `jupyter-book==2.1.7` governed by cryptographic hash verification (`requirements.lock`).
+- **Jupyter Book 2 Distribution**: Jupyter Book 2 is the opinionated distribution of the MyST Document Engine. `soft-cloud-dev` runs pinned `jupyter-book==2.2.0` governed by cryptographic hash verification (`requirements.lock`).
 - **Computational Determinism**: Notebooks execute under the canonical `jb2-python` kernelspec bound to CPython 3.12.14, eliminating environment drift.
 - **Verification Gates**: Preflight validation (`tools/check_profile.py`), unit/SSR suites (`npm test`), Python tests (`unittest`), and Playwright browser specs guarantee production integrity.
 

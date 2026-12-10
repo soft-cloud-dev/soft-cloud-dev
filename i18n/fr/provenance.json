@@ -89,10 +89,10 @@
     },
     "architecture.md": {
       "code_block_count": 11,
-      "code_fingerprint_sha256": "a7cd5a7215a4fc63f986933025df047ef7451236332b41d3cdbc72133c92efe1",
+      "code_fingerprint_sha256": "6eb478a24f82d8b7da4153acefd9670cd4ac602d0bde1048c0d5a26de70f489e",
       "dependency_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
       "glossary_sha256": "13910d0373af8e48fa8fa3384494b216eea3b1a453b71b20366b427cd580cd1e",
-      "localized_code_fingerprint_sha256": "a7cd5a7215a4fc63f986933025df047ef7451236332b41d3cdbc72133c92efe1",
+      "localized_code_fingerprint_sha256": "6eb478a24f82d8b7da4153acefd9670cd4ac602d0bde1048c0d5a26de70f489e",
       "localized_path": "i18n/fr/architecture.md",
       "policy_sha256": "bf4115911eca60f7a480990ca224e61e1b3501d0b0dc74019bd5bc9c11408775",
       "revision_state": "reviewed",
@@ -107,9 +107,9 @@
         {
           "index": "1",
           "source_heading": "1. Overview and Design Principles",
-          "source_sha256": "e9f5b5929ce4b817490af32bdf2255b1b8c0b0f5e1c27524fa6ed21d71f241f0",
+          "source_sha256": "298b61db1e560d0f38346f41b8116a4b7ef75fd633e3222ef83adf0db566bbea",
           "translated_heading": "1. Vue d'ensemble et principes de conception",
-          "translated_sha256": "b7a3d697a0e757f08947068be5d5be5be43752d222c25626a9ed4af55f06f4e7"
+          "translated_sha256": "4679efd85f3f06f43c6b655bbf50aed4463121da8c2a6f24175cbed1bcaefd52"
         },
         {
           "index": "2",
@@ -121,9 +121,9 @@
         {
           "index": "3",
           "source_heading": "2. Repository Layout & Topology",
-          "source_sha256": "cfe873ff71d6b02bfd1c13c4594c7c90cfcfedf8bd1f509109bca49397e94e30",
+          "source_sha256": "95bac58ebd87993400f1a4aea4c368461662a44f85ed7f2ba624d873a0b863e5",
           "translated_heading": "2. Disposition et topologie du dépôt",
-          "translated_sha256": "a9c214d1d5176430119f9057618e654d76e3a5e1472b9ec48aabafcb73a29fc9"
+          "translated_sha256": "2ec63410c52d6c6f8204dfbcddfa0f1cf4e7db3187541f4b4763787be60a7688"
         },
         {
           "index": "4",
@@ -149,9 +149,9 @@
         {
           "index": "7",
           "source_heading": "3.3. `requirements.in`",
-          "source_sha256": "7e6f02116aeb9c55f6a258a1865665de279f950b8e11dcc7d1321694dfbf2f17",
+          "source_sha256": "b792622cab45c9da3a9a7f683f1c499e5401d0a63dd9bd58489317e816b55dda",
           "translated_heading": "3.3. `requirements.in`",
-          "translated_sha256": "fd11c7ab89a252e3d79bf9ca0a13a8bb1479a34c2c09337b7db90f97f2c0fe3f"
+          "translated_sha256": "b7b0dec6529c4d4445fcca820bad6bd542dc2f3858b46d843a651092d73841ed"
         },
         {
           "index": "8",
@@ -184,9 +184,9 @@
         {
           "index": "12",
           "source_heading": "4.2. Profile Preflight Validator: `tools/check_profile.py`",
-          "source_sha256": "8090fdfccf6089257dfc7a6ad9a6fb464f3441c60edac2678b1f747a391a2315",
+          "source_sha256": "a55bf6da36450b1c795ed2de31536d3d3913dcc19a704d5435b5b247ed386a36",
           "translated_heading": "4.2. Validateur préalable de profil : `tools/check_profile.py`",
-          "translated_sha256": "7242861c907eabaf4a830e732295b617c6ca472742fb2a7e77189aaa321e681f"
+          "translated_sha256": "e0d2a1647aef4569ea5daaf3b846e2425e6c772288609d8b18f691e14a7a2c9a"
         },
         {
           "index": "13",
@@ -210,10 +210,10 @@
           "translated_sha256": "c3cfcdbb283de8ecf15eb5e7510b50930d6e7aeaa7f1ae71dccbab983efb4c3b"
         }
       ],
-      "source_commit": "d4444add7347f8ea2a820423d14487ea50d25046",
+      "source_commit": "05a43d237d476b145ab22e534c71122f75b0bf95",
       "source_path": "architecture.md",
-      "source_sha256": "7a60d504bd028f15318895a5ab5ad45ec9742fb0aab5aa4c8bf11e99ffc5bc06",
-      "translated_sha256": "d769f613a3c9851acf95faaaed97631838cb33a3e191120dc947d5fb81030f90",
+      "source_sha256": "4fe8b13b0a232142c7fcac066233431701e61c6d8e11c46a9993c570d150a1ca",
+      "translated_sha256": "f922dc4ab0208e65edc0520091b9f54bbbed53e69b38a51951a537375600d61a",
       "translation_model": "gemini-2.5-flash"
     },
     "contributing.md": {
@@ -284,10 +284,10 @@
     },
     "guides.md": {
       "code_block_count": 16,
-      "code_fingerprint_sha256": "741991203f9e2c611326c63f2129d258de0cea61dd7c17af8e0a7600a3d25cbc",
+      "code_fingerprint_sha256": "f9e2e896692e43c8738a35fb90fbf655546b9db2c26cc75125e919afa24a9354",
       "dependency_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
       "glossary_sha256": "13910d0373af8e48fa8fa3384494b216eea3b1a453b71b20366b427cd580cd1e",
-      "localized_code_fingerprint_sha256": "741991203f9e2c611326c63f2129d258de0cea61dd7c17af8e0a7600a3d25cbc",
+      "localized_code_fingerprint_sha256": "f9e2e896692e43c8738a35fb90fbf655546b9db2c26cc75125e919afa24a9354",
       "localized_path": "i18n/fr/guides.md",
       "policy_sha256": "bf4115911eca60f7a480990ca224e61e1b3501d0b0dc74019bd5bc9c11408775",
       "revision_state": "reviewed",
@@ -337,9 +337,9 @@
         {
           "index": "5",
           "source_heading": "Step 1. Initialize repository and direct dependencies",
-          "source_sha256": "6811cd997b3af8b07529604b25bcb208d6130ea34045583ac5114fdb71b4700d",
+          "source_sha256": "8bfcbcb1f243d5bd2c4ed3a00d262acda10a6fbcd16a8862f78906560dd0f1a4",
           "translated_heading": "Étape 1. Initialiser le dépôt et les dépendances directes",
-          "translated_sha256": "5921225679b453c5890e8df70de66573b65b7889dc6ef519f438c040d49417cc"
+          "translated_sha256": "300d37c315126137f2ab6648c965bed4f41e8323cd6a37c95f6ace874a7b7f6d"
         },
         {
           "index": "6",
@@ -405,10 +405,10 @@
           "translated_sha256": "855ab7962eff34a4e8491ce2c26e7a4f91a17d393db1f03dd5056b0b81c5103a"
         }
       ],
-      "source_commit": "d4444add7347f8ea2a820423d14487ea50d25046",
+      "source_commit": "05a43d237d476b145ab22e534c71122f75b0bf95",
       "source_path": "guides.md",
-      "source_sha256": "b41bba9c9043d47b48f1960e039be1dd32e01e93b06f4dc7f7bb4b44641a018f",
-      "translated_sha256": "36cdf0225e7dea4668a80ff42a9f8988348931df4e8ef219ed15e3ebd52673ee",
+      "source_sha256": "094079c3b0d6949a5257ca9cf5690514d589d202a6af5360286599a74f235ffa",
+      "translated_sha256": "84ff2c1f6c0883af62f29a6711cf591d66c5a7e3b205a2df41ba976f6f5a20c0",
       "translation_model": "gemini-2.5-flash"
     },
     "introduction.md": {
@@ -534,10 +534,10 @@
     },
     "notebooks/webawesome-docs.ipynb": {
       "code_block_count": 19,
-      "code_fingerprint_sha256": "40a6265ed53b745d663e2cd4a76f6f0b37f1db48d14a6bb3bb420c48dbf082fd",
+      "code_fingerprint_sha256": "7e3fa17a8143fbbc53b3741e6bdcf4dd067e150f33e7ba13a43e747b147e08fa",
       "dependency_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
       "glossary_sha256": "13910d0373af8e48fa8fa3384494b216eea3b1a453b71b20366b427cd580cd1e",
-      "localized_code_fingerprint_sha256": "40a6265ed53b745d663e2cd4a76f6f0b37f1db48d14a6bb3bb420c48dbf082fd",
+      "localized_code_fingerprint_sha256": "7e3fa17a8143fbbc53b3741e6bdcf4dd067e150f33e7ba13a43e747b147e08fa",
       "localized_path": "i18n/fr/notebooks/webawesome-docs.ipynb",
       "policy_sha256": "bf4115911eca60f7a480990ca224e61e1b3501d0b0dc74019bd5bc9c11408775",
       "revision_state": "reviewed",
@@ -545,9 +545,9 @@
         {
           "index": "cell-0",
           "source_heading": "markdown-0",
-          "source_sha256": "f407fcfe6aad5f93368cd6635a7479d4db1bf05ef66e74c70d8f6050fe5699aa",
+          "source_sha256": "94e9cfe1ba699ff7839e2f884a73cc50e7d221624abe52646100ce018821227f",
           "translated_heading": "markdown-0",
-          "translated_sha256": "4b2436071eb4036fe697612f09858cafa524727d7a04bcbeb44768023f5d1c6c"
+          "translated_sha256": "7bf81a3e86af79780ce00d64af2ed7904ad1fb5803ed4d580f719141667325d5"
         },
         {
           "index": "cell-1",
@@ -559,9 +559,9 @@
         {
           "index": "cell-2",
           "source_heading": "markdown-2",
-          "source_sha256": "3ad1436a58c9685f789deef930fe4a5f0de984ad8e6b20032fc9b00d879d6dde",
+          "source_sha256": "57ccd0ca6c8a815874f340ef9f3eb703d0fcc13a90492144ff02acd4cf2a8dc4",
           "translated_heading": "markdown-2",
-          "translated_sha256": "2ef218b9e8bf21278f4ca5141513b1fad0b286ed62df6bbbba0ee3139ac774d5"
+          "translated_sha256": "6267129611e7c9f67de2495d8ee9577e79b649277bc7c281aa3c05034247a249"
         },
         {
           "index": "cell-3",
@@ -629,16 +629,16 @@
         {
           "index": "cell-12",
           "source_heading": "markdown-12",
-          "source_sha256": "e78b79c27a825f311a925a59f7c67c44d7120ca0ea67855a88d87357d7c892df",
+          "source_sha256": "1fe6a700dc07b0aca018ff059a2d9075ab01f52d644b027aea3662e02d1ae427",
           "translated_heading": "markdown-12",
-          "translated_sha256": "4229feffc66134adb3fa637e9d246a2e2730b2d2c1af70944c88b2f9fa8169f8"
+          "translated_sha256": "959845f509380f36b93a7ed442c4084a3437a9273e89231d957ac1fe0a66dd7f"
         },
         {
           "index": "cell-13",
           "source_heading": "code-13",
-          "source_sha256": "76239ed65fd1b789c380a9141dd1e92a4728d8f16a12682e79983eecfa36e9dd",
+          "source_sha256": "6cb3cce22beb3739017099275e4c40154013741bc1384c813c782d571ded7d7a",
           "translated_heading": "code-13",
-          "translated_sha256": "76239ed65fd1b789c380a9141dd1e92a4728d8f16a12682e79983eecfa36e9dd"
+          "translated_sha256": "6cb3cce22beb3739017099275e4c40154013741bc1384c813c782d571ded7d7a"
         },
         {
           "index": "cell-14",
@@ -671,9 +671,9 @@
         {
           "index": "cell-18",
           "source_heading": "markdown-18",
-          "source_sha256": "894aa908808728aac247196ed2b3b0d28a9ef11567fb5421058d1bc0bf419c97",
+          "source_sha256": "37d96fe36e0eb07e78340a9799c3eb1bd9f0ccb7a5af84706f099f31d9dd8321",
           "translated_heading": "markdown-18",
-          "translated_sha256": "1df7491a62b46daa592dca82a71728b53dd7312770855a17e427823a15b96bb3"
+          "translated_sha256": "258cf60bae9d4a110cd3997ca3b1af1664a961c8873ff50b4d0dc94feb476391"
         },
         {
           "index": "cell-19",
@@ -748,15 +748,15 @@
         {
           "index": "cell-29",
           "source_heading": "code-29",
-          "source_sha256": "f8945b133a99e9bf14111efa54c181a4d0a750f16707f8b847e552a2306fe843",
+          "source_sha256": "9ff4c41ce08de5eab0086dac082189ee3f39042801a8742c42f1459004e76943",
           "translated_heading": "code-29",
-          "translated_sha256": "f8945b133a99e9bf14111efa54c181a4d0a750f16707f8b847e552a2306fe843"
+          "translated_sha256": "9ff4c41ce08de5eab0086dac082189ee3f39042801a8742c42f1459004e76943"
         }
       ],
-      "source_commit": "d4444add7347f8ea2a820423d14487ea50d25046",
+      "source_commit": "05a43d237d476b145ab22e534c71122f75b0bf95",
       "source_path": "notebooks/webawesome-docs.ipynb",
-      "source_sha256": "be7ce23bb9637d0eb397e6b46b2c8337e6b044bd26969497b69e18f1237d6c69",
-      "translated_sha256": "557097ee00b6cce17f24e9f0821993fec8d603ae25861f1d1f7db1e7dc5a739a",
+      "source_sha256": "0ca8b8fdda9880225873a24ebbf60188dc98a85c6ed6ee2947679db8ddf8960b",
+      "translated_sha256": "18eeecb3bf95f7c6e3e724cb2b10df5630012068ebec551fd712d125f140071c",
       "translation_model": "gemini-2.5-flash"
     },
     "projects.md": {
@@ -987,7 +987,7 @@
   },
   "glossary_sha256": "13910d0373af8e48fa8fa3384494b216eea3b1a453b71b20366b427cd580cd1e",
   "locale": "fr",
-  "provenance_sha256": "4b273f927fe12422da8c6c8de1d6e6deb39ec247a434005e95c048cc5e872266",
+  "provenance_sha256": "315159c530cdbbbd6a7b520d8632cd4eebed9133fc97dc3b62589d9ffe325652",
   "schema_version": "1.0",
   "source_locale": "en"
 }
