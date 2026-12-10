@@ -59,6 +59,16 @@
         "dark": {
           "base": "#2B4270",
           "cutter": "#FFB84D"
+        },
+        "hc": {
+          "light": {
+            "base": "#182747",
+            "cutter": "#D37F0E"
+          },
+          "dark": {
+            "base": "#3E5FA1",
+            "cutter": "#FFE0A3"
+          }
         }
       },
       "base": {
@@ -86,6 +96,16 @@
         "dark": {
           "base": "#2648B5",
           "cutter": "#47D4FF"
+        },
+        "hc": {
+          "light": {
+            "base": "#10225E",
+            "cutter": "#069FCA"
+          },
+          "dark": {
+            "base": "#2E55D3",
+            "cutter": "#9EE8FF"
+          }
         }
       },
       "base": {
@@ -113,6 +133,16 @@
         "dark": {
           "base": "#1F7055",
           "cutter": "#62D99D"
+        },
+        "hc": {
+          "light": {
+            "base": "#093223",
+            "cutter": "#42A574"
+          },
+          "dark": {
+            "base": "#1F7055",
+            "cutter": "#A3F5C8"
+          }
         }
       },
       "base": {
@@ -150,6 +180,16 @@
         "dark": {
           "base": "#562896",
           "cutter": "#B49EFF"
+        },
+        "hc": {
+          "light": {
+            "base": "#351563",
+            "cutter": "#9B7EFB"
+          },
+          "dark": {
+            "base": "#793ECB",
+            "cutter": "#E2D9FF"
+          }
         }
       },
       "base": {
@@ -206,6 +246,16 @@
         "dark": {
           "base": "#24758D",
           "cutter": "#59C4FF"
+        },
+        "hc": {
+          "light": {
+            "base": "#0A2E3C",
+            "cutter": "#0A9BE5"
+          },
+          "dark": {
+            "base": "#206B82",
+            "cutter": "#B6E8FF"
+          }
         }
       },
       "base": {

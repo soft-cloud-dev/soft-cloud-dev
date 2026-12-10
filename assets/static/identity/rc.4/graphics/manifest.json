@@ -1,7 +1,7 @@
 {
   "version": "1.0.0-rc.4",
-  "canonical_sha256": "a3195f8e1b214e4581425de5b4481b2b3006265165e3b1c9aa33233010d42528",
-  "tokens_sha256": "950cae46635d8f2d7463a0588bb70c2c7266fd648e7457ea037c912474b9f340",
+  "canonical_sha256": "e3e9f1b330c306c23ae7e548f0e621f2d2a947be6e02ba4c3615296faa835644",
+  "tokens_sha256": "62273e3a3c6a34b88fcd1c59bd3b7a02483f33829cc60229e95b574d5919daa8",
   "assets": [
     {
       "family": "pinwheel",
@@ -9,6 +9,7 @@
       "kind": "primitive",
       "name": "field",
       "path": "graphics/light/pinwheel/primitive/field.svg",
+      "hc_path": "graphics/hc-light/pinwheel/primitive/field.svg",
       "sha256": "850822ee7cdcb90bc6c7ac4c4cac6a8f0cd3555252dc3e80ed9ef2697f35ffec",
       "size": [
         512,
@@ -21,6 +22,7 @@
       "kind": "primitive",
       "name": "facet",
       "path": "graphics/light/pinwheel/primitive/facet.svg",
+      "hc_path": "graphics/hc-light/pinwheel/primitive/facet.svg",
       "sha256": "70f4ad54dbd7685377da59c59b7914cae8ae65f6fbba4b0fce32282eaaeb7afc",
       "size": [
         512,
@@ -33,6 +35,7 @@
       "kind": "primitive",
       "name": "branch",
       "path": "graphics/light/pinwheel/primitive/branch.svg",
+      "hc_path": "graphics/hc-light/pinwheel/primitive/branch.svg",
       "sha256": "9aed9e5787b3f5e3c406ddf2b4d3a715707f8d47bb0f42692fc219c97d620b63",
       "size": [
         512,
@@ -45,6 +48,7 @@
       "kind": "primitive",
       "name": "contour",
       "path": "graphics/light/pinwheel/primitive/contour.svg",
+      "hc_path": "graphics/hc-light/pinwheel/primitive/contour.svg",
       "sha256": "30c0768f8b3383fa4fb7bcee71091f58478384c1db74a4dca171e101d78a4eec",
       "size": [
         512,
@@ -57,6 +61,7 @@
       "kind": "module",
       "name": "fragment",
       "path": "graphics/light/pinwheel/module/fragment.svg",
+      "hc_path": "graphics/hc-light/pinwheel/module/fragment.svg",
       "sha256": "5e061261057bb9f7ad93fcb5f09211b772c1389c6618c23c3e5a1ccce4dcc900",
       "size": [
         720,
@@ -69,6 +74,7 @@
       "kind": "module",
       "name": "sequence",
       "path": "graphics/light/pinwheel/module/sequence.svg",
+      "hc_path": "graphics/hc-light/pinwheel/module/sequence.svg",
       "sha256": "12a6b45f7b3d7105c893cd33f96a61f952ac48ec1b6440984f55936741064b3f",
       "size": [
         720,
@@ -81,6 +87,7 @@
       "kind": "module",
       "name": "frame",
       "path": "graphics/light/pinwheel/module/frame.svg",
+      "hc_path": "graphics/hc-light/pinwheel/module/frame.svg",
       "sha256": "8bb819dcc3e1a6101836dea1b518d71298289e3163196de1c47bcd107dda234f",
       "size": [
         720,
@@ -93,6 +100,7 @@
       "kind": "module",
       "name": "scale",
       "path": "graphics/light/pinwheel/module/scale.svg",
+      "hc_path": "graphics/hc-light/pinwheel/module/scale.svg",
       "sha256": "5580c1f8c32e78cd3ce356c9aaf98cb7294410b698790ac6ebf1c9e3c418d571",
       "size": [
         720,
@@ -105,7 +113,8 @@
       "kind": "pattern",
       "name": "architecture",
       "path": "graphics/light/pinwheel/pattern/architecture.svg",
-      "sha256": "ebbc9b6d800891f4d0b1469cb82429dd8366b863a749a117eb1b8ec224019f53",
+      "hc_path": "graphics/hc-light/pinwheel/pattern/architecture.svg",
+      "sha256": "8ca452174d4829e7c736ec4ae1d96eb17d5abf5144225c931075a270049b2378",
       "size": [
         1440,
         810
@@ -117,7 +126,8 @@
       "kind": "pattern",
       "name": "rhythm",
       "path": "graphics/light/pinwheel/pattern/rhythm.svg",
-      "sha256": "329a7765601513b6249e06b48c8a16bd7023b689c7ac30a1195a13c63ee65dc0",
+      "hc_path": "graphics/hc-light/pinwheel/pattern/rhythm.svg",
+      "sha256": "c217e5900cafbdf06f33efaefdfb25437fd3b3496d71847a4ad09edf54a9db61",
       "size": [
         1440,
         810
@@ -129,7 +139,21 @@
       "kind": "pattern",
       "name": "lattice",
       "path": "graphics/light/pinwheel/pattern/lattice.svg",
-      "sha256": "ae6bdd38f33bec78c3483a656fab07db34c25cd7081b0f06f1e4197fecbac746",
+      "hc_path": "graphics/hc-light/pinwheel/pattern/lattice.svg",
+      "sha256": "aea1000e12008e945baed3000dcda94cfeb93f98da218077d5aee8969e9df6df",
+      "size": [
+        1440,
+        810
+      ]
+    },
+    {
+      "family": "pinwheel",
+      "theme": "light",
+      "kind": "pattern",
+      "name": "flow",
+      "path": "graphics/light/pinwheel/pattern/flow.svg",
+      "hc_path": "graphics/hc-light/pinwheel/pattern/flow.svg",
+      "sha256": "1f71db14c8215ad2e49627ca78b09d6d101faccbba55bdf9f9980d3e03cfee92",
       "size": [
         1440,
         810
@@ -141,6 +165,7 @@
       "kind": "motion",
       "name": "quarter-turn",
       "path": "graphics/light/pinwheel/motion/quarter-turn.svg",
+      "hc_path": "graphics/hc-light/pinwheel/motion/quarter-turn.svg",
       "sha256": "254f9453334d06edf9de1fbb45cf6a9d78ac09de1d85bf055966f381c15aaada",
       "size": [
         720,
@@ -153,6 +178,7 @@
       "kind": "primitive",
       "name": "field",
       "path": "graphics/dark/pinwheel/primitive/field.svg",
+      "hc_path": "graphics/hc-dark/pinwheel/primitive/field.svg",
       "sha256": "c626bdb4decf8cc417aa3a89cca99d62a2efd0e9103c11a14d10fbf15c83b278",
       "size": [
         512,
@@ -165,6 +191,7 @@
       "kind": "primitive",
       "name": "facet",
       "path": "graphics/dark/pinwheel/primitive/facet.svg",
+      "hc_path": "graphics/hc-dark/pinwheel/primitive/facet.svg",
       "sha256": "603c6cdfd70c5205e5071ef77e235820246daa861f91b4089cac71c147b1bc63",
       "size": [
         512,
@@ -177,6 +204,7 @@
       "kind": "primitive",
       "name": "branch",
       "path": "graphics/dark/pinwheel/primitive/branch.svg",
+      "hc_path": "graphics/hc-dark/pinwheel/primitive/branch.svg",
       "sha256": "8ce5199d2253f2f7ef2a8fa3cdc85efea9a4d7a576e49326e9901c63bac3c3ce",
       "size": [
         512,
@@ -189,6 +217,7 @@
       "kind": "primitive",
       "name": "contour",
       "path": "graphics/dark/pinwheel/primitive/contour.svg",
+      "hc_path": "graphics/hc-dark/pinwheel/primitive/contour.svg",
       "sha256": "90c972bbc8e48b55cefe1c4769b4c8b7eccc1f0525fcf0e1007f6925a9fec3ad",
       "size": [
         512,
@@ -201,6 +230,7 @@
       "kind": "module",
       "name": "fragment",
       "path": "graphics/dark/pinwheel/module/fragment.svg",
+      "hc_path": "graphics/hc-dark/pinwheel/module/fragment.svg",
       "sha256": "083621b1c00198cdcdc28922a24a480fff391e83240839ac9cda5c3988df9a9c",
       "size": [
         720,
@@ -213,6 +243,7 @@
       "kind": "module",
       "name": "sequence",
       "path": "graphics/dark/pinwheel/module/sequence.svg",
+      "hc_path": "graphics/hc-dark/pinwheel/module/sequence.svg",
       "sha256": "4a245054be8fb8398339d4babf1aa87ac6eced5b0a7589a95d439ce7ebb0a9db",
       "size": [
         720,
@@ -225,6 +256,7 @@
       "kind": "module",
       "name": "frame",
       "path": "graphics/dark/pinwheel/module/frame.svg",
+      "hc_path": "graphics/hc-dark/pinwheel/module/frame.svg",
       "sha256": "b11f01b7530ea6182e7d6f754e2f50cf3aa36cd799b31b9709a5c58a08892aca",
       "size": [
         720,
@@ -237,6 +269,7 @@
       "kind": "module",
       "name": "scale",
       "path": "graphics/dark/pinwheel/module/scale.svg",
+      "hc_path": "graphics/hc-dark/pinwheel/module/scale.svg",
       "sha256": "16197ee5fbaaa7e590e1f991438301fea44cdf9df3458926aa67be6cd09d8c33",
       "size": [
         720,
@@ -249,7 +282,8 @@
       "kind": "pattern",
       "name": "architecture",
       "path": "graphics/dark/pinwheel/pattern/architecture.svg",
-      "sha256": "e2d7f53e0fe78347e73779c3a8a516d3ed56fca55e92ac2098e4ee2e6bd7eeed",
+      "hc_path": "graphics/hc-dark/pinwheel/pattern/architecture.svg",
+      "sha256": "9c55210bfebaab65e6db9ebe6c6d14445037dcb8a472b4754d64ef5e46106d50",
       "size": [
         1440,
         810
@@ -261,7 +295,8 @@
       "kind": "pattern",
       "name": "rhythm",
       "path": "graphics/dark/pinwheel/pattern/rhythm.svg",
-      "sha256": "956b7d0d918bbee01cb02b5773c43344c13d6565a320b74f94d81cd2443227c1",
+      "hc_path": "graphics/hc-dark/pinwheel/pattern/rhythm.svg",
+      "sha256": "e5fd0f2739545979ac93db622ba0cc0a09eec0548e8e9d87bfa18020c8261c85",
       "size": [
         1440,
         810
@@ -273,7 +308,21 @@
       "kind": "pattern",
       "name": "lattice",
       "path": "graphics/dark/pinwheel/pattern/lattice.svg",
-      "sha256": "07e2df38c2d6eb7308833820d60397ed32b941d84cf16dfcc0618706969323b1",
+      "hc_path": "graphics/hc-dark/pinwheel/pattern/lattice.svg",
+      "sha256": "9317b9673db8e0964290db4ef02b1883022f21ae89c934a61ed9c8b20c274884",
+      "size": [
+        1440,
+        810
+      ]
+    },
+    {
+      "family": "pinwheel",
+      "theme": "dark",
+      "kind": "pattern",
+      "name": "flow",
+      "path": "graphics/dark/pinwheel/pattern/flow.svg",
+      "hc_path": "graphics/hc-dark/pinwheel/pattern/flow.svg",
+      "sha256": "09d3a5d99df8b1a2dc6e9758a28c3b2fbfc037d3d4862b1b02b1d91b2dc6f6e7",
       "size": [
         1440,
         810
@@ -285,7 +334,346 @@
       "kind": "motion",
       "name": "quarter-turn",
       "path": "graphics/dark/pinwheel/motion/quarter-turn.svg",
+      "hc_path": "graphics/hc-dark/pinwheel/motion/quarter-turn.svg",
       "sha256": "5726998d8ed8fd083ca4a0ad37d2d9b1711ac1ddebecb31ccfe4f9963c33bd07",
+      "size": [
+        720,
+        480
+      ]
+    },
+    {
+      "family": "pinwheel",
+      "theme": "hc-light",
+      "kind": "primitive",
+      "name": "field",
+      "path": "graphics/hc-light/pinwheel/primitive/field.svg",
+      "hc_path": "graphics/hc-light/pinwheel/primitive/field.svg",
+      "sha256": "9acd57d2588801a868543f6af26b804d86571584a354b37f7add19cb5b19f751",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "family": "pinwheel",
+      "theme": "hc-light",
+      "kind": "primitive",
+      "name": "facet",
+      "path": "graphics/hc-light/pinwheel/primitive/facet.svg",
+      "hc_path": "graphics/hc-light/pinwheel/primitive/facet.svg",
+      "sha256": "80690c38bbf7c97f37170648131df302a91fa9b69a5067268bc3115248d4ed86",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "family": "pinwheel",
+      "theme": "hc-light",
+      "kind": "primitive",
+      "name": "branch",
+      "path": "graphics/hc-light/pinwheel/primitive/branch.svg",
+      "hc_path": "graphics/hc-light/pinwheel/primitive/branch.svg",
+      "sha256": "d203604ca068e5121fb6c66460232626fde62c6e2d1892eab214dcf495c1b858",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "family": "pinwheel",
+      "theme": "hc-light",
+      "kind": "primitive",
+      "name": "contour",
+      "path": "graphics/hc-light/pinwheel/primitive/contour.svg",
+      "hc_path": "graphics/hc-light/pinwheel/primitive/contour.svg",
+      "sha256": "f4e89596d287d18fd4eadacdfcbd3be1f0ea0b5003349b303dd45ee48b8e49dc",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "family": "pinwheel",
+      "theme": "hc-light",
+      "kind": "module",
+      "name": "fragment",
+      "path": "graphics/hc-light/pinwheel/module/fragment.svg",
+      "hc_path": "graphics/hc-light/pinwheel/module/fragment.svg",
+      "sha256": "644bbee2c481f4d03cf8371aeb80bbe7839a04320432dc8b4c2639122c0d422e",
+      "size": [
+        720,
+        480
+      ]
+    },
+    {
+      "family": "pinwheel",
+      "theme": "hc-light",
+      "kind": "module",
+      "name": "sequence",
+      "path": "graphics/hc-light/pinwheel/module/sequence.svg",
+      "hc_path": "graphics/hc-light/pinwheel/module/sequence.svg",
+      "sha256": "4582980aa39a63f222daed080bb994966220a95df86359731860750f0233122b",
+      "size": [
+        720,
+        480
+      ]
+    },
+    {
+      "family": "pinwheel",
+      "theme": "hc-light",
+      "kind": "module",
+      "name": "frame",
+      "path": "graphics/hc-light/pinwheel/module/frame.svg",
+      "hc_path": "graphics/hc-light/pinwheel/module/frame.svg",
+      "sha256": "cd2ff2ed62abd1577a00bff9846590b21740042bec6e160076be90bfa6dab97b",
+      "size": [
+        720,
+        480
+      ]
+    },
+    {
+      "family": "pinwheel",
+      "theme": "hc-light",
+      "kind": "module",
+      "name": "scale",
+      "path": "graphics/hc-light/pinwheel/module/scale.svg",
+      "hc_path": "graphics/hc-light/pinwheel/module/scale.svg",
+      "sha256": "65c9b01c23ed04e153ddb811b7e1f7c49af70ce3757f12069525c5503729e700",
+      "size": [
+        720,
+        480
+      ]
+    },
+    {
+      "family": "pinwheel",
+      "theme": "hc-light",
+      "kind": "pattern",
+      "name": "architecture",
+      "path": "graphics/hc-light/pinwheel/pattern/architecture.svg",
+      "hc_path": "graphics/hc-light/pinwheel/pattern/architecture.svg",
+      "sha256": "b949ef5e523e725e7dfd853b0054c4e4259a382c08e2df5a3acf6ac5be7bc285",
+      "size": [
+        1440,
+        810
+      ]
+    },
+    {
+      "family": "pinwheel",
+      "theme": "hc-light",
+      "kind": "pattern",
+      "name": "rhythm",
+      "path": "graphics/hc-light/pinwheel/pattern/rhythm.svg",
+      "hc_path": "graphics/hc-light/pinwheel/pattern/rhythm.svg",
+      "sha256": "a831f0e22e314638ee730fa18bbcb379c8b05204aa52aebc37d65af2484a079a",
+      "size": [
+        1440,
+        810
+      ]
+    },
+    {
+      "family": "pinwheel",
+      "theme": "hc-light",
+      "kind": "pattern",
+      "name": "lattice",
+      "path": "graphics/hc-light/pinwheel/pattern/lattice.svg",
+      "hc_path": "graphics/hc-light/pinwheel/pattern/lattice.svg",
+      "sha256": "862ac79a0587ba962e53fb10e5134b042d09a28f44e32a415984e4588a6f1992",
+      "size": [
+        1440,
+        810
+      ]
+    },
+    {
+      "family": "pinwheel",
+      "theme": "hc-light",
+      "kind": "pattern",
+      "name": "flow",
+      "path": "graphics/hc-light/pinwheel/pattern/flow.svg",
+      "hc_path": "graphics/hc-light/pinwheel/pattern/flow.svg",
+      "sha256": "54f45918ade3530253428d114a1bd12e48d00e31b293dce84cdaf6bfe512ff06",
+      "size": [
+        1440,
+        810
+      ]
+    },
+    {
+      "family": "pinwheel",
+      "theme": "hc-light",
+      "kind": "motion",
+      "name": "quarter-turn",
+      "path": "graphics/hc-light/pinwheel/motion/quarter-turn.svg",
+      "hc_path": "graphics/hc-light/pinwheel/motion/quarter-turn.svg",
+      "sha256": "18b12c4066ade171ab00044e035ce5e128e277a4020ce93816288f22378f9429",
+      "size": [
+        720,
+        480
+      ]
+    },
+    {
+      "family": "pinwheel",
+      "theme": "hc-dark",
+      "kind": "primitive",
+      "name": "field",
+      "path": "graphics/hc-dark/pinwheel/primitive/field.svg",
+      "hc_path": "graphics/hc-dark/pinwheel/primitive/field.svg",
+      "sha256": "c85a87ffe59b8bca8538f7eea1dc83678cc20439e17b3640fa85a97f522fc858",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "family": "pinwheel",
+      "theme": "hc-dark",
+      "kind": "primitive",
+      "name": "facet",
+      "path": "graphics/hc-dark/pinwheel/primitive/facet.svg",
+      "hc_path": "graphics/hc-dark/pinwheel/primitive/facet.svg",
+      "sha256": "35e9842f40ca30b8559fcc5fc4c01b48e15d2bf56ee57e00f4ae502f5d1c07bd",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "family": "pinwheel",
+      "theme": "hc-dark",
+      "kind": "primitive",
+      "name": "branch",
+      "path": "graphics/hc-dark/pinwheel/primitive/branch.svg",
+      "hc_path": "graphics/hc-dark/pinwheel/primitive/branch.svg",
+      "sha256": "508d76b9377fa69a47842739884840a2788d0fd6205b9f093a5c62f3d81ede12",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "family": "pinwheel",
+      "theme": "hc-dark",
+      "kind": "primitive",
+      "name": "contour",
+      "path": "graphics/hc-dark/pinwheel/primitive/contour.svg",
+      "hc_path": "graphics/hc-dark/pinwheel/primitive/contour.svg",
+      "sha256": "35bee73e807191273431478e03841278cd4c49c079ffabdd651f1fb5920fc5eb",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "family": "pinwheel",
+      "theme": "hc-dark",
+      "kind": "module",
+      "name": "fragment",
+      "path": "graphics/hc-dark/pinwheel/module/fragment.svg",
+      "hc_path": "graphics/hc-dark/pinwheel/module/fragment.svg",
+      "sha256": "2f9cd50252fb150f1c1f82c12b8e62f86bc63db1b85669ca877f516daf4a13b7",
+      "size": [
+        720,
+        480
+      ]
+    },
+    {
+      "family": "pinwheel",
+      "theme": "hc-dark",
+      "kind": "module",
+      "name": "sequence",
+      "path": "graphics/hc-dark/pinwheel/module/sequence.svg",
+      "hc_path": "graphics/hc-dark/pinwheel/module/sequence.svg",
+      "sha256": "30afe0cdd1e461a04f14ebc15f11b48632774f7e8c7078b5f0090861549aca30",
+      "size": [
+        720,
+        480
+      ]
+    },
+    {
+      "family": "pinwheel",
+      "theme": "hc-dark",
+      "kind": "module",
+      "name": "frame",
+      "path": "graphics/hc-dark/pinwheel/module/frame.svg",
+      "hc_path": "graphics/hc-dark/pinwheel/module/frame.svg",
+      "sha256": "3d25421cf968aeb5c10b8f94b90158216424c15aeafad2d2d8c4ff3a5bfa5373",
+      "size": [
+        720,
+        480
+      ]
+    },
+    {
+      "family": "pinwheel",
+      "theme": "hc-dark",
+      "kind": "module",
+      "name": "scale",
+      "path": "graphics/hc-dark/pinwheel/module/scale.svg",
+      "hc_path": "graphics/hc-dark/pinwheel/module/scale.svg",
+      "sha256": "68d3895d2c221c5a4e425cbdb89b114bd5efdaf3dccbfcec8a689463e3cf1e0a",
+      "size": [
+        720,
+        480
+      ]
+    },
+    {
+      "family": "pinwheel",
+      "theme": "hc-dark",
+      "kind": "pattern",
+      "name": "architecture",
+      "path": "graphics/hc-dark/pinwheel/pattern/architecture.svg",
+      "hc_path": "graphics/hc-dark/pinwheel/pattern/architecture.svg",
+      "sha256": "89905d5e8dfc684e2c4e3d5daf3db8a5d1db43bef55cb8d8ac5c33ce3d3dad77",
+      "size": [
+        1440,
+        810
+      ]
+    },
+    {
+      "family": "pinwheel",
+      "theme": "hc-dark",
+      "kind": "pattern",
+      "name": "rhythm",
+      "path": "graphics/hc-dark/pinwheel/pattern/rhythm.svg",
+      "hc_path": "graphics/hc-dark/pinwheel/pattern/rhythm.svg",
+      "sha256": "1eb27a5ff42f0af0c0ef8619cb7d093f5c28bb85fd657b37979064d5e3e0965d",
+      "size": [
+        1440,
+        810
+      ]
+    },
+    {
+      "family": "pinwheel",
+      "theme": "hc-dark",
+      "kind": "pattern",
+      "name": "lattice",
+      "path": "graphics/hc-dark/pinwheel/pattern/lattice.svg",
+      "hc_path": "graphics/hc-dark/pinwheel/pattern/lattice.svg",
+      "sha256": "a8c762d6e450da8e959b982439862909321f41639c2e7a00387c1666f5a09774",
+      "size": [
+        1440,
+        810
+      ]
+    },
+    {
+      "family": "pinwheel",
+      "theme": "hc-dark",
+      "kind": "pattern",
+      "name": "flow",
+      "path": "graphics/hc-dark/pinwheel/pattern/flow.svg",
+      "hc_path": "graphics/hc-dark/pinwheel/pattern/flow.svg",
+      "sha256": "ee59aef871f535f03c0e8e9f76817e8cbb3d967e408231154a3b6294d80d1642",
+      "size": [
+        1440,
+        810
+      ]
+    },
+    {
+      "family": "pinwheel",
+      "theme": "hc-dark",
+      "kind": "motion",
+      "name": "quarter-turn",
+      "path": "graphics/hc-dark/pinwheel/motion/quarter-turn.svg",
+      "hc_path": "graphics/hc-dark/pinwheel/motion/quarter-turn.svg",
+      "sha256": "31f5fe2b8a31ebcfd57865efc1bf1dd1364ff89657888455972967d05eb4f2a3",
       "size": [
         720,
         480
@@ -297,6 +685,7 @@
       "kind": "primitive",
       "name": "field",
       "path": "graphics/mono-light/pinwheel/primitive/field.svg",
+      "hc_path": "graphics/hc-light/pinwheel/primitive/field.svg",
       "sha256": "47d5866e413e87f1b89e36f9c688813e1e3c96a7d91917b5cdb744212108896d",
       "size": [
         512,
@@ -309,6 +698,7 @@
       "kind": "primitive",
       "name": "facet",
       "path": "graphics/mono-light/pinwheel/primitive/facet.svg",
+      "hc_path": "graphics/hc-light/pinwheel/primitive/facet.svg",
       "sha256": "c22b53debdce00fde4dbb65384b37b19ad0653b6d89f768f63ded28224e6a271",
       "size": [
         512,
@@ -321,6 +711,7 @@
       "kind": "primitive",
       "name": "branch",
       "path": "graphics/mono-light/pinwheel/primitive/branch.svg",
+      "hc_path": "graphics/hc-light/pinwheel/primitive/branch.svg",
       "sha256": "48e35c55d467e67d27f787b857e599bf984d90588508ea0adc25d6fe3a147568",
       "size": [
         512,
@@ -333,6 +724,7 @@
       "kind": "primitive",
       "name": "contour",
       "path": "graphics/mono-light/pinwheel/primitive/contour.svg",
+      "hc_path": "graphics/hc-light/pinwheel/primitive/contour.svg",
       "sha256": "909f8bc1b4dc1bd70bfd4a86fbaae5f8e5d468e0123691adc54c3f018d46bb84",
       "size": [
         512,
@@ -345,6 +737,7 @@
       "kind": "module",
       "name": "fragment",
       "path": "graphics/mono-light/pinwheel/module/fragment.svg",
+      "hc_path": "graphics/hc-light/pinwheel/module/fragment.svg",
       "sha256": "198cdddf6e64b343983b7b3de97d344c1435431c155d06d99c739df9d00e5fe2",
       "size": [
         720,
@@ -357,6 +750,7 @@
       "kind": "module",
       "name": "sequence",
       "path": "graphics/mono-light/pinwheel/module/sequence.svg",
+      "hc_path": "graphics/hc-light/pinwheel/module/sequence.svg",
       "sha256": "dda9b7f7592b71129954b9521ca484e9db4af87de0709daf0e66da6cfca60ab7",
       "size": [
         720,
@@ -369,6 +763,7 @@
       "kind": "module",
       "name": "frame",
       "path": "graphics/mono-light/pinwheel/module/frame.svg",
+      "hc_path": "graphics/hc-light/pinwheel/module/frame.svg",
       "sha256": "e67fa550af105b1cb78eea3d9442785dd2eac8b8f6d0def8309eca2755aef747",
       "size": [
         720,
@@ -381,6 +776,7 @@
       "kind": "module",
       "name": "scale",
       "path": "graphics/mono-light/pinwheel/module/scale.svg",
+      "hc_path": "graphics/hc-light/pinwheel/module/scale.svg",
       "sha256": "2a81b502edd97b8b6c31e7b78ccce8a10900df0d3da9d030fedc34c34fe881e2",
       "size": [
         720,
@@ -393,7 +789,8 @@
       "kind": "pattern",
       "name": "architecture",
       "path": "graphics/mono-light/pinwheel/pattern/architecture.svg",
-      "sha256": "0f9ac84e2d1eb29a0dc27bc6ac2ab173e33f85e77a722b82c3ce637b4d652a60",
+      "hc_path": "graphics/hc-light/pinwheel/pattern/architecture.svg",
+      "sha256": "48d7c00b2b7306b5edee87bd8cb7284f001a11b812e0a8b479ded0f8475460d6",
       "size": [
         1440,
         810
@@ -405,7 +802,8 @@
       "kind": "pattern",
       "name": "rhythm",
       "path": "graphics/mono-light/pinwheel/pattern/rhythm.svg",
-      "sha256": "e371848a0c47929cdb2d911785cbab28b8e05036b0e3d82c6f6d1bc40eec7de1",
+      "hc_path": "graphics/hc-light/pinwheel/pattern/rhythm.svg",
+      "sha256": "c54b189d00c2378b864c232aeeac7303aca447d40c3858831c5128fce024232e",
       "size": [
         1440,
         810
@@ -417,7 +815,21 @@
       "kind": "pattern",
       "name": "lattice",
       "path": "graphics/mono-light/pinwheel/pattern/lattice.svg",
-      "sha256": "d2f5f43d82b0baaed6633f80d13e6dbb31880cb3d895a6d81e3b1b269423e994",
+      "hc_path": "graphics/hc-light/pinwheel/pattern/lattice.svg",
+      "sha256": "f21dfdb80a5b93d1c0dcfe1d6ded9b5fd905e48974148545ee64949ccee9e792",
+      "size": [
+        1440,
+        810
+      ]
+    },
+    {
+      "family": "pinwheel",
+      "theme": "mono-light",
+      "kind": "pattern",
+      "name": "flow",
+      "path": "graphics/mono-light/pinwheel/pattern/flow.svg",
+      "hc_path": "graphics/hc-light/pinwheel/pattern/flow.svg",
+      "sha256": "d94c6edf341f65d09c9904151b912e94104120a192518afee1187e85a96c9bdd",
       "size": [
         1440,
         810
@@ -429,6 +841,7 @@
       "kind": "motion",
       "name": "quarter-turn",
       "path": "graphics/mono-light/pinwheel/motion/quarter-turn.svg",
+      "hc_path": "graphics/hc-light/pinwheel/motion/quarter-turn.svg",
       "sha256": "79bf2112b261c27a5e5a091376cddd07f0c2f79e9b2b31961585121b06859601",
       "size": [
         720,
@@ -441,6 +854,7 @@
       "kind": "primitive",
       "name": "field",
       "path": "graphics/mono-dark/pinwheel/primitive/field.svg",
+      "hc_path": "graphics/hc-dark/pinwheel/primitive/field.svg",
       "sha256": "fd388b5eae1b48a1587009e20d0789c3d613a834621a00745aa538e49029d9f4",
       "size": [
         512,
@@ -453,6 +867,7 @@
       "kind": "primitive",
       "name": "facet",
       "path": "graphics/mono-dark/pinwheel/primitive/facet.svg",
+      "hc_path": "graphics/hc-dark/pinwheel/primitive/facet.svg",
       "sha256": "1689d2395920059b6543e5ef8872ccc0606e3d72197a52decd6e724f5702b8f2",
       "size": [
         512,
@@ -465,6 +880,7 @@
       "kind": "primitive",
       "name": "branch",
       "path": "graphics/mono-dark/pinwheel/primitive/branch.svg",
+      "hc_path": "graphics/hc-dark/pinwheel/primitive/branch.svg",
       "sha256": "28c160319a589ee7425ac3f5240e0d1beddecbe20099ca83e70cbca98dc46291",
       "size": [
         512,
@@ -477,6 +893,7 @@
       "kind": "primitive",
       "name": "contour",
       "path": "graphics/mono-dark/pinwheel/primitive/contour.svg",
+      "hc_path": "graphics/hc-dark/pinwheel/primitive/contour.svg",
       "sha256": "81f2aa970c49d367b2b3103a691f7d6a93f3b60a17713bd2cdfcabd771a52528",
       "size": [
         512,
@@ -489,6 +906,7 @@
       "kind": "module",
       "name": "fragment",
       "path": "graphics/mono-dark/pinwheel/module/fragment.svg",
+      "hc_path": "graphics/hc-dark/pinwheel/module/fragment.svg",
       "sha256": "238218b7e80326b48f05fc13b64ac70279829cd55ab9713fab094664f967d7f5",
       "size": [
         720,
@@ -501,6 +919,7 @@
       "kind": "module",
       "name": "sequence",
       "path": "graphics/mono-dark/pinwheel/module/sequence.svg",
+      "hc_path": "graphics/hc-dark/pinwheel/module/sequence.svg",
       "sha256": "c590f1535df5a174b7f55096c69b6a734929c3400680005ccfda3b9ef7f9b4a4",
       "size": [
         720,
@@ -513,6 +932,7 @@
       "kind": "module",
       "name": "frame",
       "path": "graphics/mono-dark/pinwheel/module/frame.svg",
+      "hc_path": "graphics/hc-dark/pinwheel/module/frame.svg",
       "sha256": "774bb0e04df77a9839a4eaeff87fed0d3db4e6780d24444d4ef7b111869f40bc",
       "size": [
         720,
@@ -525,6 +945,7 @@
       "kind": "module",
       "name": "scale",
       "path": "graphics/mono-dark/pinwheel/module/scale.svg",
+      "hc_path": "graphics/hc-dark/pinwheel/module/scale.svg",
       "sha256": "b959bfc7bdc61d6f21700573358ea16cbfddc6e191aa06a3180471e6d46ea32c",
       "size": [
         720,
@@ -537,7 +958,8 @@
       "kind": "pattern",
       "name": "architecture",
       "path": "graphics/mono-dark/pinwheel/pattern/architecture.svg",
-      "sha256": "c55fa0c69a00c670841beda9f8b09f2f95eac6b4c5559574a8e1ea3b811e2b41",
+      "hc_path": "graphics/hc-dark/pinwheel/pattern/architecture.svg",
+      "sha256": "c31c2e9ba65f8eccaf646dd7ebefebaa023131113d5bcad1f1a42ff6e6cc043d",
       "size": [
         1440,
         810
@@ -549,7 +971,8 @@
       "kind": "pattern",
       "name": "rhythm",
       "path": "graphics/mono-dark/pinwheel/pattern/rhythm.svg",
-      "sha256": "4a891aa5188b78e493adfac0cc84204b8d66955d3f21b0a6c46cc84c47dd72f1",
+      "hc_path": "graphics/hc-dark/pinwheel/pattern/rhythm.svg",
+      "sha256": "1ea482e6afd1bff6f10ba0830cb05b7bd1d71b8354d8bb3a8b8369aed5ca1ed4",
       "size": [
         1440,
         810
@@ -561,7 +984,21 @@
       "kind": "pattern",
       "name": "lattice",
       "path": "graphics/mono-dark/pinwheel/pattern/lattice.svg",
-      "sha256": "56c62a411005566f6ff0aed4178c92736ede34a5ce620c7a707d5dc045681992",
+      "hc_path": "graphics/hc-dark/pinwheel/pattern/lattice.svg",
+      "sha256": "6bd4ed0d36bdda597dc5e2ed59f4717cf569c8af3cdd9dd23a617f4df26d5588",
+      "size": [
+        1440,
+        810
+      ]
+    },
+    {
+      "family": "pinwheel",
+      "theme": "mono-dark",
+      "kind": "pattern",
+      "name": "flow",
+      "path": "graphics/mono-dark/pinwheel/pattern/flow.svg",
+      "hc_path": "graphics/hc-dark/pinwheel/pattern/flow.svg",
+      "sha256": "28b383ca326575a5440f605b49c8997d7b20246e85b03659d210d1f848aa4178",
       "size": [
         1440,
         810
@@ -573,6 +1010,7 @@
       "kind": "motion",
       "name": "quarter-turn",
       "path": "graphics/mono-dark/pinwheel/motion/quarter-turn.svg",
+      "hc_path": "graphics/hc-dark/pinwheel/motion/quarter-turn.svg",
       "sha256": "9b121eb5886df8666ebe55e3b8d2939a79d25518fe2fc6197faa1265d2d27146",
       "size": [
         720,
@@ -585,6 +1023,7 @@
       "kind": "primitive",
       "name": "field",
       "path": "graphics/light/asterisk/primitive/field.svg",
+      "hc_path": "graphics/hc-light/asterisk/primitive/field.svg",
       "sha256": "3c583c2638f515079983634d52ce490d4bccdc9d339fd595b8bf5aad60fa1fb9",
       "size": [
         512,
@@ -597,6 +1036,7 @@
       "kind": "primitive",
       "name": "facet",
       "path": "graphics/light/asterisk/primitive/facet.svg",
+      "hc_path": "graphics/hc-light/asterisk/primitive/facet.svg",
       "sha256": "b75a1050a85f9d9ea8f301be186ce201978e619f69225fc15f5fcd2f0a9b38eb",
       "size": [
         512,
@@ -609,6 +1049,7 @@
       "kind": "primitive",
       "name": "branch",
       "path": "graphics/light/asterisk/primitive/branch.svg",
+      "hc_path": "graphics/hc-light/asterisk/primitive/branch.svg",
       "sha256": "974ea878447302bee127cde901cfd750c4d7473184561dc2425f694b7047b09c",
       "size": [
         512,
@@ -621,6 +1062,7 @@
       "kind": "primitive",
       "name": "contour",
       "path": "graphics/light/asterisk/primitive/contour.svg",
+      "hc_path": "graphics/hc-light/asterisk/primitive/contour.svg",
       "sha256": "f03391378e7f9623ed99ef6f7147ad4805d103040506c6b4c6c4b329e6996ab7",
       "size": [
         512,
@@ -633,6 +1075,7 @@
       "kind": "module",
       "name": "fragment",
       "path": "graphics/light/asterisk/module/fragment.svg",
+      "hc_path": "graphics/hc-light/asterisk/module/fragment.svg",
       "sha256": "184cb429658d6bb98d4ccd685b2879ebbaa0853cc58b54955b4817eaa68f786b",
       "size": [
         720,
@@ -645,6 +1088,7 @@
       "kind": "module",
       "name": "sequence",
       "path": "graphics/light/asterisk/module/sequence.svg",
+      "hc_path": "graphics/hc-light/asterisk/module/sequence.svg",
       "sha256": "0fb19edd900632bf4ac4c3ec3ad41c066417cf6e2e8189e40f0a17603f61ba81",
       "size": [
         720,
@@ -657,6 +1101,7 @@
       "kind": "module",
       "name": "frame",
       "path": "graphics/light/asterisk/module/frame.svg",
+      "hc_path": "graphics/hc-light/asterisk/module/frame.svg",
       "sha256": "4e65d773722fdc357ec5604beb9bf423ba553db35092567ccf3220a2352c74d2",
       "size": [
         720,
@@ -669,6 +1114,7 @@
       "kind": "module",
       "name": "scale",
       "path": "graphics/light/asterisk/module/scale.svg",
+      "hc_path": "graphics/hc-light/asterisk/module/scale.svg",
       "sha256": "2e7bae837eaebdcfd6cbc8021e322a6f1224bd0f9454710d0173b2b01b802357",
       "size": [
         720,
@@ -681,7 +1127,8 @@
       "kind": "pattern",
       "name": "architecture",
       "path": "graphics/light/asterisk/pattern/architecture.svg",
-      "sha256": "cce2d40c66a49a0125d95508478d7d6b56ef39028d2fc9f7d0134b56c55729cb",
+      "hc_path": "graphics/hc-light/asterisk/pattern/architecture.svg",
+      "sha256": "fa03d5736217475e231320966fd227a24a05e19b4d4e2c6c752a9674566cf4bc",
       "size": [
         1440,
         810
@@ -693,7 +1140,8 @@
       "kind": "pattern",
       "name": "rhythm",
       "path": "graphics/light/asterisk/pattern/rhythm.svg",
-      "sha256": "657119104ac67faf7edac690aedb5dcf95015d85621ab8f4e3ac05a93aa364ac",
+      "hc_path": "graphics/hc-light/asterisk/pattern/rhythm.svg",
+      "sha256": "c8c4baadd8c7da9e5d25f03e65e1fcb4fddc3a441944580a23123a3010ae78a3",
       "size": [
         1440,
         810
@@ -705,7 +1153,21 @@
       "kind": "pattern",
       "name": "lattice",
       "path": "graphics/light/asterisk/pattern/lattice.svg",
-      "sha256": "56ced66d5dc0fac7db0df7c1e969aa684f87ec4929bc4966d7df16b4cabef5ba",
+      "hc_path": "graphics/hc-light/asterisk/pattern/lattice.svg",
+      "sha256": "adbf758469e1fa5e0cdb9ea400e21aad59f29684c26c0227919e2ebd3b68ef3a",
+      "size": [
+        1440,
+        810
+      ]
+    },
+    {
+      "family": "asterisk",
+      "theme": "light",
+      "kind": "pattern",
+      "name": "flow",
+      "path": "graphics/light/asterisk/pattern/flow.svg",
+      "hc_path": "graphics/hc-light/asterisk/pattern/flow.svg",
+      "sha256": "bce370427bae78cabc4890861d7292d50f91e1925704c6846edc235b6d6458b1",
       "size": [
         1440,
         810
@@ -717,6 +1179,7 @@
       "kind": "motion",
       "name": "radial-release",
       "path": "graphics/light/asterisk/motion/radial-release.svg",
+      "hc_path": "graphics/hc-light/asterisk/motion/radial-release.svg",
       "sha256": "2f8c0cd4ff719ae49aeab1b22a9d29c9e086bfc79b847222123079e7198f1c97",
       "size": [
         720,
@@ -729,6 +1192,7 @@
       "kind": "primitive",
       "name": "field",
       "path": "graphics/dark/asterisk/primitive/field.svg",
+      "hc_path": "graphics/hc-dark/asterisk/primitive/field.svg",
       "sha256": "ce799cdd0f8dfdaf7ab6de5930b19881b9411ba8bc1f0105b5cbc345a7405744",
       "size": [
         512,
@@ -741,6 +1205,7 @@
       "kind": "primitive",
       "name": "facet",
       "path": "graphics/dark/asterisk/primitive/facet.svg",
+      "hc_path": "graphics/hc-dark/asterisk/primitive/facet.svg",
       "sha256": "87dc1d89e07cbc2fdccd3dedd514db91d8c6d220e1b427b22a2ece7756fd84c1",
       "size": [
         512,
@@ -753,6 +1218,7 @@
       "kind": "primitive",
       "name": "branch",
       "path": "graphics/dark/asterisk/primitive/branch.svg",
+      "hc_path": "graphics/hc-dark/asterisk/primitive/branch.svg",
       "sha256": "560e0009f91a1a7b45490981b495192b20658962ba471e21eff4586d0c3a5084",
       "size": [
         512,
@@ -765,6 +1231,7 @@
       "kind": "primitive",
       "name": "contour",
       "path": "graphics/dark/asterisk/primitive/contour.svg",
+      "hc_path": "graphics/hc-dark/asterisk/primitive/contour.svg",
       "sha256": "1f0c7a15d80f6e22a813b2f5e0f4cd5daeaeed740d2ecfd27894996336fe2007",
       "size": [
         512,
@@ -777,6 +1244,7 @@
       "kind": "module",
       "name": "fragment",
       "path": "graphics/dark/asterisk/module/fragment.svg",
+      "hc_path": "graphics/hc-dark/asterisk/module/fragment.svg",
       "sha256": "65f0202dd787e5eec635d036addb90e1c2eec54f091164d0756ea8eaa93ea7bd",
       "size": [
         720,
@@ -789,6 +1257,7 @@
       "kind": "module",
       "name": "sequence",
       "path": "graphics/dark/asterisk/module/sequence.svg",
+      "hc_path": "graphics/hc-dark/asterisk/module/sequence.svg",
       "sha256": "8b8c6f3889091b6cfa6678c9208b70e91b05f7e257e71414832c3c2069797b81",
       "size": [
         720,
@@ -801,6 +1270,7 @@
       "kind": "module",
       "name": "frame",
       "path": "graphics/dark/asterisk/module/frame.svg",
+      "hc_path": "graphics/hc-dark/asterisk/module/frame.svg",
       "sha256": "f0f9d7db3da298d7146ad501d6a7d9af85e49d0a43cdc83bab28cfc612b61e50",
       "size": [
         720,
@@ -813,6 +1283,7 @@
       "kind": "module",
       "name": "scale",
       "path": "graphics/dark/asterisk/module/scale.svg",
+      "hc_path": "graphics/hc-dark/asterisk/module/scale.svg",
       "sha256": "5b9c9c54e7a799ecef7f31cd568e9293a67d95f5deb428bb52e120a296efea8f",
       "size": [
         720,
@@ -825,7 +1296,8 @@
       "kind": "pattern",
       "name": "architecture",
       "path": "graphics/dark/asterisk/pattern/architecture.svg",
-      "sha256": "48709c1df8318b84a8e6b3c44a0f9b7e4fa8767295b4f505bb43a4567dc8213a",
+      "hc_path": "graphics/hc-dark/asterisk/pattern/architecture.svg",
+      "sha256": "411d8267948ea919933d252349b4dd14d30609bf60b949e3dbe16ab7766a9cde",
       "size": [
         1440,
         810
@@ -837,7 +1309,8 @@
       "kind": "pattern",
       "name": "rhythm",
       "path": "graphics/dark/asterisk/pattern/rhythm.svg",
-      "sha256": "2e1c04980f442b857fee1535aeeb44a48a9f21ecc78d57eea248ce2311b1f068",
+      "hc_path": "graphics/hc-dark/asterisk/pattern/rhythm.svg",
+      "sha256": "446f11cdad061b29f4662867eb4baa777c2ec9b1de67ea2673f89b3c034c94b8",
       "size": [
         1440,
         810
@@ -849,7 +1322,21 @@
       "kind": "pattern",
       "name": "lattice",
       "path": "graphics/dark/asterisk/pattern/lattice.svg",
-      "sha256": "ffcbd5737fc3a09361d4edac6c8880a256da1600d69e41785877c11df2c6158a",
+      "hc_path": "graphics/hc-dark/asterisk/pattern/lattice.svg",
+      "sha256": "b539dd657aed311b9da08683ae55abe275a2a7bf231f38f2f25017572403f8e8",
+      "size": [
+        1440,
+        810
+      ]
+    },
+    {
+      "family": "asterisk",
+      "theme": "dark",
+      "kind": "pattern",
+      "name": "flow",
+      "path": "graphics/dark/asterisk/pattern/flow.svg",
+      "hc_path": "graphics/hc-dark/asterisk/pattern/flow.svg",
+      "sha256": "aa442b42336b55ae6596e0e9ea0c84edb9b4dbbf8d8d912dcf309008d4310a53",
       "size": [
         1440,
         810
@@ -861,7 +1348,346 @@
       "kind": "motion",
       "name": "radial-release",
       "path": "graphics/dark/asterisk/motion/radial-release.svg",
+      "hc_path": "graphics/hc-dark/asterisk/motion/radial-release.svg",
       "sha256": "7eea7011c19d599d9dbb22096477fdf9fd16608732b703c7342a2376b3a2d339",
+      "size": [
+        720,
+        480
+      ]
+    },
+    {
+      "family": "asterisk",
+      "theme": "hc-light",
+      "kind": "primitive",
+      "name": "field",
+      "path": "graphics/hc-light/asterisk/primitive/field.svg",
+      "hc_path": "graphics/hc-light/asterisk/primitive/field.svg",
+      "sha256": "8780c49bb881aad6599b00fcc59f5d80a4f647254272834a19fbe49390124f91",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "family": "asterisk",
+      "theme": "hc-light",
+      "kind": "primitive",
+      "name": "facet",
+      "path": "graphics/hc-light/asterisk/primitive/facet.svg",
+      "hc_path": "graphics/hc-light/asterisk/primitive/facet.svg",
+      "sha256": "e549ca6752651aa72387df2e0dc5161b06f12c87ccfce61b94c1a82f8c105dd6",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "family": "asterisk",
+      "theme": "hc-light",
+      "kind": "primitive",
+      "name": "branch",
+      "path": "graphics/hc-light/asterisk/primitive/branch.svg",
+      "hc_path": "graphics/hc-light/asterisk/primitive/branch.svg",
+      "sha256": "2aa73c013eb2d8550a7dd6a65238123980d8526d8d106e33631b12a8e064a9c9",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "family": "asterisk",
+      "theme": "hc-light",
+      "kind": "primitive",
+      "name": "contour",
+      "path": "graphics/hc-light/asterisk/primitive/contour.svg",
+      "hc_path": "graphics/hc-light/asterisk/primitive/contour.svg",
+      "sha256": "01d703beda34e3cf60c6e346a57ae5ae4b4bfc813c31abda6b043a3e0f6fc75b",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "family": "asterisk",
+      "theme": "hc-light",
+      "kind": "module",
+      "name": "fragment",
+      "path": "graphics/hc-light/asterisk/module/fragment.svg",
+      "hc_path": "graphics/hc-light/asterisk/module/fragment.svg",
+      "sha256": "d48f7182fb9504fa72951ac2fd146013950c7e540dba431d24c61e5cdd6034c4",
+      "size": [
+        720,
+        480
+      ]
+    },
+    {
+      "family": "asterisk",
+      "theme": "hc-light",
+      "kind": "module",
+      "name": "sequence",
+      "path": "graphics/hc-light/asterisk/module/sequence.svg",
+      "hc_path": "graphics/hc-light/asterisk/module/sequence.svg",
+      "sha256": "bef9e5ee504dffc57b056e2bca0b3f70cd4c645448a5221daa08a2b706192ee9",
+      "size": [
+        720,
+        480
+      ]
+    },
+    {
+      "family": "asterisk",
+      "theme": "hc-light",
+      "kind": "module",
+      "name": "frame",
+      "path": "graphics/hc-light/asterisk/module/frame.svg",
+      "hc_path": "graphics/hc-light/asterisk/module/frame.svg",
+      "sha256": "d7b319578c0f8472d046c648bb998d87d29529a037e54c188da2264df314f67f",
+      "size": [
+        720,
+        480
+      ]
+    },
+    {
+      "family": "asterisk",
+      "theme": "hc-light",
+      "kind": "module",
+      "name": "scale",
+      "path": "graphics/hc-light/asterisk/module/scale.svg",
+      "hc_path": "graphics/hc-light/asterisk/module/scale.svg",
+      "sha256": "6b336b94cbbf71888b50ff307ff3bd0fba3714063d1a1fe7398cecf86215a3e5",
+      "size": [
+        720,
+        480
+      ]
+    },
+    {
+      "family": "asterisk",
+      "theme": "hc-light",
+      "kind": "pattern",
+      "name": "architecture",
+      "path": "graphics/hc-light/asterisk/pattern/architecture.svg",
+      "hc_path": "graphics/hc-light/asterisk/pattern/architecture.svg",
+      "sha256": "14835a16604aba5fd09106f03675539adadfd11d7eafc7555fa2152f72c91e18",
+      "size": [
+        1440,
+        810
+      ]
+    },
+    {
+      "family": "asterisk",
+      "theme": "hc-light",
+      "kind": "pattern",
+      "name": "rhythm",
+      "path": "graphics/hc-light/asterisk/pattern/rhythm.svg",
+      "hc_path": "graphics/hc-light/asterisk/pattern/rhythm.svg",
+      "sha256": "4281bda1ba17ae9a517f950ac5c9330e286fd1e7ecc81cbe5ec2b8bc975c2e7d",
+      "size": [
+        1440,
+        810
+      ]
+    },
+    {
+      "family": "asterisk",
+      "theme": "hc-light",
+      "kind": "pattern",
+      "name": "lattice",
+      "path": "graphics/hc-light/asterisk/pattern/lattice.svg",
+      "hc_path": "graphics/hc-light/asterisk/pattern/lattice.svg",
+      "sha256": "dbe1d8aa5807e50459260365f06bded4b1eb3360811715dcb2dc7a1afda83940",
+      "size": [
+        1440,
+        810
+      ]
+    },
+    {
+      "family": "asterisk",
+      "theme": "hc-light",
+      "kind": "pattern",
+      "name": "flow",
+      "path": "graphics/hc-light/asterisk/pattern/flow.svg",
+      "hc_path": "graphics/hc-light/asterisk/pattern/flow.svg",
+      "sha256": "ae2deec29888439c95950ccafb5cef15a976039a1281b5294acec09a676a7ada",
+      "size": [
+        1440,
+        810
+      ]
+    },
+    {
+      "family": "asterisk",
+      "theme": "hc-light",
+      "kind": "motion",
+      "name": "radial-release",
+      "path": "graphics/hc-light/asterisk/motion/radial-release.svg",
+      "hc_path": "graphics/hc-light/asterisk/motion/radial-release.svg",
+      "sha256": "57bc4ccb10a5612ed6dc4137c3bd348c421c19d5f841242e591bac6b22d5a78b",
+      "size": [
+        720,
+        480
+      ]
+    },
+    {
+      "family": "asterisk",
+      "theme": "hc-dark",
+      "kind": "primitive",
+      "name": "field",
+      "path": "graphics/hc-dark/asterisk/primitive/field.svg",
+      "hc_path": "graphics/hc-dark/asterisk/primitive/field.svg",
+      "sha256": "5e1a8773bca64d5e477aa06db1ad2b9159af1a8ce1301f2aeadac82293192cd6",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "family": "asterisk",
+      "theme": "hc-dark",
+      "kind": "primitive",
+      "name": "facet",
+      "path": "graphics/hc-dark/asterisk/primitive/facet.svg",
+      "hc_path": "graphics/hc-dark/asterisk/primitive/facet.svg",
+      "sha256": "2c3e4a8fc8c85d6e159455057a1d5b919e907dd0fa876819007da6c15a2a4dae",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "family": "asterisk",
+      "theme": "hc-dark",
+      "kind": "primitive",
+      "name": "branch",
+      "path": "graphics/hc-dark/asterisk/primitive/branch.svg",
+      "hc_path": "graphics/hc-dark/asterisk/primitive/branch.svg",
+      "sha256": "81b6121e5986d9a74e455dc0d8c3fc079f6345edb356c202fc41134354563b35",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "family": "asterisk",
+      "theme": "hc-dark",
+      "kind": "primitive",
+      "name": "contour",
+      "path": "graphics/hc-dark/asterisk/primitive/contour.svg",
+      "hc_path": "graphics/hc-dark/asterisk/primitive/contour.svg",
+      "sha256": "1a6bb32b3353e8fe9eb157a9d8e4ccd2a308ea2c6605fd83b386ac522bacf092",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "family": "asterisk",
+      "theme": "hc-dark",
+      "kind": "module",
+      "name": "fragment",
+      "path": "graphics/hc-dark/asterisk/module/fragment.svg",
+      "hc_path": "graphics/hc-dark/asterisk/module/fragment.svg",
+      "sha256": "757173ab7863fc316b8dec1b9de514dad187d501fcc61f481f4251d97951cbaf",
+      "size": [
+        720,
+        480
+      ]
+    },
+    {
+      "family": "asterisk",
+      "theme": "hc-dark",
+      "kind": "module",
+      "name": "sequence",
+      "path": "graphics/hc-dark/asterisk/module/sequence.svg",
+      "hc_path": "graphics/hc-dark/asterisk/module/sequence.svg",
+      "sha256": "ed387ff4569cef1bbf9cdc9493bffa24b04f2da6ca60938b0b608a9fa2695700",
+      "size": [
+        720,
+        480
+      ]
+    },
+    {
+      "family": "asterisk",
+      "theme": "hc-dark",
+      "kind": "module",
+      "name": "frame",
+      "path": "graphics/hc-dark/asterisk/module/frame.svg",
+      "hc_path": "graphics/hc-dark/asterisk/module/frame.svg",
+      "sha256": "a1260c00421e92be34ac24ffc81b2b6869cbac2bd85f7882005b49ce59eb59c7",
+      "size": [
+        720,
+        480
+      ]
+    },
+    {
+      "family": "asterisk",
+      "theme": "hc-dark",
+      "kind": "module",
+      "name": "scale",
+      "path": "graphics/hc-dark/asterisk/module/scale.svg",
+      "hc_path": "graphics/hc-dark/asterisk/module/scale.svg",
+      "sha256": "e309564d543eeeca2b87023cbcf2caa7f2237b8b696fc68093d36b8df02d9c49",
+      "size": [
+        720,
+        480
+      ]
+    },
+    {
+      "family": "asterisk",
+      "theme": "hc-dark",
+      "kind": "pattern",
+      "name": "architecture",
+      "path": "graphics/hc-dark/asterisk/pattern/architecture.svg",
+      "hc_path": "graphics/hc-dark/asterisk/pattern/architecture.svg",
+      "sha256": "5eaf88f7594c19474ead32d8b0f6b1bba0ec0e91a414af0893d6752ec01a44bb",
+      "size": [
+        1440,
+        810
+      ]
+    },
+    {
+      "family": "asterisk",
+      "theme": "hc-dark",
+      "kind": "pattern",
+      "name": "rhythm",
+      "path": "graphics/hc-dark/asterisk/pattern/rhythm.svg",
+      "hc_path": "graphics/hc-dark/asterisk/pattern/rhythm.svg",
+      "sha256": "7a9e11529061ecd2ecc04213fee6037739efef77c30e51580cc1d654c65668be",
+      "size": [
+        1440,
+        810
+      ]
+    },
+    {
+      "family": "asterisk",
+      "theme": "hc-dark",
+      "kind": "pattern",
+      "name": "lattice",
+      "path": "graphics/hc-dark/asterisk/pattern/lattice.svg",
+      "hc_path": "graphics/hc-dark/asterisk/pattern/lattice.svg",
+      "sha256": "8f959cbe04240c2cf48be48cf5a261dc36485237915b35a9ed95269b642a6aed",
+      "size": [
+        1440,
+        810
+      ]
+    },
+    {
+      "family": "asterisk",
+      "theme": "hc-dark",
+      "kind": "pattern",
+      "name": "flow",
+      "path": "graphics/hc-dark/asterisk/pattern/flow.svg",
+      "hc_path": "graphics/hc-dark/asterisk/pattern/flow.svg",
+      "sha256": "ec2afd8864031225924daa2cd80a846ae35a6f84c7db63fb3ee80e1cb20f921f",
+      "size": [
+        1440,
+        810
+      ]
+    },
+    {
+      "family": "asterisk",
+      "theme": "hc-dark",
+      "kind": "motion",
+      "name": "radial-release",
+      "path": "graphics/hc-dark/asterisk/motion/radial-release.svg",
+      "hc_path": "graphics/hc-dark/asterisk/motion/radial-release.svg",
+      "sha256": "6300ae0c3dac77941010aba63206c2fcd1f34adefd2b25b8e49010a0c1927b17",
       "size": [
         720,
         480
@@ -873,6 +1699,7 @@
       "kind": "primitive",
       "name": "field",
       "path": "graphics/mono-light/asterisk/primitive/field.svg",
+      "hc_path": "graphics/hc-light/asterisk/primitive/field.svg",
       "sha256": "c519edf90d5b8b4492c10d009759836a58d411256c5ebcf7e3035ed652defd50",
       "size": [
         512,
@@ -885,6 +1712,7 @@
       "kind": "primitive",
       "name": "facet",
       "path": "graphics/mono-light/asterisk/primitive/facet.svg",
+      "hc_path": "graphics/hc-light/asterisk/primitive/facet.svg",
       "sha256": "c42482cc62550ba70ef4279a8436ee8145d18da75090a2843c3e1ef83321764c",
       "size": [
         512,
@@ -897,6 +1725,7 @@
       "kind": "primitive",
       "name": "branch",
       "path": "graphics/mono-light/asterisk/primitive/branch.svg",
+      "hc_path": "graphics/hc-light/asterisk/primitive/branch.svg",
       "sha256": "3c096f3b65ef9708955db20b7cd83c6908e9939c0fc1312429688050601e95e2",
       "size": [
         512,
@@ -909,6 +1738,7 @@
       "kind": "primitive",
       "name": "contour",
       "path": "graphics/mono-light/asterisk/primitive/contour.svg",
+      "hc_path": "graphics/hc-light/asterisk/primitive/contour.svg",
       "sha256": "ad92e4d250c40c1356d13bfc4aa5a903b40454572322afa583049f8c585a0839",
       "size": [
         512,
@@ -921,6 +1751,7 @@
       "kind": "module",
       "name": "fragment",
       "path": "graphics/mono-light/asterisk/module/fragment.svg",
+      "hc_path": "graphics/hc-light/asterisk/module/fragment.svg",
       "sha256": "03da42424abd3b292bc07bf6950063859a81ac487dadc537964bdc29a4704bdb",
       "size": [
         720,
@@ -933,6 +1764,7 @@
       "kind": "module",
       "name": "sequence",
       "path": "graphics/mono-light/asterisk/module/sequence.svg",
+      "hc_path": "graphics/hc-light/asterisk/module/sequence.svg",
       "sha256": "9ee3d3ba18a0644ff37e8b966c87ac88b25f0a8559d0e528c601b9196ad5ae2b",
       "size": [
         720,
@@ -945,6 +1777,7 @@
       "kind": "module",
       "name": "frame",
       "path": "graphics/mono-light/asterisk/module/frame.svg",
+      "hc_path": "graphics/hc-light/asterisk/module/frame.svg",
       "sha256": "98a7ecfab6fe5250bd3af9509889462fb923f35962fcd156d26cb2b70450ba90",
       "size": [
         720,
@@ -957,6 +1790,7 @@
       "kind": "module",
       "name": "scale",
       "path": "graphics/mono-light/asterisk/module/scale.svg",
+      "hc_path": "graphics/hc-light/asterisk/module/scale.svg",
       "sha256": "0ceb78381d4edb097d372e92e4992885a88b031e8dabfe72d1cc3d38d7a1d5b4",
       "size": [
         720,
@@ -969,7 +1803,8 @@
       "kind": "pattern",
       "name": "architecture",
       "path": "graphics/mono-light/asterisk/pattern/architecture.svg",
-      "sha256": "5bfae2a156550333035c58215698c480954f96586cc3dd2f02ec18d251de11fd",
+      "hc_path": "graphics/hc-light/asterisk/pattern/architecture.svg",
+      "sha256": "17a77bfc679b4d85acca2bf8c091a477f31e76abf29b47948f4517c6ea6c3e4a",
       "size": [
         1440,
         810
@@ -981,7 +1816,8 @@
       "kind": "pattern",
       "name": "rhythm",
       "path": "graphics/mono-light/asterisk/pattern/rhythm.svg",
-      "sha256": "448e221da8885fbfeb6faf273fd0b39d17642f3f41ad4368dc539b5e6828fd43",
+      "hc_path": "graphics/hc-light/asterisk/pattern/rhythm.svg",
+      "sha256": "4cfc70b0f62b5f69ff0444b14c0346a92d1d70e9f487243a9703860bba9644bf",
       "size": [
         1440,
         810
@@ -993,7 +1829,21 @@
       "kind": "pattern",
       "name": "lattice",
       "path": "graphics/mono-light/asterisk/pattern/lattice.svg",
-      "sha256": "1c5d809a939415fd1c292950dae5ce241686bbd98362a1750b19200b16adb17a",
+      "hc_path": "graphics/hc-light/asterisk/pattern/lattice.svg",
+      "sha256": "75b676b6d40c315822b514561664093f95e4c77c0c5d60e0e70250f6c8c54967",
+      "size": [
+        1440,
+        810
+      ]
+    },
+    {
+      "family": "asterisk",
+      "theme": "mono-light",
+      "kind": "pattern",
+      "name": "flow",
+      "path": "graphics/mono-light/asterisk/pattern/flow.svg",
+      "hc_path": "graphics/hc-light/asterisk/pattern/flow.svg",
+      "sha256": "600802cc7c6b578a52be762b1c2c89401c423f93332c2a466dc2dbeb67590d7c",
       "size": [
         1440,
         810
@@ -1005,6 +1855,7 @@
       "kind": "motion",
       "name": "radial-release",
       "path": "graphics/mono-light/asterisk/motion/radial-release.svg",
+      "hc_path": "graphics/hc-light/asterisk/motion/radial-release.svg",
       "sha256": "2fc787ca261ea1031f2d5a750b0441bcaa06a7d4cf2a9e20471a57b35e1d0e7b",
       "size": [
         720,
@@ -1017,6 +1868,7 @@
       "kind": "primitive",
       "name": "field",
       "path": "graphics/mono-dark/asterisk/primitive/field.svg",
+      "hc_path": "graphics/hc-dark/asterisk/primitive/field.svg",
       "sha256": "9f1db0c2b16ef05fb957815e596b14f892bb7ea8d09b23e94670f605f7077a4a",
       "size": [
         512,
@@ -1029,6 +1881,7 @@
       "kind": "primitive",
       "name": "facet",
       "path": "graphics/mono-dark/asterisk/primitive/facet.svg",
+      "hc_path": "graphics/hc-dark/asterisk/primitive/facet.svg",
       "sha256": "d84d9ad74a9be21ccc8c3fd387700039eaf0cc582486aca497d704c7e6b47667",
       "size": [
         512,
@@ -1041,6 +1894,7 @@
       "kind": "primitive",
       "name": "branch",
       "path": "graphics/mono-dark/asterisk/primitive/branch.svg",
+      "hc_path": "graphics/hc-dark/asterisk/primitive/branch.svg",
       "sha256": "533fed8697d0dfd7d76be9b5029d2e32f0cd25d57b83776e123a094c418e03a9",
       "size": [
         512,
@@ -1053,6 +1907,7 @@
       "kind": "primitive",
       "name": "contour",
       "path": "graphics/mono-dark/asterisk/primitive/contour.svg",
+      "hc_path": "graphics/hc-dark/asterisk/primitive/contour.svg",
       "sha256": "9562ed3adcff17c3beb94cd7f8407c6914fe3e0f5ca0a8f4bdba1895f332cc12",
       "size": [
         512,
@@ -1065,6 +1920,7 @@
       "kind": "module",
       "name": "fragment",
       "path": "graphics/mono-dark/asterisk/module/fragment.svg",
+      "hc_path": "graphics/hc-dark/asterisk/module/fragment.svg",
       "sha256": "2482282e1a78d6f4990ba1d9cd5416580cd6eef4b758a00c5a4933ef30c425d6",
       "size": [
         720,
@@ -1077,6 +1933,7 @@
       "kind": "module",
       "name": "sequence",
       "path": "graphics/mono-dark/asterisk/module/sequence.svg",
+      "hc_path": "graphics/hc-dark/asterisk/module/sequence.svg",
       "sha256": "ed779fe6e6358cd3ac3847efdeef95b66c9450f786a552d5618e1099a0b97bf3",
       "size": [
         720,
@@ -1089,6 +1946,7 @@
       "kind": "module",
       "name": "frame",
       "path": "graphics/mono-dark/asterisk/module/frame.svg",
+      "hc_path": "graphics/hc-dark/asterisk/module/frame.svg",
       "sha256": "1b49359e9e663133b314effb0f7528b509ef9e4ec4b5fc0555a2b86d8b6701f3",
       "size": [
         720,
@@ -1101,6 +1959,7 @@
       "kind": "module",
       "name": "scale",
       "path": "graphics/mono-dark/asterisk/module/scale.svg",
+      "hc_path": "graphics/hc-dark/asterisk/module/scale.svg",
       "sha256": "e3c8e162f25b25c1b99fd16d1f1673d1fe6b1dd030b162598c25d0993c950b22",
       "size": [
         720,
@@ -1113,7 +1972,8 @@
       "kind": "pattern",
       "name": "architecture",
       "path": "graphics/mono-dark/asterisk/pattern/architecture.svg",
-      "sha256": "5c3a5e42e9d1cc8d48f1ddfb16550f21aa5714450bfd0c0618897ccd1d957e37",
+      "hc_path": "graphics/hc-dark/asterisk/pattern/architecture.svg",
+      "sha256": "ac3400e8032d353483e1ee0c240ea0c432a157165c6d591021ae0344b330713a",
       "size": [
         1440,
         810
@@ -1125,7 +1985,8 @@
       "kind": "pattern",
       "name": "rhythm",
       "path": "graphics/mono-dark/asterisk/pattern/rhythm.svg",
-      "sha256": "80dbdfb287babe30271e64a6c3688d0ff4c431d26a16fddcd6a70de0e3ed9d36",
+      "hc_path": "graphics/hc-dark/asterisk/pattern/rhythm.svg",
+      "sha256": "4df3d8cc5e71997dcb5dd80c3b12a6a8cc69ea77a7d08f269a1ce0b5db3df70b",
       "size": [
         1440,
         810
@@ -1137,7 +1998,21 @@
       "kind": "pattern",
       "name": "lattice",
       "path": "graphics/mono-dark/asterisk/pattern/lattice.svg",
-      "sha256": "2c039f729b863ae6f515d2a0e4d1f1b07a07ba301fab266db4e3e344141fb494",
+      "hc_path": "graphics/hc-dark/asterisk/pattern/lattice.svg",
+      "sha256": "a75a3f8525a38816265b63f30137f85d24439772e1bfe4173fbdc780c76c8421",
+      "size": [
+        1440,
+        810
+      ]
+    },
+    {
+      "family": "asterisk",
+      "theme": "mono-dark",
+      "kind": "pattern",
+      "name": "flow",
+      "path": "graphics/mono-dark/asterisk/pattern/flow.svg",
+      "hc_path": "graphics/hc-dark/asterisk/pattern/flow.svg",
+      "sha256": "945291764d7ce4ad44f56e552113b69fc9e5f591619c5fe606cf0eeb260b748e",
       "size": [
         1440,
         810
@@ -1149,6 +2024,7 @@
       "kind": "motion",
       "name": "radial-release",
       "path": "graphics/mono-dark/asterisk/motion/radial-release.svg",
+      "hc_path": "graphics/hc-dark/asterisk/motion/radial-release.svg",
       "sha256": "8da9030496298f479c8f6008fd3e64d572e8f231a6de2be0beb93d5aea2df91a",
       "size": [
         720,
@@ -1161,6 +2037,7 @@
       "kind": "primitive",
       "name": "field",
       "path": "graphics/light/triskelion/primitive/field.svg",
+      "hc_path": "graphics/hc-light/triskelion/primitive/field.svg",
       "sha256": "c0e93334b75e09d7b9accb41e93813c46a68f3191d4c0aa879c69b579986bff8",
       "size": [
         512,
@@ -1173,6 +2050,7 @@
       "kind": "primitive",
       "name": "facet",
       "path": "graphics/light/triskelion/primitive/facet.svg",
+      "hc_path": "graphics/hc-light/triskelion/primitive/facet.svg",
       "sha256": "303f3efb0d3c773a612d0cc55109bff3f80cd64f12fd3f4552fdfa978025d31d",
       "size": [
         512,
@@ -1185,6 +2063,7 @@
       "kind": "primitive",
       "name": "branch",
       "path": "graphics/light/triskelion/primitive/branch.svg",
+      "hc_path": "graphics/hc-light/triskelion/primitive/branch.svg",
       "sha256": "70bb8ce36696ccb554ee8915fa6e4d4fe234f9fe60fe7c7c4569faae3ba82b12",
       "size": [
         512,
@@ -1197,6 +2076,7 @@
       "kind": "primitive",
       "name": "contour",
       "path": "graphics/light/triskelion/primitive/contour.svg",
+      "hc_path": "graphics/hc-light/triskelion/primitive/contour.svg",
       "sha256": "0fedf5bd3ba611befd89b23552628684f08afeb4a7ad95ba62e959c84c054942",
       "size": [
         512,
@@ -1209,6 +2089,7 @@
       "kind": "module",
       "name": "fragment",
       "path": "graphics/light/triskelion/module/fragment.svg",
+      "hc_path": "graphics/hc-light/triskelion/module/fragment.svg",
       "sha256": "d599493014f997a82cd1003ea238c21b451cab60ee1365f587ba1947b8203cff",
       "size": [
         720,
@@ -1221,6 +2102,7 @@
       "kind": "module",
       "name": "sequence",
       "path": "graphics/light/triskelion/module/sequence.svg",
+      "hc_path": "graphics/hc-light/triskelion/module/sequence.svg",
       "sha256": "1b3fe3ad35d5fd4ddba659e391bc99889ba99457dd9180a182f00f5efe067e7b",
       "size": [
         720,
@@ -1233,6 +2115,7 @@
       "kind": "module",
       "name": "frame",
       "path": "graphics/light/triskelion/module/frame.svg",
+      "hc_path": "graphics/hc-light/triskelion/module/frame.svg",
       "sha256": "1f0d11ac3c2e6508b0150929f42ac8cd7c6a778b56194e0832939af2b7cb90ca",
       "size": [
         720,
@@ -1245,6 +2128,7 @@
       "kind": "module",
       "name": "scale",
       "path": "graphics/light/triskelion/module/scale.svg",
+      "hc_path": "graphics/hc-light/triskelion/module/scale.svg",
       "sha256": "a94528d97fbfaa1c28f2dabb9b6fb2c5441c09298c4782e9e30ed63feabd7b9a",
       "size": [
         720,
@@ -1257,7 +2141,8 @@
       "kind": "pattern",
       "name": "architecture",
       "path": "graphics/light/triskelion/pattern/architecture.svg",
-      "sha256": "363f3731bed267b34c6e79a70f9a376666ed94eb68582854675a45ae087e115f",
+      "hc_path": "graphics/hc-light/triskelion/pattern/architecture.svg",
+      "sha256": "fbe5cdf12aa827c1a7427b36cbddcc6ded4f4afb3fe36fd6d4940c326ea398f5",
       "size": [
         1440,
         810
@@ -1269,7 +2154,8 @@
       "kind": "pattern",
       "name": "rhythm",
       "path": "graphics/light/triskelion/pattern/rhythm.svg",
-      "sha256": "aabbc0cd736b6ad49a2d97042acdc0f9445bcffd77c74c81fcb33c7685efae46",
+      "hc_path": "graphics/hc-light/triskelion/pattern/rhythm.svg",
+      "sha256": "bfb536cb659a7005e16ab63dae98eb5c79cf91833386f0bbb534176b5917ea09",
       "size": [
         1440,
         810
@@ -1281,7 +2167,21 @@
       "kind": "pattern",
       "name": "lattice",
       "path": "graphics/light/triskelion/pattern/lattice.svg",
-      "sha256": "3f61d171bb3f97aafbcde1a086ab477adca7c2d51597b23eb95292f9cf58acbc",
+      "hc_path": "graphics/hc-light/triskelion/pattern/lattice.svg",
+      "sha256": "86de800e3c68b77b45a2e08f8234f8b3e586ac94c9556c906dffb7ea7ad33893",
+      "size": [
+        1440,
+        810
+      ]
+    },
+    {
+      "family": "triskelion",
+      "theme": "light",
+      "kind": "pattern",
+      "name": "flow",
+      "path": "graphics/light/triskelion/pattern/flow.svg",
+      "hc_path": "graphics/hc-light/triskelion/pattern/flow.svg",
+      "sha256": "6cf9c3accc9ee9ac0e6aad03a86378105b933f788145f2e06a4034b683dddf22",
       "size": [
         1440,
         810
@@ -1293,6 +2193,7 @@
       "kind": "motion",
       "name": "arc-sweep",
       "path": "graphics/light/triskelion/motion/arc-sweep.svg",
+      "hc_path": "graphics/hc-light/triskelion/motion/arc-sweep.svg",
       "sha256": "af55edec34b279dcbde41a05885235cb313f125a6f24998f94f8026d932f3e53",
       "size": [
         720,
@@ -1305,6 +2206,7 @@
       "kind": "primitive",
       "name": "field",
       "path": "graphics/dark/triskelion/primitive/field.svg",
+      "hc_path": "graphics/hc-dark/triskelion/primitive/field.svg",
       "sha256": "e85e756580ac0e96bde785b32bc6958bb010a879df2ce861b8fe629391386b74",
       "size": [
         512,
@@ -1317,6 +2219,7 @@
       "kind": "primitive",
       "name": "facet",
       "path": "graphics/dark/triskelion/primitive/facet.svg",
+      "hc_path": "graphics/hc-dark/triskelion/primitive/facet.svg",
       "sha256": "2db4352a16715ef55ac34f817b1eb6284e8482111cb1d40c4e7883f853190154",
       "size": [
         512,
@@ -1329,6 +2232,7 @@
       "kind": "primitive",
       "name": "branch",
       "path": "graphics/dark/triskelion/primitive/branch.svg",
+      "hc_path": "graphics/hc-dark/triskelion/primitive/branch.svg",
       "sha256": "ee5d15e5ce66d30867b61c5858c8c549bf10aba1c7ceac1e981b3da60d9955c7",
       "size": [
         512,
@@ -1341,6 +2245,7 @@
       "kind": "primitive",
       "name": "contour",
       "path": "graphics/dark/triskelion/primitive/contour.svg",
+      "hc_path": "graphics/hc-dark/triskelion/primitive/contour.svg",
       "sha256": "270d2fcc64988ce79bbbc0c42a79b11386974a2e1a08f9854fd2a8b415726016",
       "size": [
         512,
@@ -1353,6 +2258,7 @@
       "kind": "module",
       "name": "fragment",
       "path": "graphics/dark/triskelion/module/fragment.svg",
+      "hc_path": "graphics/hc-dark/triskelion/module/fragment.svg",
       "sha256": "06d75b5f3893c5cea31bff2b23cda9d0aa0976c46a8f824d7c7a409de4fcd49e",
       "size": [
         720,
@@ -1365,6 +2271,7 @@
       "kind": "module",
       "name": "sequence",
       "path": "graphics/dark/triskelion/module/sequence.svg",
+      "hc_path": "graphics/hc-dark/triskelion/module/sequence.svg",
       "sha256": "5abeaf76b1bfa430156e6a4e7cc9d42bf6fc675c6fccf768dbbf79404bccc912",
       "size": [
         720,
@@ -1377,6 +2284,7 @@
       "kind": "module",
       "name": "frame",
       "path": "graphics/dark/triskelion/module/frame.svg",
+      "hc_path": "graphics/hc-dark/triskelion/module/frame.svg",
       "sha256": "436cb4fa12216803c529e90cfd95f860fae21a4bde755d97f79f33f75f6dadc9",
       "size": [
         720,
@@ -1389,6 +2297,7 @@
       "kind": "module",
       "name": "scale",
       "path": "graphics/dark/triskelion/module/scale.svg",
+      "hc_path": "graphics/hc-dark/triskelion/module/scale.svg",
       "sha256": "2f6bfd69caeb19eae12eb9d0fbad8430750b85fcfe49cde76f5f5b1be648e526",
       "size": [
         720,
@@ -1401,7 +2310,8 @@
       "kind": "pattern",
       "name": "architecture",
       "path": "graphics/dark/triskelion/pattern/architecture.svg",
-      "sha256": "745e1b0beb93ba90799af89363bb2991e442be6ad076ffd6a9a2070cdd466419",
+      "hc_path": "graphics/hc-dark/triskelion/pattern/architecture.svg",
+      "sha256": "eb4d9eb1d3e76d6da3036ed57db6b3682ce124269d6ea9c0174ad9f801054344",
       "size": [
         1440,
         810
@@ -1413,7 +2323,8 @@
       "kind": "pattern",
       "name": "rhythm",
       "path": "graphics/dark/triskelion/pattern/rhythm.svg",
-      "sha256": "e350dd0b0a537d305c8be438418c41b578a8863e0492241282d3bfb29cc4fb75",
+      "hc_path": "graphics/hc-dark/triskelion/pattern/rhythm.svg",
+      "sha256": "8f6c55ebdd39be386b2b913935cb184529068ccdc8e344ed30eee209dbb4f9d3",
       "size": [
         1440,
         810
@@ -1425,7 +2336,21 @@
       "kind": "pattern",
       "name": "lattice",
       "path": "graphics/dark/triskelion/pattern/lattice.svg",
-      "sha256": "a49acde24f1a89877432d9043dbacaa6ae63b4b5252b66e5fd3afa6dadbbb6c6",
+      "hc_path": "graphics/hc-dark/triskelion/pattern/lattice.svg",
+      "sha256": "49c60c9e2627f0a74cd48c926c23d2461284534abbaad619dd8cfef7221a32c5",
+      "size": [
+        1440,
+        810
+      ]
+    },
+    {
+      "family": "triskelion",
+      "theme": "dark",
+      "kind": "pattern",
+      "name": "flow",
+      "path": "graphics/dark/triskelion/pattern/flow.svg",
+      "hc_path": "graphics/hc-dark/triskelion/pattern/flow.svg",
+      "sha256": "523f76863b0343dda17f208fee66976c85ed9aa78d15dc85ff255adbecaf62f1",
       "size": [
         1440,
         810
@@ -1437,7 +2362,346 @@
       "kind": "motion",
       "name": "arc-sweep",
       "path": "graphics/dark/triskelion/motion/arc-sweep.svg",
+      "hc_path": "graphics/hc-dark/triskelion/motion/arc-sweep.svg",
       "sha256": "1666458753e9dedfa6c81defa6cefa819969c9372acaf2a0de1080f6f68aea4a",
+      "size": [
+        720,
+        480
+      ]
+    },
+    {
+      "family": "triskelion",
+      "theme": "hc-light",
+      "kind": "primitive",
+      "name": "field",
+      "path": "graphics/hc-light/triskelion/primitive/field.svg",
+      "hc_path": "graphics/hc-light/triskelion/primitive/field.svg",
+      "sha256": "59bdb42b4eda483ddd2c02da9f92b4cf3486f40f5c33e4dcb16cfc8d0934f4f4",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "family": "triskelion",
+      "theme": "hc-light",
+      "kind": "primitive",
+      "name": "facet",
+      "path": "graphics/hc-light/triskelion/primitive/facet.svg",
+      "hc_path": "graphics/hc-light/triskelion/primitive/facet.svg",
+      "sha256": "21669a8f68cb7a7cf26b72e43e114dceb81397da69573ef5fde525d0e0181de7",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "family": "triskelion",
+      "theme": "hc-light",
+      "kind": "primitive",
+      "name": "branch",
+      "path": "graphics/hc-light/triskelion/primitive/branch.svg",
+      "hc_path": "graphics/hc-light/triskelion/primitive/branch.svg",
+      "sha256": "d77b0fa01a5b3726a3f61bf79d0a0ab6ad2a6f5f4637954721107d7b48f3b0d0",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "family": "triskelion",
+      "theme": "hc-light",
+      "kind": "primitive",
+      "name": "contour",
+      "path": "graphics/hc-light/triskelion/primitive/contour.svg",
+      "hc_path": "graphics/hc-light/triskelion/primitive/contour.svg",
+      "sha256": "2932b098baa3bcfb291246922912aa5ee851d53a6d9626985847e0f95e9d405d",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "family": "triskelion",
+      "theme": "hc-light",
+      "kind": "module",
+      "name": "fragment",
+      "path": "graphics/hc-light/triskelion/module/fragment.svg",
+      "hc_path": "graphics/hc-light/triskelion/module/fragment.svg",
+      "sha256": "fb9df3095658a66ad38e76d0321c7edab0d67950823ec38fa676817624d400a5",
+      "size": [
+        720,
+        480
+      ]
+    },
+    {
+      "family": "triskelion",
+      "theme": "hc-light",
+      "kind": "module",
+      "name": "sequence",
+      "path": "graphics/hc-light/triskelion/module/sequence.svg",
+      "hc_path": "graphics/hc-light/triskelion/module/sequence.svg",
+      "sha256": "ed8189cd885cd9ad654ac231a9f9d44e07442ba55d2e69eff365db4f7619cb27",
+      "size": [
+        720,
+        480
+      ]
+    },
+    {
+      "family": "triskelion",
+      "theme": "hc-light",
+      "kind": "module",
+      "name": "frame",
+      "path": "graphics/hc-light/triskelion/module/frame.svg",
+      "hc_path": "graphics/hc-light/triskelion/module/frame.svg",
+      "sha256": "69d6c97f24206a6618c5dce919cee8dd6fd292452f87b43753a21667e5fe7092",
+      "size": [
+        720,
+        480
+      ]
+    },
+    {
+      "family": "triskelion",
+      "theme": "hc-light",
+      "kind": "module",
+      "name": "scale",
+      "path": "graphics/hc-light/triskelion/module/scale.svg",
+      "hc_path": "graphics/hc-light/triskelion/module/scale.svg",
+      "sha256": "1dd945cc90e3e3faa2bf5529125eb26dc1a1f087e5e4cc0f96196747192830c0",
+      "size": [
+        720,
+        480
+      ]
+    },
+    {
+      "family": "triskelion",
+      "theme": "hc-light",
+      "kind": "pattern",
+      "name": "architecture",
+      "path": "graphics/hc-light/triskelion/pattern/architecture.svg",
+      "hc_path": "graphics/hc-light/triskelion/pattern/architecture.svg",
+      "sha256": "c230129c0c325cd17277ce2ba756eee547f95e1f98bd247df585182314fe1bd5",
+      "size": [
+        1440,
+        810
+      ]
+    },
+    {
+      "family": "triskelion",
+      "theme": "hc-light",
+      "kind": "pattern",
+      "name": "rhythm",
+      "path": "graphics/hc-light/triskelion/pattern/rhythm.svg",
+      "hc_path": "graphics/hc-light/triskelion/pattern/rhythm.svg",
+      "sha256": "e5d3302792ed701618c5a3e5c8f4d9e0e2dc143be1a9ab4bd18009bebca03803",
+      "size": [
+        1440,
+        810
+      ]
+    },
+    {
+      "family": "triskelion",
+      "theme": "hc-light",
+      "kind": "pattern",
+      "name": "lattice",
+      "path": "graphics/hc-light/triskelion/pattern/lattice.svg",
+      "hc_path": "graphics/hc-light/triskelion/pattern/lattice.svg",
+      "sha256": "d665f1512633dffc30bba95e4a23c8ed9dd4e228fb2f0b04e63dff19b520f57a",
+      "size": [
+        1440,
+        810
+      ]
+    },
+    {
+      "family": "triskelion",
+      "theme": "hc-light",
+      "kind": "pattern",
+      "name": "flow",
+      "path": "graphics/hc-light/triskelion/pattern/flow.svg",
+      "hc_path": "graphics/hc-light/triskelion/pattern/flow.svg",
+      "sha256": "f9050810dcec8c94315de550296a57f415592c3d2b5941fee431e452f364dd59",
+      "size": [
+        1440,
+        810
+      ]
+    },
+    {
+      "family": "triskelion",
+      "theme": "hc-light",
+      "kind": "motion",
+      "name": "arc-sweep",
+      "path": "graphics/hc-light/triskelion/motion/arc-sweep.svg",
+      "hc_path": "graphics/hc-light/triskelion/motion/arc-sweep.svg",
+      "sha256": "ac2c85d494cf6095c773e2b985482f12f2f3f91b4715d299d52a464670aa0309",
+      "size": [
+        720,
+        480
+      ]
+    },
+    {
+      "family": "triskelion",
+      "theme": "hc-dark",
+      "kind": "primitive",
+      "name": "field",
+      "path": "graphics/hc-dark/triskelion/primitive/field.svg",
+      "hc_path": "graphics/hc-dark/triskelion/primitive/field.svg",
+      "sha256": "a48cb3f1cf6073d8af0ba586f06b18c57e5f00ab1e1d1d2bdb5da9e7283ab2ba",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "family": "triskelion",
+      "theme": "hc-dark",
+      "kind": "primitive",
+      "name": "facet",
+      "path": "graphics/hc-dark/triskelion/primitive/facet.svg",
+      "hc_path": "graphics/hc-dark/triskelion/primitive/facet.svg",
+      "sha256": "1c04a251a1bbb4e3b6dd095daa6a081eb800d187f5036fbac88cb2b126bdb535",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "family": "triskelion",
+      "theme": "hc-dark",
+      "kind": "primitive",
+      "name": "branch",
+      "path": "graphics/hc-dark/triskelion/primitive/branch.svg",
+      "hc_path": "graphics/hc-dark/triskelion/primitive/branch.svg",
+      "sha256": "8244f1da5a1d3062b6ec7deb1e5bedd78c45dabe315750621bd7d3e69e71954f",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "family": "triskelion",
+      "theme": "hc-dark",
+      "kind": "primitive",
+      "name": "contour",
+      "path": "graphics/hc-dark/triskelion/primitive/contour.svg",
+      "hc_path": "graphics/hc-dark/triskelion/primitive/contour.svg",
+      "sha256": "3a01e4b00308e0bbd1d27f3066d1d54221d4372de446e001f68be266a2481923",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "family": "triskelion",
+      "theme": "hc-dark",
+      "kind": "module",
+      "name": "fragment",
+      "path": "graphics/hc-dark/triskelion/module/fragment.svg",
+      "hc_path": "graphics/hc-dark/triskelion/module/fragment.svg",
+      "sha256": "3e04360d2e13bfc59b0999869113e23906c720a3123ee0f807bca3ac12a28a24",
+      "size": [
+        720,
+        480
+      ]
+    },
+    {
+      "family": "triskelion",
+      "theme": "hc-dark",
+      "kind": "module",
+      "name": "sequence",
+      "path": "graphics/hc-dark/triskelion/module/sequence.svg",
+      "hc_path": "graphics/hc-dark/triskelion/module/sequence.svg",
+      "sha256": "47846a761b448951017f51a8284553ffe6317041ac822a548c8030dc0d00d966",
+      "size": [
+        720,
+        480
+      ]
+    },
+    {
+      "family": "triskelion",
+      "theme": "hc-dark",
+      "kind": "module",
+      "name": "frame",
+      "path": "graphics/hc-dark/triskelion/module/frame.svg",
+      "hc_path": "graphics/hc-dark/triskelion/module/frame.svg",
+      "sha256": "65916ac6f57049b9ff88907222e4386eacbefc9f1c46f715c785655d46c8dc84",
+      "size": [
+        720,
+        480
+      ]
+    },
+    {
+      "family": "triskelion",
+      "theme": "hc-dark",
+      "kind": "module",
+      "name": "scale",
+      "path": "graphics/hc-dark/triskelion/module/scale.svg",
+      "hc_path": "graphics/hc-dark/triskelion/module/scale.svg",
+      "sha256": "dfdf9e4e9f1dbbdb2519d2e8137c212b2b1692ddf7d4fc16ca2eec95eef9d15a",
+      "size": [
+        720,
+        480
+      ]
+    },
+    {
+      "family": "triskelion",
+      "theme": "hc-dark",
+      "kind": "pattern",
+      "name": "architecture",
+      "path": "graphics/hc-dark/triskelion/pattern/architecture.svg",
+      "hc_path": "graphics/hc-dark/triskelion/pattern/architecture.svg",
+      "sha256": "21f50b9b713914c8a9c82763326dab4ed7d71944b995db60bdeb5e9a754862da",
+      "size": [
+        1440,
+        810
+      ]
+    },
+    {
+      "family": "triskelion",
+      "theme": "hc-dark",
+      "kind": "pattern",
+      "name": "rhythm",
+      "path": "graphics/hc-dark/triskelion/pattern/rhythm.svg",
+      "hc_path": "graphics/hc-dark/triskelion/pattern/rhythm.svg",
+      "sha256": "3a247c5af4ad935e4d746e4ff588693656464fe59d0d2f25b8d99e88b3de2993",
+      "size": [
+        1440,
+        810
+      ]
+    },
+    {
+      "family": "triskelion",
+      "theme": "hc-dark",
+      "kind": "pattern",
+      "name": "lattice",
+      "path": "graphics/hc-dark/triskelion/pattern/lattice.svg",
+      "hc_path": "graphics/hc-dark/triskelion/pattern/lattice.svg",
+      "sha256": "848636020510d502638f1a6ef9d81d5b36c991414791a8cfd27497b4bfc72e32",
+      "size": [
+        1440,
+        810
+      ]
+    },
+    {
+      "family": "triskelion",
+      "theme": "hc-dark",
+      "kind": "pattern",
+      "name": "flow",
+      "path": "graphics/hc-dark/triskelion/pattern/flow.svg",
+      "hc_path": "graphics/hc-dark/triskelion/pattern/flow.svg",
+      "sha256": "680c1ec4a4375f7d495cb3c8ec717a352defdbe332971219fbda8bf9b0cefc2c",
+      "size": [
+        1440,
+        810
+      ]
+    },
+    {
+      "family": "triskelion",
+      "theme": "hc-dark",
+      "kind": "motion",
+      "name": "arc-sweep",
+      "path": "graphics/hc-dark/triskelion/motion/arc-sweep.svg",
+      "hc_path": "graphics/hc-dark/triskelion/motion/arc-sweep.svg",
+      "sha256": "648f1c980d6d37d709b57d3a84d834a631148e04e8ecccc45fd14c5db94b49ff",
       "size": [
         720,
         480
@@ -1449,6 +2713,7 @@
       "kind": "primitive",
       "name": "field",
       "path": "graphics/mono-light/triskelion/primitive/field.svg",
+      "hc_path": "graphics/hc-light/triskelion/primitive/field.svg",
       "sha256": "a120c50589fa6e9bd3737fcea876201f0346e4bec082b52965b178efd5126a1f",
       "size": [
         512,
@@ -1461,6 +2726,7 @@
       "kind": "primitive",
       "name": "facet",
       "path": "graphics/mono-light/triskelion/primitive/facet.svg",
+      "hc_path": "graphics/hc-light/triskelion/primitive/facet.svg",
       "sha256": "68a8f1221042d2f3f0e8c42239da94bf25c2b92a6fa59bae7b67ed6148f8c142",
       "size": [
         512,
@@ -1473,6 +2739,7 @@
       "kind": "primitive",
       "name": "branch",
       "path": "graphics/mono-light/triskelion/primitive/branch.svg",
+      "hc_path": "graphics/hc-light/triskelion/primitive/branch.svg",
       "sha256": "23e4c287b143f6959421223e3d82eabf99091ebe2d8e9c8de990be1f586520b1",
       "size": [
         512,
@@ -1485,6 +2752,7 @@
       "kind": "primitive",
       "name": "contour",
       "path": "graphics/mono-light/triskelion/primitive/contour.svg",
+      "hc_path": "graphics/hc-light/triskelion/primitive/contour.svg",
       "sha256": "877fdf984e41af80957bffd78aced30865d17f2616e18d2ad36a122e1d9d3b70",
       "size": [
         512,
@@ -1497,6 +2765,7 @@
       "kind": "module",
       "name": "fragment",
       "path": "graphics/mono-light/triskelion/module/fragment.svg",
+      "hc_path": "graphics/hc-light/triskelion/module/fragment.svg",
       "sha256": "a704ad67c9223f7672e63abddc5b959a96576cd1ed9239633d8b5e4f380308e3",
       "size": [
         720,
@@ -1509,6 +2778,7 @@
       "kind": "module",
       "name": "sequence",
       "path": "graphics/mono-light/triskelion/module/sequence.svg",
+      "hc_path": "graphics/hc-light/triskelion/module/sequence.svg",
       "sha256": "88afed3ce258615aedb15182ee9c07edfdbd7e5299fd77dae15f16c4a00128bf",
       "size": [
         720,
@@ -1521,6 +2791,7 @@
       "kind": "module",
       "name": "frame",
       "path": "graphics/mono-light/triskelion/module/frame.svg",
+      "hc_path": "graphics/hc-light/triskelion/module/frame.svg",
       "sha256": "2704693092882f8b03b1f4b6169d7365581978cdbec5a8cb19e9a0dec33bec54",
       "size": [
         720,
@@ -1533,6 +2804,7 @@
       "kind": "module",
       "name": "scale",
       "path": "graphics/mono-light/triskelion/module/scale.svg",
+      "hc_path": "graphics/hc-light/triskelion/module/scale.svg",
       "sha256": "00680acaa276a89ba0b6460e108d7a9e8e036f01b51c6c940e545d9e297bd22e",
       "size": [
         720,
@@ -1545,7 +2817,8 @@
       "kind": "pattern",
       "name": "architecture",
       "path": "graphics/mono-light/triskelion/pattern/architecture.svg",
-      "sha256": "802d04583fb9d4eb552d68f529762cadc89bd2ed17307a404533179309191ca7",
+      "hc_path": "graphics/hc-light/triskelion/pattern/architecture.svg",
+      "sha256": "ceafd3109690f786d3b3e76cabe8333713c74c04db81cdeed534e98f44761d9e",
       "size": [
         1440,
         810
@@ -1557,7 +2830,8 @@
       "kind": "pattern",
       "name": "rhythm",
       "path": "graphics/mono-light/triskelion/pattern/rhythm.svg",
-      "sha256": "7f48fdee8d549cbfd198a5b762383a68181b5a8f799d38f70c15be3f3bb31589",
+      "hc_path": "graphics/hc-light/triskelion/pattern/rhythm.svg",
+      "sha256": "3ab84c6698debba62bf6eab94793553574a9845d9b15b59100f95f9642c36ea9",
       "size": [
         1440,
         810
@@ -1569,7 +2843,21 @@
       "kind": "pattern",
       "name": "lattice",
       "path": "graphics/mono-light/triskelion/pattern/lattice.svg",
-      "sha256": "35988e989ca1659e9527f3235bfe0595b6429a02e85d5165cb82aa49944966af",
+      "hc_path": "graphics/hc-light/triskelion/pattern/lattice.svg",
+      "sha256": "cab9a499565c45ae2ba05124580a6256a8574731432c482e362b3da1b3e1d06d",
+      "size": [
+        1440,
+        810
+      ]
+    },
+    {
+      "family": "triskelion",
+      "theme": "mono-light",
+      "kind": "pattern",
+      "name": "flow",
+      "path": "graphics/mono-light/triskelion/pattern/flow.svg",
+      "hc_path": "graphics/hc-light/triskelion/pattern/flow.svg",
+      "sha256": "be634ac4db8b97711aeb3af2238ef31e29d6fd55326f597146531a0520f955b9",
       "size": [
         1440,
         810
@@ -1581,6 +2869,7 @@
       "kind": "motion",
       "name": "arc-sweep",
       "path": "graphics/mono-light/triskelion/motion/arc-sweep.svg",
+      "hc_path": "graphics/hc-light/triskelion/motion/arc-sweep.svg",
       "sha256": "c02a1bda00ce0b04f8441dbe390cfa9b192a58c80ee6d0498cbcd91f48fca4a4",
       "size": [
         720,
@@ -1593,6 +2882,7 @@
       "kind": "primitive",
       "name": "field",
       "path": "graphics/mono-dark/triskelion/primitive/field.svg",
+      "hc_path": "graphics/hc-dark/triskelion/primitive/field.svg",
       "sha256": "e08c9d58fc51268b94ea0763609a1a51a0257b15b14b9dee9fc54caeea4bf43b",
       "size": [
         512,
@@ -1605,6 +2895,7 @@
       "kind": "primitive",
       "name": "facet",
       "path": "graphics/mono-dark/triskelion/primitive/facet.svg",
+      "hc_path": "graphics/hc-dark/triskelion/primitive/facet.svg",
       "sha256": "3f9a550a3e40c593d7afecc1157f4bed8773f3d5bba7890e7811d31ba0f8ff5d",
       "size": [
         512,
@@ -1617,6 +2908,7 @@
       "kind": "primitive",
       "name": "branch",
       "path": "graphics/mono-dark/triskelion/primitive/branch.svg",
+      "hc_path": "graphics/hc-dark/triskelion/primitive/branch.svg",
       "sha256": "0099917ebb865806f4d6f514f6dd33f3254f717a6327a4aaf3a296e731fecd08",
       "size": [
         512,
@@ -1629,6 +2921,7 @@
       "kind": "primitive",
       "name": "contour",
       "path": "graphics/mono-dark/triskelion/primitive/contour.svg",
+      "hc_path": "graphics/hc-dark/triskelion/primitive/contour.svg",
       "sha256": "7658465f4cfaa8bf198e84bb2a65c1f5c3ea4c02dad8ec6aa37a3155e4f567b9",
       "size": [
         512,
@@ -1641,6 +2934,7 @@
       "kind": "module",
       "name": "fragment",
       "path": "graphics/mono-dark/triskelion/module/fragment.svg",
+      "hc_path": "graphics/hc-dark/triskelion/module/fragment.svg",
       "sha256": "bc3786f76a4f621a743c71b8e07bc78e13b390cee985cf05739f01e8666f1983",
       "size": [
         720,
@@ -1653,6 +2947,7 @@
       "kind": "module",
       "name": "sequence",
       "path": "graphics/mono-dark/triskelion/module/sequence.svg",
+      "hc_path": "graphics/hc-dark/triskelion/module/sequence.svg",
       "sha256": "e7f2cae034dfc36710fff13dd67794a1e61d7a292028049cdd56119aa4897505",
       "size": [
         720,
@@ -1665,6 +2960,7 @@
       "kind": "module",
       "name": "frame",
       "path": "graphics/mono-dark/triskelion/module/frame.svg",
+      "hc_path": "graphics/hc-dark/triskelion/module/frame.svg",
       "sha256": "ae450a54ebe3dd3f02981ec0b77b26f39512db268e7c9b30bf57f8533d2c6d3c",
       "size": [
         720,
@@ -1677,6 +2973,7 @@
       "kind": "module",
       "name": "scale",
       "path": "graphics/mono-dark/triskelion/module/scale.svg",
+      "hc_path": "graphics/hc-dark/triskelion/module/scale.svg",
       "sha256": "8437ce801de890896eac854736c1f5baf589b2fcc71d6751c5afd43797a8f67f",
       "size": [
         720,
@@ -1689,7 +2986,8 @@
       "kind": "pattern",
       "name": "architecture",
       "path": "graphics/mono-dark/triskelion/pattern/architecture.svg",
-      "sha256": "330688f224a28c1e74606a8fb387b38031eb0d27a0d89d0508572050b61f71b0",
+      "hc_path": "graphics/hc-dark/triskelion/pattern/architecture.svg",
+      "sha256": "fc66f1a78f93929f56426849a00a647707f8957f7138d7c8781a88f1a7d58be6",
       "size": [
         1440,
         810
@@ -1701,7 +2999,8 @@
       "kind": "pattern",
       "name": "rhythm",
       "path": "graphics/mono-dark/triskelion/pattern/rhythm.svg",
-      "sha256": "e3d6bef23b00789271df1743ff93b1fba1af850cb747331f6f9ad0c0a09ecdca",
+      "hc_path": "graphics/hc-dark/triskelion/pattern/rhythm.svg",
+      "sha256": "1ffd5ed9fe03d479832f4ccbef2e369f9988c76dc7bed6631afb7ce70237df7f",
       "size": [
         1440,
         810
@@ -1713,7 +3012,21 @@
       "kind": "pattern",
       "name": "lattice",
       "path": "graphics/mono-dark/triskelion/pattern/lattice.svg",
-      "sha256": "1a8c5a87968deeb7ffd8fd8bc326a360bbdae7886a2ffec20950d29810b9cee6",
+      "hc_path": "graphics/hc-dark/triskelion/pattern/lattice.svg",
+      "sha256": "76715994b7eb4fda0c0767a05fbd13e67b0bf64f95e2e22c3829a562778a46a2",
+      "size": [
+        1440,
+        810
+      ]
+    },
+    {
+      "family": "triskelion",
+      "theme": "mono-dark",
+      "kind": "pattern",
+      "name": "flow",
+      "path": "graphics/mono-dark/triskelion/pattern/flow.svg",
+      "hc_path": "graphics/hc-dark/triskelion/pattern/flow.svg",
+      "sha256": "2692db2af640d2cff645166a5d1638d8a56375de4f9b6e57087b89e9e1c1ccbc",
       "size": [
         1440,
         810
@@ -1725,6 +3038,7 @@
       "kind": "motion",
       "name": "arc-sweep",
       "path": "graphics/mono-dark/triskelion/motion/arc-sweep.svg",
+      "hc_path": "graphics/hc-dark/triskelion/motion/arc-sweep.svg",
       "sha256": "32913cf1fb95a4b4a357214d749d4e8d862b081c0cacc3a488b36c4149b6936d",
       "size": [
         720,
@@ -1737,6 +3051,7 @@
       "kind": "primitive",
       "name": "field",
       "path": "graphics/light/path/primitive/field.svg",
+      "hc_path": "graphics/hc-light/path/primitive/field.svg",
       "sha256": "dd529bbc55ccbd5bc231060e9adb1628ab100b34588daf16bd691e2b9c92cd95",
       "size": [
         512,
@@ -1749,6 +3064,7 @@
       "kind": "primitive",
       "name": "facet",
       "path": "graphics/light/path/primitive/facet.svg",
+      "hc_path": "graphics/hc-light/path/primitive/facet.svg",
       "sha256": "fd9f4a78c2fa31416ccca22d0f7f53728ac0ffa9b6e50e7efc31f317201d46d7",
       "size": [
         512,
@@ -1761,6 +3077,7 @@
       "kind": "primitive",
       "name": "branch",
       "path": "graphics/light/path/primitive/branch.svg",
+      "hc_path": "graphics/hc-light/path/primitive/branch.svg",
       "sha256": "a05077548dc7b3792a4808bb9d3ca51b83226da6ee7a0e3b807fc053d9d13fc2",
       "size": [
         512,
@@ -1773,6 +3090,7 @@
       "kind": "primitive",
       "name": "contour",
       "path": "graphics/light/path/primitive/contour.svg",
+      "hc_path": "graphics/hc-light/path/primitive/contour.svg",
       "sha256": "ffa2d75da5d907dc74b7251fcac7383560b94b892e789af83025fca78c97fb62",
       "size": [
         512,
@@ -1785,6 +3103,7 @@
       "kind": "module",
       "name": "fragment",
       "path": "graphics/light/path/module/fragment.svg",
+      "hc_path": "graphics/hc-light/path/module/fragment.svg",
       "sha256": "e5d40f579962437a241a02dc433f8e94d968eb46b1d5bae0c12dc32dfb3349db",
       "size": [
         720,
@@ -1797,6 +3116,7 @@
       "kind": "module",
       "name": "sequence",
       "path": "graphics/light/path/module/sequence.svg",
+      "hc_path": "graphics/hc-light/path/module/sequence.svg",
       "sha256": "713f37e9a545d1bedb625f2e9c5759d111754bbeb9d2c38fbacd7cfc662c75c7",
       "size": [
         720,
@@ -1809,6 +3129,7 @@
       "kind": "module",
       "name": "frame",
       "path": "graphics/light/path/module/frame.svg",
+      "hc_path": "graphics/hc-light/path/module/frame.svg",
       "sha256": "bd80dbf91dc03fce9e6938a435c9ede9e0862dc01e9008d9cc9325daf4e61190",
       "size": [
         720,
@@ -1821,6 +3142,7 @@
       "kind": "module",
       "name": "scale",
       "path": "graphics/light/path/module/scale.svg",
+      "hc_path": "graphics/hc-light/path/module/scale.svg",
       "sha256": "4a764897448b98d69b726ff1815df126cc3d4add67657b5ecdc3c1a2f682f663",
       "size": [
         720,
@@ -1833,7 +3155,8 @@
       "kind": "pattern",
       "name": "architecture",
       "path": "graphics/light/path/pattern/architecture.svg",
-      "sha256": "5574f5b15aa226ae50aba661be446349d74aa1125765ddefab5fbc8b12dfe85a",
+      "hc_path": "graphics/hc-light/path/pattern/architecture.svg",
+      "sha256": "ea3ad4b5759859e2d187cb72b14cb16790e6178015d004718291c34fe4a1dafb",
       "size": [
         1440,
         810
@@ -1845,7 +3168,8 @@
       "kind": "pattern",
       "name": "rhythm",
       "path": "graphics/light/path/pattern/rhythm.svg",
-      "sha256": "229d055b222f385eec807d922ccdc84f396c57674d3aa33318be33434999b73c",
+      "hc_path": "graphics/hc-light/path/pattern/rhythm.svg",
+      "sha256": "97ce42ea31e28c718658660f81406b8a15e6f97861f8a1d99b7e8b1b94314f13",
       "size": [
         1440,
         810
@@ -1857,7 +3181,21 @@
       "kind": "pattern",
       "name": "lattice",
       "path": "graphics/light/path/pattern/lattice.svg",
-      "sha256": "ce04e3121c07a835efb15214b3e62a053b4cc1afef9869d5929e98b05837645c",
+      "hc_path": "graphics/hc-light/path/pattern/lattice.svg",
+      "sha256": "6b4f84df37002c46dde709147cd24e90e1fe61a3299cec1436d292133c3be1da",
+      "size": [
+        1440,
+        810
+      ]
+    },
+    {
+      "family": "path",
+      "theme": "light",
+      "kind": "pattern",
+      "name": "flow",
+      "path": "graphics/light/path/pattern/flow.svg",
+      "hc_path": "graphics/hc-light/path/pattern/flow.svg",
+      "sha256": "4f7fd62e8de33048e7813326ac491742b15da43e693c2a1342afd0c3581702ea",
       "size": [
         1440,
         810
@@ -1869,6 +3207,7 @@
       "kind": "motion",
       "name": "transit",
       "path": "graphics/light/path/motion/transit.svg",
+      "hc_path": "graphics/hc-light/path/motion/transit.svg",
       "sha256": "8d908b23851b86dff31fb30ecbce45645c3e311910417bc8094abfe0991857f0",
       "size": [
         720,
@@ -1881,6 +3220,7 @@
       "kind": "primitive",
       "name": "field",
       "path": "graphics/dark/path/primitive/field.svg",
+      "hc_path": "graphics/hc-dark/path/primitive/field.svg",
       "sha256": "469e399fbd009734cb20e312b34b269f5d443c9bc6d86dbbee6bd676edc71bcf",
       "size": [
         512,
@@ -1893,6 +3233,7 @@
       "kind": "primitive",
       "name": "facet",
       "path": "graphics/dark/path/primitive/facet.svg",
+      "hc_path": "graphics/hc-dark/path/primitive/facet.svg",
       "sha256": "eca4b6ae12f54d49961f4ff107689eb1bcf4d8609836d595b770b6f07602015c",
       "size": [
         512,
@@ -1905,6 +3246,7 @@
       "kind": "primitive",
       "name": "branch",
       "path": "graphics/dark/path/primitive/branch.svg",
+      "hc_path": "graphics/hc-dark/path/primitive/branch.svg",
       "sha256": "55cac313c938fef8d4ecf3bfb1573212d692feed0e8ca289a9f3100cc7a65764",
       "size": [
         512,
@@ -1917,6 +3259,7 @@
       "kind": "primitive",
       "name": "contour",
       "path": "graphics/dark/path/primitive/contour.svg",
+      "hc_path": "graphics/hc-dark/path/primitive/contour.svg",
       "sha256": "87b4206e536a67226f68b1006ebdf986e6e2202be98022be759ade611e2155e1",
       "size": [
         512,
@@ -1929,6 +3272,7 @@
       "kind": "module",
       "name": "fragment",
       "path": "graphics/dark/path/module/fragment.svg",
+      "hc_path": "graphics/hc-dark/path/module/fragment.svg",
       "sha256": "d42c77cf1b7ba9e0452d09bbce797e55c7a4de013e754194847f89630f53a127",
       "size": [
         720,
@@ -1941,6 +3285,7 @@
       "kind": "module",
       "name": "sequence",
       "path": "graphics/dark/path/module/sequence.svg",
+      "hc_path": "graphics/hc-dark/path/module/sequence.svg",
       "sha256": "a52a1c2b73f25295174d8da813756bfd17b44b09b485f8c85aa54f7d1f24906f",
       "size": [
         720,
@@ -1953,6 +3298,7 @@
       "kind": "module",
       "name": "frame",
       "path": "graphics/dark/path/module/frame.svg",
+      "hc_path": "graphics/hc-dark/path/module/frame.svg",
       "sha256": "1013de2e8228320864619ddc54c06d1e8fe9dfa861846e2d0a8b6c47dedcfd2a",
       "size": [
         720,
@@ -1965,6 +3311,7 @@
       "kind": "module",
       "name": "scale",
       "path": "graphics/dark/path/module/scale.svg",
+      "hc_path": "graphics/hc-dark/path/module/scale.svg",
       "sha256": "b8e78b867a09cd873ba4359a586f805fb342eb293be1ec60de6af89d6cb5d794",
       "size": [
         720,
@@ -1977,7 +3324,8 @@
       "kind": "pattern",
       "name": "architecture",
       "path": "graphics/dark/path/pattern/architecture.svg",
-      "sha256": "95a4ebf4db289dd80c690d0534579ca3b7cc9126d76cee33ade1e5622f64a04d",
+      "hc_path": "graphics/hc-dark/path/pattern/architecture.svg",
+      "sha256": "1dc030aef9f43dcee1ee79fbcad75d03ed60e56f2b1755477906b1714395c589",
       "size": [
         1440,
         810
@@ -1989,7 +3337,8 @@
       "kind": "pattern",
       "name": "rhythm",
       "path": "graphics/dark/path/pattern/rhythm.svg",
-      "sha256": "2277ef92330522cc5c034273b77d2c330745a64eecd1878ece27a955ddc0296e",
+      "hc_path": "graphics/hc-dark/path/pattern/rhythm.svg",
+      "sha256": "2c4b1195151a80041d61066ca05f79753a677d4ecd72c39194a5c6623f4ea0c7",
       "size": [
         1440,
         810
@@ -2001,7 +3350,21 @@
       "kind": "pattern",
       "name": "lattice",
       "path": "graphics/dark/path/pattern/lattice.svg",
-      "sha256": "1626e75e82e63442d29b732cb857c35a4df5cf90df87a7d05765e54c65d4f6a5",
+      "hc_path": "graphics/hc-dark/path/pattern/lattice.svg",
+      "sha256": "54a922bc408ed621425baba1b2a2dcd6e19eccce81bce76131e8c3d1cf7428ab",
+      "size": [
+        1440,
+        810
+      ]
+    },
+    {
+      "family": "path",
+      "theme": "dark",
+      "kind": "pattern",
+      "name": "flow",
+      "path": "graphics/dark/path/pattern/flow.svg",
+      "hc_path": "graphics/hc-dark/path/pattern/flow.svg",
+      "sha256": "23f0ee4c58a5d33dcb3f6b4f64497db674c447f3ac601a9fa34df0cf9dd46469",
       "size": [
         1440,
         810
@@ -2013,7 +3376,346 @@
       "kind": "motion",
       "name": "transit",
       "path": "graphics/dark/path/motion/transit.svg",
+      "hc_path": "graphics/hc-dark/path/motion/transit.svg",
       "sha256": "cf026e1ab1d6d82f25633f8c82bab0ca2536958a904788ebc4fd2dd52e6b12c8",
+      "size": [
+        720,
+        480
+      ]
+    },
+    {
+      "family": "path",
+      "theme": "hc-light",
+      "kind": "primitive",
+      "name": "field",
+      "path": "graphics/hc-light/path/primitive/field.svg",
+      "hc_path": "graphics/hc-light/path/primitive/field.svg",
+      "sha256": "0364158df5d681741fb14f957e90ee19c5645f4d43576a0f7c2b174f9f10477c",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "family": "path",
+      "theme": "hc-light",
+      "kind": "primitive",
+      "name": "facet",
+      "path": "graphics/hc-light/path/primitive/facet.svg",
+      "hc_path": "graphics/hc-light/path/primitive/facet.svg",
+      "sha256": "160c746709295ab2631a97516b554979cdb6fbe2db1c6376376e6be055e62f61",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "family": "path",
+      "theme": "hc-light",
+      "kind": "primitive",
+      "name": "branch",
+      "path": "graphics/hc-light/path/primitive/branch.svg",
+      "hc_path": "graphics/hc-light/path/primitive/branch.svg",
+      "sha256": "77d4b77ea9ede3a5812138621ead29745546e51186143d89dc3fd36274baa8ed",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "family": "path",
+      "theme": "hc-light",
+      "kind": "primitive",
+      "name": "contour",
+      "path": "graphics/hc-light/path/primitive/contour.svg",
+      "hc_path": "graphics/hc-light/path/primitive/contour.svg",
+      "sha256": "523efbdf306f83e7390919c1aeaa7be77134e6e8bc35b7f7c013ecc2013edd15",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "family": "path",
+      "theme": "hc-light",
+      "kind": "module",
+      "name": "fragment",
+      "path": "graphics/hc-light/path/module/fragment.svg",
+      "hc_path": "graphics/hc-light/path/module/fragment.svg",
+      "sha256": "b06d3212a249badb257ff294fd3e65485dd698dba1df6b2e0e02c49ab1cda563",
+      "size": [
+        720,
+        480
+      ]
+    },
+    {
+      "family": "path",
+      "theme": "hc-light",
+      "kind": "module",
+      "name": "sequence",
+      "path": "graphics/hc-light/path/module/sequence.svg",
+      "hc_path": "graphics/hc-light/path/module/sequence.svg",
+      "sha256": "4eee11e4f2aa0a678499705dd5dcff4a089d70c98b79179e14b684dddb1d6ca1",
+      "size": [
+        720,
+        480
+      ]
+    },
+    {
+      "family": "path",
+      "theme": "hc-light",
+      "kind": "module",
+      "name": "frame",
+      "path": "graphics/hc-light/path/module/frame.svg",
+      "hc_path": "graphics/hc-light/path/module/frame.svg",
+      "sha256": "48c4936fb132d70decfd76801151a1356e13e6caa2298f6bcb9bf5f9f19c0902",
+      "size": [
+        720,
+        480
+      ]
+    },
+    {
+      "family": "path",
+      "theme": "hc-light",
+      "kind": "module",
+      "name": "scale",
+      "path": "graphics/hc-light/path/module/scale.svg",
+      "hc_path": "graphics/hc-light/path/module/scale.svg",
+      "sha256": "02af155f8d94570fc1da95f283a3f6933dfa8d6d8abf339e302e93d059afbc41",
+      "size": [
+        720,
+        480
+      ]
+    },
+    {
+      "family": "path",
+      "theme": "hc-light",
+      "kind": "pattern",
+      "name": "architecture",
+      "path": "graphics/hc-light/path/pattern/architecture.svg",
+      "hc_path": "graphics/hc-light/path/pattern/architecture.svg",
+      "sha256": "3022af95daee1d1b76f993849dc1f8d3788003bd6a63feb33c0f9ce50230021c",
+      "size": [
+        1440,
+        810
+      ]
+    },
+    {
+      "family": "path",
+      "theme": "hc-light",
+      "kind": "pattern",
+      "name": "rhythm",
+      "path": "graphics/hc-light/path/pattern/rhythm.svg",
+      "hc_path": "graphics/hc-light/path/pattern/rhythm.svg",
+      "sha256": "569ed3ca203ea8c32ce0f10629162ac6f1a0dcf0750d53d1573210cf10153d95",
+      "size": [
+        1440,
+        810
+      ]
+    },
+    {
+      "family": "path",
+      "theme": "hc-light",
+      "kind": "pattern",
+      "name": "lattice",
+      "path": "graphics/hc-light/path/pattern/lattice.svg",
+      "hc_path": "graphics/hc-light/path/pattern/lattice.svg",
+      "sha256": "243db44c0036582f30c713db2a6cb15d8c7e06d8bede0d5153d5d047a64e6a68",
+      "size": [
+        1440,
+        810
+      ]
+    },
+    {
+      "family": "path",
+      "theme": "hc-light",
+      "kind": "pattern",
+      "name": "flow",
+      "path": "graphics/hc-light/path/pattern/flow.svg",
+      "hc_path": "graphics/hc-light/path/pattern/flow.svg",
+      "sha256": "4b085cb3ca93f948aa50ced22652c5d6177eee82012db2f0ab95b6045c3fa4f9",
+      "size": [
+        1440,
+        810
+      ]
+    },
+    {
+      "family": "path",
+      "theme": "hc-light",
+      "kind": "motion",
+      "name": "transit",
+      "path": "graphics/hc-light/path/motion/transit.svg",
+      "hc_path": "graphics/hc-light/path/motion/transit.svg",
+      "sha256": "ba461d8b75627b60f1300bd149ac58883df2d3ba0afb4893418a2275e0cb6412",
+      "size": [
+        720,
+        480
+      ]
+    },
+    {
+      "family": "path",
+      "theme": "hc-dark",
+      "kind": "primitive",
+      "name": "field",
+      "path": "graphics/hc-dark/path/primitive/field.svg",
+      "hc_path": "graphics/hc-dark/path/primitive/field.svg",
+      "sha256": "5573f80d4df205dd076c2c39b56b63caadcc7d7a248291b0793ae2eb7e01d531",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "family": "path",
+      "theme": "hc-dark",
+      "kind": "primitive",
+      "name": "facet",
+      "path": "graphics/hc-dark/path/primitive/facet.svg",
+      "hc_path": "graphics/hc-dark/path/primitive/facet.svg",
+      "sha256": "55b1b60a11817c2943972b1c46c684aa3ecdd9399d4ce0dd230ec7d86945182e",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "family": "path",
+      "theme": "hc-dark",
+      "kind": "primitive",
+      "name": "branch",
+      "path": "graphics/hc-dark/path/primitive/branch.svg",
+      "hc_path": "graphics/hc-dark/path/primitive/branch.svg",
+      "sha256": "680ee98a3de8d17e95217bde5eb06a49e5111ef25ffa2dde08ae6af84c5ff245",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "family": "path",
+      "theme": "hc-dark",
+      "kind": "primitive",
+      "name": "contour",
+      "path": "graphics/hc-dark/path/primitive/contour.svg",
+      "hc_path": "graphics/hc-dark/path/primitive/contour.svg",
+      "sha256": "048f67495f293645b013b71d6773957b7fb33a3aaa71ae41fc70070bea8ba2fb",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "family": "path",
+      "theme": "hc-dark",
+      "kind": "module",
+      "name": "fragment",
+      "path": "graphics/hc-dark/path/module/fragment.svg",
+      "hc_path": "graphics/hc-dark/path/module/fragment.svg",
+      "sha256": "115c41ee44244e143c4d4d792a36535cc46dfa4447e8b0ab3a6e1a2040c6dfc5",
+      "size": [
+        720,
+        480
+      ]
+    },
+    {
+      "family": "path",
+      "theme": "hc-dark",
+      "kind": "module",
+      "name": "sequence",
+      "path": "graphics/hc-dark/path/module/sequence.svg",
+      "hc_path": "graphics/hc-dark/path/module/sequence.svg",
+      "sha256": "db901c9f568a30a8565ac0e3404f2925538224e68b921190767a71de7e860b02",
+      "size": [
+        720,
+        480
+      ]
+    },
+    {
+      "family": "path",
+      "theme": "hc-dark",
+      "kind": "module",
+      "name": "frame",
+      "path": "graphics/hc-dark/path/module/frame.svg",
+      "hc_path": "graphics/hc-dark/path/module/frame.svg",
+      "sha256": "be6757439359286412b099ce4bce716b58525a68ec6d186a6f99f87c47642aa4",
+      "size": [
+        720,
+        480
+      ]
+    },
+    {
+      "family": "path",
+      "theme": "hc-dark",
+      "kind": "module",
+      "name": "scale",
+      "path": "graphics/hc-dark/path/module/scale.svg",
+      "hc_path": "graphics/hc-dark/path/module/scale.svg",
+      "sha256": "7c33066b7fd4004d5d4173af28a3b203e30a1b0ed9a966348cee1d0080c9ddd8",
+      "size": [
+        720,
+        480
+      ]
+    },
+    {
+      "family": "path",
+      "theme": "hc-dark",
+      "kind": "pattern",
+      "name": "architecture",
+      "path": "graphics/hc-dark/path/pattern/architecture.svg",
+      "hc_path": "graphics/hc-dark/path/pattern/architecture.svg",
+      "sha256": "331c7d7aedb9cbabe4040df39e5ac2d52aebf9bc15ea0b52ba5e2954359956c9",
+      "size": [
+        1440,
+        810
+      ]
+    },
+    {
+      "family": "path",
+      "theme": "hc-dark",
+      "kind": "pattern",
+      "name": "rhythm",
+      "path": "graphics/hc-dark/path/pattern/rhythm.svg",
+      "hc_path": "graphics/hc-dark/path/pattern/rhythm.svg",
+      "sha256": "44d8b7c89018ebce91aa87382609a5ae0c1b10288e45be9f3bf9c24ba4ca8c96",
+      "size": [
+        1440,
+        810
+      ]
+    },
+    {
+      "family": "path",
+      "theme": "hc-dark",
+      "kind": "pattern",
+      "name": "lattice",
+      "path": "graphics/hc-dark/path/pattern/lattice.svg",
+      "hc_path": "graphics/hc-dark/path/pattern/lattice.svg",
+      "sha256": "5440a2087405c40fcc55a365798392c279abc80d1fcd0aa79c340d256e047ebd",
+      "size": [
+        1440,
+        810
+      ]
+    },
+    {
+      "family": "path",
+      "theme": "hc-dark",
+      "kind": "pattern",
+      "name": "flow",
+      "path": "graphics/hc-dark/path/pattern/flow.svg",
+      "hc_path": "graphics/hc-dark/path/pattern/flow.svg",
+      "sha256": "622d5efa3f28a97285d6de3dddefb5089137d0980bd66340ba354fe5433c4940",
+      "size": [
+        1440,
+        810
+      ]
+    },
+    {
+      "family": "path",
+      "theme": "hc-dark",
+      "kind": "motion",
+      "name": "transit",
+      "path": "graphics/hc-dark/path/motion/transit.svg",
+      "hc_path": "graphics/hc-dark/path/motion/transit.svg",
+      "sha256": "30b00dfeed7c6ef69594ab64167a3324d54043026c9d95c7da98345207167461",
       "size": [
         720,
         480
@@ -2025,6 +3727,7 @@
       "kind": "primitive",
       "name": "field",
       "path": "graphics/mono-light/path/primitive/field.svg",
+      "hc_path": "graphics/hc-light/path/primitive/field.svg",
       "sha256": "bd730cd61edf8ba214633fee75f22478e4e2501ab892b7d4099efff82ac5111f",
       "size": [
         512,
@@ -2037,6 +3740,7 @@
       "kind": "primitive",
       "name": "facet",
       "path": "graphics/mono-light/path/primitive/facet.svg",
+      "hc_path": "graphics/hc-light/path/primitive/facet.svg",
       "sha256": "ddf12afdc4e10622a9c6e44159ac6484663c2a82d7fa88daa933e815ab56435f",
       "size": [
         512,
@@ -2049,6 +3753,7 @@
       "kind": "primitive",
       "name": "branch",
       "path": "graphics/mono-light/path/primitive/branch.svg",
+      "hc_path": "graphics/hc-light/path/primitive/branch.svg",
       "sha256": "0abd77406ffd73ef649d80c256cfef173a3dbeecc8a665fa3464a3b36c89f570",
       "size": [
         512,
@@ -2061,6 +3766,7 @@
       "kind": "primitive",
       "name": "contour",
       "path": "graphics/mono-light/path/primitive/contour.svg",
+      "hc_path": "graphics/hc-light/path/primitive/contour.svg",
       "sha256": "8467045af6a76fe303ad0b8eeb1e1a092d3e9e22a457e03c6ff34d05802ba6ae",
       "size": [
         512,
@@ -2073,6 +3779,7 @@
       "kind": "module",
       "name": "fragment",
       "path": "graphics/mono-light/path/module/fragment.svg",
+      "hc_path": "graphics/hc-light/path/module/fragment.svg",
       "sha256": "2ad4c63f19b7cc5de329e754df8a4b5bd756321384d60204115d76ed95ffe9b9",
       "size": [
         720,
@@ -2085,6 +3792,7 @@
       "kind": "module",
       "name": "sequence",
       "path": "graphics/mono-light/path/module/sequence.svg",
+      "hc_path": "graphics/hc-light/path/module/sequence.svg",
       "sha256": "f9c85dbdb53ce11202a5dcc2c553a8804549418b183abff65c46fd7857a573e2",
       "size": [
         720,
@@ -2097,6 +3805,7 @@
       "kind": "module",
       "name": "frame",
       "path": "graphics/mono-light/path/module/frame.svg",
+      "hc_path": "graphics/hc-light/path/module/frame.svg",
       "sha256": "35c7c1abc81c9333c41f698adcc8b464a065194cdac8d6008bb3aa0b71f87550",
       "size": [
         720,
@@ -2109,6 +3818,7 @@
       "kind": "module",
       "name": "scale",
       "path": "graphics/mono-light/path/module/scale.svg",
+      "hc_path": "graphics/hc-light/path/module/scale.svg",
       "sha256": "cb0da19920ec0b4aa6c331490c5da431113d9ba80b6c3f00a45ab965f4c8a82b",
       "size": [
         720,
@@ -2121,7 +3831,8 @@
       "kind": "pattern",
       "name": "architecture",
       "path": "graphics/mono-light/path/pattern/architecture.svg",
-      "sha256": "e7700f07e6a76d49776da9e5c425251bc6573ecc63bd480e429c109553803b1d",
+      "hc_path": "graphics/hc-light/path/pattern/architecture.svg",
+      "sha256": "f067d3f4714302fb06f22d5a4e22edec4ee665a9899106cf515bb9d2216a61c2",
       "size": [
         1440,
         810
@@ -2133,7 +3844,8 @@
       "kind": "pattern",
       "name": "rhythm",
       "path": "graphics/mono-light/path/pattern/rhythm.svg",
-      "sha256": "c69d6f6617fcd0bd68b3e71e13bb23f0c436f7b200e72f8acbc08121f8c37248",
+      "hc_path": "graphics/hc-light/path/pattern/rhythm.svg",
+      "sha256": "2a4a77a16730fcb916fcb328dcf3b37df875a3a7efc8cace70869cbd8140144d",
       "size": [
         1440,
         810
@@ -2145,7 +3857,21 @@
       "kind": "pattern",
       "name": "lattice",
       "path": "graphics/mono-light/path/pattern/lattice.svg",
-      "sha256": "3eefee642a2aa916ff33359e7f47473783c84f797a01a35385068b4bc6cbec4e",
+      "hc_path": "graphics/hc-light/path/pattern/lattice.svg",
+      "sha256": "19aadb8ccc07fb043dd8ab038af84145724d880b6fd0fcd6c3f3dcd516a839c6",
+      "size": [
+        1440,
+        810
+      ]
+    },
+    {
+      "family": "path",
+      "theme": "mono-light",
+      "kind": "pattern",
+      "name": "flow",
+      "path": "graphics/mono-light/path/pattern/flow.svg",
+      "hc_path": "graphics/hc-light/path/pattern/flow.svg",
+      "sha256": "4ec27274c9b1c0170bc086b34b05a39c61dd3cba9152d1cf04398c91cfd0f01f",
       "size": [
         1440,
         810
@@ -2157,6 +3883,7 @@
       "kind": "motion",
       "name": "transit",
       "path": "graphics/mono-light/path/motion/transit.svg",
+      "hc_path": "graphics/hc-light/path/motion/transit.svg",
       "sha256": "83c80e0c79b0a1c18c2f8be88448f71b4453de1cf6bc45264a76107b903bd1db",
       "size": [
         720,
@@ -2169,6 +3896,7 @@
       "kind": "primitive",
       "name": "field",
       "path": "graphics/mono-dark/path/primitive/field.svg",
+      "hc_path": "graphics/hc-dark/path/primitive/field.svg",
       "sha256": "7cadf7b6ce8de282035a651300b4e7703cfe5505b838f1d63bad4048fab56974",
       "size": [
         512,
@@ -2181,6 +3909,7 @@
       "kind": "primitive",
       "name": "facet",
       "path": "graphics/mono-dark/path/primitive/facet.svg",
+      "hc_path": "graphics/hc-dark/path/primitive/facet.svg",
       "sha256": "dd17a967071a43ab91bafeb62803724a969f90f526cfe2548e2afe9059862edf",
       "size": [
         512,
@@ -2193,6 +3922,7 @@
       "kind": "primitive",
       "name": "branch",
       "path": "graphics/mono-dark/path/primitive/branch.svg",
+      "hc_path": "graphics/hc-dark/path/primitive/branch.svg",
       "sha256": "cbd48a00e629899d0dfb9205a20841f9408a62dbe40dfff4a1f72bd080f5f23e",
       "size": [
         512,
@@ -2205,6 +3935,7 @@
       "kind": "primitive",
       "name": "contour",
       "path": "graphics/mono-dark/path/primitive/contour.svg",
+      "hc_path": "graphics/hc-dark/path/primitive/contour.svg",
       "sha256": "dee28bf0f1f882f11d0419e5d63e8b654ea640f5a49bfc00c35f4be56f4a9690",
       "size": [
         512,
@@ -2217,6 +3948,7 @@
       "kind": "module",
       "name": "fragment",
       "path": "graphics/mono-dark/path/module/fragment.svg",
+      "hc_path": "graphics/hc-dark/path/module/fragment.svg",
       "sha256": "5a8f86e67b85d1718b71b504c035c8e69ce3a422e200898e6315d18cfb0d82ef",
       "size": [
         720,
@@ -2229,6 +3961,7 @@
       "kind": "module",
       "name": "sequence",
       "path": "graphics/mono-dark/path/module/sequence.svg",
+      "hc_path": "graphics/hc-dark/path/module/sequence.svg",
       "sha256": "6116796756ef30bc5df23aa377c3a6c4284cbe19a2a71fe7f5351d218892fc27",
       "size": [
         720,
@@ -2241,6 +3974,7 @@
       "kind": "module",
       "name": "frame",
       "path": "graphics/mono-dark/path/module/frame.svg",
+      "hc_path": "graphics/hc-dark/path/module/frame.svg",
       "sha256": "bcc2ea48798936dd048b3cae03922245feb787dba1aca9dcd46c3544b863d9c2",
       "size": [
         720,
@@ -2253,6 +3987,7 @@
       "kind": "module",
       "name": "scale",
       "path": "graphics/mono-dark/path/module/scale.svg",
+      "hc_path": "graphics/hc-dark/path/module/scale.svg",
       "sha256": "f762f05a2279c5e3ed7f6a8d706bddf1a02bbf8bf52dc1656004be6fc5a7930e",
       "size": [
         720,
@@ -2265,7 +4000,8 @@
       "kind": "pattern",
       "name": "architecture",
       "path": "graphics/mono-dark/path/pattern/architecture.svg",
-      "sha256": "83276f1f4db43c75a0814983e2c799ec0b843821041240cfbc7b47e8a5765fa5",
+      "hc_path": "graphics/hc-dark/path/pattern/architecture.svg",
+      "sha256": "6f996e819d72f831c38f13457816b4ceb6c1b570128faadf5fa46b29709d6e9d",
       "size": [
         1440,
         810
@@ -2277,7 +4013,8 @@
       "kind": "pattern",
       "name": "rhythm",
       "path": "graphics/mono-dark/path/pattern/rhythm.svg",
-      "sha256": "1bd10ecf6b8f975ba782a38139152ed87b07da0271aa539cda9b8c6d532653f9",
+      "hc_path": "graphics/hc-dark/path/pattern/rhythm.svg",
+      "sha256": "e4c6de2cec7eab18cb09182fb9a0eb4f0c497cfc10404526dc28b0b679b07e8c",
       "size": [
         1440,
         810
@@ -2289,7 +4026,21 @@
       "kind": "pattern",
       "name": "lattice",
       "path": "graphics/mono-dark/path/pattern/lattice.svg",
-      "sha256": "db7fb1e901d2998ba15ae2d601a311ebb254e51e09236810e8333ef873087ee6",
+      "hc_path": "graphics/hc-dark/path/pattern/lattice.svg",
+      "sha256": "5e88bc266c0565d18e21a886d8e86cb907a77e096a382b9ea49d65ff3deecff5",
+      "size": [
+        1440,
+        810
+      ]
+    },
+    {
+      "family": "path",
+      "theme": "mono-dark",
+      "kind": "pattern",
+      "name": "flow",
+      "path": "graphics/mono-dark/path/pattern/flow.svg",
+      "hc_path": "graphics/hc-dark/path/pattern/flow.svg",
+      "sha256": "0238d9db0784aad9d84e9d74efe8fcfcb1f6a46f45f2b365d28da21cfeda9481",
       "size": [
         1440,
         810
@@ -2301,6 +4052,7 @@
       "kind": "motion",
       "name": "transit",
       "path": "graphics/mono-dark/path/motion/transit.svg",
+      "hc_path": "graphics/hc-dark/path/motion/transit.svg",
       "sha256": "228991369542d8b8ea685df8d58f404c2442b130f426de93769a18a85c2d0ff9",
       "size": [
         720,
@@ -2313,6 +4065,7 @@
       "kind": "primitive",
       "name": "field",
       "path": "graphics/light/junction/primitive/field.svg",
+      "hc_path": "graphics/hc-light/junction/primitive/field.svg",
       "sha256": "05402e5d9837d452442b5cfa89291432dd53b8c217ae7f24eae0a894b62dbfcb",
       "size": [
         512,
@@ -2325,6 +4078,7 @@
       "kind": "primitive",
       "name": "facet",
       "path": "graphics/light/junction/primitive/facet.svg",
+      "hc_path": "graphics/hc-light/junction/primitive/facet.svg",
       "sha256": "f85dce6ce6f67ad216d19a77027f0bbb2e7f036b8cd7e4d61a42fb2ee6a0ffab",
       "size": [
         512,
@@ -2337,6 +4091,7 @@
       "kind": "primitive",
       "name": "branch",
       "path": "graphics/light/junction/primitive/branch.svg",
+      "hc_path": "graphics/hc-light/junction/primitive/branch.svg",
       "sha256": "3fea2b2a4d8b4d26450962a7656c0e5326266fe3213b88eea60ff984a5540b7a",
       "size": [
         512,
@@ -2349,6 +4104,7 @@
       "kind": "primitive",
       "name": "contour",
       "path": "graphics/light/junction/primitive/contour.svg",
+      "hc_path": "graphics/hc-light/junction/primitive/contour.svg",
       "sha256": "6e41d01ab1d45e0b17ee1e232cdb96d42d5dd539bd40b9747f5229ad4261b6f5",
       "size": [
         512,
@@ -2361,6 +4117,7 @@
       "kind": "module",
       "name": "fragment",
       "path": "graphics/light/junction/module/fragment.svg",
+      "hc_path": "graphics/hc-light/junction/module/fragment.svg",
       "sha256": "4b01b2a5cad1b221cad5ef7e67e6ed1212d38a99d3cb0454688a72071f9b29f2",
       "size": [
         720,
@@ -2373,6 +4130,7 @@
       "kind": "module",
       "name": "sequence",
       "path": "graphics/light/junction/module/sequence.svg",
+      "hc_path": "graphics/hc-light/junction/module/sequence.svg",
       "sha256": "6ded42b594dcabb22f1c96679938866bcedab41e48668c21079e47e9b66c8b7e",
       "size": [
         720,
@@ -2385,6 +4143,7 @@
       "kind": "module",
       "name": "frame",
       "path": "graphics/light/junction/module/frame.svg",
+      "hc_path": "graphics/hc-light/junction/module/frame.svg",
       "sha256": "88a3e90e4bd4d8a3575e745f329231b2a8f7915a87d484b93c7f983604f58cc3",
       "size": [
         720,
@@ -2397,6 +4156,7 @@
       "kind": "module",
       "name": "scale",
       "path": "graphics/light/junction/module/scale.svg",
+      "hc_path": "graphics/hc-light/junction/module/scale.svg",
       "sha256": "69af2b8da25dffd01d9f041804c395accbbc4f8426ca86e01268407d5f971951",
       "size": [
         720,
@@ -2409,7 +4169,8 @@
       "kind": "pattern",
       "name": "architecture",
       "path": "graphics/light/junction/pattern/architecture.svg",
-      "sha256": "457d1e955d21e1366da7440da4f46610598edaa47b7df23e1976afb280bd864e",
+      "hc_path": "graphics/hc-light/junction/pattern/architecture.svg",
+      "sha256": "fcc8c81da91b29f1eefa179c963eb1a77b4c290750a5e9b8d7d9269265833676",
       "size": [
         1440,
         810
@@ -2421,7 +4182,8 @@
       "kind": "pattern",
       "name": "rhythm",
       "path": "graphics/light/junction/pattern/rhythm.svg",
-      "sha256": "ee21d501185b2ecb57ee332ff967ab893a8ae9de8a1f4050f76fcb4d04d12cd5",
+      "hc_path": "graphics/hc-light/junction/pattern/rhythm.svg",
+      "sha256": "e6e770e531b17462062c9365dc414dd37d5c5132fff3e1e65bfa615e29ebceff",
       "size": [
         1440,
         810
@@ -2433,7 +4195,21 @@
       "kind": "pattern",
       "name": "lattice",
       "path": "graphics/light/junction/pattern/lattice.svg",
-      "sha256": "908f0f709a1c7420e2ecd66263ea2a885ad52cce01cfb127ee504cfcc47314d6",
+      "hc_path": "graphics/hc-light/junction/pattern/lattice.svg",
+      "sha256": "a2b8c79627989bc1694ff381313e79b2ffc53523672796abb321165b43ef3524",
+      "size": [
+        1440,
+        810
+      ]
+    },
+    {
+      "family": "junction",
+      "theme": "light",
+      "kind": "pattern",
+      "name": "flow",
+      "path": "graphics/light/junction/pattern/flow.svg",
+      "hc_path": "graphics/hc-light/junction/pattern/flow.svg",
+      "sha256": "f632c66d0e51c07e81c4a45251167310ccfdd6440034d3ffbab2010106a2428a",
       "size": [
         1440,
         810
@@ -2445,6 +4221,7 @@
       "kind": "motion",
       "name": "branch-out",
       "path": "graphics/light/junction/motion/branch-out.svg",
+      "hc_path": "graphics/hc-light/junction/motion/branch-out.svg",
       "sha256": "d0d5c7c19ad5c8ddf391cd169a5446057dc29fe98bef66222de09cfd895d9175",
       "size": [
         720,
@@ -2457,6 +4234,7 @@
       "kind": "primitive",
       "name": "field",
       "path": "graphics/dark/junction/primitive/field.svg",
+      "hc_path": "graphics/hc-dark/junction/primitive/field.svg",
       "sha256": "114f7d767916cb37424d92d053885a5d4863704052e8fe70fc5c4c6c265f4069",
       "size": [
         512,
@@ -2469,6 +4247,7 @@
       "kind": "primitive",
       "name": "facet",
       "path": "graphics/dark/junction/primitive/facet.svg",
+      "hc_path": "graphics/hc-dark/junction/primitive/facet.svg",
       "sha256": "05d2cc54758ee24fbf605334510a80ae24c6412305abb669256050e3bcbb5a87",
       "size": [
         512,
@@ -2481,6 +4260,7 @@
       "kind": "primitive",
       "name": "branch",
       "path": "graphics/dark/junction/primitive/branch.svg",
+      "hc_path": "graphics/hc-dark/junction/primitive/branch.svg",
       "sha256": "0c33d94d8e5488ee050bed86abc16f742e9eae42cc817d1fdca0a0845a1b80bd",
       "size": [
         512,
@@ -2493,6 +4273,7 @@
       "kind": "primitive",
       "name": "contour",
       "path": "graphics/dark/junction/primitive/contour.svg",
+      "hc_path": "graphics/hc-dark/junction/primitive/contour.svg",
       "sha256": "d672d0af038610f3d373bbfc943f3d5cba6106cabb556f904299006469c5e92a",
       "size": [
         512,
@@ -2505,6 +4286,7 @@
       "kind": "module",
       "name": "fragment",
       "path": "graphics/dark/junction/module/fragment.svg",
+      "hc_path": "graphics/hc-dark/junction/module/fragment.svg",
       "sha256": "d791546b656b7372054a93073092eb1bb064c8ef8aff1aa7ccf9a5dfa4f09329",
       "size": [
         720,
@@ -2517,6 +4299,7 @@
       "kind": "module",
       "name": "sequence",
       "path": "graphics/dark/junction/module/sequence.svg",
+      "hc_path": "graphics/hc-dark/junction/module/sequence.svg",
       "sha256": "81742b36c3f6016ca254ccb3c2a962566b2a0e596810f4ff6f22f0c68ee5cb15",
       "size": [
         720,
@@ -2529,6 +4312,7 @@
       "kind": "module",
       "name": "frame",
       "path": "graphics/dark/junction/module/frame.svg",
+      "hc_path": "graphics/hc-dark/junction/module/frame.svg",
       "sha256": "e913e3f7cd4f3c7c1c90052956cb0a28d6d8debf6505f9738409bed562e34d66",
       "size": [
         720,
@@ -2541,6 +4325,7 @@
       "kind": "module",
       "name": "scale",
       "path": "graphics/dark/junction/module/scale.svg",
+      "hc_path": "graphics/hc-dark/junction/module/scale.svg",
       "sha256": "741fe2de5195ccbb2dcffad287db2016a121178eeae8ac34fd57fe286925df90",
       "size": [
         720,
@@ -2553,7 +4338,8 @@
       "kind": "pattern",
       "name": "architecture",
       "path": "graphics/dark/junction/pattern/architecture.svg",
-      "sha256": "2f7b59024f0ac700bb60290abecdfd7f5542d42362b6d1e79f9c7bad8afb5933",
+      "hc_path": "graphics/hc-dark/junction/pattern/architecture.svg",
+      "sha256": "6574e479c12a3a29c0d469b83e6ef42e8f9d2c744f4c51926a90ff1c9e585506",
       "size": [
         1440,
         810
@@ -2565,7 +4351,8 @@
       "kind": "pattern",
       "name": "rhythm",
       "path": "graphics/dark/junction/pattern/rhythm.svg",
-      "sha256": "a83f577d974657a5b13df3b88798c9c9b01f4d68522ee35902a7362e7138bd22",
+      "hc_path": "graphics/hc-dark/junction/pattern/rhythm.svg",
+      "sha256": "afb15405c2d3cd1db30e7b048d8de86f34887ab7f96166d3b52f1d3130cebd99",
       "size": [
         1440,
         810
@@ -2577,7 +4364,21 @@
       "kind": "pattern",
       "name": "lattice",
       "path": "graphics/dark/junction/pattern/lattice.svg",
-      "sha256": "4fe2b6f0bcc70dd3d4f53c04b562fd0bb24fab65da0035e0d6b3f9baa46d23fc",
+      "hc_path": "graphics/hc-dark/junction/pattern/lattice.svg",
+      "sha256": "3275ad592798d629d4fd5782e2d65db2b546310e2a782ba1867ff08599353f2f",
+      "size": [
+        1440,
+        810
+      ]
+    },
+    {
+      "family": "junction",
+      "theme": "dark",
+      "kind": "pattern",
+      "name": "flow",
+      "path": "graphics/dark/junction/pattern/flow.svg",
+      "hc_path": "graphics/hc-dark/junction/pattern/flow.svg",
+      "sha256": "3aaeb37629f4e006c3c0833b803d024faf409d8926767703c1162e276daafd97",
       "size": [
         1440,
         810
@@ -2589,7 +4390,346 @@
       "kind": "motion",
       "name": "branch-out",
       "path": "graphics/dark/junction/motion/branch-out.svg",
+      "hc_path": "graphics/hc-dark/junction/motion/branch-out.svg",
       "sha256": "01fee92bfae129c84fae987a182629f089656afebbafb175559ba377979de448",
+      "size": [
+        720,
+        480
+      ]
+    },
+    {
+      "family": "junction",
+      "theme": "hc-light",
+      "kind": "primitive",
+      "name": "field",
+      "path": "graphics/hc-light/junction/primitive/field.svg",
+      "hc_path": "graphics/hc-light/junction/primitive/field.svg",
+      "sha256": "82fed36573ddf2e9bbd3ebffe82ca82ac949f69007192e38f9c33c96c05de69b",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "family": "junction",
+      "theme": "hc-light",
+      "kind": "primitive",
+      "name": "facet",
+      "path": "graphics/hc-light/junction/primitive/facet.svg",
+      "hc_path": "graphics/hc-light/junction/primitive/facet.svg",
+      "sha256": "9ed6b0b0e246481c3d5f861a679f619c55357b392fb72b984317b9d8c93abb43",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "family": "junction",
+      "theme": "hc-light",
+      "kind": "primitive",
+      "name": "branch",
+      "path": "graphics/hc-light/junction/primitive/branch.svg",
+      "hc_path": "graphics/hc-light/junction/primitive/branch.svg",
+      "sha256": "4de919b48d6976826935ab9efc939e4a726264ec3089ed0fb211d118e8563d05",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "family": "junction",
+      "theme": "hc-light",
+      "kind": "primitive",
+      "name": "contour",
+      "path": "graphics/hc-light/junction/primitive/contour.svg",
+      "hc_path": "graphics/hc-light/junction/primitive/contour.svg",
+      "sha256": "af9bd72917f735b738e6576294d0e3d899dbaef84eaf6dc201ac59329deaee11",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "family": "junction",
+      "theme": "hc-light",
+      "kind": "module",
+      "name": "fragment",
+      "path": "graphics/hc-light/junction/module/fragment.svg",
+      "hc_path": "graphics/hc-light/junction/module/fragment.svg",
+      "sha256": "da268673b82909625a41b020ad021f8f35ba5a15a6bcd7c81e9aa28c903dacf0",
+      "size": [
+        720,
+        480
+      ]
+    },
+    {
+      "family": "junction",
+      "theme": "hc-light",
+      "kind": "module",
+      "name": "sequence",
+      "path": "graphics/hc-light/junction/module/sequence.svg",
+      "hc_path": "graphics/hc-light/junction/module/sequence.svg",
+      "sha256": "7a2fa50f9085ec91a28c397ca7ad3be5b370a5717838001cd185e7e8988f3a88",
+      "size": [
+        720,
+        480
+      ]
+    },
+    {
+      "family": "junction",
+      "theme": "hc-light",
+      "kind": "module",
+      "name": "frame",
+      "path": "graphics/hc-light/junction/module/frame.svg",
+      "hc_path": "graphics/hc-light/junction/module/frame.svg",
+      "sha256": "34b54ff9d1a43cfd39b92460f4cd41ec7d1e62ab5144894327428e2264b52fbd",
+      "size": [
+        720,
+        480
+      ]
+    },
+    {
+      "family": "junction",
+      "theme": "hc-light",
+      "kind": "module",
+      "name": "scale",
+      "path": "graphics/hc-light/junction/module/scale.svg",
+      "hc_path": "graphics/hc-light/junction/module/scale.svg",
+      "sha256": "6954b3398b1440b651607e9255ceb6578392c8975e262df61065f7dd6b6606aa",
+      "size": [
+        720,
+        480
+      ]
+    },
+    {
+      "family": "junction",
+      "theme": "hc-light",
+      "kind": "pattern",
+      "name": "architecture",
+      "path": "graphics/hc-light/junction/pattern/architecture.svg",
+      "hc_path": "graphics/hc-light/junction/pattern/architecture.svg",
+      "sha256": "1f3a12ae19299fd482ae4e0cd802ddfc906f4293862a378c8af3d70545a86afa",
+      "size": [
+        1440,
+        810
+      ]
+    },
+    {
+      "family": "junction",
+      "theme": "hc-light",
+      "kind": "pattern",
+      "name": "rhythm",
+      "path": "graphics/hc-light/junction/pattern/rhythm.svg",
+      "hc_path": "graphics/hc-light/junction/pattern/rhythm.svg",
+      "sha256": "98c09e371b6e626256bc3f8f71fa437e55b96cab4d299c335488f5fa1d875894",
+      "size": [
+        1440,
+        810
+      ]
+    },
+    {
+      "family": "junction",
+      "theme": "hc-light",
+      "kind": "pattern",
+      "name": "lattice",
+      "path": "graphics/hc-light/junction/pattern/lattice.svg",
+      "hc_path": "graphics/hc-light/junction/pattern/lattice.svg",
+      "sha256": "ba6eb486d0ba1dfcac32ad42aed0e84c796742e736a2235f8c3256a68b67c03a",
+      "size": [
+        1440,
+        810
+      ]
+    },
+    {
+      "family": "junction",
+      "theme": "hc-light",
+      "kind": "pattern",
+      "name": "flow",
+      "path": "graphics/hc-light/junction/pattern/flow.svg",
+      "hc_path": "graphics/hc-light/junction/pattern/flow.svg",
+      "sha256": "aa5cafcd296ebb5a3fc01b44e455663d6d599da9d2e23c435420dce3e8d416b0",
+      "size": [
+        1440,
+        810
+      ]
+    },
+    {
+      "family": "junction",
+      "theme": "hc-light",
+      "kind": "motion",
+      "name": "branch-out",
+      "path": "graphics/hc-light/junction/motion/branch-out.svg",
+      "hc_path": "graphics/hc-light/junction/motion/branch-out.svg",
+      "sha256": "990440d466eedcd3874e32c566abc7ec2dbad626a88475ce976a0e748f440087",
+      "size": [
+        720,
+        480
+      ]
+    },
+    {
+      "family": "junction",
+      "theme": "hc-dark",
+      "kind": "primitive",
+      "name": "field",
+      "path": "graphics/hc-dark/junction/primitive/field.svg",
+      "hc_path": "graphics/hc-dark/junction/primitive/field.svg",
+      "sha256": "4a9b9a0ebc565c135a37c9294b403fdfa24a9d5e3c6245b4532edb8f2db1e5e4",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "family": "junction",
+      "theme": "hc-dark",
+      "kind": "primitive",
+      "name": "facet",
+      "path": "graphics/hc-dark/junction/primitive/facet.svg",
+      "hc_path": "graphics/hc-dark/junction/primitive/facet.svg",
+      "sha256": "6521d6af15b8fb312b7adbb93e30a9e59c1fdb2f7fdc07a7392a2306b3cd5568",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "family": "junction",
+      "theme": "hc-dark",
+      "kind": "primitive",
+      "name": "branch",
+      "path": "graphics/hc-dark/junction/primitive/branch.svg",
+      "hc_path": "graphics/hc-dark/junction/primitive/branch.svg",
+      "sha256": "5efba0b993d7e4b4d67194b2cd735793ec429c1efcd1c55ce5c408b9fdd7177d",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "family": "junction",
+      "theme": "hc-dark",
+      "kind": "primitive",
+      "name": "contour",
+      "path": "graphics/hc-dark/junction/primitive/contour.svg",
+      "hc_path": "graphics/hc-dark/junction/primitive/contour.svg",
+      "sha256": "c9fba3173b5cd9061ba4e341eb6c9c9fa5c8278857e992af55fd1e976cfeeb8d",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "family": "junction",
+      "theme": "hc-dark",
+      "kind": "module",
+      "name": "fragment",
+      "path": "graphics/hc-dark/junction/module/fragment.svg",
+      "hc_path": "graphics/hc-dark/junction/module/fragment.svg",
+      "sha256": "4a9a164ad31657f9478778fe5ca7a577fd6e8fc86a545d0137f182e5a8e85ad2",
+      "size": [
+        720,
+        480
+      ]
+    },
+    {
+      "family": "junction",
+      "theme": "hc-dark",
+      "kind": "module",
+      "name": "sequence",
+      "path": "graphics/hc-dark/junction/module/sequence.svg",
+      "hc_path": "graphics/hc-dark/junction/module/sequence.svg",
+      "sha256": "705d3ea078d3e8788a15a0dccdbaa976dba63c9db8e2a197b90baa8fc4c65181",
+      "size": [
+        720,
+        480
+      ]
+    },
+    {
+      "family": "junction",
+      "theme": "hc-dark",
+      "kind": "module",
+      "name": "frame",
+      "path": "graphics/hc-dark/junction/module/frame.svg",
+      "hc_path": "graphics/hc-dark/junction/module/frame.svg",
+      "sha256": "8e3057eec51af14251666f1cad92b8ac24da8ccb20fd9bed7fd3b73db9f72bfa",
+      "size": [
+        720,
+        480
+      ]
+    },
+    {
+      "family": "junction",
+      "theme": "hc-dark",
+      "kind": "module",
+      "name": "scale",
+      "path": "graphics/hc-dark/junction/module/scale.svg",
+      "hc_path": "graphics/hc-dark/junction/module/scale.svg",
+      "sha256": "34c14245bc870286b930e4a9107c7ec86042ae6278ea1a795bad7cfac361fc53",
+      "size": [
+        720,
+        480
+      ]
+    },
+    {
+      "family": "junction",
+      "theme": "hc-dark",
+      "kind": "pattern",
+      "name": "architecture",
+      "path": "graphics/hc-dark/junction/pattern/architecture.svg",
+      "hc_path": "graphics/hc-dark/junction/pattern/architecture.svg",
+      "sha256": "91a023f0d72b7ba540b5460e6401ef4b90db5d03a35ba7c38705b1acdd71d335",
+      "size": [
+        1440,
+        810
+      ]
+    },
+    {
+      "family": "junction",
+      "theme": "hc-dark",
+      "kind": "pattern",
+      "name": "rhythm",
+      "path": "graphics/hc-dark/junction/pattern/rhythm.svg",
+      "hc_path": "graphics/hc-dark/junction/pattern/rhythm.svg",
+      "sha256": "c6d8701234a9b72a4884fa02139b545cbaba86ff1d0b5e866ecead324fdd5f26",
+      "size": [
+        1440,
+        810
+      ]
+    },
+    {
+      "family": "junction",
+      "theme": "hc-dark",
+      "kind": "pattern",
+      "name": "lattice",
+      "path": "graphics/hc-dark/junction/pattern/lattice.svg",
+      "hc_path": "graphics/hc-dark/junction/pattern/lattice.svg",
+      "sha256": "4da3221dc6c0dfdadf3e2694d0eba829f8253eca26a4f07041347e6fd8a9acae",
+      "size": [
+        1440,
+        810
+      ]
+    },
+    {
+      "family": "junction",
+      "theme": "hc-dark",
+      "kind": "pattern",
+      "name": "flow",
+      "path": "graphics/hc-dark/junction/pattern/flow.svg",
+      "hc_path": "graphics/hc-dark/junction/pattern/flow.svg",
+      "sha256": "12d8ad3f6f248b55388f9425b6b487b5faf44e8d6266d20d9b1768bd691f08da",
+      "size": [
+        1440,
+        810
+      ]
+    },
+    {
+      "family": "junction",
+      "theme": "hc-dark",
+      "kind": "motion",
+      "name": "branch-out",
+      "path": "graphics/hc-dark/junction/motion/branch-out.svg",
+      "hc_path": "graphics/hc-dark/junction/motion/branch-out.svg",
+      "sha256": "a5b40ecda89b4676ae9cb27e8eb84d38424ebbec50013784ece0ee3ccb43391a",
       "size": [
         720,
         480
@@ -2601,6 +4741,7 @@
       "kind": "primitive",
       "name": "field",
       "path": "graphics/mono-light/junction/primitive/field.svg",
+      "hc_path": "graphics/hc-light/junction/primitive/field.svg",
       "sha256": "bf0efdd6fafbc854dcaad979ba702f9271b0b6d96cdab49aa36ee38dd1199de1",
       "size": [
         512,
@@ -2613,6 +4754,7 @@
       "kind": "primitive",
       "name": "facet",
       "path": "graphics/mono-light/junction/primitive/facet.svg",
+      "hc_path": "graphics/hc-light/junction/primitive/facet.svg",
       "sha256": "be846996397f50fb38899333ea45428348cabd600c13c19741d8ff05759c392e",
       "size": [
         512,
@@ -2625,6 +4767,7 @@
       "kind": "primitive",
       "name": "branch",
       "path": "graphics/mono-light/junction/primitive/branch.svg",
+      "hc_path": "graphics/hc-light/junction/primitive/branch.svg",
       "sha256": "d1631042a9452b6fe0e3fb4c8630f4671b3570fe5c64ad5c0a32474a9f9259dc",
       "size": [
         512,
@@ -2637,6 +4780,7 @@
       "kind": "primitive",
       "name": "contour",
       "path": "graphics/mono-light/junction/primitive/contour.svg",
+      "hc_path": "graphics/hc-light/junction/primitive/contour.svg",
       "sha256": "132172d23b3d6ab9dbc93d4480528c8b9415f46b2c8c5efc92876aeedca99d5c",
       "size": [
         512,
@@ -2649,6 +4793,7 @@
       "kind": "module",
       "name": "fragment",
       "path": "graphics/mono-light/junction/module/fragment.svg",
+      "hc_path": "graphics/hc-light/junction/module/fragment.svg",
       "sha256": "7c6d1bd9eb750e28462a891eb4d9a513b7a06dd5adacdbe61e0f7cf9418b816d",
       "size": [
         720,
@@ -2661,6 +4806,7 @@
       "kind": "module",
       "name": "sequence",
       "path": "graphics/mono-light/junction/module/sequence.svg",
+      "hc_path": "graphics/hc-light/junction/module/sequence.svg",
       "sha256": "cc7c73ccfc8a1881291c59898f2ed4df5d35e097b12cf40f44c8a8059cb11c70",
       "size": [
         720,
@@ -2673,6 +4819,7 @@
       "kind": "module",
       "name": "frame",
       "path": "graphics/mono-light/junction/module/frame.svg",
+      "hc_path": "graphics/hc-light/junction/module/frame.svg",
       "sha256": "cd0236e4fa2fa6cb54a18ee2b91236e6146c0c635c66d74685dac1a1b0b3b78f",
       "size": [
         720,
@@ -2685,6 +4832,7 @@
       "kind": "module",
       "name": "scale",
       "path": "graphics/mono-light/junction/module/scale.svg",
+      "hc_path": "graphics/hc-light/junction/module/scale.svg",
       "sha256": "8a30b365d26e5f2f60fc59bdec5fa7fb0fd5f117045dba118c65a65077366f13",
       "size": [
         720,
@@ -2697,7 +4845,8 @@
       "kind": "pattern",
       "name": "architecture",
       "path": "graphics/mono-light/junction/pattern/architecture.svg",
-      "sha256": "dea3081fc82fa58d1eeb852534f7c2cab7d34f00663b76c82052f5f786a51c67",
+      "hc_path": "graphics/hc-light/junction/pattern/architecture.svg",
+      "sha256": "d8057eb8e791885ba12dde4a073e700aecac52476605d90b77dc7771e07eb0cb",
       "size": [
         1440,
         810
@@ -2709,7 +4858,8 @@
       "kind": "pattern",
       "name": "rhythm",
       "path": "graphics/mono-light/junction/pattern/rhythm.svg",
-      "sha256": "8af36862c3b5020e6866d763bd751bc04520c2381e3ccf43316f2ac4c69bd4c4",
+      "hc_path": "graphics/hc-light/junction/pattern/rhythm.svg",
+      "sha256": "3c07dd092e362d89717d56ff7264e4d4f47bdc2fdf38bd890c6fd017f6e9f389",
       "size": [
         1440,
         810
@@ -2721,7 +4871,21 @@
       "kind": "pattern",
       "name": "lattice",
       "path": "graphics/mono-light/junction/pattern/lattice.svg",
-      "sha256": "689b86fbe4ecb8a8e8e5e932cee51b834bafa7da5dfed2129c3695466076f239",
+      "hc_path": "graphics/hc-light/junction/pattern/lattice.svg",
+      "sha256": "4ceea107f55c6055cf6214d5a04077941fbbe62a440b3b49483849f07d232d44",
+      "size": [
+        1440,
+        810
+      ]
+    },
+    {
+      "family": "junction",
+      "theme": "mono-light",
+      "kind": "pattern",
+      "name": "flow",
+      "path": "graphics/mono-light/junction/pattern/flow.svg",
+      "hc_path": "graphics/hc-light/junction/pattern/flow.svg",
+      "sha256": "b366f2076452b1485dc99eddda494f4ad1e33d7d2b709ea9b7f88c969461395f",
       "size": [
         1440,
         810
@@ -2733,6 +4897,7 @@
       "kind": "motion",
       "name": "branch-out",
       "path": "graphics/mono-light/junction/motion/branch-out.svg",
+      "hc_path": "graphics/hc-light/junction/motion/branch-out.svg",
       "sha256": "f86621675e420c46f8793b5235ffebc6304995a82717761e0f7f200a882d250a",
       "size": [
         720,
@@ -2745,6 +4910,7 @@
       "kind": "primitive",
       "name": "field",
       "path": "graphics/mono-dark/junction/primitive/field.svg",
+      "hc_path": "graphics/hc-dark/junction/primitive/field.svg",
       "sha256": "1404dd9fd78d467bebec6c3b9e819dd9bbee5056a6a1829f702f56611df69aeb",
       "size": [
         512,
@@ -2757,6 +4923,7 @@
       "kind": "primitive",
       "name": "facet",
       "path": "graphics/mono-dark/junction/primitive/facet.svg",
+      "hc_path": "graphics/hc-dark/junction/primitive/facet.svg",
       "sha256": "b75c70f399f152dd686f49653674a3dab23cabae7792f72613069d562053d63b",
       "size": [
         512,
@@ -2769,6 +4936,7 @@
       "kind": "primitive",
       "name": "branch",
       "path": "graphics/mono-dark/junction/primitive/branch.svg",
+      "hc_path": "graphics/hc-dark/junction/primitive/branch.svg",
       "sha256": "4a2b5cd97ba20b3e7957692a631e5f5c27359fcd128d002ff984d139ca76d33f",
       "size": [
         512,
@@ -2781,6 +4949,7 @@
       "kind": "primitive",
       "name": "contour",
       "path": "graphics/mono-dark/junction/primitive/contour.svg",
+      "hc_path": "graphics/hc-dark/junction/primitive/contour.svg",
       "sha256": "67b16c9d76e5d6358ec5fbefd966ef4a89f13b5145479cb717a6fd7522afc0e2",
       "size": [
         512,
@@ -2793,6 +4962,7 @@
       "kind": "module",
       "name": "fragment",
       "path": "graphics/mono-dark/junction/module/fragment.svg",
+      "hc_path": "graphics/hc-dark/junction/module/fragment.svg",
       "sha256": "2e54d23ddc1b620719a81e2122653636a415b409f2ff239cfebe5aeb8922b8e9",
       "size": [
         720,
@@ -2805,6 +4975,7 @@
       "kind": "module",
       "name": "sequence",
       "path": "graphics/mono-dark/junction/module/sequence.svg",
+      "hc_path": "graphics/hc-dark/junction/module/sequence.svg",
       "sha256": "758b12293df65a4e8e05729cb81a7e387ac40e9adf66a0a48d316f128799ab74",
       "size": [
         720,
@@ -2817,6 +4988,7 @@
       "kind": "module",
       "name": "frame",
       "path": "graphics/mono-dark/junction/module/frame.svg",
+      "hc_path": "graphics/hc-dark/junction/module/frame.svg",
       "sha256": "0a56068b2670597b32a4ed2681cf0f7a332d8cdb0814651452b8bc3deea5ac0b",
       "size": [
         720,
@@ -2829,6 +5001,7 @@
       "kind": "module",
       "name": "scale",
       "path": "graphics/mono-dark/junction/module/scale.svg",
+      "hc_path": "graphics/hc-dark/junction/module/scale.svg",
       "sha256": "40307395a47a6eac7aa9bce78ff4d6c32369381b02ff477e306ec1ace8d41521",
       "size": [
         720,
@@ -2841,7 +5014,8 @@
       "kind": "pattern",
       "name": "architecture",
       "path": "graphics/mono-dark/junction/pattern/architecture.svg",
-      "sha256": "bb1c9816fc5b26e7c97ac6847cdb6ba2b6e44f9978ad864d0a703513c868c51a",
+      "hc_path": "graphics/hc-dark/junction/pattern/architecture.svg",
+      "sha256": "6591e3200c918e9a3fb2a6c5047c6cbf8d724291d37881e382da3ce54e7a3e46",
       "size": [
         1440,
         810
@@ -2853,7 +5027,8 @@
       "kind": "pattern",
       "name": "rhythm",
       "path": "graphics/mono-dark/junction/pattern/rhythm.svg",
-      "sha256": "0d814d7bb61d3bb1a2f47ca0f1a315d627acb6d7d2f9c370d7271e0d2c6b693f",
+      "hc_path": "graphics/hc-dark/junction/pattern/rhythm.svg",
+      "sha256": "c9e55ed184c271f27f06cacff8c2d595c0f40a5d146d9714a471f4114d7cd96c",
       "size": [
         1440,
         810
@@ -2865,7 +5040,21 @@
       "kind": "pattern",
       "name": "lattice",
       "path": "graphics/mono-dark/junction/pattern/lattice.svg",
-      "sha256": "39586c404b3dcaf5d00b9e5cf1b8958a6a2c2a3f1230b7d4947896e4f2fc470b",
+      "hc_path": "graphics/hc-dark/junction/pattern/lattice.svg",
+      "sha256": "8797ae40931cb557693bd7fd0f18ee7ea0e0d8df4938881721f891030f4d3242",
+      "size": [
+        1440,
+        810
+      ]
+    },
+    {
+      "family": "junction",
+      "theme": "mono-dark",
+      "kind": "pattern",
+      "name": "flow",
+      "path": "graphics/mono-dark/junction/pattern/flow.svg",
+      "hc_path": "graphics/hc-dark/junction/pattern/flow.svg",
+      "sha256": "79361df57714e0b07bd2dfea1169110cb17e93a2576791b2ffc7686d718767da",
       "size": [
         1440,
         810
@@ -2877,6 +5066,7 @@
       "kind": "motion",
       "name": "branch-out",
       "path": "graphics/mono-dark/junction/motion/branch-out.svg",
+      "hc_path": "graphics/hc-dark/junction/motion/branch-out.svg",
       "sha256": "f40dd8cdc443c8ea7dc04b0e24facce1841dad2e746a1faa28ab287e5b0ab30e",
       "size": [
         720,
@@ -2889,6 +5079,7 @@
       "kind": "primitive",
       "name": "field",
       "path": "graphics/light/cross/primitive/field.svg",
+      "hc_path": "graphics/hc-light/cross/primitive/field.svg",
       "sha256": "b9a76b44c767a4f988d66e4a571d9235f174f860e7ee57e13ac1e64e64c08981",
       "size": [
         512,
@@ -2901,6 +5092,7 @@
       "kind": "primitive",
       "name": "facet",
       "path": "graphics/light/cross/primitive/facet.svg",
+      "hc_path": "graphics/hc-light/cross/primitive/facet.svg",
       "sha256": "c31683fde843d279cff088cf9db42932e466ccc981613f75a8b333706352f701",
       "size": [
         512,
@@ -2913,6 +5105,7 @@
       "kind": "primitive",
       "name": "branch",
       "path": "graphics/light/cross/primitive/branch.svg",
+      "hc_path": "graphics/hc-light/cross/primitive/branch.svg",
       "sha256": "c7d912c10836e4d7f17082b09adfdfec4682bf57ff9545727a79857335398fbd",
       "size": [
         512,
@@ -2925,6 +5118,7 @@
       "kind": "primitive",
       "name": "contour",
       "path": "graphics/light/cross/primitive/contour.svg",
+      "hc_path": "graphics/hc-light/cross/primitive/contour.svg",
       "sha256": "192e1efdd21730f2091cc0e9767943dad962e27c45767eddbb0aa53bcc623862",
       "size": [
         512,
@@ -2937,6 +5131,7 @@
       "kind": "module",
       "name": "fragment",
       "path": "graphics/light/cross/module/fragment.svg",
+      "hc_path": "graphics/hc-light/cross/module/fragment.svg",
       "sha256": "76ad3ae036d1daa5c3e6dabc6e231399d51c8a3339256e036a3f5cd7b8d5f45f",
       "size": [
         720,
@@ -2949,6 +5144,7 @@
       "kind": "module",
       "name": "sequence",
       "path": "graphics/light/cross/module/sequence.svg",
+      "hc_path": "graphics/hc-light/cross/module/sequence.svg",
       "sha256": "a2b83893662fc7b4028cdca56f4a9899c48b7ab12c29198645bc71d9b9b920c6",
       "size": [
         720,
@@ -2961,6 +5157,7 @@
       "kind": "module",
       "name": "frame",
       "path": "graphics/light/cross/module/frame.svg",
+      "hc_path": "graphics/hc-light/cross/module/frame.svg",
       "sha256": "79287ac8e52b2930c8e4a4b13ff9790c2b4a7045d1c80d287d6ea7af5628a9e5",
       "size": [
         720,
@@ -2973,6 +5170,7 @@
       "kind": "module",
       "name": "scale",
       "path": "graphics/light/cross/module/scale.svg",
+      "hc_path": "graphics/hc-light/cross/module/scale.svg",
       "sha256": "e2553c0e3a037f2d5f1bfb814dc5701744e3857f544ec1fceb267aa733ec558a",
       "size": [
         720,
@@ -2985,7 +5183,8 @@
       "kind": "pattern",
       "name": "architecture",
       "path": "graphics/light/cross/pattern/architecture.svg",
-      "sha256": "9fc1a0539fa8e45d4747f60f46cf4f3916bb96b5bc8406d6752ac85e7ee84a7f",
+      "hc_path": "graphics/hc-light/cross/pattern/architecture.svg",
+      "sha256": "8766519b82057f7502e34d4f8c798c65a9bef86deefacd50ff245e435d83f222",
       "size": [
         1440,
         810
@@ -2997,7 +5196,8 @@
       "kind": "pattern",
       "name": "rhythm",
       "path": "graphics/light/cross/pattern/rhythm.svg",
-      "sha256": "5669cfc211a1fa5c6b4b715cf319c9141b07e2ce20bfbc7b414a5df0f05ea065",
+      "hc_path": "graphics/hc-light/cross/pattern/rhythm.svg",
+      "sha256": "8f45e3b02acc6e5d6ffba90b1c20b566cf02e8e7256a9d03f782d7f672403ee3",
       "size": [
         1440,
         810
@@ -3009,7 +5209,21 @@
       "kind": "pattern",
       "name": "lattice",
       "path": "graphics/light/cross/pattern/lattice.svg",
-      "sha256": "7104da0f3a1b4f1199957350330db147056872da0bb6646c311d9c9c916fe734",
+      "hc_path": "graphics/hc-light/cross/pattern/lattice.svg",
+      "sha256": "b9ecb4184a2faa12d5b5d86edd9cbf8d39082f90dea10bbab9a93e92dc1f5d58",
+      "size": [
+        1440,
+        810
+      ]
+    },
+    {
+      "family": "cross",
+      "theme": "light",
+      "kind": "pattern",
+      "name": "flow",
+      "path": "graphics/light/cross/pattern/flow.svg",
+      "hc_path": "graphics/hc-light/cross/pattern/flow.svg",
+      "sha256": "f7c3e7efc1a7c4af7823e9cac52d7ff0ffb0128f5a72e135c87138bf46fac423",
       "size": [
         1440,
         810
@@ -3021,6 +5235,7 @@
       "kind": "motion",
       "name": "convergence",
       "path": "graphics/light/cross/motion/convergence.svg",
+      "hc_path": "graphics/hc-light/cross/motion/convergence.svg",
       "sha256": "758c069237c4b7039d3bf04773017faecffe2f3ee2ea91cd7d410c48f06f8c49",
       "size": [
         720,
@@ -3033,6 +5248,7 @@
       "kind": "primitive",
       "name": "field",
       "path": "graphics/dark/cross/primitive/field.svg",
+      "hc_path": "graphics/hc-dark/cross/primitive/field.svg",
       "sha256": "c4deac7771a1ed9e02ad510edeb680efe10d010c2f13af8fda6fc29eb993a20d",
       "size": [
         512,
@@ -3045,6 +5261,7 @@
       "kind": "primitive",
       "name": "facet",
       "path": "graphics/dark/cross/primitive/facet.svg",
+      "hc_path": "graphics/hc-dark/cross/primitive/facet.svg",
       "sha256": "8636d37691c47da36d63f3df2c394790d65c58464226eb9b88d704a13823f27a",
       "size": [
         512,
@@ -3057,6 +5274,7 @@
       "kind": "primitive",
       "name": "branch",
       "path": "graphics/dark/cross/primitive/branch.svg",
+      "hc_path": "graphics/hc-dark/cross/primitive/branch.svg",
       "sha256": "c28a6b72dd20761d871da82370e41ff1109d77712e84524e67cfe6eff4e446ae",
       "size": [
         512,
@@ -3069,6 +5287,7 @@
       "kind": "primitive",
       "name": "contour",
       "path": "graphics/dark/cross/primitive/contour.svg",
+      "hc_path": "graphics/hc-dark/cross/primitive/contour.svg",
       "sha256": "ff253a352402d20409d38ae635b6dfde620cf793722a44705a0d63978036632d",
       "size": [
         512,
@@ -3081,6 +5300,7 @@
       "kind": "module",
       "name": "fragment",
       "path": "graphics/dark/cross/module/fragment.svg",
+      "hc_path": "graphics/hc-dark/cross/module/fragment.svg",
       "sha256": "5b24295b4ac9adb84737ce9cf946de4254d5b8ff7613922a0dd0ee3bc55e1f46",
       "size": [
         720,
@@ -3093,6 +5313,7 @@
       "kind": "module",
       "name": "sequence",
       "path": "graphics/dark/cross/module/sequence.svg",
+      "hc_path": "graphics/hc-dark/cross/module/sequence.svg",
       "sha256": "2bd57e9dc48344be5ddc17fa9ff1fbb41e9ee254232f35e423947797e07a799c",
       "size": [
         720,
@@ -3105,6 +5326,7 @@
       "kind": "module",
       "name": "frame",
       "path": "graphics/dark/cross/module/frame.svg",
+      "hc_path": "graphics/hc-dark/cross/module/frame.svg",
       "sha256": "41d15e8376e0452217ecdb6099bf217eb1c341e393e43852bb74cabdc5e9547b",
       "size": [
         720,
@@ -3117,6 +5339,7 @@
       "kind": "module",
       "name": "scale",
       "path": "graphics/dark/cross/module/scale.svg",
+      "hc_path": "graphics/hc-dark/cross/module/scale.svg",
       "sha256": "5697e043dfd24ed3694961daaa78976bd3152954ecfb24532c41bb48639d17b6",
       "size": [
         720,
@@ -3129,7 +5352,8 @@
       "kind": "pattern",
       "name": "architecture",
       "path": "graphics/dark/cross/pattern/architecture.svg",
-      "sha256": "d0ac79fbbc3cb0715ce79127fcdd5b9085364d5706368d06b4c381a3f945e943",
+      "hc_path": "graphics/hc-dark/cross/pattern/architecture.svg",
+      "sha256": "5e028d639792afa03bfbe061c4365b15a443b720d06006cd5846ba2b51fddfe0",
       "size": [
         1440,
         810
@@ -3141,7 +5365,8 @@
       "kind": "pattern",
       "name": "rhythm",
       "path": "graphics/dark/cross/pattern/rhythm.svg",
-      "sha256": "399421fa7b8e9bfbdd687ff8ec7efa59e3fcf2dd0138f7e85dcf3595bbacbd71",
+      "hc_path": "graphics/hc-dark/cross/pattern/rhythm.svg",
+      "sha256": "cddc4d55af38829055ffa379b50f0a32f96e548844c3608405eff596f1fececa",
       "size": [
         1440,
         810
@@ -3153,7 +5378,21 @@
       "kind": "pattern",
       "name": "lattice",
       "path": "graphics/dark/cross/pattern/lattice.svg",
-      "sha256": "07a91149f6abb6915b0808b433e6f8c28e1e86d19a3cdef77ed0e6e33e74c898",
+      "hc_path": "graphics/hc-dark/cross/pattern/lattice.svg",
+      "sha256": "41bbada12b0d93ee76bc2619086ccfa02ed43af26d205ac0d4869254e1b929a4",
+      "size": [
+        1440,
+        810
+      ]
+    },
+    {
+      "family": "cross",
+      "theme": "dark",
+      "kind": "pattern",
+      "name": "flow",
+      "path": "graphics/dark/cross/pattern/flow.svg",
+      "hc_path": "graphics/hc-dark/cross/pattern/flow.svg",
+      "sha256": "bd5ddf634c5a2c4cd968b545fe4461e6120dc017094b6b32dab87a07b210b471",
       "size": [
         1440,
         810
@@ -3165,7 +5404,346 @@
       "kind": "motion",
       "name": "convergence",
       "path": "graphics/dark/cross/motion/convergence.svg",
+      "hc_path": "graphics/hc-dark/cross/motion/convergence.svg",
       "sha256": "eb555fc376adfba5f64f0e05dc6c2638dff02ee0a55d86f9bb81893423631b36",
+      "size": [
+        720,
+        480
+      ]
+    },
+    {
+      "family": "cross",
+      "theme": "hc-light",
+      "kind": "primitive",
+      "name": "field",
+      "path": "graphics/hc-light/cross/primitive/field.svg",
+      "hc_path": "graphics/hc-light/cross/primitive/field.svg",
+      "sha256": "c7d824490d35729cab528a3b53a85d877912540a652bb12ecdd66534fb80e046",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "family": "cross",
+      "theme": "hc-light",
+      "kind": "primitive",
+      "name": "facet",
+      "path": "graphics/hc-light/cross/primitive/facet.svg",
+      "hc_path": "graphics/hc-light/cross/primitive/facet.svg",
+      "sha256": "4a46869e1c4c315457f00d45facd5cb613c51b3afbd4a8e7ebd97776bb100058",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "family": "cross",
+      "theme": "hc-light",
+      "kind": "primitive",
+      "name": "branch",
+      "path": "graphics/hc-light/cross/primitive/branch.svg",
+      "hc_path": "graphics/hc-light/cross/primitive/branch.svg",
+      "sha256": "20ae1b642b64c0695211547dab3916ae509ef2c2b8750cfe7c11f8088e36aded",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "family": "cross",
+      "theme": "hc-light",
+      "kind": "primitive",
+      "name": "contour",
+      "path": "graphics/hc-light/cross/primitive/contour.svg",
+      "hc_path": "graphics/hc-light/cross/primitive/contour.svg",
+      "sha256": "04f527410c048dc257c72ce95e3fff106f68877ea48ccb04b9cd5e9ea14466f4",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "family": "cross",
+      "theme": "hc-light",
+      "kind": "module",
+      "name": "fragment",
+      "path": "graphics/hc-light/cross/module/fragment.svg",
+      "hc_path": "graphics/hc-light/cross/module/fragment.svg",
+      "sha256": "b090f13c878fd9cde2ac48ce1583308f8c14d40bd2753b4ac8a03543a0398e38",
+      "size": [
+        720,
+        480
+      ]
+    },
+    {
+      "family": "cross",
+      "theme": "hc-light",
+      "kind": "module",
+      "name": "sequence",
+      "path": "graphics/hc-light/cross/module/sequence.svg",
+      "hc_path": "graphics/hc-light/cross/module/sequence.svg",
+      "sha256": "57ea57bdcd739311a4bcbf4addd42926a700adab2fec14775c34a50e7c5b8461",
+      "size": [
+        720,
+        480
+      ]
+    },
+    {
+      "family": "cross",
+      "theme": "hc-light",
+      "kind": "module",
+      "name": "frame",
+      "path": "graphics/hc-light/cross/module/frame.svg",
+      "hc_path": "graphics/hc-light/cross/module/frame.svg",
+      "sha256": "810ea026a57977cc358e65c00308f51e01b2ccd8926aebf8a89725e76b326c2f",
+      "size": [
+        720,
+        480
+      ]
+    },
+    {
+      "family": "cross",
+      "theme": "hc-light",
+      "kind": "module",
+      "name": "scale",
+      "path": "graphics/hc-light/cross/module/scale.svg",
+      "hc_path": "graphics/hc-light/cross/module/scale.svg",
+      "sha256": "f9e1a7c176691380013871b807be7b4c67f3045b1fb0385f7066a689d720a28b",
+      "size": [
+        720,
+        480
+      ]
+    },
+    {
+      "family": "cross",
+      "theme": "hc-light",
+      "kind": "pattern",
+      "name": "architecture",
+      "path": "graphics/hc-light/cross/pattern/architecture.svg",
+      "hc_path": "graphics/hc-light/cross/pattern/architecture.svg",
+      "sha256": "9fe50b10ee40806441473fb691e68cc207e31ae205bec7e05f4c872bd8cec621",
+      "size": [
+        1440,
+        810
+      ]
+    },
+    {
+      "family": "cross",
+      "theme": "hc-light",
+      "kind": "pattern",
+      "name": "rhythm",
+      "path": "graphics/hc-light/cross/pattern/rhythm.svg",
+      "hc_path": "graphics/hc-light/cross/pattern/rhythm.svg",
+      "sha256": "6312b23477c09bc77c8f75a568da0eb723bba2caeba47812302ec7ea06633198",
+      "size": [
+        1440,
+        810
+      ]
+    },
+    {
+      "family": "cross",
+      "theme": "hc-light",
+      "kind": "pattern",
+      "name": "lattice",
+      "path": "graphics/hc-light/cross/pattern/lattice.svg",
+      "hc_path": "graphics/hc-light/cross/pattern/lattice.svg",
+      "sha256": "f10638031147baaebb103e7e85fd5367f4e935c86946c18916f209c57d442944",
+      "size": [
+        1440,
+        810
+      ]
+    },
+    {
+      "family": "cross",
+      "theme": "hc-light",
+      "kind": "pattern",
+      "name": "flow",
+      "path": "graphics/hc-light/cross/pattern/flow.svg",
+      "hc_path": "graphics/hc-light/cross/pattern/flow.svg",
+      "sha256": "f7fd2d444decc3b9d9e0c048034c4142057cefb958a0f70680f57c45f44c5120",
+      "size": [
+        1440,
+        810
+      ]
+    },
+    {
+      "family": "cross",
+      "theme": "hc-light",
+      "kind": "motion",
+      "name": "convergence",
+      "path": "graphics/hc-light/cross/motion/convergence.svg",
+      "hc_path": "graphics/hc-light/cross/motion/convergence.svg",
+      "sha256": "0be4fd52a47c1ee237520efcccf720f93043e6c17239aa3238e9f280b22ffe88",
+      "size": [
+        720,
+        480
+      ]
+    },
+    {
+      "family": "cross",
+      "theme": "hc-dark",
+      "kind": "primitive",
+      "name": "field",
+      "path": "graphics/hc-dark/cross/primitive/field.svg",
+      "hc_path": "graphics/hc-dark/cross/primitive/field.svg",
+      "sha256": "4597375600ee386aa50ee56ae1623cff24967879a9d37796f56a92c30e827ee7",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "family": "cross",
+      "theme": "hc-dark",
+      "kind": "primitive",
+      "name": "facet",
+      "path": "graphics/hc-dark/cross/primitive/facet.svg",
+      "hc_path": "graphics/hc-dark/cross/primitive/facet.svg",
+      "sha256": "30d6f64aea37a35ff94a8d8d1f534a4c9e295bfda0fb59fd4d47f8a4b0a274f9",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "family": "cross",
+      "theme": "hc-dark",
+      "kind": "primitive",
+      "name": "branch",
+      "path": "graphics/hc-dark/cross/primitive/branch.svg",
+      "hc_path": "graphics/hc-dark/cross/primitive/branch.svg",
+      "sha256": "c195d9ea6a607ae02976ba766219ce51fb6676cfd89998c71c9447f9efd73365",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "family": "cross",
+      "theme": "hc-dark",
+      "kind": "primitive",
+      "name": "contour",
+      "path": "graphics/hc-dark/cross/primitive/contour.svg",
+      "hc_path": "graphics/hc-dark/cross/primitive/contour.svg",
+      "sha256": "d4a818a608617823a125639e304b1ffb9ed2b2b9f4eab1fb3437b4b7ced188fc",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "family": "cross",
+      "theme": "hc-dark",
+      "kind": "module",
+      "name": "fragment",
+      "path": "graphics/hc-dark/cross/module/fragment.svg",
+      "hc_path": "graphics/hc-dark/cross/module/fragment.svg",
+      "sha256": "5c962fb651bdf8d87b829a091eb0ee8e769b2f06174a7df0d5ab71653d518259",
+      "size": [
+        720,
+        480
+      ]
+    },
+    {
+      "family": "cross",
+      "theme": "hc-dark",
+      "kind": "module",
+      "name": "sequence",
+      "path": "graphics/hc-dark/cross/module/sequence.svg",
+      "hc_path": "graphics/hc-dark/cross/module/sequence.svg",
+      "sha256": "f72c626042068ee7d8ebd8cd93d491821962b70add25aa24686e1f382081f66d",
+      "size": [
+        720,
+        480
+      ]
+    },
+    {
+      "family": "cross",
+      "theme": "hc-dark",
+      "kind": "module",
+      "name": "frame",
+      "path": "graphics/hc-dark/cross/module/frame.svg",
+      "hc_path": "graphics/hc-dark/cross/module/frame.svg",
+      "sha256": "323b6b73d42babe239643551ac8de747a7e4518a14fa77fbe8ee29fa3f6f8c47",
+      "size": [
+        720,
+        480
+      ]
+    },
+    {
+      "family": "cross",
+      "theme": "hc-dark",
+      "kind": "module",
+      "name": "scale",
+      "path": "graphics/hc-dark/cross/module/scale.svg",
+      "hc_path": "graphics/hc-dark/cross/module/scale.svg",
+      "sha256": "e1466279a90e0e225b279394edabc2458b221bc87b6061058bd3694a42a9ba1e",
+      "size": [
+        720,
+        480
+      ]
+    },
+    {
+      "family": "cross",
+      "theme": "hc-dark",
+      "kind": "pattern",
+      "name": "architecture",
+      "path": "graphics/hc-dark/cross/pattern/architecture.svg",
+      "hc_path": "graphics/hc-dark/cross/pattern/architecture.svg",
+      "sha256": "ae819e4d789eb0b01f1e1e8fdc9252e395a2191df4782fdc16d129f21908bf07",
+      "size": [
+        1440,
+        810
+      ]
+    },
+    {
+      "family": "cross",
+      "theme": "hc-dark",
+      "kind": "pattern",
+      "name": "rhythm",
+      "path": "graphics/hc-dark/cross/pattern/rhythm.svg",
+      "hc_path": "graphics/hc-dark/cross/pattern/rhythm.svg",
+      "sha256": "d1bc93f72eb8dec5a2011ecb2c516a58be5473bf83a2fb0b99eda06d939705eb",
+      "size": [
+        1440,
+        810
+      ]
+    },
+    {
+      "family": "cross",
+      "theme": "hc-dark",
+      "kind": "pattern",
+      "name": "lattice",
+      "path": "graphics/hc-dark/cross/pattern/lattice.svg",
+      "hc_path": "graphics/hc-dark/cross/pattern/lattice.svg",
+      "sha256": "94914f39b5eda9558bc8a7c05838103976f92c97a95635a4ba5c050e994ff04c",
+      "size": [
+        1440,
+        810
+      ]
+    },
+    {
+      "family": "cross",
+      "theme": "hc-dark",
+      "kind": "pattern",
+      "name": "flow",
+      "path": "graphics/hc-dark/cross/pattern/flow.svg",
+      "hc_path": "graphics/hc-dark/cross/pattern/flow.svg",
+      "sha256": "b1f506eba58dee3a6e623961827b13d72c4af6337a87aea2cadb5a52092db956",
+      "size": [
+        1440,
+        810
+      ]
+    },
+    {
+      "family": "cross",
+      "theme": "hc-dark",
+      "kind": "motion",
+      "name": "convergence",
+      "path": "graphics/hc-dark/cross/motion/convergence.svg",
+      "hc_path": "graphics/hc-dark/cross/motion/convergence.svg",
+      "sha256": "533ea3b27dc17fd5b8a92fd0b0ded513aa00d6c12a43b18ea587e82f2247a5f2",
       "size": [
         720,
         480
@@ -3177,6 +5755,7 @@
       "kind": "primitive",
       "name": "field",
       "path": "graphics/mono-light/cross/primitive/field.svg",
+      "hc_path": "graphics/hc-light/cross/primitive/field.svg",
       "sha256": "187d04abcf8da6eb4ac868d1f98932fa276323a1adbe2f4b2a24fe46d3a62e83",
       "size": [
         512,
@@ -3189,6 +5768,7 @@
       "kind": "primitive",
       "name": "facet",
       "path": "graphics/mono-light/cross/primitive/facet.svg",
+      "hc_path": "graphics/hc-light/cross/primitive/facet.svg",
       "sha256": "7967754fbfdb1f14052688ee87663024ad2aef0cec1d51d058b06cf70e7ae525",
       "size": [
         512,
@@ -3201,6 +5781,7 @@
       "kind": "primitive",
       "name": "branch",
       "path": "graphics/mono-light/cross/primitive/branch.svg",
+      "hc_path": "graphics/hc-light/cross/primitive/branch.svg",
       "sha256": "30413879f03db3fd75a8f2853ecdf87aa185fedd7b3e4a23a553ab02ec74504d",
       "size": [
         512,
@@ -3213,6 +5794,7 @@
       "kind": "primitive",
       "name": "contour",
       "path": "graphics/mono-light/cross/primitive/contour.svg",
+      "hc_path": "graphics/hc-light/cross/primitive/contour.svg",
       "sha256": "c404b7e024471fc6f94ee0b963d9a4f6ab9d83516ce658a180ed2bae26b5b2fe",
       "size": [
         512,
@@ -3225,6 +5807,7 @@
       "kind": "module",
       "name": "fragment",
       "path": "graphics/mono-light/cross/module/fragment.svg",
+      "hc_path": "graphics/hc-light/cross/module/fragment.svg",
       "sha256": "6cc6d91c51743f51c8e93529a200259946a240d31e08a10d931335dd803442bc",
       "size": [
         720,
@@ -3237,6 +5820,7 @@
       "kind": "module",
       "name": "sequence",
       "path": "graphics/mono-light/cross/module/sequence.svg",
+      "hc_path": "graphics/hc-light/cross/module/sequence.svg",
       "sha256": "95be55c0fea069c4af9086bfd139cb270c1738ca80f9cfad8e245d4aa93561ae",
       "size": [
         720,
@@ -3249,6 +5833,7 @@
       "kind": "module",
       "name": "frame",
       "path": "graphics/mono-light/cross/module/frame.svg",
+      "hc_path": "graphics/hc-light/cross/module/frame.svg",
       "sha256": "9b7ec0ab593d855923ed932f9b08300ba3d445584af1f57676773d3a1dd0ead5",
       "size": [
         720,
@@ -3261,6 +5846,7 @@
       "kind": "module",
       "name": "scale",
       "path": "graphics/mono-light/cross/module/scale.svg",
+      "hc_path": "graphics/hc-light/cross/module/scale.svg",
       "sha256": "91d0dd994c6b7c007ee7e7eb3004a2c07d7becb99bf7582cc1703fd444e253a1",
       "size": [
         720,
@@ -3273,7 +5859,8 @@
       "kind": "pattern",
       "name": "architecture",
       "path": "graphics/mono-light/cross/pattern/architecture.svg",
-      "sha256": "76d20249cbbfd5964f9dad9e71ae73a4be5ef71005e4f14c8880a68dc22ea9a7",
+      "hc_path": "graphics/hc-light/cross/pattern/architecture.svg",
+      "sha256": "d99d753bd1e28192bfb37ad2d8d415fa08c1f6af967cbb172bcacd12575cf5f7",
       "size": [
         1440,
         810
@@ -3285,7 +5872,8 @@
       "kind": "pattern",
       "name": "rhythm",
       "path": "graphics/mono-light/cross/pattern/rhythm.svg",
-      "sha256": "9209cb32406ed9cb81f43b65044773923a5c2590d808ff026c2b58c2e197ad25",
+      "hc_path": "graphics/hc-light/cross/pattern/rhythm.svg",
+      "sha256": "0c27df7eb59b3579b0ee511e0a12c04ab9ff67a765fcdae49c9b0fb6ec9e32e6",
       "size": [
         1440,
         810
@@ -3297,7 +5885,21 @@
       "kind": "pattern",
       "name": "lattice",
       "path": "graphics/mono-light/cross/pattern/lattice.svg",
-      "sha256": "6c129ac081d23c6120c1886b8296705c867cf09cad8113b91c2731bdb153e250",
+      "hc_path": "graphics/hc-light/cross/pattern/lattice.svg",
+      "sha256": "0088e762129fe0c90bafd3f6a540bafc002d51341b73c293f7bfeb6edfb9775d",
+      "size": [
+        1440,
+        810
+      ]
+    },
+    {
+      "family": "cross",
+      "theme": "mono-light",
+      "kind": "pattern",
+      "name": "flow",
+      "path": "graphics/mono-light/cross/pattern/flow.svg",
+      "hc_path": "graphics/hc-light/cross/pattern/flow.svg",
+      "sha256": "3f2bc7ffd17541e5ce1eb49431c9eecdaa90107bdea82b8ae55f72beedd19724",
       "size": [
         1440,
         810
@@ -3309,6 +5911,7 @@
       "kind": "motion",
       "name": "convergence",
       "path": "graphics/mono-light/cross/motion/convergence.svg",
+      "hc_path": "graphics/hc-light/cross/motion/convergence.svg",
       "sha256": "74333e251031296830d87229eb48ae6a035b4e3ae993eb09f1cc2fa5188991e0",
       "size": [
         720,
@@ -3321,6 +5924,7 @@
       "kind": "primitive",
       "name": "field",
       "path": "graphics/mono-dark/cross/primitive/field.svg",
+      "hc_path": "graphics/hc-dark/cross/primitive/field.svg",
       "sha256": "c39af817e3e602a9858e60dfd47558afc27d4c3284cbb52b773452509a552196",
       "size": [
         512,
@@ -3333,6 +5937,7 @@
       "kind": "primitive",
       "name": "facet",
       "path": "graphics/mono-dark/cross/primitive/facet.svg",
+      "hc_path": "graphics/hc-dark/cross/primitive/facet.svg",
       "sha256": "7f76f3209a968cdbd0761ff17a96278a0955d1e192c99a2ab1fd7977d642c8f6",
       "size": [
         512,
@@ -3345,6 +5950,7 @@
       "kind": "primitive",
       "name": "branch",
       "path": "graphics/mono-dark/cross/primitive/branch.svg",
+      "hc_path": "graphics/hc-dark/cross/primitive/branch.svg",
       "sha256": "f731be78bf18ca7cd09c6414e2e49895b76575f64aa398c48467f7e62752748f",
       "size": [
         512,
@@ -3357,6 +5963,7 @@
       "kind": "primitive",
       "name": "contour",
       "path": "graphics/mono-dark/cross/primitive/contour.svg",
+      "hc_path": "graphics/hc-dark/cross/primitive/contour.svg",
       "sha256": "51792566b2cbd17be46efe59466e7fa5584562455cd60c23f7cba10889b3c68a",
       "size": [
         512,
@@ -3369,6 +5976,7 @@
       "kind": "module",
       "name": "fragment",
       "path": "graphics/mono-dark/cross/module/fragment.svg",
+      "hc_path": "graphics/hc-dark/cross/module/fragment.svg",
       "sha256": "4e4f53d66bda04aa0a7d1847d6ad29049b3951055e424ca42ca54731e1a2b0a6",
       "size": [
         720,
@@ -3381,6 +5989,7 @@
       "kind": "module",
       "name": "sequence",
       "path": "graphics/mono-dark/cross/module/sequence.svg",
+      "hc_path": "graphics/hc-dark/cross/module/sequence.svg",
       "sha256": "9797b5b6f68f63db52f0338e2e2d8a2c04bf441734df0371934051289b5bd82b",
       "size": [
         720,
@@ -3393,6 +6002,7 @@
       "kind": "module",
       "name": "frame",
       "path": "graphics/mono-dark/cross/module/frame.svg",
+      "hc_path": "graphics/hc-dark/cross/module/frame.svg",
       "sha256": "18d9587711041eaf503e659f75bed03c0f94a2d83cb0495208d03a4ccadfc092",
       "size": [
         720,
@@ -3405,6 +6015,7 @@
       "kind": "module",
       "name": "scale",
       "path": "graphics/mono-dark/cross/module/scale.svg",
+      "hc_path": "graphics/hc-dark/cross/module/scale.svg",
       "sha256": "a7c9c33ab9246ff0d9853d62cfbecd6755f4663b142b605bc132dde7ad0bac09",
       "size": [
         720,
@@ -3417,7 +6028,8 @@
       "kind": "pattern",
       "name": "architecture",
       "path": "graphics/mono-dark/cross/pattern/architecture.svg",
-      "sha256": "aeb8e5a92b317f6cd6d21d1ee688880177f3095c7a443a18e842bb5c7c327119",
+      "hc_path": "graphics/hc-dark/cross/pattern/architecture.svg",
+      "sha256": "6c80b8fe954c2b0ff6f99cd635f67ae4a31aaf5da8d04b367fe2bf0a90f42b94",
       "size": [
         1440,
         810
@@ -3429,7 +6041,8 @@
       "kind": "pattern",
       "name": "rhythm",
       "path": "graphics/mono-dark/cross/pattern/rhythm.svg",
-      "sha256": "d4635a266e288a606aecdd953d7aa158c12cb1ae2090e81cdad9cef3266b5785",
+      "hc_path": "graphics/hc-dark/cross/pattern/rhythm.svg",
+      "sha256": "c9c9070225230ef3994bc4abcbe087aa20b87ea6a590d7cdd8275aa62befb173",
       "size": [
         1440,
         810
@@ -3441,7 +6054,21 @@
       "kind": "pattern",
       "name": "lattice",
       "path": "graphics/mono-dark/cross/pattern/lattice.svg",
-      "sha256": "9499bbebb0bbf2be2f1cadd4a1778619f7f7559a5009278dda738c54817ab93a",
+      "hc_path": "graphics/hc-dark/cross/pattern/lattice.svg",
+      "sha256": "672c1e1f4c8aa1c245ba70229232ea2d343b0f4f7722924b1503b872c29a0838",
+      "size": [
+        1440,
+        810
+      ]
+    },
+    {
+      "family": "cross",
+      "theme": "mono-dark",
+      "kind": "pattern",
+      "name": "flow",
+      "path": "graphics/mono-dark/cross/pattern/flow.svg",
+      "hc_path": "graphics/hc-dark/cross/pattern/flow.svg",
+      "sha256": "bd25474c5b478c7ad927e6d46966a600700753a0dc58d097903cf232483e41ec",
       "size": [
         1440,
         810
@@ -3453,6 +6080,7 @@
       "kind": "motion",
       "name": "convergence",
       "path": "graphics/mono-dark/cross/motion/convergence.svg",
+      "hc_path": "graphics/hc-dark/cross/motion/convergence.svg",
       "sha256": "9d41904f7e3789858c2fbadd26e9e370d86c93ce716cbecad8c05b52dfc9712c",
       "size": [
         720,

@@ -4,14 +4,47 @@
   "source": "canonical-geometry.json",
   "sourceVersion": "1.0.0-rc.3",
   "palette": "tokens.json",
-  "themes": ["light", "dark", "mono-light", "mono-dark"],
+  "themes": ["light", "dark", "hc-light", "hc-dark", "mono-light", "mono-dark"],
   "sizes": {"primitive": [512, 512], "module": [720, 480], "pattern": [1440, 810], "motion": [720, 480]},
   "primitives": ["field", "facet", "branch", "contour"],
   "modules": ["fragment", "sequence", "frame", "scale"],
-  "patterns": ["architecture", "rhythm", "lattice"],
-  "quietZone": {"architecture": [440, 180, 1000, 630], "policy": "no full-strength accent or base in this rectangle; low-contrast structures allowed"},
+  "patterns": ["architecture", "rhythm", "lattice", "flow"],
+  "quietZone": {"architecture": [440, 180, 1000, 630], "flow": [440, 180, 1000, 630], "policy": "no full-strength accent or base in this rectangle; low-contrast structures allowed"},
   "toneMix": {"quiet": 0.08, "structure": 0.19, "layer": 0.38},
   "motion": {"durationMs": 900, "easing": "cubic-bezier(.22,1,.36,1)", "iterations": 1, "trigger": "explicit-play-fragment", "reducedMotion": "static", "maxActivePerView": 1},
+  "patternFlow": {
+    "durationMs": 12000,
+    "easing": "linear",
+    "iterations": "infinite",
+    "trigger": "explicit-play-fragment-or-data-flow-active",
+    "reducedMotion": "static",
+    "maxActivePerView": 1,
+    "lattice": [240, 135],
+    "vectors": {
+      "pinwheel": [240, 0],
+      "asterisk": [120, -135],
+      "triskelion": [120, 135],
+      "path": [0, 270],
+      "junction": [360, 135],
+      "cross": [360, -135]
+    }
+  },
+  "patternParticles": {
+    "durationMs": 12000,
+    "easing": "ease-in-out",
+    "iterations": "infinite",
+    "trigger": "explicit-play-fragment-or-data-particles-active",
+    "reducedMotion": "static",
+    "maxActivePerView": 1,
+    "quietBufferPx": 28,
+    "orbits": [
+      {"id": "p0", "dx1": 14, "dy1": -10, "r1": 6,  "dx2": -8,  "dy2": -16, "r2": -4, "dx3": -12, "dy3": 8,   "r3": 3},
+      {"id": "p1", "dx1": -12, "dy1": -14, "r1": -7, "dx2": 10,  "dy2": -8,  "r2": 5,  "dx3": 14,  "dy3": 12,  "r3": -4},
+      {"id": "p2", "dx1": 10, "dy1": 16,  "r1": 5,  "dx2": -14, "dy2": 6,   "r2": -6, "dx3": 6,   "dy3": -12, "r3": 4},
+      {"id": "p3", "dx1": -16, "dy1": 8,   "r1": -5, "dx2": -6,  "dy2": -14, "r2": 7,  "dx3": 12,  "dy3": -6,  "r3": -3},
+      {"id": "p4", "dx1": 8,  "dy1": -18, "r1": 8,  "dx2": 16,  "dy2": 6,   "r2": -5, "dx3": -10, "dy3": 10,  "r3": -4}
+    ]
+  },
   "families": {
     "pinwheel": {"axis": -62, "motion": "quarter-turn", "description": "Orchestration and engines", "cue": "Rotated planes and angular fragments", "status": "hold-corporate-review"},
     "asterisk": {"axis": 90, "motion": "radial-release", "description": "Intelligence and discovery", "cue": "Fivefold branching and pentagonal contours"},

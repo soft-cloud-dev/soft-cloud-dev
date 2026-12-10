@@ -29,12 +29,12 @@ Both `softcloud.css` and `handbook.css` synchronize theme state (`wa-light` / `w
 
 Each capability family exposes `--<family>-base` and `--<family>-cutter` variables in [`identity-system.css`](/static/identity/rc.4/identity-system.css) and `assets/static/softcloud.css`:
 
-- `--pinwheel-base` / `--pinwheel-cutter`
-- `--asterisk-base` / `--asterisk-cutter`
-- `--triskelion-base` / `--triskelion-cutter`
-- `--path-base` / `--path-cutter`
+- `--pinwheel-base` / `--pinwheel-cutter` (`--pinwheel-hc-base` / `--pinwheel-hc-cutter`)
+- `--asterisk-base` / `--asterisk-cutter` (`--asterisk-hc-base` / `--asterisk-hc-cutter`)
+- `--triskelion-base` / `--triskelion-cutter` (`--triskelion-hc-base` / `--triskelion-hc-cutter`)
+- `--path-base` / `--path-cutter` (`--path-hc-base` / `--path-hc-cutter`)
 - `--junction-base` / `--junction-cutter` (`--junction-hc-base` / `--junction-hc-cutter`)
-- `--cross-base` / `--cross-cutter`
+- `--cross-base` / `--cross-cutter` (`--cross-hc-base` / `--cross-hc-cutter`)
 
 ## Related Web Awesome references
 

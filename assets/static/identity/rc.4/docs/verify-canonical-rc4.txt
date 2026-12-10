@@ -1,0 +1,408 @@
+PASS tokens exactly match canonical colour seeds
+PASS deterministic output BrandMark.tsx
+PASS deterministic output dist/favicon-dark.svg
+PASS deterministic output dist/favicon.svg
+PASS deterministic output identity-system.css
+PASS deterministic output svg/asterisk-dark.svg
+PASS deterministic output svg/asterisk-mono-dark.svg
+PASS deterministic output svg/asterisk-mono.svg
+PASS deterministic output svg/asterisk.svg
+PASS deterministic output svg/cross-dark.svg
+PASS deterministic output svg/cross-mono-dark.svg
+PASS deterministic output svg/cross-mono.svg
+PASS deterministic output svg/cross.svg
+PASS deterministic output svg/junction-dark.svg
+PASS deterministic output svg/junction-hc-dark.svg
+PASS deterministic output svg/junction-hc.svg
+PASS deterministic output svg/junction-mono-dark.svg
+PASS deterministic output svg/junction-mono.svg
+PASS deterministic output svg/junction.svg
+PASS deterministic output svg/path-dark.svg
+PASS deterministic output svg/path-mono-dark.svg
+PASS deterministic output svg/path-mono.svg
+PASS deterministic output svg/path.svg
+PASS deterministic output svg/pinwheel-dark.svg
+PASS deterministic output svg/pinwheel-mono-dark.svg
+PASS deterministic output svg/pinwheel-mono.svg
+PASS deterministic output svg/pinwheel.svg
+PASS deterministic output svg/triskelion-dark.svg
+PASS deterministic output svg/triskelion-mono-dark.svg
+PASS deterministic output svg/triskelion-mono.svg
+PASS deterministic output svg/triskelion.svg
+PASS deterministic output typography.css
+PASS pinwheel.light.base: 14.79:1 on #FFFFFF
+PASS pinwheel.light.cutter: 3.08:1 on #FFFFFF
+PASS pinwheel.dark.base: 3.06:1 on #0B0F19
+PASS pinwheel.dark.cutter: 11.14:1 on #0B0F19
+PASS asterisk.light.base: 12.31:1 on #FFFFFF
+PASS asterisk.light.cutter: 3.08:1 on #FFFFFF
+PASS asterisk.dark.base: 3.06:1 on #0B0F19
+PASS asterisk.dark.cutter: 11.06:1 on #0B0F19
+PASS triskelion.light.base: 9.11:1 on #FFFFFF
+PASS triskelion.light.cutter: 3.06:1 on #FFFFFF
+PASS triskelion.dark.base: 3.20:1 on #0B0F19
+PASS triskelion.dark.cutter: 10.88:1 on #0B0F19
+PASS path.light.base: 13.96:1 on #FFFFFF
+PASS path.light.cutter: 3.10:1 on #FFFFFF
+PASS path.dark.base: 3.07:1 on #0B0F19
+PASS path.dark.cutter: 8.46:1 on #0B0F19
+PASS junction.light.base: 4.76:1 on #FFFFFF
+PASS junction.light.cutter: 3.07:1 on #FFFFFF
+PASS junction.hc.light.base: 14.61:1 on #FFFFFF
+PASS junction.hc.light.cutter: 3.07:1 on #FFFFFF
+PASS junction.hc.light internal contrast 4.77:1 >= 4.5
+PASS junction.dark.base: 3.40:1 on #0B0F19
+PASS junction.dark.cutter: 9.05:1 on #0B0F19
+PASS junction.hc.dark.base: 3.10:1 on #0B0F19
+PASS junction.hc.dark.cutter: 14.35:1 on #0B0F19
+PASS junction.hc.dark internal contrast 4.63:1 >= 4.5
+PASS cross.light.base: 11.36:1 on #FFFFFF
+PASS cross.light.cutter: 3.07:1 on #FFFFFF
+PASS cross.dark.base: 3.65:1 on #0B0F19
+PASS cross.dark.cutter: 9.82:1 on #0B0F19
+PASS text light.primary: 19.15:1
+PASS text light.secondary: 7.54:1
+PASS text dark.primary: 16.17:1
+PASS text dark.secondary: 8.47:1
+PASS wordmark nominal font size M=64: 38.5px
+PASS nominal standalone channel >= 1 CSS px at all sampled sizes 16..512 (0.125px grid)
+PASS standalone channel also bounded at every interval lower edge
+Chromium 143.0.7499.0
+PASS pinwheel: bbox [41,471] x [41,471]
+PASS pinwheel: painted max radius 214.50 <= 220 + raster tolerance
+PASS pinwheel: cutter symmetry 90deg IoU 0.9881
+PASS pinwheel@16px: measured p5 1.039 CSS px; nominal 1.000; AA tolerance 2 supersampled px
+PASS pinwheel@17px: measured p5 1.104 CSS px; nominal 1.062; AA tolerance 2 supersampled px
+PASS pinwheel@20px: measured p5 1.298 CSS px; nominal 1.250; AA tolerance 2 supersampled px
+PASS pinwheel@20.5px: measured p5 1.132 CSS px; nominal 1.041; AA tolerance 2 supersampled px
+PASS pinwheel@21px: measured p5 1.131 CSS px; nominal 1.066; AA tolerance 2 supersampled px
+PASS pinwheel@24px: measured p5 1.293 CSS px; nominal 1.219; AA tolerance 2 supersampled px
+PASS pinwheel@24.5px: measured p5 1.117 CSS px; nominal 1.029; AA tolerance 2 supersampled px
+PASS pinwheel@25px: measured p5 1.105 CSS px; nominal 1.050; AA tolerance 2 supersampled px
+PASS pinwheel@28px: measured p5 1.237 CSS px; nominal 1.176; AA tolerance 2 supersampled px
+PASS pinwheel@28.5px: measured p5 1.142 CSS px; nominal 1.030; AA tolerance 2 supersampled px
+PASS pinwheel@29px: measured p5 1.121 CSS px; nominal 1.048; AA tolerance 2 supersampled px
+PASS pinwheel@32px: measured p5 1.237 CSS px; nominal 1.156; AA tolerance 2 supersampled px
+PASS pinwheel@32.5px: measured p5 1.123 CSS px; nominal 1.016; AA tolerance 2 supersampled px
+PASS pinwheel@33px: measured p5 1.140 CSS px; nominal 1.031; AA tolerance 2 supersampled px
+PASS pinwheel@40px: measured p5 1.382 CSS px; nominal 1.250; AA tolerance 2 supersampled px
+PASS pinwheel@40.5px: measured p5 1.176 CSS px; nominal 1.028; AA tolerance 2 supersampled px
+PASS pinwheel@41px: measured p5 1.132 CSS px; nominal 1.041; AA tolerance 2 supersampled px
+PASS pinwheel@43px: measured p5 1.188 CSS px; nominal 1.092; AA tolerance 2 supersampled px
+PASS pinwheel@43.5px: measured p5 1.143 CSS px; nominal 1.020; AA tolerance 2 supersampled px
+PASS pinwheel@64px: measured p5 1.682 CSS px; nominal 1.500; AA tolerance 2 supersampled px
+PASS pinwheel@512px: measured p5 13.454 CSS px; nominal 12.000; AA tolerance 2 supersampled px
+PASS pinwheel/light/default@16: true 1x image has opaque cutter and transparent channel/background
+PASS pinwheel/light/default@32: true 1x image has opaque cutter and transparent channel/background
+PASS pinwheel/light/default@64: true 1x image has opaque cutter and transparent channel/background
+PASS pinwheel/light/default: actual SVG renders both approved fills
+PASS pinwheel/light/mono@16: true 1x image has opaque cutter and transparent channel/background
+PASS pinwheel/light/mono@32: true 1x image has opaque cutter and transparent channel/background
+PASS pinwheel/light/mono@64: true 1x image has opaque cutter and transparent channel/background
+PASS pinwheel/light/16.png equals fresh 1x SVG render
+PASS pinwheel/light/32.png equals fresh 1x SVG render
+PASS pinwheel/light/48.png equals fresh 1x SVG render
+PASS pinwheel/light/64.png equals fresh 1x SVG render
+PASS pinwheel/light/128.png equals fresh 1x SVG render
+PASS pinwheel/light/256.png equals fresh 1x SVG render
+PASS pinwheel/light/512.png equals fresh 1x SVG render
+PASS pinwheel/dark/default@16: true 1x image has opaque cutter and transparent channel/background
+PASS pinwheel/dark/default@32: true 1x image has opaque cutter and transparent channel/background
+PASS pinwheel/dark/default@64: true 1x image has opaque cutter and transparent channel/background
+PASS pinwheel/dark/default: actual SVG renders both approved fills
+PASS pinwheel/dark/mono@16: true 1x image has opaque cutter and transparent channel/background
+PASS pinwheel/dark/mono@32: true 1x image has opaque cutter and transparent channel/background
+PASS pinwheel/dark/mono@64: true 1x image has opaque cutter and transparent channel/background
+PASS pinwheel/dark/16.png equals fresh 1x SVG render
+PASS pinwheel/dark/32.png equals fresh 1x SVG render
+PASS pinwheel/dark/48.png equals fresh 1x SVG render
+PASS pinwheel/dark/64.png equals fresh 1x SVG render
+PASS pinwheel/dark/128.png equals fresh 1x SVG render
+PASS pinwheel/dark/256.png equals fresh 1x SVG render
+PASS pinwheel/dark/512.png equals fresh 1x SVG render
+PASS asterisk: bbox [42,470] x [56,472]
+PASS asterisk: painted max radius 217.98 <= 220 + raster tolerance
+PASS asterisk: cutter symmetry 72deg IoU 0.9862
+PASS asterisk@16px: measured p5 1.031 CSS px; nominal 1.000; AA tolerance 2 supersampled px
+PASS asterisk@17px: measured p5 1.096 CSS px; nominal 1.062; AA tolerance 2 supersampled px
+PASS asterisk@20px: measured p5 1.289 CSS px; nominal 1.250; AA tolerance 2 supersampled px
+PASS asterisk@20.5px: measured p5 1.115 CSS px; nominal 1.041; AA tolerance 2 supersampled px
+PASS asterisk@21px: measured p5 1.107 CSS px; nominal 1.066; AA tolerance 2 supersampled px
+PASS asterisk@24px: measured p5 1.266 CSS px; nominal 1.219; AA tolerance 2 supersampled px
+PASS asterisk@24.5px: measured p5 1.105 CSS px; nominal 1.029; AA tolerance 2 supersampled px
+PASS asterisk@25px: measured p5 1.113 CSS px; nominal 1.050; AA tolerance 2 supersampled px
+PASS asterisk@28px: measured p5 1.247 CSS px; nominal 1.176; AA tolerance 2 supersampled px
+PASS asterisk@28.5px: measured p5 1.113 CSS px; nominal 1.030; AA tolerance 2 supersampled px
+PASS asterisk@29px: measured p5 1.124 CSS px; nominal 1.048; AA tolerance 2 supersampled px
+PASS asterisk@32px: measured p5 1.241 CSS px; nominal 1.156; AA tolerance 2 supersampled px
+PASS asterisk@32.5px: measured p5 1.110 CSS px; nominal 1.016; AA tolerance 2 supersampled px
+PASS asterisk@33px: measured p5 1.096 CSS px; nominal 1.031; AA tolerance 2 supersampled px
+PASS asterisk@40px: measured p5 1.328 CSS px; nominal 1.250; AA tolerance 2 supersampled px
+PASS asterisk@40.5px: measured p5 1.141 CSS px; nominal 1.028; AA tolerance 2 supersampled px
+PASS asterisk@41px: measured p5 1.121 CSS px; nominal 1.041; AA tolerance 2 supersampled px
+PASS asterisk@43px: measured p5 1.176 CSS px; nominal 1.092; AA tolerance 2 supersampled px
+PASS asterisk@43.5px: measured p5 1.140 CSS px; nominal 1.020; AA tolerance 2 supersampled px
+PASS asterisk@64px: measured p5 1.625 CSS px; nominal 1.500; AA tolerance 2 supersampled px
+PASS asterisk@512px: measured p5 13.000 CSS px; nominal 12.000; AA tolerance 2 supersampled px
+PASS asterisk/light/default@16: true 1x image has opaque cutter and transparent channel/background
+PASS asterisk/light/default@32: true 1x image has opaque cutter and transparent channel/background
+PASS asterisk/light/default@64: true 1x image has opaque cutter and transparent channel/background
+PASS asterisk/light/default: actual SVG renders both approved fills
+PASS asterisk/light/mono@16: true 1x image has opaque cutter and transparent channel/background
+PASS asterisk/light/mono@32: true 1x image has opaque cutter and transparent channel/background
+PASS asterisk/light/mono@64: true 1x image has opaque cutter and transparent channel/background
+PASS asterisk/light/16.png equals fresh 1x SVG render
+PASS asterisk/light/32.png equals fresh 1x SVG render
+PASS asterisk/light/48.png equals fresh 1x SVG render
+PASS asterisk/light/64.png equals fresh 1x SVG render
+PASS asterisk/light/128.png equals fresh 1x SVG render
+PASS asterisk/light/256.png equals fresh 1x SVG render
+PASS asterisk/light/512.png equals fresh 1x SVG render
+PASS asterisk/dark/default@16: true 1x image has opaque cutter and transparent channel/background
+PASS asterisk/dark/default@32: true 1x image has opaque cutter and transparent channel/background
+PASS asterisk/dark/default@64: true 1x image has opaque cutter and transparent channel/background
+PASS asterisk/dark/default: actual SVG renders both approved fills
+PASS asterisk/dark/mono@16: true 1x image has opaque cutter and transparent channel/background
+PASS asterisk/dark/mono@32: true 1x image has opaque cutter and transparent channel/background
+PASS asterisk/dark/mono@64: true 1x image has opaque cutter and transparent channel/background
+PASS asterisk/dark/16.png equals fresh 1x SVG render
+PASS asterisk/dark/32.png equals fresh 1x SVG render
+PASS asterisk/dark/48.png equals fresh 1x SVG render
+PASS asterisk/dark/64.png equals fresh 1x SVG render
+PASS asterisk/dark/128.png equals fresh 1x SVG render
+PASS asterisk/dark/256.png equals fresh 1x SVG render
+PASS asterisk/dark/512.png equals fresh 1x SVG render
+PASS triskelion: bbox [54,440] x [72,440]
+PASS triskelion: painted max radius 202.82 <= 220 + raster tolerance
+PASS triskelion: cutter symmetry 120deg IoU 0.9919
+PASS triskelion@16px: measured p5 1.039 CSS px; nominal 1.000; AA tolerance 2 supersampled px
+PASS triskelion@17px: measured p5 1.104 CSS px; nominal 1.062; AA tolerance 2 supersampled px
+PASS triskelion@20px: measured p5 1.298 CSS px; nominal 1.250; AA tolerance 2 supersampled px
+PASS triskelion@20.5px: measured p5 1.115 CSS px; nominal 1.041; AA tolerance 2 supersampled px
+PASS triskelion@21px: measured p5 1.114 CSS px; nominal 1.066; AA tolerance 2 supersampled px
+PASS triskelion@24px: measured p5 1.273 CSS px; nominal 1.219; AA tolerance 2 supersampled px
+PASS triskelion@24.5px: measured p5 1.105 CSS px; nominal 1.029; AA tolerance 2 supersampled px
+PASS triskelion@25px: measured p5 1.113 CSS px; nominal 1.050; AA tolerance 2 supersampled px
+PASS triskelion@28px: measured p5 1.247 CSS px; nominal 1.176; AA tolerance 2 supersampled px
+PASS triskelion@28.5px: measured p5 1.115 CSS px; nominal 1.030; AA tolerance 2 supersampled px
+PASS triskelion@29px: measured p5 1.116 CSS px; nominal 1.048; AA tolerance 2 supersampled px
+PASS triskelion@32px: measured p5 1.231 CSS px; nominal 1.156; AA tolerance 2 supersampled px
+PASS triskelion@32.5px: measured p5 1.109 CSS px; nominal 1.016; AA tolerance 2 supersampled px
+PASS triskelion@33px: measured p5 1.103 CSS px; nominal 1.031; AA tolerance 2 supersampled px
+PASS triskelion@40px: measured p5 1.337 CSS px; nominal 1.250; AA tolerance 2 supersampled px
+PASS triskelion@40.5px: measured p5 1.133 CSS px; nominal 1.028; AA tolerance 2 supersampled px
+PASS triskelion@41px: measured p5 1.132 CSS px; nominal 1.041; AA tolerance 2 supersampled px
+PASS triskelion@43px: measured p5 1.188 CSS px; nominal 1.092; AA tolerance 2 supersampled px
+PASS triskelion@43.5px: measured p5 1.134 CSS px; nominal 1.020; AA tolerance 2 supersampled px
+PASS triskelion@64px: measured p5 1.644 CSS px; nominal 1.500; AA tolerance 2 supersampled px
+PASS triskelion@512px: measured p5 13.153 CSS px; nominal 12.000; AA tolerance 2 supersampled px
+PASS triskelion/light/default@16: true 1x image has opaque cutter and transparent channel/background
+PASS triskelion/light/default@32: true 1x image has opaque cutter and transparent channel/background
+PASS triskelion/light/default@64: true 1x image has opaque cutter and transparent channel/background
+PASS triskelion/light/default: actual SVG renders both approved fills
+PASS triskelion/light/mono@16: true 1x image has opaque cutter and transparent channel/background
+PASS triskelion/light/mono@32: true 1x image has opaque cutter and transparent channel/background
+PASS triskelion/light/mono@64: true 1x image has opaque cutter and transparent channel/background
+PASS triskelion/light/16.png equals fresh 1x SVG render
+PASS triskelion/light/32.png equals fresh 1x SVG render
+PASS triskelion/light/48.png equals fresh 1x SVG render
+PASS triskelion/light/64.png equals fresh 1x SVG render
+PASS triskelion/light/128.png equals fresh 1x SVG render
+PASS triskelion/light/256.png equals fresh 1x SVG render
+PASS triskelion/light/512.png equals fresh 1x SVG render
+PASS triskelion/dark/default@16: true 1x image has opaque cutter and transparent channel/background
+PASS triskelion/dark/default@32: true 1x image has opaque cutter and transparent channel/background
+PASS triskelion/dark/default@64: true 1x image has opaque cutter and transparent channel/background
+PASS triskelion/dark/default: actual SVG renders both approved fills
+PASS triskelion/dark/mono@16: true 1x image has opaque cutter and transparent channel/background
+PASS triskelion/dark/mono@32: true 1x image has opaque cutter and transparent channel/background
+PASS triskelion/dark/mono@64: true 1x image has opaque cutter and transparent channel/background
+PASS triskelion/dark/16.png equals fresh 1x SVG render
+PASS triskelion/dark/32.png equals fresh 1x SVG render
+PASS triskelion/dark/48.png equals fresh 1x SVG render
+PASS triskelion/dark/64.png equals fresh 1x SVG render
+PASS triskelion/dark/128.png equals fresh 1x SVG render
+PASS triskelion/dark/256.png equals fresh 1x SVG render
+PASS triskelion/dark/512.png equals fresh 1x SVG render
+PASS path: bbox [44,468] x [52,460]
+PASS path: painted max radius 214.40 <= 220 + raster tolerance
+PASS path: cutter symmetry 180deg IoU 0.9999
+PASS path@16px: measured p5 1.031 CSS px; nominal 1.000; AA tolerance 2 supersampled px
+PASS path@17px: measured p5 1.096 CSS px; nominal 1.062; AA tolerance 2 supersampled px
+PASS path@20px: measured p5 1.289 CSS px; nominal 1.250; AA tolerance 2 supersampled px
+PASS path@20.5px: measured p5 1.122 CSS px; nominal 1.041; AA tolerance 2 supersampled px
+PASS path@21px: measured p5 1.107 CSS px; nominal 1.066; AA tolerance 2 supersampled px
+PASS path@24px: measured p5 1.266 CSS px; nominal 1.219; AA tolerance 2 supersampled px
+PASS path@24.5px: measured p5 1.113 CSS px; nominal 1.029; AA tolerance 2 supersampled px
+PASS path@25px: measured p5 1.115 CSS px; nominal 1.050; AA tolerance 2 supersampled px
+PASS path@28px: measured p5 1.248 CSS px; nominal 1.176; AA tolerance 2 supersampled px
+PASS path@28.5px: measured p5 1.120 CSS px; nominal 1.030; AA tolerance 2 supersampled px
+PASS path@29px: measured p5 1.133 CSS px; nominal 1.048; AA tolerance 2 supersampled px
+PASS path@32px: measured p5 1.250 CSS px; nominal 1.156; AA tolerance 2 supersampled px
+PASS path@32.5px: measured p5 1.110 CSS px; nominal 1.016; AA tolerance 2 supersampled px
+PASS path@33px: measured p5 1.096 CSS px; nominal 1.031; AA tolerance 2 supersampled px
+PASS path@40px: measured p5 1.328 CSS px; nominal 1.250; AA tolerance 2 supersampled px
+PASS path@40.5px: measured p5 1.168 CSS px; nominal 1.028; AA tolerance 2 supersampled px
+PASS path@41px: measured p5 1.121 CSS px; nominal 1.041; AA tolerance 2 supersampled px
+PASS path@43px: measured p5 1.176 CSS px; nominal 1.092; AA tolerance 2 supersampled px
+PASS path@43.5px: measured p5 1.140 CSS px; nominal 1.020; AA tolerance 2 supersampled px
+PASS path@64px: measured p5 1.625 CSS px; nominal 1.500; AA tolerance 2 supersampled px
+PASS path@512px: measured p5 13.000 CSS px; nominal 12.000; AA tolerance 2 supersampled px
+PASS path/light/default@16: true 1x image has opaque cutter and transparent channel/background
+PASS path/light/default@32: true 1x image has opaque cutter and transparent channel/background
+PASS path/light/default@64: true 1x image has opaque cutter and transparent channel/background
+PASS path/light/default: actual SVG renders both approved fills
+PASS path/light/mono@16: true 1x image has opaque cutter and transparent channel/background
+PASS path/light/mono@32: true 1x image has opaque cutter and transparent channel/background
+PASS path/light/mono@64: true 1x image has opaque cutter and transparent channel/background
+PASS path/light/16.png equals fresh 1x SVG render
+PASS path/light/32.png equals fresh 1x SVG render
+PASS path/light/48.png equals fresh 1x SVG render
+PASS path/light/64.png equals fresh 1x SVG render
+PASS path/light/128.png equals fresh 1x SVG render
+PASS path/light/256.png equals fresh 1x SVG render
+PASS path/light/512.png equals fresh 1x SVG render
+PASS path/dark/default@16: true 1x image has opaque cutter and transparent channel/background
+PASS path/dark/default@32: true 1x image has opaque cutter and transparent channel/background
+PASS path/dark/default@64: true 1x image has opaque cutter and transparent channel/background
+PASS path/dark/default: actual SVG renders both approved fills
+PASS path/dark/mono@16: true 1x image has opaque cutter and transparent channel/background
+PASS path/dark/mono@32: true 1x image has opaque cutter and transparent channel/background
+PASS path/dark/mono@64: true 1x image has opaque cutter and transparent channel/background
+PASS path/dark/16.png equals fresh 1x SVG render
+PASS path/dark/32.png equals fresh 1x SVG render
+PASS path/dark/48.png equals fresh 1x SVG render
+PASS path/dark/64.png equals fresh 1x SVG render
+PASS path/dark/128.png equals fresh 1x SVG render
+PASS path/dark/256.png equals fresh 1x SVG render
+PASS path/dark/512.png equals fresh 1x SVG render
+PASS junction: bbox [75,460] x [61,464]
+PASS junction: painted max radius 208.07 <= 220 + raster tolerance
+PASS junction: cutter symmetry 120deg IoU 0.9896
+PASS junction@16px: measured p5 1.031 CSS px; nominal 1.000; AA tolerance 2 supersampled px
+PASS junction@17px: measured p5 1.096 CSS px; nominal 1.062; AA tolerance 2 supersampled px
+PASS junction@20px: measured p5 1.289 CSS px; nominal 1.250; AA tolerance 2 supersampled px
+PASS junction@20.5px: measured p5 1.121 CSS px; nominal 1.041; AA tolerance 2 supersampled px
+PASS junction@21px: measured p5 1.107 CSS px; nominal 1.066; AA tolerance 2 supersampled px
+PASS junction@24px: measured p5 1.266 CSS px; nominal 1.219; AA tolerance 2 supersampled px
+PASS junction@24.5px: measured p5 1.101 CSS px; nominal 1.029; AA tolerance 2 supersampled px
+PASS junction@25px: measured p5 1.115 CSS px; nominal 1.050; AA tolerance 2 supersampled px
+PASS junction@28px: measured p5 1.248 CSS px; nominal 1.176; AA tolerance 2 supersampled px
+PASS junction@28.5px: measured p5 1.113 CSS px; nominal 1.030; AA tolerance 2 supersampled px
+PASS junction@29px: measured p5 1.117 CSS px; nominal 1.048; AA tolerance 2 supersampled px
+PASS junction@32px: measured p5 1.233 CSS px; nominal 1.156; AA tolerance 2 supersampled px
+PASS junction@32.5px: measured p5 1.110 CSS px; nominal 1.016; AA tolerance 2 supersampled px
+PASS junction@33px: measured p5 1.096 CSS px; nominal 1.031; AA tolerance 2 supersampled px
+PASS junction@40px: measured p5 1.328 CSS px; nominal 1.250; AA tolerance 2 supersampled px
+PASS junction@40.5px: measured p5 1.141 CSS px; nominal 1.028; AA tolerance 2 supersampled px
+PASS junction@41px: measured p5 1.121 CSS px; nominal 1.041; AA tolerance 2 supersampled px
+PASS junction@43px: measured p5 1.176 CSS px; nominal 1.092; AA tolerance 2 supersampled px
+PASS junction@43.5px: measured p5 1.140 CSS px; nominal 1.020; AA tolerance 2 supersampled px
+PASS junction@64px: measured p5 1.625 CSS px; nominal 1.500; AA tolerance 2 supersampled px
+PASS junction@512px: measured p5 13.000 CSS px; nominal 12.000; AA tolerance 2 supersampled px
+PASS junction/light/default@16: true 1x image has opaque cutter and transparent channel/background
+PASS junction/light/default@32: true 1x image has opaque cutter and transparent channel/background
+PASS junction/light/default@64: true 1x image has opaque cutter and transparent channel/background
+PASS junction/light/default: actual SVG renders both approved fills
+PASS junction/light/hc@16: true 1x image has opaque cutter and transparent channel/background
+PASS junction/light/hc@32: true 1x image has opaque cutter and transparent channel/background
+PASS junction/light/hc@64: true 1x image has opaque cutter and transparent channel/background
+PASS junction/light/hc: actual SVG renders both approved fills
+PASS junction/light/mono@16: true 1x image has opaque cutter and transparent channel/background
+PASS junction/light/mono@32: true 1x image has opaque cutter and transparent channel/background
+PASS junction/light/mono@64: true 1x image has opaque cutter and transparent channel/background
+PASS junction/light/16.png equals fresh 1x SVG render
+PASS junction/light/32.png equals fresh 1x SVG render
+PASS junction/light/48.png equals fresh 1x SVG render
+PASS junction/light/64.png equals fresh 1x SVG render
+PASS junction/light/128.png equals fresh 1x SVG render
+PASS junction/light/256.png equals fresh 1x SVG render
+PASS junction/light/512.png equals fresh 1x SVG render
+PASS junction/dark/default@16: true 1x image has opaque cutter and transparent channel/background
+PASS junction/dark/default@32: true 1x image has opaque cutter and transparent channel/background
+PASS junction/dark/default@64: true 1x image has opaque cutter and transparent channel/background
+PASS junction/dark/default: actual SVG renders both approved fills
+PASS junction/dark/hc@16: true 1x image has opaque cutter and transparent channel/background
+PASS junction/dark/hc@32: true 1x image has opaque cutter and transparent channel/background
+PASS junction/dark/hc@64: true 1x image has opaque cutter and transparent channel/background
+PASS junction/dark/hc: actual SVG renders both approved fills
+PASS junction/dark/mono@16: true 1x image has opaque cutter and transparent channel/background
+PASS junction/dark/mono@32: true 1x image has opaque cutter and transparent channel/background
+PASS junction/dark/mono@64: true 1x image has opaque cutter and transparent channel/background
+PASS junction/dark/16.png equals fresh 1x SVG render
+PASS junction/dark/32.png equals fresh 1x SVG render
+PASS junction/dark/48.png equals fresh 1x SVG render
+PASS junction/dark/64.png equals fresh 1x SVG render
+PASS junction/dark/128.png equals fresh 1x SVG render
+PASS junction/dark/256.png equals fresh 1x SVG render
+PASS junction/dark/512.png equals fresh 1x SVG render
+PASS cross: bbox [48,464] x [48,464]
+PASS cross: painted max radius 215.18 <= 220 + raster tolerance
+PASS cross: cutter symmetry 90deg IoU 0.9965
+PASS cross@16px: measured p5 1.039 CSS px; nominal 1.000; AA tolerance 2 supersampled px
+PASS cross@17px: measured p5 1.104 CSS px; nominal 1.062; AA tolerance 2 supersampled px
+PASS cross@20px: measured p5 1.298 CSS px; nominal 1.250; AA tolerance 2 supersampled px
+PASS cross@20.5px: measured p5 1.132 CSS px; nominal 1.041; AA tolerance 2 supersampled px
+PASS cross@21px: measured p5 1.131 CSS px; nominal 1.066; AA tolerance 2 supersampled px
+PASS cross@24px: measured p5 1.293 CSS px; nominal 1.219; AA tolerance 2 supersampled px
+PASS cross@24.5px: measured p5 1.117 CSS px; nominal 1.029; AA tolerance 2 supersampled px
+PASS cross@25px: measured p5 1.140 CSS px; nominal 1.050; AA tolerance 2 supersampled px
+PASS cross@28px: measured p5 1.277 CSS px; nominal 1.176; AA tolerance 2 supersampled px
+PASS cross@28.5px: measured p5 1.142 CSS px; nominal 1.030; AA tolerance 2 supersampled px
+PASS cross@29px: measured p5 1.121 CSS px; nominal 1.048; AA tolerance 2 supersampled px
+PASS cross@32px: measured p5 1.237 CSS px; nominal 1.156; AA tolerance 2 supersampled px
+PASS cross@32.5px: measured p5 1.123 CSS px; nominal 1.016; AA tolerance 2 supersampled px
+PASS cross@33px: measured p5 1.140 CSS px; nominal 1.031; AA tolerance 2 supersampled px
+PASS cross@40px: measured p5 1.382 CSS px; nominal 1.250; AA tolerance 2 supersampled px
+PASS cross@40.5px: measured p5 1.176 CSS px; nominal 1.028; AA tolerance 2 supersampled px
+PASS cross@41px: measured p5 1.190 CSS px; nominal 1.041; AA tolerance 2 supersampled px
+PASS cross@43px: measured p5 1.249 CSS px; nominal 1.092; AA tolerance 2 supersampled px
+PASS cross@43.5px: measured p5 1.202 CSS px; nominal 1.020; AA tolerance 2 supersampled px
+PASS cross@64px: measured p5 1.682 CSS px; nominal 1.500; AA tolerance 2 supersampled px
+PASS cross@512px: measured p5 13.454 CSS px; nominal 12.000; AA tolerance 2 supersampled px
+PASS cross/light/default@16: true 1x image has opaque cutter and transparent channel/background
+PASS cross/light/default@32: true 1x image has opaque cutter and transparent channel/background
+PASS cross/light/default@64: true 1x image has opaque cutter and transparent channel/background
+PASS cross/light/default: actual SVG renders both approved fills
+PASS cross/light/mono@16: true 1x image has opaque cutter and transparent channel/background
+PASS cross/light/mono@32: true 1x image has opaque cutter and transparent channel/background
+PASS cross/light/mono@64: true 1x image has opaque cutter and transparent channel/background
+PASS cross/light/16.png equals fresh 1x SVG render
+PASS cross/light/32.png equals fresh 1x SVG render
+PASS cross/light/48.png equals fresh 1x SVG render
+PASS cross/light/64.png equals fresh 1x SVG render
+PASS cross/light/128.png equals fresh 1x SVG render
+PASS cross/light/256.png equals fresh 1x SVG render
+PASS cross/light/512.png equals fresh 1x SVG render
+PASS cross/dark/default@16: true 1x image has opaque cutter and transparent channel/background
+PASS cross/dark/default@32: true 1x image has opaque cutter and transparent channel/background
+PASS cross/dark/default@64: true 1x image has opaque cutter and transparent channel/background
+PASS cross/dark/default: actual SVG renders both approved fills
+PASS cross/dark/mono@16: true 1x image has opaque cutter and transparent channel/background
+PASS cross/dark/mono@32: true 1x image has opaque cutter and transparent channel/background
+PASS cross/dark/mono@64: true 1x image has opaque cutter and transparent channel/background
+PASS cross/dark/16.png equals fresh 1x SVG render
+PASS cross/dark/32.png equals fresh 1x SVG render
+PASS cross/dark/48.png equals fresh 1x SVG render
+PASS cross/dark/64.png equals fresh 1x SVG render
+PASS cross/dark/128.png equals fresh 1x SVG render
+PASS cross/dark/256.png equals fresh 1x SVG render
+PASS cross/dark/512.png equals fresh 1x SVG render
+PASS light fixed 16px SVG favicon base: 12 visibly painted pixels (alpha > 128)
+PASS light fixed 16px SVG favicon cutter: 44 visibly painted pixels (alpha > 128)
+PASS light fixed 16px SVG equals native 16px export
+PASS light fixed SVG favicon stroke 64
+PASS light ICO sizes 16/32/48
+PASS light ICO 16px uses native render, not scaled fallback
+PASS light ICO 32px uses native render, not scaled fallback
+PASS light ICO 48px uses native render, not scaled fallback
+PASS dark fixed 16px SVG favicon base: 12 visibly painted pixels (alpha > 128)
+PASS dark fixed 16px SVG favicon cutter: 44 visibly painted pixels (alpha > 128)
+PASS dark fixed 16px SVG equals native 16px export
+PASS dark fixed SVG favicon stroke 64
+PASS dark ICO sizes 16/32/48
+PASS dark ICO 16px uses native render, not scaled fallback
+PASS dark ICO 32px uses native render, not scaled fallback
+PASS dark ICO 48px uses native render, not scaled fallback
+
+405 checks; 0 failure(s)

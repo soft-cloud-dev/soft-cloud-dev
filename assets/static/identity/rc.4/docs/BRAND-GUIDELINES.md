@@ -67,11 +67,16 @@ Example host application font declarations (supply your own licensed files):
 | Path | #391868 | #9B7EFB | #793ECB | #B49EFF |
 | Junction | #C14C4D | #E27174 | #B83B3D | #FF9496 |
 | Cross | #103F50 | #0A9BE5 | #24758D | #59C4FF |
+| Pinwheel HC | #182747 | #D37F0E | #3E5FA1 | #FFE0A3 |
+| Asterisk HC | #10225E | #069FCA | #2E55D3 | #9EE8FF |
+| Triskelion HC | #093223 | #42A574 | #1F7055 | #A3F5C8 |
+| Path HC | #351563 | #9B7EFB | #793ECB | #E2D9FF |
 | Junction HC | #540C10 | #E27174 | #A93C3E | #FFD5D6 |
+| Cross HC | #0A2E3C | #0A9BE5 | #206B82 | #B6E8FF |
 
 Only white `#FFFFFF` and dark `#0B0F19` are approved for colour artwork. Each base and cutter meets ≥3:1 against its **matching** theme surface, not necessarily both surfaces simultaneously. Text meets ≥4.5:1. This is an internal standard beyond the logotype exemption; status indicators and functional graphics are not automatically exempt. `contrast-table.md` records actual ratios. Do not approve grey or arbitrary dark surfaces without retuning and verification.
 
-The transparent channel separates the two fills. Standard base/cutter pairs may have internal contrast <3:1 (e.g. Junction light 1.55:1). If internal parts convey separate meaning, use Junction HC (4.77:1 light, 4.63:1 dark) or another separately verified functional symbol, and accompany meaning with a text label. Do not rely on hue alone to convey product, policy or status.
+The transparent channel separates the two fills. Standard base/cutter pairs may have internal contrast <3:1 (e.g. Junction light 1.55:1). If internal parts convey separate meaning, use the High Contrast variant (every HC pair is at least 4.5:1 internally; see `contrast-table.md`) or another separately verified functional symbol, and accompany meaning with a text label. Do not rely on hue alone to convey product, policy or status.
 
 Monochrome is a decorative treatment: base `currentColor` at 38% opacity, cutter at 100%; external files fix ink to #0B0F19 (light) or #FFFFFF (dark). Composited 38% opacity is not guaranteed to meet 3:1, including on white. Do not use the mono mark as the sole functional/status cue. On print/photos, check the actual local background and alpha-composited contrast; if unreadable use a solid approved backing surface or omit the mark. No tints, gradients, shadows or arbitrary recolouring.
 
@@ -113,4 +118,4 @@ Version rules remain: geometry change → major after stable release; colour/sur
 
 ## 8. Decorative graphic grammar (rc.4)
 
-See [Geometric Grammar](GEOMETRIC-GRAMMAR.md) for the separate 288-asset library, source derivation, pattern placement, decorative-only tones, motion and release gates. The prohibition on tinting, cropping, rotating, recoloring or recombining canonical marks still applies. These operations are allowed only for explicitly separate, non-identifying derived artwork under the grammar rules. The two approved mark surfaces, product mapping and corporate hold remain unchanged.
+See [Geometric Grammar](GEOMETRIC-GRAMMAR.md) for the separate 468-asset library, source derivation, pattern placement, decorative-only tones, motion and release gates. The prohibition on tinting, cropping, rotating, recoloring or recombining canonical marks still applies. These operations are allowed only for explicitly separate, non-identifying derived artwork under the grammar rules. The two approved mark surfaces, product mapping and corporate hold remain unchanged.

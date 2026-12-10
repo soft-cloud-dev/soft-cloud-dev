@@ -1,0 +1,21 @@
+PASS TypeScript transpiles generated BrandMark (syntax only; not full typecheck)
+React 18.3.1
+PASS inherit-dark: computed fills ['rgb(36, 117, 141)', 'rgb(89, 196, 255)', '1'] expected ['rgb(36, 117, 141)', 'rgb(89, 196, 255)', '1']
+PASS override-light: computed fills ['rgb(16, 63, 80)', 'rgb(10, 155, 229)', '1'] expected ['rgb(16, 63, 80)', 'rgb(10, 155, 229)', '1']
+PASS hc-dark: computed fills ['rgb(169, 60, 62)', 'rgb(255, 213, 214)', '1'] expected ['rgb(169, 60, 62)', 'rgb(255, 213, 214)', '1']
+PASS nested-light: computed fills ['rgb(24, 39, 71)', 'rgb(211, 127, 14)', '1'] expected ['rgb(24, 39, 71)', 'rgb(211, 127, 14)', '1']
+PASS explicit-dark: computed fills ['rgb(36, 117, 141)', 'rgb(89, 196, 255)', '1'] expected ['rgb(36, 117, 141)', 'rgb(89, 196, 255)', '1']
+PASS inherit-light: computed fills ['rgb(16, 63, 80)', 'rgb(10, 155, 229)', '1'] expected ['rgb(16, 63, 80)', 'rgb(10, 155, 229)', '1']
+PASS hc-light: computed fills ['rgb(84, 12, 16)', 'rgb(226, 113, 116)', '1'] expected ['rgb(84, 12, 16)', 'rgb(226, 113, 116)', '1']
+PASS mono-override-dark: computed fills ['rgb(36, 117, 141)', 'rgb(89, 196, 255)', '1'] expected ['rgb(36, 117, 141)', 'rgb(89, 196, 255)', '1']
+PASS explicit-mono: computed mono ['rgb(232, 236, 244)', 'rgb(232, 236, 244)', '0.38']
+PASS inherit-mono: computed mono ['rgb(11, 15, 25)', 'rgb(11, 15, 25)', '0.38']
+PASS mono-hc: computed mono ['rgb(11, 15, 25)', 'rgb(11, 15, 25)', '0.38']
+PASS named artwork has accessible label
+PASS decorative: no duplicate accessible label/title
+PASS aria-hidden: no duplicate accessible label/title
+PASS same-mark instances use unique definition IDs (legacy run tests mock IDs only)
+PASS size guard and continuous channel formula
+PASS hover mask and cutter same intermediate transform ['matrix(0.060623, 0.998161, -0.998161, 0.060623, 0, 0)', 'matrix(0.060623, 0.998161, -0.998161, 0.060623, 0, 0)']
+PASS reduced-motion disables actual animation: [[0, 'none'], [0, 'none']]
+19 integration checks; 0 failure(s)
