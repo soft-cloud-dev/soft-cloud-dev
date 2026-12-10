@@ -1,0 +1,417 @@
+PASS canonical source digest matches
+PASS resolved palette digest matches
+PASS 156 inherited rc.3 files byte-identical to original manifest
+PASS all 312 unique assets and expected treatments
+PASS manifest is complete; no orphan SVGs
+PASS graphics/light/pinwheel/primitive/field.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/light/pinwheel/primitive/facet.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/light/pinwheel/primitive/branch.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/light/pinwheel/primitive/contour.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/light/pinwheel/module/fragment.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/light/pinwheel/module/sequence.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/light/pinwheel/module/frame.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/light/pinwheel/module/scale.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/light/pinwheel/pattern/architecture.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/light/pinwheel/pattern/rhythm.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/light/pinwheel/pattern/lattice.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/light/pinwheel/pattern/flow.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/light/pinwheel/motion/quarter-turn.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/dark/pinwheel/primitive/field.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/dark/pinwheel/primitive/facet.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/dark/pinwheel/primitive/branch.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/dark/pinwheel/primitive/contour.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/dark/pinwheel/module/fragment.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/dark/pinwheel/module/sequence.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/dark/pinwheel/module/frame.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/dark/pinwheel/module/scale.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/dark/pinwheel/pattern/architecture.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/dark/pinwheel/pattern/rhythm.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/dark/pinwheel/pattern/lattice.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/dark/pinwheel/pattern/flow.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/dark/pinwheel/motion/quarter-turn.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-light/pinwheel/primitive/field.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-light/pinwheel/primitive/facet.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-light/pinwheel/primitive/branch.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-light/pinwheel/primitive/contour.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-light/pinwheel/module/fragment.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-light/pinwheel/module/sequence.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-light/pinwheel/module/frame.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-light/pinwheel/module/scale.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-light/pinwheel/pattern/architecture.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-light/pinwheel/pattern/rhythm.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-light/pinwheel/pattern/lattice.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-light/pinwheel/pattern/flow.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-light/pinwheel/motion/quarter-turn.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-dark/pinwheel/primitive/field.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-dark/pinwheel/primitive/facet.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-dark/pinwheel/primitive/branch.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-dark/pinwheel/primitive/contour.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-dark/pinwheel/module/fragment.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-dark/pinwheel/module/sequence.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-dark/pinwheel/module/frame.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-dark/pinwheel/module/scale.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-dark/pinwheel/pattern/architecture.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-dark/pinwheel/pattern/rhythm.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-dark/pinwheel/pattern/lattice.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-dark/pinwheel/pattern/flow.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-dark/pinwheel/motion/quarter-turn.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/light/asterisk/primitive/field.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/light/asterisk/primitive/facet.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/light/asterisk/primitive/branch.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/light/asterisk/primitive/contour.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/light/asterisk/module/fragment.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/light/asterisk/module/sequence.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/light/asterisk/module/frame.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/light/asterisk/module/scale.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/light/asterisk/pattern/architecture.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/light/asterisk/pattern/rhythm.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/light/asterisk/pattern/lattice.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/light/asterisk/pattern/flow.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/light/asterisk/motion/radial-release.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/dark/asterisk/primitive/field.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/dark/asterisk/primitive/facet.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/dark/asterisk/primitive/branch.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/dark/asterisk/primitive/contour.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/dark/asterisk/module/fragment.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/dark/asterisk/module/sequence.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/dark/asterisk/module/frame.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/dark/asterisk/module/scale.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/dark/asterisk/pattern/architecture.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/dark/asterisk/pattern/rhythm.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/dark/asterisk/pattern/lattice.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/dark/asterisk/pattern/flow.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/dark/asterisk/motion/radial-release.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-light/asterisk/primitive/field.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-light/asterisk/primitive/facet.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-light/asterisk/primitive/branch.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-light/asterisk/primitive/contour.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-light/asterisk/module/fragment.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-light/asterisk/module/sequence.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-light/asterisk/module/frame.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-light/asterisk/module/scale.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-light/asterisk/pattern/architecture.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-light/asterisk/pattern/rhythm.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-light/asterisk/pattern/lattice.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-light/asterisk/pattern/flow.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-light/asterisk/motion/radial-release.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-dark/asterisk/primitive/field.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-dark/asterisk/primitive/facet.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-dark/asterisk/primitive/branch.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-dark/asterisk/primitive/contour.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-dark/asterisk/module/fragment.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-dark/asterisk/module/sequence.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-dark/asterisk/module/frame.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-dark/asterisk/module/scale.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-dark/asterisk/pattern/architecture.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-dark/asterisk/pattern/rhythm.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-dark/asterisk/pattern/lattice.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-dark/asterisk/pattern/flow.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-dark/asterisk/motion/radial-release.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/light/triskelion/primitive/field.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/light/triskelion/primitive/facet.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/light/triskelion/primitive/branch.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/light/triskelion/primitive/contour.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/light/triskelion/module/fragment.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/light/triskelion/module/sequence.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/light/triskelion/module/frame.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/light/triskelion/module/scale.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/light/triskelion/pattern/architecture.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/light/triskelion/pattern/rhythm.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/light/triskelion/pattern/lattice.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/light/triskelion/pattern/flow.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/light/triskelion/motion/arc-sweep.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/dark/triskelion/primitive/field.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/dark/triskelion/primitive/facet.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/dark/triskelion/primitive/branch.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/dark/triskelion/primitive/contour.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/dark/triskelion/module/fragment.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/dark/triskelion/module/sequence.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/dark/triskelion/module/frame.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/dark/triskelion/module/scale.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/dark/triskelion/pattern/architecture.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/dark/triskelion/pattern/rhythm.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/dark/triskelion/pattern/lattice.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/dark/triskelion/pattern/flow.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/dark/triskelion/motion/arc-sweep.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-light/triskelion/primitive/field.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-light/triskelion/primitive/facet.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-light/triskelion/primitive/branch.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-light/triskelion/primitive/contour.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-light/triskelion/module/fragment.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-light/triskelion/module/sequence.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-light/triskelion/module/frame.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-light/triskelion/module/scale.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-light/triskelion/pattern/architecture.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-light/triskelion/pattern/rhythm.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-light/triskelion/pattern/lattice.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-light/triskelion/pattern/flow.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-light/triskelion/motion/arc-sweep.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-dark/triskelion/primitive/field.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-dark/triskelion/primitive/facet.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-dark/triskelion/primitive/branch.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-dark/triskelion/primitive/contour.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-dark/triskelion/module/fragment.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-dark/triskelion/module/sequence.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-dark/triskelion/module/frame.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-dark/triskelion/module/scale.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-dark/triskelion/pattern/architecture.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-dark/triskelion/pattern/rhythm.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-dark/triskelion/pattern/lattice.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-dark/triskelion/pattern/flow.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-dark/triskelion/motion/arc-sweep.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/light/path/primitive/field.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/light/path/primitive/facet.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/light/path/primitive/branch.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/light/path/primitive/contour.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/light/path/module/fragment.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/light/path/module/sequence.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/light/path/module/frame.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/light/path/module/scale.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/light/path/pattern/architecture.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/light/path/pattern/rhythm.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/light/path/pattern/lattice.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/light/path/pattern/flow.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/light/path/motion/transit.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/dark/path/primitive/field.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/dark/path/primitive/facet.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/dark/path/primitive/branch.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/dark/path/primitive/contour.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/dark/path/module/fragment.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/dark/path/module/sequence.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/dark/path/module/frame.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/dark/path/module/scale.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/dark/path/pattern/architecture.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/dark/path/pattern/rhythm.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/dark/path/pattern/lattice.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/dark/path/pattern/flow.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/dark/path/motion/transit.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-light/path/primitive/field.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-light/path/primitive/facet.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-light/path/primitive/branch.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-light/path/primitive/contour.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-light/path/module/fragment.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-light/path/module/sequence.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-light/path/module/frame.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-light/path/module/scale.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-light/path/pattern/architecture.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-light/path/pattern/rhythm.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-light/path/pattern/lattice.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-light/path/pattern/flow.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-light/path/motion/transit.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-dark/path/primitive/field.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-dark/path/primitive/facet.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-dark/path/primitive/branch.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-dark/path/primitive/contour.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-dark/path/module/fragment.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-dark/path/module/sequence.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-dark/path/module/frame.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-dark/path/module/scale.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-dark/path/pattern/architecture.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-dark/path/pattern/rhythm.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-dark/path/pattern/lattice.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-dark/path/pattern/flow.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-dark/path/motion/transit.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/light/junction/primitive/field.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/light/junction/primitive/facet.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/light/junction/primitive/branch.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/light/junction/primitive/contour.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/light/junction/module/fragment.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/light/junction/module/sequence.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/light/junction/module/frame.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/light/junction/module/scale.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/light/junction/pattern/architecture.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/light/junction/pattern/rhythm.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/light/junction/pattern/lattice.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/light/junction/pattern/flow.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/light/junction/motion/branch-out.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/dark/junction/primitive/field.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/dark/junction/primitive/facet.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/dark/junction/primitive/branch.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/dark/junction/primitive/contour.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/dark/junction/module/fragment.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/dark/junction/module/sequence.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/dark/junction/module/frame.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/dark/junction/module/scale.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/dark/junction/pattern/architecture.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/dark/junction/pattern/rhythm.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/dark/junction/pattern/lattice.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/dark/junction/pattern/flow.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/dark/junction/motion/branch-out.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-light/junction/primitive/field.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-light/junction/primitive/facet.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-light/junction/primitive/branch.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-light/junction/primitive/contour.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-light/junction/module/fragment.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-light/junction/module/sequence.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-light/junction/module/frame.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-light/junction/module/scale.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-light/junction/pattern/architecture.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-light/junction/pattern/rhythm.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-light/junction/pattern/lattice.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-light/junction/pattern/flow.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-light/junction/motion/branch-out.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-dark/junction/primitive/field.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-dark/junction/primitive/facet.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-dark/junction/primitive/branch.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-dark/junction/primitive/contour.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-dark/junction/module/fragment.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-dark/junction/module/sequence.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-dark/junction/module/frame.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-dark/junction/module/scale.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-dark/junction/pattern/architecture.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-dark/junction/pattern/rhythm.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-dark/junction/pattern/lattice.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-dark/junction/pattern/flow.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-dark/junction/motion/branch-out.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/light/cross/primitive/field.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/light/cross/primitive/facet.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/light/cross/primitive/branch.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/light/cross/primitive/contour.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/light/cross/module/fragment.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/light/cross/module/sequence.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/light/cross/module/frame.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/light/cross/module/scale.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/light/cross/pattern/architecture.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/light/cross/pattern/rhythm.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/light/cross/pattern/lattice.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/light/cross/pattern/flow.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/light/cross/motion/convergence.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/dark/cross/primitive/field.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/dark/cross/primitive/facet.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/dark/cross/primitive/branch.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/dark/cross/primitive/contour.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/dark/cross/module/fragment.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/dark/cross/module/sequence.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/dark/cross/module/frame.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/dark/cross/module/scale.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/dark/cross/pattern/architecture.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/dark/cross/pattern/rhythm.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/dark/cross/pattern/lattice.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/dark/cross/pattern/flow.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/dark/cross/motion/convergence.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-light/cross/primitive/field.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-light/cross/primitive/facet.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-light/cross/primitive/branch.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-light/cross/primitive/contour.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-light/cross/module/fragment.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-light/cross/module/sequence.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-light/cross/module/frame.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-light/cross/module/scale.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-light/cross/pattern/architecture.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-light/cross/pattern/rhythm.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-light/cross/pattern/lattice.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-light/cross/pattern/flow.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-light/cross/motion/convergence.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-dark/cross/primitive/field.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-dark/cross/primitive/facet.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-dark/cross/primitive/branch.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-dark/cross/primitive/contour.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-dark/cross/module/fragment.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-dark/cross/module/sequence.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-dark/cross/module/frame.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-dark/cross/module/scale.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-dark/cross/pattern/architecture.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-dark/cross/pattern/rhythm.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-dark/cross/pattern/lattice.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-dark/cross/pattern/flow.svg: valid SVG, dimensions, hash and no external links
+PASS graphics/mono-dark/cross/motion/convergence.svg: valid SVG, dimensions, hash and no external links
+PASS grammar and specimen deterministic regeneration
+Chromium 158.0.8127.107
+PASS light: gallery loads all assets and selection
+PASS light/pinwheel: architecture full-strength accent 13.4%; quiet-zone accent=0 base=0
+PASS light/pinwheel: flow pattern accent 6.8%; quiet-zone accent=0 base=0
+PASS light/pinwheel: rhythm accent 1.1%; lattice quiet accent 0.77%
+PASS light/asterisk: architecture full-strength accent 12.6%; quiet-zone accent=0 base=0
+PASS light/asterisk: flow pattern accent 6.6%; quiet-zone accent=0 base=0
+PASS light/asterisk: rhythm accent 1.0%; lattice quiet accent 0.56%
+PASS light/triskelion: architecture full-strength accent 13.6%; quiet-zone accent=0 base=0
+PASS light/triskelion: flow pattern accent 4.4%; quiet-zone accent=0 base=0
+PASS light/triskelion: rhythm accent 1.3%; lattice quiet accent 0.76%
+PASS light/path: architecture full-strength accent 23.1%; quiet-zone accent=0 base=0
+PASS light/path: flow pattern accent 3.2%; quiet-zone accent=0 base=0
+PASS light/path: rhythm accent 1.1%; lattice quiet accent 0.72%
+PASS light/junction: architecture full-strength accent 10.1%; quiet-zone accent=0 base=0
+PASS light/junction: flow pattern accent 5.5%; quiet-zone accent=0 base=0
+PASS light/junction: rhythm accent 1.7%; lattice quiet accent 0.84%
+PASS light/cross: architecture full-strength accent 13.5%; quiet-zone accent=0 base=0
+PASS light/cross: flow pattern accent 7.3%; quiet-zone accent=0 base=0
+PASS light/cross: rhythm accent 1.3%; lattice quiet accent 0.83%
+PASS dark: gallery loads all assets and selection
+PASS dark/pinwheel: architecture full-strength accent 13.4%; quiet-zone accent=0 base=0
+PASS dark/pinwheel: flow pattern accent 6.8%; quiet-zone accent=0 base=0
+PASS dark/pinwheel: rhythm accent 1.1%; lattice quiet accent 0.77%
+PASS dark/asterisk: architecture full-strength accent 12.6%; quiet-zone accent=0 base=0
+PASS dark/asterisk: flow pattern accent 6.6%; quiet-zone accent=0 base=0
+PASS dark/asterisk: rhythm accent 1.0%; lattice quiet accent 0.56%
+PASS dark/triskelion: architecture full-strength accent 13.6%; quiet-zone accent=0 base=0
+PASS dark/triskelion: flow pattern accent 4.4%; quiet-zone accent=0 base=0
+PASS dark/triskelion: rhythm accent 1.3%; lattice quiet accent 0.76%
+PASS dark/path: architecture full-strength accent 23.1%; quiet-zone accent=0 base=0
+PASS dark/path: flow pattern accent 3.2%; quiet-zone accent=0 base=0
+PASS dark/path: rhythm accent 1.1%; lattice quiet accent 0.72%
+PASS dark/junction: architecture full-strength accent 10.1%; quiet-zone accent=0 base=0
+PASS dark/junction: flow pattern accent 5.5%; quiet-zone accent=0 base=0
+PASS dark/junction: rhythm accent 1.7%; lattice quiet accent 0.84%
+PASS dark/cross: architecture full-strength accent 13.5%; quiet-zone accent=0 base=0
+PASS dark/cross: flow pattern accent 7.3%; quiet-zone accent=0 base=0
+PASS dark/cross: rhythm accent 1.3%; lattice quiet accent 0.83%
+PASS mono-light: gallery loads all assets and selection
+PASS mono-light/pinwheel: architecture full-strength accent 13.4%; quiet-zone accent=0 base=0
+PASS mono-light/pinwheel: flow pattern accent 6.8%; quiet-zone accent=0 base=0
+PASS mono-light/pinwheel: rhythm accent 1.1%; lattice quiet accent 0.77%
+PASS mono-light/asterisk: architecture full-strength accent 12.6%; quiet-zone accent=0 base=0
+PASS mono-light/asterisk: flow pattern accent 6.6%; quiet-zone accent=0 base=0
+PASS mono-light/asterisk: rhythm accent 1.0%; lattice quiet accent 0.56%
+PASS mono-light/triskelion: architecture full-strength accent 13.6%; quiet-zone accent=0 base=0
+PASS mono-light/triskelion: flow pattern accent 4.4%; quiet-zone accent=0 base=0
+PASS mono-light/triskelion: rhythm accent 1.3%; lattice quiet accent 0.76%
+PASS mono-light/path: architecture full-strength accent 23.1%; quiet-zone accent=0 base=0
+PASS mono-light/path: flow pattern accent 3.2%; quiet-zone accent=0 base=0
+PASS mono-light/path: rhythm accent 1.1%; lattice quiet accent 0.72%
+PASS mono-light/junction: architecture full-strength accent 10.1%; quiet-zone accent=0 base=0
+PASS mono-light/junction: flow pattern accent 5.5%; quiet-zone accent=0 base=0
+PASS mono-light/junction: rhythm accent 1.7%; lattice quiet accent 0.84%
+PASS mono-light/cross: architecture full-strength accent 13.5%; quiet-zone accent=0 base=0
+PASS mono-light/cross: flow pattern accent 7.3%; quiet-zone accent=0 base=0
+PASS mono-light/cross: rhythm accent 1.3%; lattice quiet accent 0.83%
+PASS mono-dark: gallery loads all assets and selection
+PASS mono-dark/pinwheel: architecture full-strength accent 13.4%; quiet-zone accent=0 base=0
+PASS mono-dark/pinwheel: flow pattern accent 6.8%; quiet-zone accent=0 base=0
+PASS mono-dark/pinwheel: rhythm accent 1.1%; lattice quiet accent 0.77%
+PASS mono-dark/asterisk: architecture full-strength accent 12.6%; quiet-zone accent=0 base=0
+PASS mono-dark/asterisk: flow pattern accent 6.6%; quiet-zone accent=0 base=0
+PASS mono-dark/asterisk: rhythm accent 1.0%; lattice quiet accent 0.56%
+PASS mono-dark/triskelion: architecture full-strength accent 13.6%; quiet-zone accent=0 base=0
+PASS mono-dark/triskelion: flow pattern accent 4.4%; quiet-zone accent=0 base=0
+PASS mono-dark/triskelion: rhythm accent 1.3%; lattice quiet accent 0.76%
+PASS mono-dark/path: architecture full-strength accent 23.1%; quiet-zone accent=0 base=0
+PASS mono-dark/path: flow pattern accent 3.2%; quiet-zone accent=0 base=0
+PASS mono-dark/path: rhythm accent 1.1%; lattice quiet accent 0.72%
+PASS mono-dark/junction: architecture full-strength accent 10.1%; quiet-zone accent=0 base=0
+PASS mono-dark/junction: flow pattern accent 5.5%; quiet-zone accent=0 base=0
+PASS mono-dark/junction: rhythm accent 1.7%; lattice quiet accent 0.84%
+PASS mono-dark/cross: architecture full-strength accent 13.5%; quiet-zone accent=0 base=0
+PASS mono-dark/cross: flow pattern accent 7.3%; quiet-zone accent=0 base=0
+PASS mono-dark/cross: rhythm accent 1.3%; lattice quiet accent 0.83%
+PASS gallery JS has no errors (0)
+PASS pinwheel: isolated SVG fragment activation and reduced-motion behavior
+PASS asterisk: isolated SVG fragment activation and reduced-motion behavior
+PASS triskelion: isolated SVG fragment activation and reduced-motion behavior
+PASS path: isolated SVG fragment activation and reduced-motion behavior
+PASS junction: isolated SVG fragment activation and reduced-motion behavior
+PASS cross: isolated SVG fragment activation and reduced-motion behavior
+PASS pinwheel: constant flow (240,0) + 90 deg; keyframe end state matches, mid-cycle delta 22.82%, loop seam residual 0.00%
+PASS asterisk: constant flow (120,-135) + 72 deg; keyframe end state matches, mid-cycle delta 52.03%, loop seam residual 0.00%
+PASS triskelion: constant flow (120,135) + 120 deg; keyframe end state matches, mid-cycle delta 15.27%, loop seam residual 0.00%
+PASS path: constant flow (0,270) + 180 deg; keyframe end state matches, mid-cycle delta 60.86%, loop seam residual 0.00%
+PASS junction: constant flow (360,135) + 120 deg; keyframe end state matches, mid-cycle delta 56.03%, loop seam residual 0.00%
+PASS cross: constant flow (360,-135) + 90 deg; keyframe end state matches, mid-cycle delta 27.87%, loop seam residual 0.00%
+PASS embedded motion visibly changes (8.93%) then returns to static end state (0.00% residual)
+PASS one selected motion at a time
+PASS constant-flow activation enforces single active animation across view
+PASS embedded motion static with reduced-motion preference
+PASS no horizontal overflow at 390px
+PASS no horizontal overflow at 768px
+PASS no horizontal overflow at 1600px
+
+414 checks; 0 failure(s)

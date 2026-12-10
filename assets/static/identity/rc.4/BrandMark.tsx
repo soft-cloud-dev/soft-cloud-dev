@@ -17,7 +17,7 @@ type Cutter =
   | { type: 'polygon'; lineJoin: 'miter' | 'round'; points: string }
   | { type: 'rotational-path'; lineJoin: 'miter' | 'round'; bladePath: string; rotations: number[] };
 type Pair = { base: string; cutter: string };
-type Palette = { light: Pair; dark: Pair; hc?: { light: Pair; dark: Pair } };
+type Palette = { light: Pair; dark: Pair; hc: { light: Pair; dark: Pair } };
 const SPECS: Record<BrandMarkName, { base: Base; cutter: Cutter; colors: Palette }> = {
   "pinwheel": {
     "base": {
@@ -37,6 +37,16 @@ const SPECS: Record<BrandMarkName, { base: Base; cutter: Cutter; colors: Palette
       "dark": {
         "base": "#3E5FA1",
         "cutter": "#FFB84D"
+      },
+      "hc": {
+        "light": {
+          "base": "#182747",
+          "cutter": "#D37F0E"
+        },
+        "dark": {
+          "base": "#3E5FA1",
+          "cutter": "#FFE0A3"
+        }
       }
     }
   },
@@ -58,6 +68,16 @@ const SPECS: Record<BrandMarkName, { base: Base; cutter: Cutter; colors: Palette
       "dark": {
         "base": "#2E55D3",
         "cutter": "#47D4FF"
+      },
+      "hc": {
+        "light": {
+          "base": "#10225E",
+          "cutter": "#069FCA"
+        },
+        "dark": {
+          "base": "#2E55D3",
+          "cutter": "#9EE8FF"
+        }
       }
     }
   },
@@ -86,6 +106,16 @@ const SPECS: Record<BrandMarkName, { base: Base; cutter: Cutter; colors: Palette
       "dark": {
         "base": "#1F7055",
         "cutter": "#62D99D"
+      },
+      "hc": {
+        "light": {
+          "base": "#093223",
+          "cutter": "#42A574"
+        },
+        "dark": {
+          "base": "#1F7055",
+          "cutter": "#A3F5C8"
+        }
       }
     }
   },
@@ -107,6 +137,16 @@ const SPECS: Record<BrandMarkName, { base: Base; cutter: Cutter; colors: Palette
       "dark": {
         "base": "#793ECB",
         "cutter": "#B49EFF"
+      },
+      "hc": {
+        "light": {
+          "base": "#351563",
+          "cutter": "#9B7EFB"
+        },
+        "dark": {
+          "base": "#793ECB",
+          "cutter": "#E2D9FF"
+        }
       }
     }
   },
@@ -159,6 +199,16 @@ const SPECS: Record<BrandMarkName, { base: Base; cutter: Cutter; colors: Palette
       "dark": {
         "base": "#24758D",
         "cutter": "#59C4FF"
+      },
+      "hc": {
+        "light": {
+          "base": "#0A2E3C",
+          "cutter": "#0A9BE5"
+        },
+        "dark": {
+          "base": "#206B82",
+          "cutter": "#B6E8FF"
+        }
       }
     }
   }
@@ -177,7 +227,6 @@ export const BrandMark: React.FC<BrandMarkProps> = ({
   const uid = useId();
   const spec = SPECS[name];
   const stroke = maskStroke(size);
-  if (variant === 'hc' && !spec.colors.hc) throw new RangeError('HC is only defined for Junction');
   const cutterId = `cutter-${name}-${uid}`;
   const bladeId = `blade-${name}-${uid}`;
   const maskId = `mask-${name}-${uid}`;
@@ -185,7 +234,7 @@ export const BrandMark: React.FC<BrandMarkProps> = ({
   const explicitTheme = theme === 'inherit' ? undefined : theme;
   const paletteTheme = theme === 'dark' ? 'dark' : 'light';
   const hc = variant === 'hc';
-  const colors = hc ? spec.colors.hc![paletteTheme] : spec.colors[paletteTheme];
+  const colors = hc ? spec.colors.hc[paletteTheme] : spec.colors[paletteTheme];
   const mono = theme === 'mono';
   const prefix = `--${name}${hc ? '-hc' : ''}`;
   const baseFill = mono ? 'currentColor' : `var(${prefix}-base, ${colors.base})`;

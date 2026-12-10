@@ -6,7 +6,7 @@ Six marks, generated light/dark/mono SVGs, React component, typography CSS, nati
 
 ## New in rc.4 — Geometric Grammar
 
-Six source-derived families, each with four primitives, four modules, three patterns and one motion sequence. All 72 designs are available in four theme treatments (288 SVGs). Canonical rc.3 geometry, resolved tokens, marks, component and typography are retained byte-for-byte. The existing corporate and product governance remains in force.
+Six source-derived families, each with four primitives, four modules, four patterns (including a constant-flow carrier) and one motion sequence. All 78 designs are available in six theme treatments (468 SVGs). Canonical rc.3 geometry, default colours, default marks and typography are retained; High Contrast palettes are added for all six marks. The existing corporate and product governance remains in force.
 
 - [Full offline grammar specimen](docs/grammar-specimen.html) — theme selection, construction, applications, motion, optical sizing and typography.
 - [Dark specimen](docs/grammar-specimen-dark.png) · [Light specimen](docs/grammar-specimen-light.png) · [Application studies](docs/grammar-applications.png).
@@ -47,7 +47,7 @@ import './typography.css';
 </section>
 ```
 
-The default theme is inherited; `light` (or legacy `color`), `dark`, and `mono` explicitly override it. CSS is required for inherited themes, motion and typography. `hc` is only defined for Junction. Use `decorative` for a mark next to its name. `size` is the actual CSS-pixel square and must be at least 16; do not override it with CSS scaling. Multiple React roots must use distinct React `identifierPrefix` values, including SSR hydration. The one-animation-per-screen rule is an integration constraint; set `animated` on at most one mark in a visible view.
+The default theme is inherited; `light` (or legacy `color`), `dark`, and `mono` explicitly override it. CSS is required for inherited themes, motion and typography. `variant="hc"` is available for all six marks. Use `decorative` for a mark next to its name. `size` is the actual CSS-pixel square and must be at least 16; do not override it with CSS scaling. Multiple React roots must use distinct React `identifierPrefix` values, including SSR hydration. The one-animation-per-screen rule is an integration constraint; set `animated` on at most one mark in a visible view.
 
 Full React 18 validation on a target machine:
 
@@ -64,6 +64,6 @@ This environment could not resolve the npm registry; the actual integration chec
 
 ## Static use
 
-`svg/name.svg` (light), `svg/name-dark.svg` (dark), `svg/name-mono.svg` (dark ink), `svg/name-mono-dark.svg` (white ink). Junction HC also ships as `junction-hc.svg` and `junction-hc-dark.svg`. Load via `<img>`, `<object>` or CSS background; choose the theme explicitly. Do not inline repeated copies of the standalone assets: their definition IDs are not unique and their viewport breakpoints are not element-scoped inline. Use React for inline artwork. The 16px fixed favicon SVGs and native 16/32/48px PNG/ICO files are in `dist/`; `dist/png/` has native PNGs for all marks in both colour themes. Favicon deployment is conditional on corporate-mark approval and target-browser testing.
+`svg/name.svg` (light), `svg/name-dark.svg` (dark), `svg/name-mono.svg` (dark ink), `svg/name-mono-dark.svg` (white ink). High Contrast ships as `name-hc.svg` and `name-hc-dark.svg`. Load via `<img>`, `<object>` or CSS background; choose the theme explicitly. Do not inline repeated copies of the standalone assets: their definition IDs are not unique and their viewport breakpoints are not element-scoped inline. Use React for inline artwork. The 16px fixed favicon SVGs and native 16/32/48px PNG/ICO files are in `dist/`; `dist/png/` has native PNGs for all marks in both colour themes. Favicon deployment is conditional on corporate-mark approval and target-browser testing.
 
 Font files are not included. Self-host appropriately licensed Inter and JetBrains Mono at your own origin; see [font integration](docs/BRAND-GUIDELINES.md). The specimen is a raster review aid with system-font labels, not a normative typography render.

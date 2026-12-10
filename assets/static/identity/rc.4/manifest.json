@@ -3,35 +3,35 @@
   "version": "rc.4",
   "source_project": "identity-system@1.0.0-rc.4",
   "public_base_path": "/static/identity/rc.4/",
-  "canonical_geometry_sha256": "a3195f8e1b214e4581425de5b4481b2b3006265165e3b1c9aa33233010d42528",
-  "grammar_sha256": "8d87a6b27871032e3ae6a1950270c6cb30f1d5b9595ccf72985c065e83626242",
-  "tokens_sha256": "950cae46635d8f2d7463a0588bb70c2c7266fd648e7457ea037c912474b9f340",
+  "canonical_geometry_sha256": "e3e9f1b330c306c23ae7e548f0e621f2d2a947be6e02ba4c3615296faa835644",
+  "grammar_sha256": "c7f82c73d952d47a5b86bef0681ddfdcbec844496ab011cbb2f97d3e8e674639",
+  "tokens_sha256": "62273e3a3c6a34b88fcd1c59bd3b7a02483f33829cc60229e95b574d5919daa8",
   "typography_sha256": "b029c47cebe31645d8cadb314bdac80259e740d41fc99d6768cee83f28ae0509",
   "brand_map_sha256": "8675b00a6577805fb8092958d02a8fbcc1b3fc102b3190165aed31ca8178c6b2",
-  "asset_count": 428,
+  "asset_count": 621,
   "assets": [
     {
       "path": "BrandMark.tsx",
       "category": "components",
       "mime_type": "text/tsx",
-      "bytes": 7678,
-      "sha256": "588bf8b0612158fd598b87c8bfc8fbb38a813998ac9af7ab50fad424c9781658",
+      "bytes": 8571,
+      "sha256": "d6c0081b666a7163c05df444ad2ebc0818a3382931b1619c5082bf44eac74fe9",
       "immutable": false
     },
     {
       "path": "CHANGELOG.md",
       "category": "docs",
       "mime_type": "text/markdown",
-      "bytes": 2903,
-      "sha256": "593cfa9b4cab9d11b98f6a194af33406261eac22b92bfed36a927e816273cfd2",
+      "bytes": 4487,
+      "sha256": "56f91ffad803184c2e1cf32fbb70913d52d2ffb73b22929361650d3b41c52e74",
       "immutable": false
     },
     {
       "path": "README.md",
       "category": "docs",
       "mime_type": "text/markdown",
-      "bytes": 5488,
-      "sha256": "f62dd0b9aa289c0a490df9f9846ba0e07958ca179b29e84f0700688be9cb5cf5",
+      "bytes": 5558,
+      "sha256": "b2176229aad36ee210d29dfb382bdfa29d6739435e42de6d183232f89e089abe",
       "immutable": false
     },
     {
@@ -46,16 +46,16 @@
       "path": "canonical-geometry.json",
       "category": "spec",
       "mime_type": "application/json",
-      "bytes": 5571,
-      "sha256": "a3195f8e1b214e4581425de5b4481b2b3006265165e3b1c9aa33233010d42528",
+      "bytes": 6666,
+      "sha256": "e3e9f1b330c306c23ae7e548f0e621f2d2a947be6e02ba4c3615296faa835644",
       "immutable": true
     },
     {
       "path": "contrast-table.md",
       "category": "docs",
       "mime_type": "text/markdown",
-      "bytes": 540,
-      "sha256": "1190dc437db2675aae71516a53207a2a53f8c3a5b400649a15430f83a1be346c",
+      "bytes": 835,
+      "sha256": "7b43cb5886011bab05e777c17b0625e5930318d0620b2c5b4b155ddf62c690f8",
       "immutable": false
     },
     {
@@ -78,8 +78,8 @@
       "path": "dist/favicon-48.png",
       "category": "dist",
       "mime_type": "image/png",
-      "bytes": 1588,
-      "sha256": "6c10f626686fa3d03b25cb4e10f6881a30ee3fb963942932492dd1cd1441e2b5",
+      "bytes": 1579,
+      "sha256": "c4576730b252e34e86e41350bbfb10cd1c3e116043892c7207d6cd161a1b4886",
       "immutable": true
     },
     {
@@ -102,16 +102,16 @@
       "path": "dist/favicon-dark-48.png",
       "category": "dist",
       "mime_type": "image/png",
-      "bytes": 1519,
-      "sha256": "2f0cb5ba8a6c27ab369d6b2f2e6e5c1c01880259bf4351dcecb3f6974817c2f2",
+      "bytes": 1513,
+      "sha256": "44689ea54d964784712c5ef62aac1cda10cd5f93d14f9f2400259ec88a58282a",
       "immutable": true
     },
     {
       "path": "dist/favicon-dark.ico",
       "category": "dist",
       "mime_type": "image/x-icon",
-      "bytes": 3193,
-      "sha256": "1db70d8a0acc05e023b5b7c3767171adf6ee71277ee61bd21ed8a1162063b2b2",
+      "bytes": 3088,
+      "sha256": "6848d0fda0e10b53133929f5044cb42889bc3edba607c27b20371e531e51aacb",
       "immutable": true
     },
     {
@@ -127,8 +127,8 @@
       "path": "dist/favicon.ico",
       "category": "dist",
       "mime_type": "image/x-icon",
-      "bytes": 3262,
-      "sha256": "294168067c32d6e92d8e36abbfc74e544e4b1ef3fe0c4050431b7f2698e3c8f5",
+      "bytes": 3160,
+      "sha256": "f4194800bced722e07e6c9d31f98b7b30d067d6bb1a6faf16341bafb5f0986b5",
       "immutable": true
     },
     {
@@ -144,8 +144,8 @@
       "path": "dist/png/dark/asterisk/128.png",
       "category": "dist",
       "mime_type": "image/png",
-      "bytes": 5078,
-      "sha256": "aef89292962b3382b4336861e380012f231be0c4ac8495fc589cb743c99443f2",
+      "bytes": 4991,
+      "sha256": "5dfced2a4a8d2145de9b77afdfa61cddb18cf169ea8095e713ab19495d29ed14",
       "immutable": true
     },
     {
@@ -160,8 +160,8 @@
       "path": "dist/png/dark/asterisk/256.png",
       "category": "dist",
       "mime_type": "image/png",
-      "bytes": 9834,
-      "sha256": "109a1c98e136551886e3945c4e0445724b0a19e8a5fe1ed4d480a30c15725ee3",
+      "bytes": 9554,
+      "sha256": "d2e5f8eab5d8572b47c367317c6e7f88eb9496beaee046ab7ca3edd645c33ed0",
       "immutable": true
     },
     {
@@ -176,32 +176,32 @@
       "path": "dist/png/dark/asterisk/48.png",
       "category": "dist",
       "mime_type": "image/png",
-      "bytes": 1756,
-      "sha256": "51a8667f2aa004d6c62aab579b4caba6b87d3473fd3442a366a18433194d61cd",
+      "bytes": 1757,
+      "sha256": "679b5cc732eb3bc81b79dc51a7a0dc7e09c1d95efc68dc22a69c85ff441a303a",
       "immutable": true
     },
     {
       "path": "dist/png/dark/asterisk/512.png",
       "category": "dist",
       "mime_type": "image/png",
-      "bytes": 19603,
-      "sha256": "6af85e8676fea864a4416b64d72a83ce5b86f8e59effa15758ec71fe7269c4ca",
+      "bytes": 18668,
+      "sha256": "64742f8c4fe75aa6b80366e45c7fe57afd716030004d50f6cd6b38aed9740369",
       "immutable": true
     },
     {
       "path": "dist/png/dark/asterisk/64.png",
       "category": "dist",
       "mime_type": "image/png",
-      "bytes": 2486,
-      "sha256": "ac97fe087358bf4ef714d08655053693019a5508f4fe18025b895716964e5e1f",
+      "bytes": 2478,
+      "sha256": "2b744a5e53e629495e8bddab97c116eb71e56514160478daa5a000cd177f1732",
       "immutable": true
     },
     {
       "path": "dist/png/dark/cross/128.png",
       "category": "dist",
       "mime_type": "image/png",
-      "bytes": 2412,
-      "sha256": "57d5e28cf6c393f4a7de5183503a58f6f31c821d77a02aed48674644c37f7808",
+      "bytes": 2374,
+      "sha256": "3c9245c1ea7e48d70f985c6aed42bcf3265cbc67d42fb758ca33d34b5f2ae6f6",
       "immutable": true
     },
     {
@@ -216,8 +216,8 @@
       "path": "dist/png/dark/cross/256.png",
       "category": "dist",
       "mime_type": "image/png",
-      "bytes": 3372,
-      "sha256": "10c1a29cd48383288ca7d6bc06872ecbcc13941ce328c1c29c03d3fa0d1dd70a",
+      "bytes": 3379,
+      "sha256": "dfc9942159d99dcfba6187789a909afc0528d576f1a04bcb93079d38e9decc1e",
       "immutable": true
     },
     {
@@ -232,32 +232,32 @@
       "path": "dist/png/dark/cross/48.png",
       "category": "dist",
       "mime_type": "image/png",
-      "bytes": 1303,
-      "sha256": "df34273ac53951c23a216f297c37d692f2e5f1e1998364bca43931a4b2ab9593",
+      "bytes": 1296,
+      "sha256": "4eafa24b1adbf9604aa89fe331e942138d63a67908bc0c33ce5e07393396466e",
       "immutable": true
     },
     {
       "path": "dist/png/dark/cross/512.png",
       "category": "dist",
       "mime_type": "image/png",
-      "bytes": 7250,
-      "sha256": "2ccd16a0905d3f344f8d2b6fa91a826a0ba43a8d006cfb384dd6d55cfc1d51d7",
+      "bytes": 7002,
+      "sha256": "f3baa640a257703a7f430ecce44797932612ed0a95a9b01c60a718e508324ba0",
       "immutable": true
     },
     {
       "path": "dist/png/dark/cross/64.png",
       "category": "dist",
       "mime_type": "image/png",
-      "bytes": 1739,
-      "sha256": "86f4dd1d25f4e8a94cc5fb75bad72557496982ad9403c8271f1da27aa60a7651",
+      "bytes": 1731,
+      "sha256": "f735b537b8d9e0f303101b164fa6417c8f5f38a97d228408b50da8b7c25981d5",
       "immutable": true
     },
     {
       "path": "dist/png/dark/junction/128.png",
       "category": "dist",
       "mime_type": "image/png",
-      "bytes": 3214,
-      "sha256": "eac720b5c5a1b23b1e60c79aceb210c34b05b70ce22486217f046bcb4a783dcb",
+      "bytes": 3116,
+      "sha256": "fd9a2ef4637e752cdb5f0ff33d298d3ca48872ef8e0f60ee2566bdfea030711d",
       "immutable": true
     },
     {
@@ -265,15 +265,15 @@
       "category": "dist",
       "mime_type": "image/png",
       "bytes": 426,
-      "sha256": "7b65ad2ab181a420c63fe4d89f711fc9094fdb39b6215d0969c5da0d26265c77",
+      "sha256": "00a7bd10c976e87d640ba6f0010ce7db3e4660c6a51b3347ad84492fe5971ace",
       "immutable": true
     },
     {
       "path": "dist/png/dark/junction/256.png",
       "category": "dist",
       "mime_type": "image/png",
-      "bytes": 6533,
-      "sha256": "5ded3e1ce54866b30cc8f04a6466fbb6f135ffe21c93425956dc57287872bd44",
+      "bytes": 6209,
+      "sha256": "f7c20b53eb13ec31559381b3379a665a6ff8b1b296878fe537933a6dcc884170",
       "immutable": true
     },
     {
@@ -288,32 +288,32 @@
       "path": "dist/png/dark/junction/48.png",
       "category": "dist",
       "mime_type": "image/png",
-      "bytes": 1174,
-      "sha256": "1d031e7710202f31850079017f276cd1ae99e260e8dfeeb2f4bcc79d1283fdc7",
+      "bytes": 1163,
+      "sha256": "d35e1ebad4b1c32081efe8e6b32b9413fae6f702a1e83abd273a2f49e00605a7",
       "immutable": true
     },
     {
       "path": "dist/png/dark/junction/512.png",
       "category": "dist",
       "mime_type": "image/png",
-      "bytes": 14798,
-      "sha256": "982e10f86bb861eb37e5e8fec61a208c4af6dd9e13dc216dbb4741bc093ae0c7",
+      "bytes": 14487,
+      "sha256": "bdba93fc541786983e8d1ab72874beb97c0123392e5c0a4f6c54336ef4b31499",
       "immutable": true
     },
     {
       "path": "dist/png/dark/junction/64.png",
       "category": "dist",
       "mime_type": "image/png",
-      "bytes": 1582,
-      "sha256": "ba7469373c8edfc83d064316b6a09eb5d99fce4368101bb908d384642eddae4d",
+      "bytes": 1563,
+      "sha256": "a06795eeb914eaf4ae0106baa233318408ee0ba859a1d282bc3eca0a0f90a2a0",
       "immutable": true
     },
     {
       "path": "dist/png/dark/path/128.png",
       "category": "dist",
       "mime_type": "image/png",
-      "bytes": 2650,
-      "sha256": "f41609a044e64577adfa7bf28e8cea14eb66ae3ef927d3a4c94e1d978f093b40",
+      "bytes": 2533,
+      "sha256": "32b8b7bdb924963e013f48bf682918c4ef5b13402054294e7a6fd787191130e8",
       "immutable": true
     },
     {
@@ -328,8 +328,8 @@
       "path": "dist/png/dark/path/256.png",
       "category": "dist",
       "mime_type": "image/png",
-      "bytes": 5690,
-      "sha256": "0549081c379514a6018d10e0500bd61158f1f43af52fb0e723111d22bb47b109",
+      "bytes": 5219,
+      "sha256": "35a9e94974f1e679e34cef81899238fb9f4d12e48d36410da171220757e29a36",
       "immutable": true
     },
     {
@@ -344,32 +344,32 @@
       "path": "dist/png/dark/path/48.png",
       "category": "dist",
       "mime_type": "image/png",
-      "bytes": 1078,
-      "sha256": "bf5c701cbf928fe8072568a2f1211560a193b964100eae06966df9a3bc4382da",
+      "bytes": 1076,
+      "sha256": "692e75cf23d7922bbdaf283e5f42ee44545222a016a0d4bb3b2221ea8cd48f4d",
       "immutable": true
     },
     {
       "path": "dist/png/dark/path/512.png",
       "category": "dist",
       "mime_type": "image/png",
-      "bytes": 13015,
-      "sha256": "e0ec5deeadb4ecdae486961f48c13410c3de54c5923412459a4821becc480567",
+      "bytes": 12741,
+      "sha256": "106cddf0dc048e2cf34246cb66d0cd74e60e9a0dc4215235753f39126faa9181",
       "immutable": true
     },
     {
       "path": "dist/png/dark/path/64.png",
       "category": "dist",
       "mime_type": "image/png",
-      "bytes": 1413,
-      "sha256": "3a046caa32521ccba75742eb08422ca3a9d66879d512dd095bb3f1fd2ba5d97d",
+      "bytes": 1397,
+      "sha256": "8f6c87f156fd9cac9385853b87ea05c136796eb0e694cb74b04688f0a85b710a",
       "immutable": true
     },
     {
       "path": "dist/png/dark/pinwheel/128.png",
       "category": "dist",
       "mime_type": "image/png",
-      "bytes": 3042,
-      "sha256": "d4783bc35d5b9dfbf449ac536e3259c7eb7447a9c20e31997699aad8aa66ed18",
+      "bytes": 3008,
+      "sha256": "0a0785e8be5b8429ab963e453b6f31a133166047593d87aacc9c7cd6ef1c47a9",
       "immutable": true
     },
     {
@@ -384,8 +384,8 @@
       "path": "dist/png/dark/pinwheel/256.png",
       "category": "dist",
       "mime_type": "image/png",
-      "bytes": 4517,
-      "sha256": "7c47aa2db6c2ba43c68c8ac9a2d3fedf887a82849c7fcaf47d5b1c441367ac13",
+      "bytes": 4464,
+      "sha256": "7cdf94849684b7291bffd6e6cb5baa4a42ac02adcd6ae0bafc6cafa310097356",
       "immutable": true
     },
     {
@@ -400,32 +400,32 @@
       "path": "dist/png/dark/pinwheel/48.png",
       "category": "dist",
       "mime_type": "image/png",
-      "bytes": 1519,
-      "sha256": "2f0cb5ba8a6c27ab369d6b2f2e6e5c1c01880259bf4351dcecb3f6974817c2f2",
+      "bytes": 1513,
+      "sha256": "44689ea54d964784712c5ef62aac1cda10cd5f93d14f9f2400259ec88a58282a",
       "immutable": true
     },
     {
       "path": "dist/png/dark/pinwheel/512.png",
       "category": "dist",
       "mime_type": "image/png",
-      "bytes": 8284,
-      "sha256": "621e4c4dc8c3b07a94270de24de2623c39b17819f7617e46e2e74986ac928fd2",
+      "bytes": 7917,
+      "sha256": "7a611c8158a0094df6984de7d8814aa69167f092c32f2672588552ac22c2933a",
       "immutable": true
     },
     {
       "path": "dist/png/dark/pinwheel/64.png",
       "category": "dist",
       "mime_type": "image/png",
-      "bytes": 1723,
-      "sha256": "ba1e2bd9b06eddf489fe3c71c2dc97834dedb96c60b314b1babfcfb958b5c861",
+      "bytes": 1717,
+      "sha256": "53f1e903a104b9cdda3de5cdcd13d8add7c1f9e5ae93c71624a1330659e96118",
       "immutable": true
     },
     {
       "path": "dist/png/dark/triskelion/128.png",
       "category": "dist",
       "mime_type": "image/png",
-      "bytes": 5061,
-      "sha256": "88776c115101d4357a3515cb71b59044f5a529972c1816fa35c741b7498b7996",
+      "bytes": 5004,
+      "sha256": "2bca812e3cf0527a274621cf5416978526d7202f9288bf83d250433f70e1477b",
       "immutable": true
     },
     {
@@ -440,8 +440,8 @@
       "path": "dist/png/dark/triskelion/256.png",
       "category": "dist",
       "mime_type": "image/png",
-      "bytes": 10589,
-      "sha256": "949edf806798dbb20cb2da301f5b18b82bbc6024e00130a311485f447d2b2dc1",
+      "bytes": 10421,
+      "sha256": "fd8ef4bbad3f45990d35005bdeb63a9cb864f9cfdbaa6fc35eed3e970c7107bd",
       "immutable": true
     },
     {
@@ -456,32 +456,32 @@
       "path": "dist/png/dark/triskelion/48.png",
       "category": "dist",
       "mime_type": "image/png",
-      "bytes": 1732,
-      "sha256": "f7051c33dbbc577cab6298979da566b5fb124db8881aa3b85e3daa3a1ad88e68",
+      "bytes": 1727,
+      "sha256": "eddb5d011595525b0c8b086c0e7016e56886dd16f977b39c9486259db0b3d13d",
       "immutable": true
     },
     {
       "path": "dist/png/dark/triskelion/512.png",
       "category": "dist",
       "mime_type": "image/png",
-      "bytes": 22749,
-      "sha256": "82d621973479cf4e461255878c4174483220238fd01e5b593baceb507e2d8186",
+      "bytes": 22388,
+      "sha256": "d4751e1d9529e41636672f6aac05a9f3586406ebe061e0f2a9af0f0d329f10cf",
       "immutable": true
     },
     {
       "path": "dist/png/dark/triskelion/64.png",
       "category": "dist",
       "mime_type": "image/png",
-      "bytes": 2330,
-      "sha256": "bff05c9dff557695cedad083a3cbf24a3b5c05f17735c0b755468735caf9e080",
+      "bytes": 2315,
+      "sha256": "b48b9540b1ae492361d6c9b52f112129eae7b9a792f30288f4260bb8fb4a9210",
       "immutable": true
     },
     {
       "path": "dist/png/light/asterisk/128.png",
       "category": "dist",
       "mime_type": "image/png",
-      "bytes": 5288,
-      "sha256": "9193746a5ecb97c3937d5e1ea912ec4228ad72c0fea312c4af5fe1420f14747d",
+      "bytes": 5198,
+      "sha256": "21ff6086ddd41a83c401fc7e5ec60d233a638bea5d41d9ce48786f7097db3773",
       "immutable": true
     },
     {
@@ -496,8 +496,8 @@
       "path": "dist/png/light/asterisk/256.png",
       "category": "dist",
       "mime_type": "image/png",
-      "bytes": 10222,
-      "sha256": "74d4ff9c75cb509c350a44842c1cd8b47556bdf6418d297f6042c7fc20124385",
+      "bytes": 9930,
+      "sha256": "d7848b17509c0f6e6280e94bea51bc9e4e51dec4103e999a50c0d0eb692069ef",
       "immutable": true
     },
     {
@@ -512,32 +512,32 @@
       "path": "dist/png/light/asterisk/48.png",
       "category": "dist",
       "mime_type": "image/png",
-      "bytes": 1835,
-      "sha256": "9d7d48955278ba3edb871536ddbca8d198419c096ea9db5c1fd8ca1459df2f89",
+      "bytes": 1834,
+      "sha256": "27a5ebf3eb50ed1ccbfcbf6c49ab1d87e34f1ec36f1b1c9018c57e37acdb17ab",
       "immutable": true
     },
     {
       "path": "dist/png/light/asterisk/512.png",
       "category": "dist",
       "mime_type": "image/png",
-      "bytes": 20321,
-      "sha256": "cd85f2e705fa0acf7ef5597c3e31dac4188fa06e048c109e205187fc7bb26cbd",
+      "bytes": 19307,
+      "sha256": "7971144d003bca69194a67f5eaa38f32333b1d98445de35819c5fa4692b8eea7",
       "immutable": true
     },
     {
       "path": "dist/png/light/asterisk/64.png",
       "category": "dist",
       "mime_type": "image/png",
-      "bytes": 2565,
-      "sha256": "c70b1040000dcce05117a3fcae8a9656f6638e23e9badb5217c489acfc0dccae",
+      "bytes": 2558,
+      "sha256": "02b5f665c7090571a2d3dd3bad0d81fe4f7350416566bfd9fb10ef77b4234fa8",
       "immutable": true
     },
     {
       "path": "dist/png/light/cross/128.png",
       "category": "dist",
       "mime_type": "image/png",
-      "bytes": 2485,
-      "sha256": "5ad22fcce5b673207b7675ebdc04bac72093acc6ba5606eef1353756839b8d87",
+      "bytes": 2445,
+      "sha256": "eca6080f07c03353a498250a2d4e5f00171ad61081fd1a2f8841c64dd7257fff",
       "immutable": true
     },
     {
@@ -552,8 +552,8 @@
       "path": "dist/png/light/cross/256.png",
       "category": "dist",
       "mime_type": "image/png",
-      "bytes": 3465,
-      "sha256": "c687b795d21b61ba74844c5f5cd31835aba5f1844d54eadc0d970b55446ceddf",
+      "bytes": 3464,
+      "sha256": "ccfea3782e610fb1dc2ed602c0826d85282946ac92efb7a352cb14aff0d78970",
       "immutable": true
     },
     {
@@ -568,32 +568,32 @@
       "path": "dist/png/light/cross/48.png",
       "category": "dist",
       "mime_type": "image/png",
-      "bytes": 1263,
-      "sha256": "0e10419e5d1fa51e297a27199916461e28ddf1d54c763f682039f60a2cb90b85",
+      "bytes": 1261,
+      "sha256": "7ff806b4606681aa80ad629d72fb691da86f8cc7dbc05d703985eabdf1baf560",
       "immutable": true
     },
     {
       "path": "dist/png/light/cross/512.png",
       "category": "dist",
       "mime_type": "image/png",
-      "bytes": 7360,
-      "sha256": "5a0b8555aeea4f1cf370dd3749756991d04ee79bd43b536bde756a962bb0226b",
+      "bytes": 7110,
+      "sha256": "7b62087891fc054483bf16a2947c1126abcd87b69ce32169dcabf4e9881e9c09",
       "immutable": true
     },
     {
       "path": "dist/png/light/cross/64.png",
       "category": "dist",
       "mime_type": "image/png",
-      "bytes": 1767,
-      "sha256": "1c06f12800454a919054732ff8b0e88eec8b0f8686d4ee8559ffd418769fd031",
+      "bytes": 1759,
+      "sha256": "6336663dba50153cc3405d7b632e301ba8521eae3c98602de4c74867bb41747e",
       "immutable": true
     },
     {
       "path": "dist/png/light/junction/128.png",
       "category": "dist",
       "mime_type": "image/png",
-      "bytes": 3341,
-      "sha256": "7de667991d7f790db4be2341e045951742383374e615cc5266baa697e0f3f7b4",
+      "bytes": 3233,
+      "sha256": "441c105142b1d813421e5b4932fdf4ca2ad38adf65c5c16e9318f07ccc8071ad",
       "immutable": true
     },
     {
@@ -601,15 +601,15 @@
       "category": "dist",
       "mime_type": "image/png",
       "bytes": 447,
-      "sha256": "d8c4703962696681342b5820b18cd97b47dd53be8b1781e818eb0398a45704b3",
+      "sha256": "202922403b3eea111ffacb5bf72f8a830fa610ddd50edb50ec01ff01c5435aaf",
       "immutable": true
     },
     {
       "path": "dist/png/light/junction/256.png",
       "category": "dist",
       "mime_type": "image/png",
-      "bytes": 6727,
-      "sha256": "bb1fcb70cb22e858001c8befbafa2f2109557d599261225dd15f2e25da9e68c8",
+      "bytes": 6450,
+      "sha256": "f39bf646ae51d21c5147bbdc4713b9e8d3a346d8cbc9ec8af2694c863c40d81d",
       "immutable": true
     },
     {
@@ -624,32 +624,32 @@
       "path": "dist/png/light/junction/48.png",
       "category": "dist",
       "mime_type": "image/png",
-      "bytes": 1213,
-      "sha256": "1ca8beec75450f25bb06ce4db6352d45b76f8e4184c566c595ca1446853a9ab3",
+      "bytes": 1205,
+      "sha256": "ad415452c7706415f2bc6b3e4d8c8a9067bdedfdc3f4a87b1ea0c233fa7af423",
       "immutable": true
     },
     {
       "path": "dist/png/light/junction/512.png",
       "category": "dist",
       "mime_type": "image/png",
-      "bytes": 15475,
-      "sha256": "7668a9e987523ac2dfec54c3d167a1b65f3f9752b53a2818b1b18be42d1d419d",
+      "bytes": 15246,
+      "sha256": "bb84b4b7c7cc22d5b28d291683787b743cea7175924b88faf989b59c88cc5b83",
       "immutable": true
     },
     {
       "path": "dist/png/light/junction/64.png",
       "category": "dist",
       "mime_type": "image/png",
-      "bytes": 1651,
-      "sha256": "1530a1ee2c79400baf1e23d17c1bb3a36cafcb94ac6b901ce3f4427962954c1c",
+      "bytes": 1631,
+      "sha256": "183cfeec637a8be6453331631a6868b4f8cf493ea6a798f9f37dda3ec4b642f9",
       "immutable": true
     },
     {
       "path": "dist/png/light/path/128.png",
       "category": "dist",
       "mime_type": "image/png",
-      "bytes": 2657,
-      "sha256": "0be9998001d4354c17543f2e7155bd26e050b29a9be7336a196550e42ee6eddb",
+      "bytes": 2554,
+      "sha256": "86ee9073589e26e34b328e3633acf67664a8f187ffc438d6ed8b6c2d62dd689b",
       "immutable": true
     },
     {
@@ -664,48 +664,48 @@
       "path": "dist/png/light/path/256.png",
       "category": "dist",
       "mime_type": "image/png",
-      "bytes": 5692,
-      "sha256": "e1777208bbfde87efbcdb901466dfe42f53a536be93a4185a7b717ac19c6f878",
+      "bytes": 5271,
+      "sha256": "fdddc1d0938bd08a8a43d123c73fe8b10a608e4da969b7be8674153f0b016d06",
       "immutable": true
     },
     {
       "path": "dist/png/light/path/32.png",
       "category": "dist",
       "mime_type": "image/png",
-      "bytes": 774,
-      "sha256": "6221686e1554fbc70ecf2805a2f3be6a8e10fb2dfcc2adab99e935fabf8c50e2",
+      "bytes": 773,
+      "sha256": "ccabe01341871fbb25285f5c5605c19bd902627e555449773e4319b898e015e1",
       "immutable": true
     },
     {
       "path": "dist/png/light/path/48.png",
       "category": "dist",
       "mime_type": "image/png",
-      "bytes": 1086,
-      "sha256": "b4a4d824952a27886c4073c33c8a9ae0f8ce8b6f2621a20217cd49af171933d9",
+      "bytes": 1081,
+      "sha256": "055514743401d427750571b3409df1f9cd1c187563678cd4d586268976e7503b",
       "immutable": true
     },
     {
       "path": "dist/png/light/path/512.png",
       "category": "dist",
       "mime_type": "image/png",
-      "bytes": 12921,
-      "sha256": "9b6fbb3f2b8e5617f136b93d8ad4460a4fe58b2ecfcdd4ff3419fbce7242092c",
+      "bytes": 12704,
+      "sha256": "006d34dda0e3957fcaeec988abc2737a3cfdc7596cd88b7b6ec6fa296c6133c0",
       "immutable": true
     },
     {
       "path": "dist/png/light/path/64.png",
       "category": "dist",
       "mime_type": "image/png",
-      "bytes": 1399,
-      "sha256": "ad135fbfc654a80c5181b3ff3fbff47bc5c6a2b75bbc1d1310e74e6e235dfb65",
+      "bytes": 1387,
+      "sha256": "4084808e930153e3fcb4005a388208a7578e471d091a66ba8f4bc6c3591e6e5e",
       "immutable": true
     },
     {
       "path": "dist/png/light/pinwheel/128.png",
       "category": "dist",
       "mime_type": "image/png",
-      "bytes": 3160,
-      "sha256": "9906cfae9c540a589f71b1b39baee9ff27298d7bd49ecd026e57d91a7a7fb741",
+      "bytes": 3130,
+      "sha256": "346cb0fc95464d87a3b7a4123e4e218c0ed034c0e060e067dba70f059d67d22a",
       "immutable": true
     },
     {
@@ -720,8 +720,8 @@
       "path": "dist/png/light/pinwheel/256.png",
       "category": "dist",
       "mime_type": "image/png",
-      "bytes": 4629,
-      "sha256": "848e37ecc0848907cb6306cf8e8e265843b8490fdb9f0af72ee5b6b53a6b8396",
+      "bytes": 4574,
+      "sha256": "9e0614c889a9af8aea36609617f3b00a3906938e6194e9553d1bb2236f61a886",
       "immutable": true
     },
     {
@@ -736,32 +736,32 @@
       "path": "dist/png/light/pinwheel/48.png",
       "category": "dist",
       "mime_type": "image/png",
-      "bytes": 1588,
-      "sha256": "6c10f626686fa3d03b25cb4e10f6881a30ee3fb963942932492dd1cd1441e2b5",
+      "bytes": 1579,
+      "sha256": "c4576730b252e34e86e41350bbfb10cd1c3e116043892c7207d6cd161a1b4886",
       "immutable": true
     },
     {
       "path": "dist/png/light/pinwheel/512.png",
       "category": "dist",
       "mime_type": "image/png",
-      "bytes": 8292,
-      "sha256": "3097cc5f45e34912da0e2917a067706d5a079e5c319aa8b243ccbed950a6d495",
+      "bytes": 7974,
+      "sha256": "aa00a1c1a846ed362b89b9eb3e924e93b2c453da089bc0193d4e3be3978937ed",
       "immutable": true
     },
     {
       "path": "dist/png/light/pinwheel/64.png",
       "category": "dist",
       "mime_type": "image/png",
-      "bytes": 1822,
-      "sha256": "8ff85303790b2801fd78334ac9320826ca1537541364b462dbf174a56e5e78b8",
+      "bytes": 1811,
+      "sha256": "9c580c2892e1bc977e5d31365c744ca45dfd194ddc7aa83c63ba08b66767e429",
       "immutable": true
     },
     {
       "path": "dist/png/light/triskelion/128.png",
       "category": "dist",
       "mime_type": "image/png",
-      "bytes": 5083,
-      "sha256": "7c8ef05a60bbbeeadaa7dd8a06cf69acd36f0739740480edf22eb57d55e56819",
+      "bytes": 5023,
+      "sha256": "8ac40eca5f145d3690827a07faf483ae9c1f2d1c57eeedcb6365cd89399dfa96",
       "immutable": true
     },
     {
@@ -776,8 +776,8 @@
       "path": "dist/png/light/triskelion/256.png",
       "category": "dist",
       "mime_type": "image/png",
-      "bytes": 10708,
-      "sha256": "83042309e82ec142bf4905bf2c2af5624b6d6bd6c1a3febebc3c5f17231e2446",
+      "bytes": 10534,
+      "sha256": "376e8791feca2eda96add24fa1f10141a3c2a0e56a7f36ec81bccc48e857874c",
       "immutable": true
     },
     {
@@ -792,24 +792,24 @@
       "path": "dist/png/light/triskelion/48.png",
       "category": "dist",
       "mime_type": "image/png",
-      "bytes": 1724,
-      "sha256": "5d1161263d367e7b728f21e31f074fee298c2db9c4aa13ac1a7aaa9d5e65b1c0",
+      "bytes": 1718,
+      "sha256": "5feb814fd457d51f2cb7f732d21e3944352419b14131992563366f55ef1dcd72",
       "immutable": true
     },
     {
       "path": "dist/png/light/triskelion/512.png",
       "category": "dist",
       "mime_type": "image/png",
-      "bytes": 22801,
-      "sha256": "10ac52a691032933f19b11334df121e2c04fbeb1b1ba5f4e3d6c640ca49c1c52",
+      "bytes": 22488,
+      "sha256": "f784e36745a1041bff105d1016710a0ed6d1e4153ef1ff3004b87faf925c71fb",
       "immutable": true
     },
     {
       "path": "dist/png/light/triskelion/64.png",
       "category": "dist",
       "mime_type": "image/png",
-      "bytes": 2357,
-      "sha256": "28bcfaed240850dac455c0c77b6d87b0c4d66dbb636241924ceebc0c808e0489",
+      "bytes": 2349,
+      "sha256": "887225b11a92d30e5774cda359c1a0b62509e4389422e5935371d04b0e47e859",
       "immutable": true
     },
     {
@@ -824,16 +824,16 @@
       "path": "docs/BRAND-GUIDELINES.md",
       "category": "docs",
       "mime_type": "text/markdown",
-      "bytes": 11083,
-      "sha256": "42f6bdba6aba7156a94c3131aea0982c7c66ff00dc6f8fd23d0e5de2916da879",
+      "bytes": 11414,
+      "sha256": "c0638ebe0d1fc4533d6553551e1ec3f94fc127ac5009e0a37fb0cb89900a8382",
       "immutable": false
     },
     {
       "path": "docs/GEOMETRIC-GRAMMAR.md",
       "category": "docs",
       "mime_type": "text/markdown",
-      "bytes": 9392,
-      "sha256": "4ebe1a7bd98775c4f6367a687393258a8ac70acf0d7af81f285010bd824efee0",
+      "bytes": 9319,
+      "sha256": "66ba0e7a761fd0ece760d6124d5460109c9d2bcfbc992c6d9a9be3cd90a57862",
       "immutable": false
     },
     {
@@ -848,32 +848,32 @@
       "path": "docs/grammar-applications.png",
       "category": "docs",
       "mime_type": "image/png",
-      "bytes": 226022,
-      "sha256": "996ac5084bb6e8cff0f0768a552ad66a5132a0457518259a83cb980f4c2ec157",
+      "bytes": 234857,
+      "sha256": "59b2214914146cc282ecde67a205537f0edfa8c360c1092c0fd1190d7eda714f",
       "immutable": false
     },
     {
       "path": "docs/grammar-specimen-dark.png",
       "category": "docs",
       "mime_type": "image/png",
-      "bytes": 742781,
-      "sha256": "81fe0593f1f08f60a03077dce75c9d67342aef13e811b83234a595d2e52d0407",
+      "bytes": 861735,
+      "sha256": "144e450372ddd0686bd9367885600802e848a353c90b9862102fc4fda3101f26",
       "immutable": false
     },
     {
       "path": "docs/grammar-specimen-light.png",
       "category": "docs",
       "mime_type": "image/png",
-      "bytes": 762597,
-      "sha256": "e8f9b36da5586328266c3be178a895d609f4d9f5a1cfa853516553ef4bd8fd5b",
+      "bytes": 892594,
+      "sha256": "72783b9dcaf05a95de70c3326d1320a6ada0aea1eb2ec1821699e838851d8808",
       "immutable": false
     },
     {
       "path": "docs/grammar-specimen.html",
       "category": "docs",
       "mime_type": "text/html",
-      "bytes": 1739390,
-      "sha256": "e6fa4fba1c4617efa850b8d1c41927eb3acf8b261034b8baeb45804b16902d0a",
+      "bytes": 6584757,
+      "sha256": "7f0ba901e73a57dceb20a96d8405e41e4eff77c054e6dcd772d24ddee75cfbf0",
       "immutable": false
     },
     {
@@ -885,11 +885,35 @@
       "immutable": false
     },
     {
+      "path": "docs/verify-canonical-rc4.txt",
+      "category": "docs",
+      "mime_type": "application/octet-stream",
+      "bytes": 29514,
+      "sha256": "5a7c06d0e0007c5872dd810b8b43352c6bc3a6038d3c8293bfd2d773d64d0b73",
+      "immutable": false
+    },
+    {
+      "path": "docs/verify-grammar-rc4.txt",
+      "category": "docs",
+      "mime_type": "application/octet-stream",
+      "bytes": 39365,
+      "sha256": "383b9acde5247048bf01b9f888a2cd1e6adf93360eaccb6c44e9c2f647a2879a",
+      "immutable": false
+    },
+    {
+      "path": "docs/verify-integration-pattern-revision.txt",
+      "category": "docs",
+      "mime_type": "application/octet-stream",
+      "bytes": 1993,
+      "sha256": "ac1c6ddbadaabcfd09c83140ca96b90353e720af7dfe7cfe8b9372fb784b9cc9",
+      "immutable": false
+    },
+    {
       "path": "grammar.json",
       "category": "spec",
       "mime_type": "application/json",
-      "bytes": 1816,
-      "sha256": "8d87a6b27871032e3ae6a1950270c6cb30f1d5b9595ccf72985c065e83626242",
+      "bytes": 3210,
+      "sha256": "c7f82c73d952d47a5b86bef0681ddfdcbec844496ab011cbb2f97d3e8e674639",
       "immutable": false
     },
     {
@@ -941,8 +965,17 @@
       "path": "graphics/dark/asterisk/pattern/architecture.svg",
       "category": "grammar-pattern",
       "mime_type": "image/svg+xml",
-      "bytes": 3295,
-      "sha256": "48709c1df8318b84a8e6b3c44a0f9b7e4fa8767295b4f505bb43a4567dc8213a",
+      "bytes": 6164,
+      "sha256": "411d8267948ea919933d252349b4dd14d30609bf60b949e3dbe16ab7766a9cde",
+      "immutable": false,
+      "viewBox": "0 0 1440 810"
+    },
+    {
+      "path": "graphics/dark/asterisk/pattern/flow.svg",
+      "category": "grammar-pattern",
+      "mime_type": "image/svg+xml",
+      "bytes": 82147,
+      "sha256": "aa442b42336b55ae6596e0e9ea0c84edb9b4dbbf8d8d912dcf309008d4310a53",
       "immutable": false,
       "viewBox": "0 0 1440 810"
     },
@@ -950,8 +983,8 @@
       "path": "graphics/dark/asterisk/pattern/lattice.svg",
       "category": "grammar-pattern",
       "mime_type": "image/svg+xml",
-      "bytes": 23331,
-      "sha256": "ffcbd5737fc3a09361d4edac6c8880a256da1600d69e41785877c11df2c6158a",
+      "bytes": 26352,
+      "sha256": "b539dd657aed311b9da08683ae55abe275a2a7bf231f38f2f25017572403f8e8",
       "immutable": false,
       "viewBox": "0 0 1440 810"
     },
@@ -959,8 +992,8 @@
       "path": "graphics/dark/asterisk/pattern/rhythm.svg",
       "category": "grammar-pattern",
       "mime_type": "image/svg+xml",
-      "bytes": 21526,
-      "sha256": "2e1c04980f442b857fee1535aeeb44a48a9f21ecc78d57eea248ce2311b1f068",
+      "bytes": 25072,
+      "sha256": "446f11cdad061b29f4662867eb4baa777c2ec9b1de67ea2673f89b3c034c94b8",
       "immutable": false,
       "viewBox": "0 0 1440 810"
     },
@@ -1049,8 +1082,17 @@
       "path": "graphics/dark/cross/pattern/architecture.svg",
       "category": "grammar-pattern",
       "mime_type": "image/svg+xml",
-      "bytes": 2998,
-      "sha256": "d0ac79fbbc3cb0715ce79127fcdd5b9085364d5706368d06b4c381a3f945e943",
+      "bytes": 5793,
+      "sha256": "5e028d639792afa03bfbe061c4365b15a443b720d06006cd5846ba2b51fddfe0",
+      "immutable": false,
+      "viewBox": "0 0 1440 810"
+    },
+    {
+      "path": "graphics/dark/cross/pattern/flow.svg",
+      "category": "grammar-pattern",
+      "mime_type": "image/svg+xml",
+      "bytes": 69791,
+      "sha256": "bd5ddf634c5a2c4cd968b545fe4461e6120dc017094b6b32dab87a07b210b471",
       "immutable": false,
       "viewBox": "0 0 1440 810"
     },
@@ -1058,8 +1100,8 @@
       "path": "graphics/dark/cross/pattern/lattice.svg",
       "category": "grammar-pattern",
       "mime_type": "image/svg+xml",
-      "bytes": 20366,
-      "sha256": "07a91149f6abb6915b0808b433e6f8c28e1e86d19a3cdef77ed0e6e33e74c898",
+      "bytes": 23387,
+      "sha256": "41bbada12b0d93ee76bc2619086ccfa02ed43af26d205ac0d4869254e1b929a4",
       "immutable": false,
       "viewBox": "0 0 1440 810"
     },
@@ -1067,8 +1109,8 @@
       "path": "graphics/dark/cross/pattern/rhythm.svg",
       "category": "grammar-pattern",
       "mime_type": "image/svg+xml",
-      "bytes": 19148,
-      "sha256": "399421fa7b8e9bfbdd687ff8ec7efa59e3fcf2dd0138f7e85dcf3595bbacbd71",
+      "bytes": 22714,
+      "sha256": "cddc4d55af38829055ffa379b50f0a32f96e548844c3608405eff596f1fececa",
       "immutable": false,
       "viewBox": "0 0 1440 810"
     },
@@ -1157,8 +1199,17 @@
       "path": "graphics/dark/junction/pattern/architecture.svg",
       "category": "grammar-pattern",
       "mime_type": "image/svg+xml",
-      "bytes": 3068,
-      "sha256": "2f7b59024f0ac700bb60290abecdfd7f5542d42362b6d1e79f9c7bad8afb5933",
+      "bytes": 5936,
+      "sha256": "6574e479c12a3a29c0d469b83e6ef42e8f9d2c744f4c51926a90ff1c9e585506",
+      "immutable": false,
+      "viewBox": "0 0 1440 810"
+    },
+    {
+      "path": "graphics/dark/junction/pattern/flow.svg",
+      "category": "grammar-pattern",
+      "mime_type": "image/svg+xml",
+      "bytes": 72337,
+      "sha256": "3aaeb37629f4e006c3c0833b803d024faf409d8926767703c1162e276daafd97",
       "immutable": false,
       "viewBox": "0 0 1440 810"
     },
@@ -1166,8 +1217,8 @@
       "path": "graphics/dark/junction/pattern/lattice.svg",
       "category": "grammar-pattern",
       "mime_type": "image/svg+xml",
-      "bytes": 21030,
-      "sha256": "4fe2b6f0bcc70dd3d4f53c04b562fd0bb24fab65da0035e0d6b3f9baa46d23fc",
+      "bytes": 24051,
+      "sha256": "3275ad592798d629d4fd5782e2d65db2b546310e2a782ba1867ff08599353f2f",
       "immutable": false,
       "viewBox": "0 0 1440 810"
     },
@@ -1175,8 +1226,8 @@
       "path": "graphics/dark/junction/pattern/rhythm.svg",
       "category": "grammar-pattern",
       "mime_type": "image/svg+xml",
-      "bytes": 19846,
-      "sha256": "a83f577d974657a5b13df3b88798c9c9b01f4d68522ee35902a7362e7138bd22",
+      "bytes": 23392,
+      "sha256": "afb15405c2d3cd1db30e7b048d8de86f34887ab7f96166d3b52f1d3130cebd99",
       "immutable": false,
       "viewBox": "0 0 1440 810"
     },
@@ -1265,8 +1316,17 @@
       "path": "graphics/dark/path/pattern/architecture.svg",
       "category": "grammar-pattern",
       "mime_type": "image/svg+xml",
-      "bytes": 3167,
-      "sha256": "95a4ebf4db289dd80c690d0534579ca3b7cc9126d76cee33ade1e5622f64a04d",
+      "bytes": 5888,
+      "sha256": "1dc030aef9f43dcee1ee79fbcad75d03ed60e56f2b1755477906b1714395c589",
+      "immutable": false,
+      "viewBox": "0 0 1440 810"
+    },
+    {
+      "path": "graphics/dark/path/pattern/flow.svg",
+      "category": "grammar-pattern",
+      "mime_type": "image/svg+xml",
+      "bytes": 75444,
+      "sha256": "23f0ee4c58a5d33dcb3f6b4f64497db674c447f3ac601a9fa34df0cf9dd46469",
       "immutable": false,
       "viewBox": "0 0 1440 810"
     },
@@ -1274,8 +1334,8 @@
       "path": "graphics/dark/path/pattern/lattice.svg",
       "category": "grammar-pattern",
       "mime_type": "image/svg+xml",
-      "bytes": 22267,
-      "sha256": "1626e75e82e63442d29b732cb857c35a4df5cf90df87a7d05765e54c65d4f6a5",
+      "bytes": 25288,
+      "sha256": "54a922bc408ed621425baba1b2a2dcd6e19eccce81bce76131e8c3d1cf7428ab",
       "immutable": false,
       "viewBox": "0 0 1440 810"
     },
@@ -1283,8 +1343,8 @@
       "path": "graphics/dark/path/pattern/rhythm.svg",
       "category": "grammar-pattern",
       "mime_type": "image/svg+xml",
-      "bytes": 20667,
-      "sha256": "2277ef92330522cc5c034273b77d2c330745a64eecd1878ece27a955ddc0296e",
+      "bytes": 24214,
+      "sha256": "2c4b1195151a80041d61066ca05f79753a677d4ecd72c39194a5c6623f4ea0c7",
       "immutable": false,
       "viewBox": "0 0 1440 810"
     },
@@ -1373,8 +1433,17 @@
       "path": "graphics/dark/pinwheel/pattern/architecture.svg",
       "category": "grammar-pattern",
       "mime_type": "image/svg+xml",
-      "bytes": 3233,
-      "sha256": "e2d7f53e0fe78347e73779c3a8a516d3ed56fca55e92ac2098e4ee2e6bd7eeed",
+      "bytes": 6103,
+      "sha256": "9c55210bfebaab65e6db9ebe6c6d14445037dcb8a472b4754d64ef5e46106d50",
+      "immutable": false,
+      "viewBox": "0 0 1440 810"
+    },
+    {
+      "path": "graphics/dark/pinwheel/pattern/flow.svg",
+      "category": "grammar-pattern",
+      "mime_type": "image/svg+xml",
+      "bytes": 74831,
+      "sha256": "09d3a5d99df8b1a2dc6e9758a28c3b2fbfc037d3d4862b1b02b1d91b2dc6f6e7",
       "immutable": false,
       "viewBox": "0 0 1440 810"
     },
@@ -1382,8 +1451,8 @@
       "path": "graphics/dark/pinwheel/pattern/lattice.svg",
       "category": "grammar-pattern",
       "mime_type": "image/svg+xml",
-      "bytes": 21698,
-      "sha256": "07e2df38c2d6eb7308833820d60397ed32b941d84cf16dfcc0618706969323b1",
+      "bytes": 24719,
+      "sha256": "9317b9673db8e0964290db4ef02b1883022f21ae89c934a61ed9c8b20c274884",
       "immutable": false,
       "viewBox": "0 0 1440 810"
     },
@@ -1391,8 +1460,8 @@
       "path": "graphics/dark/pinwheel/pattern/rhythm.svg",
       "category": "grammar-pattern",
       "mime_type": "image/svg+xml",
-      "bytes": 20582,
-      "sha256": "956b7d0d918bbee01cb02b5773c43344c13d6565a320b74f94d81cd2443227c1",
+      "bytes": 24128,
+      "sha256": "e5fd0f2739545979ac93db622ba0cc0a09eec0548e8e9d87bfa18020c8261c85",
       "immutable": false,
       "viewBox": "0 0 1440 810"
     },
@@ -1481,8 +1550,17 @@
       "path": "graphics/dark/triskelion/pattern/architecture.svg",
       "category": "grammar-pattern",
       "mime_type": "image/svg+xml",
-      "bytes": 3182,
-      "sha256": "745e1b0beb93ba90799af89363bb2991e442be6ad076ffd6a9a2070cdd466419",
+      "bytes": 5978,
+      "sha256": "eb4d9eb1d3e76d6da3036ed57db6b3682ce124269d6ea9c0174ad9f801054344",
+      "immutable": false,
+      "viewBox": "0 0 1440 810"
+    },
+    {
+      "path": "graphics/dark/triskelion/pattern/flow.svg",
+      "category": "grammar-pattern",
+      "mime_type": "image/svg+xml",
+      "bytes": 67063,
+      "sha256": "523f76863b0343dda17f208fee66976c85ed9aa78d15dc85ff255adbecaf62f1",
       "immutable": false,
       "viewBox": "0 0 1440 810"
     },
@@ -1490,8 +1568,8 @@
       "path": "graphics/dark/triskelion/pattern/lattice.svg",
       "category": "grammar-pattern",
       "mime_type": "image/svg+xml",
-      "bytes": 20147,
-      "sha256": "a49acde24f1a89877432d9043dbacaa6ae63b4b5252b66e5fd3afa6dadbbb6c6",
+      "bytes": 23168,
+      "sha256": "49c60c9e2627f0a74cd48c926c23d2461284534abbaad619dd8cfef7221a32c5",
       "immutable": false,
       "viewBox": "0 0 1440 810"
     },
@@ -1499,8 +1577,8 @@
       "path": "graphics/dark/triskelion/pattern/rhythm.svg",
       "category": "grammar-pattern",
       "mime_type": "image/svg+xml",
-      "bytes": 19587,
-      "sha256": "e350dd0b0a537d305c8be438418c41b578a8863e0492241282d3bfb29cc4fb75",
+      "bytes": 23134,
+      "sha256": "8f6c55ebdd39be386b2b913935cb184529068ccdc8e344ed30eee209dbb4f9d3",
       "immutable": false,
       "viewBox": "0 0 1440 810"
     },
@@ -1537,6 +1615,1410 @@
       "mime_type": "image/svg+xml",
       "bytes": 235,
       "sha256": "e85e756580ac0e96bde785b32bc6958bb010a879df2ce861b8fe629391386b74",
+      "immutable": false,
+      "viewBox": "0 0 512 512"
+    },
+    {
+      "path": "graphics/hc-dark/asterisk/module/fragment.svg",
+      "category": "grammar-module",
+      "mime_type": "image/svg+xml",
+      "bytes": 795,
+      "sha256": "757173ab7863fc316b8dec1b9de514dad187d501fcc61f481f4251d97951cbaf",
+      "immutable": false,
+      "viewBox": "0 0 720 480"
+    },
+    {
+      "path": "graphics/hc-dark/asterisk/module/frame.svg",
+      "category": "grammar-module",
+      "mime_type": "image/svg+xml",
+      "bytes": 1031,
+      "sha256": "a1260c00421e92be34ac24ffc81b2b6869cbac2bd85f7882005b49ce59eb59c7",
+      "immutable": false,
+      "viewBox": "0 0 720 480"
+    },
+    {
+      "path": "graphics/hc-dark/asterisk/module/scale.svg",
+      "category": "grammar-module",
+      "mime_type": "image/svg+xml",
+      "bytes": 1034,
+      "sha256": "e309564d543eeeca2b87023cbcf2caa7f2237b8b696fc68093d36b8df02d9c49",
+      "immutable": false,
+      "viewBox": "0 0 720 480"
+    },
+    {
+      "path": "graphics/hc-dark/asterisk/module/sequence.svg",
+      "category": "grammar-module",
+      "mime_type": "image/svg+xml",
+      "bytes": 850,
+      "sha256": "ed387ff4569cef1bbf9cdc9493bffa24b04f2da6ca60938b0b608a9fa2695700",
+      "immutable": false,
+      "viewBox": "0 0 720 480"
+    },
+    {
+      "path": "graphics/hc-dark/asterisk/motion/radial-release.svg",
+      "category": "grammar-motion",
+      "mime_type": "image/svg+xml",
+      "bytes": 1666,
+      "sha256": "6300ae0c3dac77941010aba63206c2fcd1f34adefd2b25b8e49010a0c1927b17",
+      "immutable": false,
+      "viewBox": "0 0 720 480"
+    },
+    {
+      "path": "graphics/hc-dark/asterisk/pattern/architecture.svg",
+      "category": "grammar-pattern",
+      "mime_type": "image/svg+xml",
+      "bytes": 6167,
+      "sha256": "5eaf88f7594c19474ead32d8b0f6b1bba0ec0e91a414af0893d6752ec01a44bb",
+      "immutable": false,
+      "viewBox": "0 0 1440 810"
+    },
+    {
+      "path": "graphics/hc-dark/asterisk/pattern/flow.svg",
+      "category": "grammar-pattern",
+      "mime_type": "image/svg+xml",
+      "bytes": 82150,
+      "sha256": "ec2afd8864031225924daa2cd80a846ae35a6f84c7db63fb3ee80e1cb20f921f",
+      "immutable": false,
+      "viewBox": "0 0 1440 810"
+    },
+    {
+      "path": "graphics/hc-dark/asterisk/pattern/lattice.svg",
+      "category": "grammar-pattern",
+      "mime_type": "image/svg+xml",
+      "bytes": 26355,
+      "sha256": "8f959cbe04240c2cf48be48cf5a261dc36485237915b35a9ed95269b642a6aed",
+      "immutable": false,
+      "viewBox": "0 0 1440 810"
+    },
+    {
+      "path": "graphics/hc-dark/asterisk/pattern/rhythm.svg",
+      "category": "grammar-pattern",
+      "mime_type": "image/svg+xml",
+      "bytes": 25075,
+      "sha256": "7a9e11529061ecd2ecc04213fee6037739efef77c30e51580cc1d654c65668be",
+      "immutable": false,
+      "viewBox": "0 0 1440 810"
+    },
+    {
+      "path": "graphics/hc-dark/asterisk/primitive/branch.svg",
+      "category": "grammar-primitive",
+      "mime_type": "image/svg+xml",
+      "bytes": 311,
+      "sha256": "81b6121e5986d9a74e455dc0d8c3fc079f6345edb356c202fc41134354563b35",
+      "immutable": false,
+      "viewBox": "0 0 512 512"
+    },
+    {
+      "path": "graphics/hc-dark/asterisk/primitive/contour.svg",
+      "category": "grammar-primitive",
+      "mime_type": "image/svg+xml",
+      "bytes": 344,
+      "sha256": "1a6bb32b3353e8fe9eb157a9d8e4ccd2a308ea2c6605fd83b386ac522bacf092",
+      "immutable": false,
+      "viewBox": "0 0 512 512"
+    },
+    {
+      "path": "graphics/hc-dark/asterisk/primitive/facet.svg",
+      "category": "grammar-primitive",
+      "mime_type": "image/svg+xml",
+      "bytes": 262,
+      "sha256": "2c3e4a8fc8c85d6e159455057a1d5b919e907dd0fa876819007da6c15a2a4dae",
+      "immutable": false,
+      "viewBox": "0 0 512 512"
+    },
+    {
+      "path": "graphics/hc-dark/asterisk/primitive/field.svg",
+      "category": "grammar-primitive",
+      "mime_type": "image/svg+xml",
+      "bytes": 288,
+      "sha256": "5e1a8773bca64d5e477aa06db1ad2b9159af1a8ce1301f2aeadac82293192cd6",
+      "immutable": false,
+      "viewBox": "0 0 512 512"
+    },
+    {
+      "path": "graphics/hc-dark/cross/module/fragment.svg",
+      "category": "grammar-module",
+      "mime_type": "image/svg+xml",
+      "bytes": 739,
+      "sha256": "5c962fb651bdf8d87b829a091eb0ee8e769b2f06174a7df0d5ab71653d518259",
+      "immutable": false,
+      "viewBox": "0 0 720 480"
+    },
+    {
+      "path": "graphics/hc-dark/cross/module/frame.svg",
+      "category": "grammar-module",
+      "mime_type": "image/svg+xml",
+      "bytes": 937,
+      "sha256": "323b6b73d42babe239643551ac8de747a7e4518a14fa77fbe8ee29fa3f6f8c47",
+      "immutable": false,
+      "viewBox": "0 0 720 480"
+    },
+    {
+      "path": "graphics/hc-dark/cross/module/scale.svg",
+      "category": "grammar-module",
+      "mime_type": "image/svg+xml",
+      "bytes": 940,
+      "sha256": "e1466279a90e0e225b279394edabc2458b221bc87b6061058bd3694a42a9ba1e",
+      "immutable": false,
+      "viewBox": "0 0 720 480"
+    },
+    {
+      "path": "graphics/hc-dark/cross/module/sequence.svg",
+      "category": "grammar-module",
+      "mime_type": "image/svg+xml",
+      "bytes": 794,
+      "sha256": "f72c626042068ee7d8ebd8cd93d491821962b70add25aa24686e1f382081f66d",
+      "immutable": false,
+      "viewBox": "0 0 720 480"
+    },
+    {
+      "path": "graphics/hc-dark/cross/motion/convergence.svg",
+      "category": "grammar-motion",
+      "mime_type": "image/svg+xml",
+      "bytes": 1568,
+      "sha256": "533ea3b27dc17fd5b8a92fd0b0ded513aa00d6c12a43b18ea587e82f2247a5f2",
+      "immutable": false,
+      "viewBox": "0 0 720 480"
+    },
+    {
+      "path": "graphics/hc-dark/cross/pattern/architecture.svg",
+      "category": "grammar-pattern",
+      "mime_type": "image/svg+xml",
+      "bytes": 5796,
+      "sha256": "ae819e4d789eb0b01f1e1e8fdc9252e395a2191df4782fdc16d129f21908bf07",
+      "immutable": false,
+      "viewBox": "0 0 1440 810"
+    },
+    {
+      "path": "graphics/hc-dark/cross/pattern/flow.svg",
+      "category": "grammar-pattern",
+      "mime_type": "image/svg+xml",
+      "bytes": 69794,
+      "sha256": "b1f506eba58dee3a6e623961827b13d72c4af6337a87aea2cadb5a52092db956",
+      "immutable": false,
+      "viewBox": "0 0 1440 810"
+    },
+    {
+      "path": "graphics/hc-dark/cross/pattern/lattice.svg",
+      "category": "grammar-pattern",
+      "mime_type": "image/svg+xml",
+      "bytes": 23390,
+      "sha256": "94914f39b5eda9558bc8a7c05838103976f92c97a95635a4ba5c050e994ff04c",
+      "immutable": false,
+      "viewBox": "0 0 1440 810"
+    },
+    {
+      "path": "graphics/hc-dark/cross/pattern/rhythm.svg",
+      "category": "grammar-pattern",
+      "mime_type": "image/svg+xml",
+      "bytes": 22717,
+      "sha256": "d1bc93f72eb8dec5a2011ecb2c516a58be5473bf83a2fb0b99eda06d939705eb",
+      "immutable": false,
+      "viewBox": "0 0 1440 810"
+    },
+    {
+      "path": "graphics/hc-dark/cross/primitive/branch.svg",
+      "category": "grammar-primitive",
+      "mime_type": "image/svg+xml",
+      "bytes": 297,
+      "sha256": "c195d9ea6a607ae02976ba766219ce51fb6676cfd89998c71c9447f9efd73365",
+      "immutable": false,
+      "viewBox": "0 0 512 512"
+    },
+    {
+      "path": "graphics/hc-dark/cross/primitive/contour.svg",
+      "category": "grammar-primitive",
+      "mime_type": "image/svg+xml",
+      "bytes": 303,
+      "sha256": "d4a818a608617823a125639e304b1ffb9ed2b2b9f4eab1fb3437b4b7ced188fc",
+      "immutable": false,
+      "viewBox": "0 0 512 512"
+    },
+    {
+      "path": "graphics/hc-dark/cross/primitive/facet.svg",
+      "category": "grammar-primitive",
+      "mime_type": "image/svg+xml",
+      "bytes": 255,
+      "sha256": "30d6f64aea37a35ff94a8d8d1f534a4c9e295bfda0fb59fd4d47f8a4b0a274f9",
+      "immutable": false,
+      "viewBox": "0 0 512 512"
+    },
+    {
+      "path": "graphics/hc-dark/cross/primitive/field.svg",
+      "category": "grammar-primitive",
+      "mime_type": "image/svg+xml",
+      "bytes": 247,
+      "sha256": "4597375600ee386aa50ee56ae1623cff24967879a9d37796f56a92c30e827ee7",
+      "immutable": false,
+      "viewBox": "0 0 512 512"
+    },
+    {
+      "path": "graphics/hc-dark/junction/module/fragment.svg",
+      "category": "grammar-module",
+      "mime_type": "image/svg+xml",
+      "bytes": 745,
+      "sha256": "4a9a164ad31657f9478778fe5ca7a577fd6e8fc86a545d0137f182e5a8e85ad2",
+      "immutable": false,
+      "viewBox": "0 0 720 480"
+    },
+    {
+      "path": "graphics/hc-dark/junction/module/frame.svg",
+      "category": "grammar-module",
+      "mime_type": "image/svg+xml",
+      "bytes": 954,
+      "sha256": "8e3057eec51af14251666f1cad92b8ac24da8ccb20fd9bed7fd3b73db9f72bfa",
+      "immutable": false,
+      "viewBox": "0 0 720 480"
+    },
+    {
+      "path": "graphics/hc-dark/junction/module/scale.svg",
+      "category": "grammar-module",
+      "mime_type": "image/svg+xml",
+      "bytes": 957,
+      "sha256": "34c14245bc870286b930e4a9107c7ec86042ae6278ea1a795bad7cfac361fc53",
+      "immutable": false,
+      "viewBox": "0 0 720 480"
+    },
+    {
+      "path": "graphics/hc-dark/junction/module/sequence.svg",
+      "category": "grammar-module",
+      "mime_type": "image/svg+xml",
+      "bytes": 800,
+      "sha256": "705d3ea078d3e8788a15a0dccdbaa976dba63c9db8e2a197b90baa8fc4c65181",
+      "immutable": false,
+      "viewBox": "0 0 720 480"
+    },
+    {
+      "path": "graphics/hc-dark/junction/motion/branch-out.svg",
+      "category": "grammar-motion",
+      "mime_type": "image/svg+xml",
+      "bytes": 1581,
+      "sha256": "a5b40ecda89b4676ae9cb27e8eb84d38424ebbec50013784ece0ee3ccb43391a",
+      "immutable": false,
+      "viewBox": "0 0 720 480"
+    },
+    {
+      "path": "graphics/hc-dark/junction/pattern/architecture.svg",
+      "category": "grammar-pattern",
+      "mime_type": "image/svg+xml",
+      "bytes": 5939,
+      "sha256": "91a023f0d72b7ba540b5460e6401ef4b90db5d03a35ba7c38705b1acdd71d335",
+      "immutable": false,
+      "viewBox": "0 0 1440 810"
+    },
+    {
+      "path": "graphics/hc-dark/junction/pattern/flow.svg",
+      "category": "grammar-pattern",
+      "mime_type": "image/svg+xml",
+      "bytes": 72340,
+      "sha256": "12d8ad3f6f248b55388f9425b6b487b5faf44e8d6266d20d9b1768bd691f08da",
+      "immutable": false,
+      "viewBox": "0 0 1440 810"
+    },
+    {
+      "path": "graphics/hc-dark/junction/pattern/lattice.svg",
+      "category": "grammar-pattern",
+      "mime_type": "image/svg+xml",
+      "bytes": 24054,
+      "sha256": "4da3221dc6c0dfdadf3e2694d0eba829f8253eca26a4f07041347e6fd8a9acae",
+      "immutable": false,
+      "viewBox": "0 0 1440 810"
+    },
+    {
+      "path": "graphics/hc-dark/junction/pattern/rhythm.svg",
+      "category": "grammar-pattern",
+      "mime_type": "image/svg+xml",
+      "bytes": 23395,
+      "sha256": "c6d8701234a9b72a4884fa02139b545cbaba86ff1d0b5e866ecead324fdd5f26",
+      "immutable": false,
+      "viewBox": "0 0 1440 810"
+    },
+    {
+      "path": "graphics/hc-dark/junction/primitive/branch.svg",
+      "category": "grammar-primitive",
+      "mime_type": "image/svg+xml",
+      "bytes": 273,
+      "sha256": "5efba0b993d7e4b4d67194b2cd735793ec429c1efcd1c55ce5c408b9fdd7177d",
+      "immutable": false,
+      "viewBox": "0 0 512 512"
+    },
+    {
+      "path": "graphics/hc-dark/junction/primitive/contour.svg",
+      "category": "grammar-primitive",
+      "mime_type": "image/svg+xml",
+      "bytes": 317,
+      "sha256": "c9fba3173b5cd9061ba4e341eb6c9c9fa5c8278857e992af55fd1e976cfeeb8d",
+      "immutable": false,
+      "viewBox": "0 0 512 512"
+    },
+    {
+      "path": "graphics/hc-dark/junction/primitive/facet.svg",
+      "category": "grammar-primitive",
+      "mime_type": "image/svg+xml",
+      "bytes": 276,
+      "sha256": "6521d6af15b8fb312b7adbb93e30a9e59c1fdb2f7fdc07a7392a2306b3cd5568",
+      "immutable": false,
+      "viewBox": "0 0 512 512"
+    },
+    {
+      "path": "graphics/hc-dark/junction/primitive/field.svg",
+      "category": "grammar-primitive",
+      "mime_type": "image/svg+xml",
+      "bytes": 261,
+      "sha256": "4a9b9a0ebc565c135a37c9294b403fdfa24a9d5e3c6245b4532edb8f2db1e5e4",
+      "immutable": false,
+      "viewBox": "0 0 512 512"
+    },
+    {
+      "path": "graphics/hc-dark/path/module/fragment.svg",
+      "category": "grammar-module",
+      "mime_type": "image/svg+xml",
+      "bytes": 763,
+      "sha256": "115c41ee44244e143c4d4d792a36535cc46dfa4447e8b0ab3a6e1a2040c6dfc5",
+      "immutable": false,
+      "viewBox": "0 0 720 480"
+    },
+    {
+      "path": "graphics/hc-dark/path/module/frame.svg",
+      "category": "grammar-module",
+      "mime_type": "image/svg+xml",
+      "bytes": 988,
+      "sha256": "be6757439359286412b099ce4bce716b58525a68ec6d186a6f99f87c47642aa4",
+      "immutable": false,
+      "viewBox": "0 0 720 480"
+    },
+    {
+      "path": "graphics/hc-dark/path/module/scale.svg",
+      "category": "grammar-module",
+      "mime_type": "image/svg+xml",
+      "bytes": 991,
+      "sha256": "7c33066b7fd4004d5d4173af28a3b203e30a1b0ed9a966348cee1d0080c9ddd8",
+      "immutable": false,
+      "viewBox": "0 0 720 480"
+    },
+    {
+      "path": "graphics/hc-dark/path/module/sequence.svg",
+      "category": "grammar-module",
+      "mime_type": "image/svg+xml",
+      "bytes": 818,
+      "sha256": "db901c9f568a30a8565ac0e3404f2925538224e68b921190767a71de7e860b02",
+      "immutable": false,
+      "viewBox": "0 0 720 480"
+    },
+    {
+      "path": "graphics/hc-dark/path/motion/transit.svg",
+      "category": "grammar-motion",
+      "mime_type": "image/svg+xml",
+      "bytes": 1615,
+      "sha256": "30b00dfeed7c6ef69594ab64167a3324d54043026c9d95c7da98345207167461",
+      "immutable": false,
+      "viewBox": "0 0 720 480"
+    },
+    {
+      "path": "graphics/hc-dark/path/pattern/architecture.svg",
+      "category": "grammar-pattern",
+      "mime_type": "image/svg+xml",
+      "bytes": 5891,
+      "sha256": "331c7d7aedb9cbabe4040df39e5ac2d52aebf9bc15ea0b52ba5e2954359956c9",
+      "immutable": false,
+      "viewBox": "0 0 1440 810"
+    },
+    {
+      "path": "graphics/hc-dark/path/pattern/flow.svg",
+      "category": "grammar-pattern",
+      "mime_type": "image/svg+xml",
+      "bytes": 75447,
+      "sha256": "622d5efa3f28a97285d6de3dddefb5089137d0980bd66340ba354fe5433c4940",
+      "immutable": false,
+      "viewBox": "0 0 1440 810"
+    },
+    {
+      "path": "graphics/hc-dark/path/pattern/lattice.svg",
+      "category": "grammar-pattern",
+      "mime_type": "image/svg+xml",
+      "bytes": 25291,
+      "sha256": "5440a2087405c40fcc55a365798392c279abc80d1fcd0aa79c340d256e047ebd",
+      "immutable": false,
+      "viewBox": "0 0 1440 810"
+    },
+    {
+      "path": "graphics/hc-dark/path/pattern/rhythm.svg",
+      "category": "grammar-pattern",
+      "mime_type": "image/svg+xml",
+      "bytes": 24217,
+      "sha256": "44d8b7c89018ebce91aa87382609a5ae0c1b10288e45be9f3bf9c24ba4ca8c96",
+      "immutable": false,
+      "viewBox": "0 0 1440 810"
+    },
+    {
+      "path": "graphics/hc-dark/path/primitive/branch.svg",
+      "category": "grammar-primitive",
+      "mime_type": "image/svg+xml",
+      "bytes": 283,
+      "sha256": "680ee98a3de8d17e95217bde5eb06a49e5111ef25ffa2dde08ae6af84c5ff245",
+      "immutable": false,
+      "viewBox": "0 0 512 512"
+    },
+    {
+      "path": "graphics/hc-dark/path/primitive/contour.svg",
+      "category": "grammar-primitive",
+      "mime_type": "image/svg+xml",
+      "bytes": 329,
+      "sha256": "048f67495f293645b013b71d6773957b7fb33a3aaa71ae41fc70070bea8ba2fb",
+      "immutable": false,
+      "viewBox": "0 0 512 512"
+    },
+    {
+      "path": "graphics/hc-dark/path/primitive/facet.svg",
+      "category": "grammar-primitive",
+      "mime_type": "image/svg+xml",
+      "bytes": 264,
+      "sha256": "55b1b60a11817c2943972b1c46c684aa3ecdd9399d4ce0dd230ec7d86945182e",
+      "immutable": false,
+      "viewBox": "0 0 512 512"
+    },
+    {
+      "path": "graphics/hc-dark/path/primitive/field.svg",
+      "category": "grammar-primitive",
+      "mime_type": "image/svg+xml",
+      "bytes": 273,
+      "sha256": "5573f80d4df205dd076c2c39b56b63caadcc7d7a248291b0793ae2eb7e01d531",
+      "immutable": false,
+      "viewBox": "0 0 512 512"
+    },
+    {
+      "path": "graphics/hc-dark/pinwheel/module/fragment.svg",
+      "category": "grammar-module",
+      "mime_type": "image/svg+xml",
+      "bytes": 785,
+      "sha256": "2f9cd50252fb150f1c1f82c12b8e62f86bc63db1b85669ca877f516daf4a13b7",
+      "immutable": false,
+      "viewBox": "0 0 720 480"
+    },
+    {
+      "path": "graphics/hc-dark/pinwheel/module/frame.svg",
+      "category": "grammar-module",
+      "mime_type": "image/svg+xml",
+      "bytes": 995,
+      "sha256": "3d25421cf968aeb5c10b8f94b90158216424c15aeafad2d2d8c4ff3a5bfa5373",
+      "immutable": false,
+      "viewBox": "0 0 720 480"
+    },
+    {
+      "path": "graphics/hc-dark/pinwheel/module/scale.svg",
+      "category": "grammar-module",
+      "mime_type": "image/svg+xml",
+      "bytes": 998,
+      "sha256": "68d3895d2c221c5a4e425cbdb89b114bd5efdaf3dccbfcec8a689463e3cf1e0a",
+      "immutable": false,
+      "viewBox": "0 0 720 480"
+    },
+    {
+      "path": "graphics/hc-dark/pinwheel/module/sequence.svg",
+      "category": "grammar-module",
+      "mime_type": "image/svg+xml",
+      "bytes": 840,
+      "sha256": "30afe0cdd1e461a04f14ebc15f11b48632774f7e8c7078b5f0090861549aca30",
+      "immutable": false,
+      "viewBox": "0 0 720 480"
+    },
+    {
+      "path": "graphics/hc-dark/pinwheel/motion/quarter-turn.svg",
+      "category": "grammar-motion",
+      "mime_type": "image/svg+xml",
+      "bytes": 1627,
+      "sha256": "31f5fe2b8a31ebcfd57865efc1bf1dd1364ff89657888455972967d05eb4f2a3",
+      "immutable": false,
+      "viewBox": "0 0 720 480"
+    },
+    {
+      "path": "graphics/hc-dark/pinwheel/pattern/architecture.svg",
+      "category": "grammar-pattern",
+      "mime_type": "image/svg+xml",
+      "bytes": 6106,
+      "sha256": "89905d5e8dfc684e2c4e3d5daf3db8a5d1db43bef55cb8d8ac5c33ce3d3dad77",
+      "immutable": false,
+      "viewBox": "0 0 1440 810"
+    },
+    {
+      "path": "graphics/hc-dark/pinwheel/pattern/flow.svg",
+      "category": "grammar-pattern",
+      "mime_type": "image/svg+xml",
+      "bytes": 74834,
+      "sha256": "ee59aef871f535f03c0e8e9f76817e8cbb3d967e408231154a3b6294d80d1642",
+      "immutable": false,
+      "viewBox": "0 0 1440 810"
+    },
+    {
+      "path": "graphics/hc-dark/pinwheel/pattern/lattice.svg",
+      "category": "grammar-pattern",
+      "mime_type": "image/svg+xml",
+      "bytes": 24722,
+      "sha256": "a8c762d6e450da8e959b982439862909321f41639c2e7a00387c1666f5a09774",
+      "immutable": false,
+      "viewBox": "0 0 1440 810"
+    },
+    {
+      "path": "graphics/hc-dark/pinwheel/pattern/rhythm.svg",
+      "category": "grammar-pattern",
+      "mime_type": "image/svg+xml",
+      "bytes": 24131,
+      "sha256": "1eb27a5ff42f0af0c0ef8619cb7d093f5c28bb85fd657b37979064d5e3e0965d",
+      "immutable": false,
+      "viewBox": "0 0 1440 810"
+    },
+    {
+      "path": "graphics/hc-dark/pinwheel/primitive/branch.svg",
+      "category": "grammar-primitive",
+      "mime_type": "image/svg+xml",
+      "bytes": 312,
+      "sha256": "508d76b9377fa69a47842739884840a2788d0fd6205b9f093a5c62f3d81ede12",
+      "immutable": false,
+      "viewBox": "0 0 512 512"
+    },
+    {
+      "path": "graphics/hc-dark/pinwheel/primitive/contour.svg",
+      "category": "grammar-primitive",
+      "mime_type": "image/svg+xml",
+      "bytes": 318,
+      "sha256": "35bee73e807191273431478e03841278cd4c49c079ffabdd651f1fb5920fc5eb",
+      "immutable": false,
+      "viewBox": "0 0 512 512"
+    },
+    {
+      "path": "graphics/hc-dark/pinwheel/primitive/facet.svg",
+      "category": "grammar-primitive",
+      "mime_type": "image/svg+xml",
+      "bytes": 277,
+      "sha256": "35e9842f40ca30b8559fcc5fc4c01b48e15d2bf56ee57e00f4ae502f5d1c07bd",
+      "immutable": false,
+      "viewBox": "0 0 512 512"
+    },
+    {
+      "path": "graphics/hc-dark/pinwheel/primitive/field.svg",
+      "category": "grammar-primitive",
+      "mime_type": "image/svg+xml",
+      "bytes": 262,
+      "sha256": "c85a87ffe59b8bca8538f7eea1dc83678cc20439e17b3640fa85a97f522fc858",
+      "immutable": false,
+      "viewBox": "0 0 512 512"
+    },
+    {
+      "path": "graphics/hc-dark/triskelion/module/fragment.svg",
+      "category": "grammar-module",
+      "mime_type": "image/svg+xml",
+      "bytes": 783,
+      "sha256": "3e04360d2e13bfc59b0999869113e23906c720a3123ee0f807bca3ac12a28a24",
+      "immutable": false,
+      "viewBox": "0 0 720 480"
+    },
+    {
+      "path": "graphics/hc-dark/triskelion/module/frame.svg",
+      "category": "grammar-module",
+      "mime_type": "image/svg+xml",
+      "bytes": 967,
+      "sha256": "65916ac6f57049b9ff88907222e4386eacbefc9f1c46f715c785655d46c8dc84",
+      "immutable": false,
+      "viewBox": "0 0 720 480"
+    },
+    {
+      "path": "graphics/hc-dark/triskelion/module/scale.svg",
+      "category": "grammar-module",
+      "mime_type": "image/svg+xml",
+      "bytes": 970,
+      "sha256": "dfdf9e4e9f1dbbdb2519d2e8137c212b2b1692ddf7d4fc16ca2eec95eef9d15a",
+      "immutable": false,
+      "viewBox": "0 0 720 480"
+    },
+    {
+      "path": "graphics/hc-dark/triskelion/module/sequence.svg",
+      "category": "grammar-module",
+      "mime_type": "image/svg+xml",
+      "bytes": 838,
+      "sha256": "47846a761b448951017f51a8284553ffe6317041ac822a548c8030dc0d00d966",
+      "immutable": false,
+      "viewBox": "0 0 720 480"
+    },
+    {
+      "path": "graphics/hc-dark/triskelion/motion/arc-sweep.svg",
+      "category": "grammar-motion",
+      "mime_type": "image/svg+xml",
+      "bytes": 1599,
+      "sha256": "648f1c980d6d37d709b57d3a84d834a631148e04e8ecccc45fd14c5db94b49ff",
+      "immutable": false,
+      "viewBox": "0 0 720 480"
+    },
+    {
+      "path": "graphics/hc-dark/triskelion/pattern/architecture.svg",
+      "category": "grammar-pattern",
+      "mime_type": "image/svg+xml",
+      "bytes": 5981,
+      "sha256": "21f50b9b713914c8a9c82763326dab4ed7d71944b995db60bdeb5e9a754862da",
+      "immutable": false,
+      "viewBox": "0 0 1440 810"
+    },
+    {
+      "path": "graphics/hc-dark/triskelion/pattern/flow.svg",
+      "category": "grammar-pattern",
+      "mime_type": "image/svg+xml",
+      "bytes": 67066,
+      "sha256": "680c1ec4a4375f7d495cb3c8ec717a352defdbe332971219fbda8bf9b0cefc2c",
+      "immutable": false,
+      "viewBox": "0 0 1440 810"
+    },
+    {
+      "path": "graphics/hc-dark/triskelion/pattern/lattice.svg",
+      "category": "grammar-pattern",
+      "mime_type": "image/svg+xml",
+      "bytes": 23171,
+      "sha256": "848636020510d502638f1a6ef9d81d5b36c991414791a8cfd27497b4bfc72e32",
+      "immutable": false,
+      "viewBox": "0 0 1440 810"
+    },
+    {
+      "path": "graphics/hc-dark/triskelion/pattern/rhythm.svg",
+      "category": "grammar-pattern",
+      "mime_type": "image/svg+xml",
+      "bytes": 23137,
+      "sha256": "3a247c5af4ad935e4d746e4ff588693656464fe59d0d2f25b8d99e88b3de2993",
+      "immutable": false,
+      "viewBox": "0 0 1440 810"
+    },
+    {
+      "path": "graphics/hc-dark/triskelion/primitive/branch.svg",
+      "category": "grammar-primitive",
+      "mime_type": "image/svg+xml",
+      "bytes": 329,
+      "sha256": "8244f1da5a1d3062b6ec7deb1e5bedd78c45dabe315750621bd7d3e69e71954f",
+      "immutable": false,
+      "viewBox": "0 0 512 512"
+    },
+    {
+      "path": "graphics/hc-dark/triskelion/primitive/contour.svg",
+      "category": "grammar-primitive",
+      "mime_type": "image/svg+xml",
+      "bytes": 294,
+      "sha256": "3a01e4b00308e0bbd1d27f3066d1d54221d4372de446e001f68be266a2481923",
+      "immutable": false,
+      "viewBox": "0 0 512 512"
+    },
+    {
+      "path": "graphics/hc-dark/triskelion/primitive/facet.svg",
+      "category": "grammar-primitive",
+      "mime_type": "image/svg+xml",
+      "bytes": 285,
+      "sha256": "1c04a251a1bbb4e3b6dd095daa6a081eb800d187f5036fbac88cb2b126bdb535",
+      "immutable": false,
+      "viewBox": "0 0 512 512"
+    },
+    {
+      "path": "graphics/hc-dark/triskelion/primitive/field.svg",
+      "category": "grammar-primitive",
+      "mime_type": "image/svg+xml",
+      "bytes": 238,
+      "sha256": "a48cb3f1cf6073d8af0ba586f06b18c57e5f00ab1e1d1d2bdb5da9e7283ab2ba",
+      "immutable": false,
+      "viewBox": "0 0 512 512"
+    },
+    {
+      "path": "graphics/hc-light/asterisk/module/fragment.svg",
+      "category": "grammar-module",
+      "mime_type": "image/svg+xml",
+      "bytes": 796,
+      "sha256": "d48f7182fb9504fa72951ac2fd146013950c7e540dba431d24c61e5cdd6034c4",
+      "immutable": false,
+      "viewBox": "0 0 720 480"
+    },
+    {
+      "path": "graphics/hc-light/asterisk/module/frame.svg",
+      "category": "grammar-module",
+      "mime_type": "image/svg+xml",
+      "bytes": 1032,
+      "sha256": "d7b319578c0f8472d046c648bb998d87d29529a037e54c188da2264df314f67f",
+      "immutable": false,
+      "viewBox": "0 0 720 480"
+    },
+    {
+      "path": "graphics/hc-light/asterisk/module/scale.svg",
+      "category": "grammar-module",
+      "mime_type": "image/svg+xml",
+      "bytes": 1035,
+      "sha256": "6b336b94cbbf71888b50ff307ff3bd0fba3714063d1a1fe7398cecf86215a3e5",
+      "immutable": false,
+      "viewBox": "0 0 720 480"
+    },
+    {
+      "path": "graphics/hc-light/asterisk/module/sequence.svg",
+      "category": "grammar-module",
+      "mime_type": "image/svg+xml",
+      "bytes": 851,
+      "sha256": "bef9e5ee504dffc57b056e2bca0b3f70cd4c645448a5221daa08a2b706192ee9",
+      "immutable": false,
+      "viewBox": "0 0 720 480"
+    },
+    {
+      "path": "graphics/hc-light/asterisk/motion/radial-release.svg",
+      "category": "grammar-motion",
+      "mime_type": "image/svg+xml",
+      "bytes": 1667,
+      "sha256": "57bc4ccb10a5612ed6dc4137c3bd348c421c19d5f841242e591bac6b22d5a78b",
+      "immutable": false,
+      "viewBox": "0 0 720 480"
+    },
+    {
+      "path": "graphics/hc-light/asterisk/pattern/architecture.svg",
+      "category": "grammar-pattern",
+      "mime_type": "image/svg+xml",
+      "bytes": 6168,
+      "sha256": "14835a16604aba5fd09106f03675539adadfd11d7eafc7555fa2152f72c91e18",
+      "immutable": false,
+      "viewBox": "0 0 1440 810"
+    },
+    {
+      "path": "graphics/hc-light/asterisk/pattern/flow.svg",
+      "category": "grammar-pattern",
+      "mime_type": "image/svg+xml",
+      "bytes": 82151,
+      "sha256": "ae2deec29888439c95950ccafb5cef15a976039a1281b5294acec09a676a7ada",
+      "immutable": false,
+      "viewBox": "0 0 1440 810"
+    },
+    {
+      "path": "graphics/hc-light/asterisk/pattern/lattice.svg",
+      "category": "grammar-pattern",
+      "mime_type": "image/svg+xml",
+      "bytes": 26356,
+      "sha256": "dbe1d8aa5807e50459260365f06bded4b1eb3360811715dcb2dc7a1afda83940",
+      "immutable": false,
+      "viewBox": "0 0 1440 810"
+    },
+    {
+      "path": "graphics/hc-light/asterisk/pattern/rhythm.svg",
+      "category": "grammar-pattern",
+      "mime_type": "image/svg+xml",
+      "bytes": 25076,
+      "sha256": "4281bda1ba17ae9a517f950ac5c9330e286fd1e7ecc81cbe5ec2b8bc975c2e7d",
+      "immutable": false,
+      "viewBox": "0 0 1440 810"
+    },
+    {
+      "path": "graphics/hc-light/asterisk/primitive/branch.svg",
+      "category": "grammar-primitive",
+      "mime_type": "image/svg+xml",
+      "bytes": 312,
+      "sha256": "2aa73c013eb2d8550a7dd6a65238123980d8526d8d106e33631b12a8e064a9c9",
+      "immutable": false,
+      "viewBox": "0 0 512 512"
+    },
+    {
+      "path": "graphics/hc-light/asterisk/primitive/contour.svg",
+      "category": "grammar-primitive",
+      "mime_type": "image/svg+xml",
+      "bytes": 345,
+      "sha256": "01d703beda34e3cf60c6e346a57ae5ae4b4bfc813c31abda6b043a3e0f6fc75b",
+      "immutable": false,
+      "viewBox": "0 0 512 512"
+    },
+    {
+      "path": "graphics/hc-light/asterisk/primitive/facet.svg",
+      "category": "grammar-primitive",
+      "mime_type": "image/svg+xml",
+      "bytes": 263,
+      "sha256": "e549ca6752651aa72387df2e0dc5161b06f12c87ccfce61b94c1a82f8c105dd6",
+      "immutable": false,
+      "viewBox": "0 0 512 512"
+    },
+    {
+      "path": "graphics/hc-light/asterisk/primitive/field.svg",
+      "category": "grammar-primitive",
+      "mime_type": "image/svg+xml",
+      "bytes": 289,
+      "sha256": "8780c49bb881aad6599b00fcc59f5d80a4f647254272834a19fbe49390124f91",
+      "immutable": false,
+      "viewBox": "0 0 512 512"
+    },
+    {
+      "path": "graphics/hc-light/cross/module/fragment.svg",
+      "category": "grammar-module",
+      "mime_type": "image/svg+xml",
+      "bytes": 740,
+      "sha256": "b090f13c878fd9cde2ac48ce1583308f8c14d40bd2753b4ac8a03543a0398e38",
+      "immutable": false,
+      "viewBox": "0 0 720 480"
+    },
+    {
+      "path": "graphics/hc-light/cross/module/frame.svg",
+      "category": "grammar-module",
+      "mime_type": "image/svg+xml",
+      "bytes": 938,
+      "sha256": "810ea026a57977cc358e65c00308f51e01b2ccd8926aebf8a89725e76b326c2f",
+      "immutable": false,
+      "viewBox": "0 0 720 480"
+    },
+    {
+      "path": "graphics/hc-light/cross/module/scale.svg",
+      "category": "grammar-module",
+      "mime_type": "image/svg+xml",
+      "bytes": 941,
+      "sha256": "f9e1a7c176691380013871b807be7b4c67f3045b1fb0385f7066a689d720a28b",
+      "immutable": false,
+      "viewBox": "0 0 720 480"
+    },
+    {
+      "path": "graphics/hc-light/cross/module/sequence.svg",
+      "category": "grammar-module",
+      "mime_type": "image/svg+xml",
+      "bytes": 795,
+      "sha256": "57ea57bdcd739311a4bcbf4addd42926a700adab2fec14775c34a50e7c5b8461",
+      "immutable": false,
+      "viewBox": "0 0 720 480"
+    },
+    {
+      "path": "graphics/hc-light/cross/motion/convergence.svg",
+      "category": "grammar-motion",
+      "mime_type": "image/svg+xml",
+      "bytes": 1569,
+      "sha256": "0be4fd52a47c1ee237520efcccf720f93043e6c17239aa3238e9f280b22ffe88",
+      "immutable": false,
+      "viewBox": "0 0 720 480"
+    },
+    {
+      "path": "graphics/hc-light/cross/pattern/architecture.svg",
+      "category": "grammar-pattern",
+      "mime_type": "image/svg+xml",
+      "bytes": 5797,
+      "sha256": "9fe50b10ee40806441473fb691e68cc207e31ae205bec7e05f4c872bd8cec621",
+      "immutable": false,
+      "viewBox": "0 0 1440 810"
+    },
+    {
+      "path": "graphics/hc-light/cross/pattern/flow.svg",
+      "category": "grammar-pattern",
+      "mime_type": "image/svg+xml",
+      "bytes": 69795,
+      "sha256": "f7fd2d444decc3b9d9e0c048034c4142057cefb958a0f70680f57c45f44c5120",
+      "immutable": false,
+      "viewBox": "0 0 1440 810"
+    },
+    {
+      "path": "graphics/hc-light/cross/pattern/lattice.svg",
+      "category": "grammar-pattern",
+      "mime_type": "image/svg+xml",
+      "bytes": 23391,
+      "sha256": "f10638031147baaebb103e7e85fd5367f4e935c86946c18916f209c57d442944",
+      "immutable": false,
+      "viewBox": "0 0 1440 810"
+    },
+    {
+      "path": "graphics/hc-light/cross/pattern/rhythm.svg",
+      "category": "grammar-pattern",
+      "mime_type": "image/svg+xml",
+      "bytes": 22718,
+      "sha256": "6312b23477c09bc77c8f75a568da0eb723bba2caeba47812302ec7ea06633198",
+      "immutable": false,
+      "viewBox": "0 0 1440 810"
+    },
+    {
+      "path": "graphics/hc-light/cross/primitive/branch.svg",
+      "category": "grammar-primitive",
+      "mime_type": "image/svg+xml",
+      "bytes": 298,
+      "sha256": "20ae1b642b64c0695211547dab3916ae509ef2c2b8750cfe7c11f8088e36aded",
+      "immutable": false,
+      "viewBox": "0 0 512 512"
+    },
+    {
+      "path": "graphics/hc-light/cross/primitive/contour.svg",
+      "category": "grammar-primitive",
+      "mime_type": "image/svg+xml",
+      "bytes": 304,
+      "sha256": "04f527410c048dc257c72ce95e3fff106f68877ea48ccb04b9cd5e9ea14466f4",
+      "immutable": false,
+      "viewBox": "0 0 512 512"
+    },
+    {
+      "path": "graphics/hc-light/cross/primitive/facet.svg",
+      "category": "grammar-primitive",
+      "mime_type": "image/svg+xml",
+      "bytes": 256,
+      "sha256": "4a46869e1c4c315457f00d45facd5cb613c51b3afbd4a8e7ebd97776bb100058",
+      "immutable": false,
+      "viewBox": "0 0 512 512"
+    },
+    {
+      "path": "graphics/hc-light/cross/primitive/field.svg",
+      "category": "grammar-primitive",
+      "mime_type": "image/svg+xml",
+      "bytes": 248,
+      "sha256": "c7d824490d35729cab528a3b53a85d877912540a652bb12ecdd66534fb80e046",
+      "immutable": false,
+      "viewBox": "0 0 512 512"
+    },
+    {
+      "path": "graphics/hc-light/junction/module/fragment.svg",
+      "category": "grammar-module",
+      "mime_type": "image/svg+xml",
+      "bytes": 746,
+      "sha256": "da268673b82909625a41b020ad021f8f35ba5a15a6bcd7c81e9aa28c903dacf0",
+      "immutable": false,
+      "viewBox": "0 0 720 480"
+    },
+    {
+      "path": "graphics/hc-light/junction/module/frame.svg",
+      "category": "grammar-module",
+      "mime_type": "image/svg+xml",
+      "bytes": 955,
+      "sha256": "34b54ff9d1a43cfd39b92460f4cd41ec7d1e62ab5144894327428e2264b52fbd",
+      "immutable": false,
+      "viewBox": "0 0 720 480"
+    },
+    {
+      "path": "graphics/hc-light/junction/module/scale.svg",
+      "category": "grammar-module",
+      "mime_type": "image/svg+xml",
+      "bytes": 958,
+      "sha256": "6954b3398b1440b651607e9255ceb6578392c8975e262df61065f7dd6b6606aa",
+      "immutable": false,
+      "viewBox": "0 0 720 480"
+    },
+    {
+      "path": "graphics/hc-light/junction/module/sequence.svg",
+      "category": "grammar-module",
+      "mime_type": "image/svg+xml",
+      "bytes": 801,
+      "sha256": "7a2fa50f9085ec91a28c397ca7ad3be5b370a5717838001cd185e7e8988f3a88",
+      "immutable": false,
+      "viewBox": "0 0 720 480"
+    },
+    {
+      "path": "graphics/hc-light/junction/motion/branch-out.svg",
+      "category": "grammar-motion",
+      "mime_type": "image/svg+xml",
+      "bytes": 1582,
+      "sha256": "990440d466eedcd3874e32c566abc7ec2dbad626a88475ce976a0e748f440087",
+      "immutable": false,
+      "viewBox": "0 0 720 480"
+    },
+    {
+      "path": "graphics/hc-light/junction/pattern/architecture.svg",
+      "category": "grammar-pattern",
+      "mime_type": "image/svg+xml",
+      "bytes": 5940,
+      "sha256": "1f3a12ae19299fd482ae4e0cd802ddfc906f4293862a378c8af3d70545a86afa",
+      "immutable": false,
+      "viewBox": "0 0 1440 810"
+    },
+    {
+      "path": "graphics/hc-light/junction/pattern/flow.svg",
+      "category": "grammar-pattern",
+      "mime_type": "image/svg+xml",
+      "bytes": 72341,
+      "sha256": "aa5cafcd296ebb5a3fc01b44e455663d6d599da9d2e23c435420dce3e8d416b0",
+      "immutable": false,
+      "viewBox": "0 0 1440 810"
+    },
+    {
+      "path": "graphics/hc-light/junction/pattern/lattice.svg",
+      "category": "grammar-pattern",
+      "mime_type": "image/svg+xml",
+      "bytes": 24055,
+      "sha256": "ba6eb486d0ba1dfcac32ad42aed0e84c796742e736a2235f8c3256a68b67c03a",
+      "immutable": false,
+      "viewBox": "0 0 1440 810"
+    },
+    {
+      "path": "graphics/hc-light/junction/pattern/rhythm.svg",
+      "category": "grammar-pattern",
+      "mime_type": "image/svg+xml",
+      "bytes": 23396,
+      "sha256": "98c09e371b6e626256bc3f8f71fa437e55b96cab4d299c335488f5fa1d875894",
+      "immutable": false,
+      "viewBox": "0 0 1440 810"
+    },
+    {
+      "path": "graphics/hc-light/junction/primitive/branch.svg",
+      "category": "grammar-primitive",
+      "mime_type": "image/svg+xml",
+      "bytes": 274,
+      "sha256": "4de919b48d6976826935ab9efc939e4a726264ec3089ed0fb211d118e8563d05",
+      "immutable": false,
+      "viewBox": "0 0 512 512"
+    },
+    {
+      "path": "graphics/hc-light/junction/primitive/contour.svg",
+      "category": "grammar-primitive",
+      "mime_type": "image/svg+xml",
+      "bytes": 318,
+      "sha256": "af9bd72917f735b738e6576294d0e3d899dbaef84eaf6dc201ac59329deaee11",
+      "immutable": false,
+      "viewBox": "0 0 512 512"
+    },
+    {
+      "path": "graphics/hc-light/junction/primitive/facet.svg",
+      "category": "grammar-primitive",
+      "mime_type": "image/svg+xml",
+      "bytes": 277,
+      "sha256": "9ed6b0b0e246481c3d5f861a679f619c55357b392fb72b984317b9d8c93abb43",
+      "immutable": false,
+      "viewBox": "0 0 512 512"
+    },
+    {
+      "path": "graphics/hc-light/junction/primitive/field.svg",
+      "category": "grammar-primitive",
+      "mime_type": "image/svg+xml",
+      "bytes": 262,
+      "sha256": "82fed36573ddf2e9bbd3ebffe82ca82ac949f69007192e38f9c33c96c05de69b",
+      "immutable": false,
+      "viewBox": "0 0 512 512"
+    },
+    {
+      "path": "graphics/hc-light/path/module/fragment.svg",
+      "category": "grammar-module",
+      "mime_type": "image/svg+xml",
+      "bytes": 764,
+      "sha256": "b06d3212a249badb257ff294fd3e65485dd698dba1df6b2e0e02c49ab1cda563",
+      "immutable": false,
+      "viewBox": "0 0 720 480"
+    },
+    {
+      "path": "graphics/hc-light/path/module/frame.svg",
+      "category": "grammar-module",
+      "mime_type": "image/svg+xml",
+      "bytes": 989,
+      "sha256": "48c4936fb132d70decfd76801151a1356e13e6caa2298f6bcb9bf5f9f19c0902",
+      "immutable": false,
+      "viewBox": "0 0 720 480"
+    },
+    {
+      "path": "graphics/hc-light/path/module/scale.svg",
+      "category": "grammar-module",
+      "mime_type": "image/svg+xml",
+      "bytes": 992,
+      "sha256": "02af155f8d94570fc1da95f283a3f6933dfa8d6d8abf339e302e93d059afbc41",
+      "immutable": false,
+      "viewBox": "0 0 720 480"
+    },
+    {
+      "path": "graphics/hc-light/path/module/sequence.svg",
+      "category": "grammar-module",
+      "mime_type": "image/svg+xml",
+      "bytes": 819,
+      "sha256": "4eee11e4f2aa0a678499705dd5dcff4a089d70c98b79179e14b684dddb1d6ca1",
+      "immutable": false,
+      "viewBox": "0 0 720 480"
+    },
+    {
+      "path": "graphics/hc-light/path/motion/transit.svg",
+      "category": "grammar-motion",
+      "mime_type": "image/svg+xml",
+      "bytes": 1616,
+      "sha256": "ba461d8b75627b60f1300bd149ac58883df2d3ba0afb4893418a2275e0cb6412",
+      "immutable": false,
+      "viewBox": "0 0 720 480"
+    },
+    {
+      "path": "graphics/hc-light/path/pattern/architecture.svg",
+      "category": "grammar-pattern",
+      "mime_type": "image/svg+xml",
+      "bytes": 5892,
+      "sha256": "3022af95daee1d1b76f993849dc1f8d3788003bd6a63feb33c0f9ce50230021c",
+      "immutable": false,
+      "viewBox": "0 0 1440 810"
+    },
+    {
+      "path": "graphics/hc-light/path/pattern/flow.svg",
+      "category": "grammar-pattern",
+      "mime_type": "image/svg+xml",
+      "bytes": 75448,
+      "sha256": "4b085cb3ca93f948aa50ced22652c5d6177eee82012db2f0ab95b6045c3fa4f9",
+      "immutable": false,
+      "viewBox": "0 0 1440 810"
+    },
+    {
+      "path": "graphics/hc-light/path/pattern/lattice.svg",
+      "category": "grammar-pattern",
+      "mime_type": "image/svg+xml",
+      "bytes": 25292,
+      "sha256": "243db44c0036582f30c713db2a6cb15d8c7e06d8bede0d5153d5d047a64e6a68",
+      "immutable": false,
+      "viewBox": "0 0 1440 810"
+    },
+    {
+      "path": "graphics/hc-light/path/pattern/rhythm.svg",
+      "category": "grammar-pattern",
+      "mime_type": "image/svg+xml",
+      "bytes": 24218,
+      "sha256": "569ed3ca203ea8c32ce0f10629162ac6f1a0dcf0750d53d1573210cf10153d95",
+      "immutable": false,
+      "viewBox": "0 0 1440 810"
+    },
+    {
+      "path": "graphics/hc-light/path/primitive/branch.svg",
+      "category": "grammar-primitive",
+      "mime_type": "image/svg+xml",
+      "bytes": 284,
+      "sha256": "77d4b77ea9ede3a5812138621ead29745546e51186143d89dc3fd36274baa8ed",
+      "immutable": false,
+      "viewBox": "0 0 512 512"
+    },
+    {
+      "path": "graphics/hc-light/path/primitive/contour.svg",
+      "category": "grammar-primitive",
+      "mime_type": "image/svg+xml",
+      "bytes": 330,
+      "sha256": "523efbdf306f83e7390919c1aeaa7be77134e6e8bc35b7f7c013ecc2013edd15",
+      "immutable": false,
+      "viewBox": "0 0 512 512"
+    },
+    {
+      "path": "graphics/hc-light/path/primitive/facet.svg",
+      "category": "grammar-primitive",
+      "mime_type": "image/svg+xml",
+      "bytes": 265,
+      "sha256": "160c746709295ab2631a97516b554979cdb6fbe2db1c6376376e6be055e62f61",
+      "immutable": false,
+      "viewBox": "0 0 512 512"
+    },
+    {
+      "path": "graphics/hc-light/path/primitive/field.svg",
+      "category": "grammar-primitive",
+      "mime_type": "image/svg+xml",
+      "bytes": 274,
+      "sha256": "0364158df5d681741fb14f957e90ee19c5645f4d43576a0f7c2b174f9f10477c",
+      "immutable": false,
+      "viewBox": "0 0 512 512"
+    },
+    {
+      "path": "graphics/hc-light/pinwheel/module/fragment.svg",
+      "category": "grammar-module",
+      "mime_type": "image/svg+xml",
+      "bytes": 786,
+      "sha256": "644bbee2c481f4d03cf8371aeb80bbe7839a04320432dc8b4c2639122c0d422e",
+      "immutable": false,
+      "viewBox": "0 0 720 480"
+    },
+    {
+      "path": "graphics/hc-light/pinwheel/module/frame.svg",
+      "category": "grammar-module",
+      "mime_type": "image/svg+xml",
+      "bytes": 996,
+      "sha256": "cd2ff2ed62abd1577a00bff9846590b21740042bec6e160076be90bfa6dab97b",
+      "immutable": false,
+      "viewBox": "0 0 720 480"
+    },
+    {
+      "path": "graphics/hc-light/pinwheel/module/scale.svg",
+      "category": "grammar-module",
+      "mime_type": "image/svg+xml",
+      "bytes": 999,
+      "sha256": "65c9b01c23ed04e153ddb811b7e1f7c49af70ce3757f12069525c5503729e700",
+      "immutable": false,
+      "viewBox": "0 0 720 480"
+    },
+    {
+      "path": "graphics/hc-light/pinwheel/module/sequence.svg",
+      "category": "grammar-module",
+      "mime_type": "image/svg+xml",
+      "bytes": 841,
+      "sha256": "4582980aa39a63f222daed080bb994966220a95df86359731860750f0233122b",
+      "immutable": false,
+      "viewBox": "0 0 720 480"
+    },
+    {
+      "path": "graphics/hc-light/pinwheel/motion/quarter-turn.svg",
+      "category": "grammar-motion",
+      "mime_type": "image/svg+xml",
+      "bytes": 1628,
+      "sha256": "18b12c4066ade171ab00044e035ce5e128e277a4020ce93816288f22378f9429",
+      "immutable": false,
+      "viewBox": "0 0 720 480"
+    },
+    {
+      "path": "graphics/hc-light/pinwheel/pattern/architecture.svg",
+      "category": "grammar-pattern",
+      "mime_type": "image/svg+xml",
+      "bytes": 6107,
+      "sha256": "b949ef5e523e725e7dfd853b0054c4e4259a382c08e2df5a3acf6ac5be7bc285",
+      "immutable": false,
+      "viewBox": "0 0 1440 810"
+    },
+    {
+      "path": "graphics/hc-light/pinwheel/pattern/flow.svg",
+      "category": "grammar-pattern",
+      "mime_type": "image/svg+xml",
+      "bytes": 74835,
+      "sha256": "54f45918ade3530253428d114a1bd12e48d00e31b293dce84cdaf6bfe512ff06",
+      "immutable": false,
+      "viewBox": "0 0 1440 810"
+    },
+    {
+      "path": "graphics/hc-light/pinwheel/pattern/lattice.svg",
+      "category": "grammar-pattern",
+      "mime_type": "image/svg+xml",
+      "bytes": 24723,
+      "sha256": "862ac79a0587ba962e53fb10e5134b042d09a28f44e32a415984e4588a6f1992",
+      "immutable": false,
+      "viewBox": "0 0 1440 810"
+    },
+    {
+      "path": "graphics/hc-light/pinwheel/pattern/rhythm.svg",
+      "category": "grammar-pattern",
+      "mime_type": "image/svg+xml",
+      "bytes": 24132,
+      "sha256": "a831f0e22e314638ee730fa18bbcb379c8b05204aa52aebc37d65af2484a079a",
+      "immutable": false,
+      "viewBox": "0 0 1440 810"
+    },
+    {
+      "path": "graphics/hc-light/pinwheel/primitive/branch.svg",
+      "category": "grammar-primitive",
+      "mime_type": "image/svg+xml",
+      "bytes": 313,
+      "sha256": "d203604ca068e5121fb6c66460232626fde62c6e2d1892eab214dcf495c1b858",
+      "immutable": false,
+      "viewBox": "0 0 512 512"
+    },
+    {
+      "path": "graphics/hc-light/pinwheel/primitive/contour.svg",
+      "category": "grammar-primitive",
+      "mime_type": "image/svg+xml",
+      "bytes": 319,
+      "sha256": "f4e89596d287d18fd4eadacdfcbd3be1f0ea0b5003349b303dd45ee48b8e49dc",
+      "immutable": false,
+      "viewBox": "0 0 512 512"
+    },
+    {
+      "path": "graphics/hc-light/pinwheel/primitive/facet.svg",
+      "category": "grammar-primitive",
+      "mime_type": "image/svg+xml",
+      "bytes": 278,
+      "sha256": "80690c38bbf7c97f37170648131df302a91fa9b69a5067268bc3115248d4ed86",
+      "immutable": false,
+      "viewBox": "0 0 512 512"
+    },
+    {
+      "path": "graphics/hc-light/pinwheel/primitive/field.svg",
+      "category": "grammar-primitive",
+      "mime_type": "image/svg+xml",
+      "bytes": 263,
+      "sha256": "9acd57d2588801a868543f6af26b804d86571584a354b37f7add19cb5b19f751",
+      "immutable": false,
+      "viewBox": "0 0 512 512"
+    },
+    {
+      "path": "graphics/hc-light/triskelion/module/fragment.svg",
+      "category": "grammar-module",
+      "mime_type": "image/svg+xml",
+      "bytes": 784,
+      "sha256": "fb9df3095658a66ad38e76d0321c7edab0d67950823ec38fa676817624d400a5",
+      "immutable": false,
+      "viewBox": "0 0 720 480"
+    },
+    {
+      "path": "graphics/hc-light/triskelion/module/frame.svg",
+      "category": "grammar-module",
+      "mime_type": "image/svg+xml",
+      "bytes": 968,
+      "sha256": "69d6c97f24206a6618c5dce919cee8dd6fd292452f87b43753a21667e5fe7092",
+      "immutable": false,
+      "viewBox": "0 0 720 480"
+    },
+    {
+      "path": "graphics/hc-light/triskelion/module/scale.svg",
+      "category": "grammar-module",
+      "mime_type": "image/svg+xml",
+      "bytes": 971,
+      "sha256": "1dd945cc90e3e3faa2bf5529125eb26dc1a1f087e5e4cc0f96196747192830c0",
+      "immutable": false,
+      "viewBox": "0 0 720 480"
+    },
+    {
+      "path": "graphics/hc-light/triskelion/module/sequence.svg",
+      "category": "grammar-module",
+      "mime_type": "image/svg+xml",
+      "bytes": 839,
+      "sha256": "ed8189cd885cd9ad654ac231a9f9d44e07442ba55d2e69eff365db4f7619cb27",
+      "immutable": false,
+      "viewBox": "0 0 720 480"
+    },
+    {
+      "path": "graphics/hc-light/triskelion/motion/arc-sweep.svg",
+      "category": "grammar-motion",
+      "mime_type": "image/svg+xml",
+      "bytes": 1600,
+      "sha256": "ac2c85d494cf6095c773e2b985482f12f2f3f91b4715d299d52a464670aa0309",
+      "immutable": false,
+      "viewBox": "0 0 720 480"
+    },
+    {
+      "path": "graphics/hc-light/triskelion/pattern/architecture.svg",
+      "category": "grammar-pattern",
+      "mime_type": "image/svg+xml",
+      "bytes": 5982,
+      "sha256": "c230129c0c325cd17277ce2ba756eee547f95e1f98bd247df585182314fe1bd5",
+      "immutable": false,
+      "viewBox": "0 0 1440 810"
+    },
+    {
+      "path": "graphics/hc-light/triskelion/pattern/flow.svg",
+      "category": "grammar-pattern",
+      "mime_type": "image/svg+xml",
+      "bytes": 67067,
+      "sha256": "f9050810dcec8c94315de550296a57f415592c3d2b5941fee431e452f364dd59",
+      "immutable": false,
+      "viewBox": "0 0 1440 810"
+    },
+    {
+      "path": "graphics/hc-light/triskelion/pattern/lattice.svg",
+      "category": "grammar-pattern",
+      "mime_type": "image/svg+xml",
+      "bytes": 23172,
+      "sha256": "d665f1512633dffc30bba95e4a23c8ed9dd4e228fb2f0b04e63dff19b520f57a",
+      "immutable": false,
+      "viewBox": "0 0 1440 810"
+    },
+    {
+      "path": "graphics/hc-light/triskelion/pattern/rhythm.svg",
+      "category": "grammar-pattern",
+      "mime_type": "image/svg+xml",
+      "bytes": 23138,
+      "sha256": "e5d3302792ed701618c5a3e5c8f4d9e0e2dc143be1a9ab4bd18009bebca03803",
+      "immutable": false,
+      "viewBox": "0 0 1440 810"
+    },
+    {
+      "path": "graphics/hc-light/triskelion/primitive/branch.svg",
+      "category": "grammar-primitive",
+      "mime_type": "image/svg+xml",
+      "bytes": 330,
+      "sha256": "d77b0fa01a5b3726a3f61bf79d0a0ab6ad2a6f5f4637954721107d7b48f3b0d0",
+      "immutable": false,
+      "viewBox": "0 0 512 512"
+    },
+    {
+      "path": "graphics/hc-light/triskelion/primitive/contour.svg",
+      "category": "grammar-primitive",
+      "mime_type": "image/svg+xml",
+      "bytes": 295,
+      "sha256": "2932b098baa3bcfb291246922912aa5ee851d53a6d9626985847e0f95e9d405d",
+      "immutable": false,
+      "viewBox": "0 0 512 512"
+    },
+    {
+      "path": "graphics/hc-light/triskelion/primitive/facet.svg",
+      "category": "grammar-primitive",
+      "mime_type": "image/svg+xml",
+      "bytes": 286,
+      "sha256": "21669a8f68cb7a7cf26b72e43e114dceb81397da69573ef5fde525d0e0181de7",
+      "immutable": false,
+      "viewBox": "0 0 512 512"
+    },
+    {
+      "path": "graphics/hc-light/triskelion/primitive/field.svg",
+      "category": "grammar-primitive",
+      "mime_type": "image/svg+xml",
+      "bytes": 239,
+      "sha256": "59bdb42b4eda483ddd2c02da9f92b4cf3486f40f5c33e4dcb16cfc8d0934f4f4",
       "immutable": false,
       "viewBox": "0 0 512 512"
     },
@@ -1589,8 +3071,17 @@
       "path": "graphics/light/asterisk/pattern/architecture.svg",
       "category": "grammar-pattern",
       "mime_type": "image/svg+xml",
-      "bytes": 3296,
-      "sha256": "cce2d40c66a49a0125d95508478d7d6b56ef39028d2fc9f7d0134b56c55729cb",
+      "bytes": 6165,
+      "sha256": "fa03d5736217475e231320966fd227a24a05e19b4d4e2c6c752a9674566cf4bc",
+      "immutable": false,
+      "viewBox": "0 0 1440 810"
+    },
+    {
+      "path": "graphics/light/asterisk/pattern/flow.svg",
+      "category": "grammar-pattern",
+      "mime_type": "image/svg+xml",
+      "bytes": 82148,
+      "sha256": "bce370427bae78cabc4890861d7292d50f91e1925704c6846edc235b6d6458b1",
       "immutable": false,
       "viewBox": "0 0 1440 810"
     },
@@ -1598,8 +3089,8 @@
       "path": "graphics/light/asterisk/pattern/lattice.svg",
       "category": "grammar-pattern",
       "mime_type": "image/svg+xml",
-      "bytes": 23332,
-      "sha256": "56ced66d5dc0fac7db0df7c1e969aa684f87ec4929bc4966d7df16b4cabef5ba",
+      "bytes": 26353,
+      "sha256": "adbf758469e1fa5e0cdb9ea400e21aad59f29684c26c0227919e2ebd3b68ef3a",
       "immutable": false,
       "viewBox": "0 0 1440 810"
     },
@@ -1607,8 +3098,8 @@
       "path": "graphics/light/asterisk/pattern/rhythm.svg",
       "category": "grammar-pattern",
       "mime_type": "image/svg+xml",
-      "bytes": 21527,
-      "sha256": "657119104ac67faf7edac690aedb5dcf95015d85621ab8f4e3ac05a93aa364ac",
+      "bytes": 25073,
+      "sha256": "c8c4baadd8c7da9e5d25f03e65e1fcb4fddc3a441944580a23123a3010ae78a3",
       "immutable": false,
       "viewBox": "0 0 1440 810"
     },
@@ -1697,8 +3188,17 @@
       "path": "graphics/light/cross/pattern/architecture.svg",
       "category": "grammar-pattern",
       "mime_type": "image/svg+xml",
-      "bytes": 2999,
-      "sha256": "9fc1a0539fa8e45d4747f60f46cf4f3916bb96b5bc8406d6752ac85e7ee84a7f",
+      "bytes": 5794,
+      "sha256": "8766519b82057f7502e34d4f8c798c65a9bef86deefacd50ff245e435d83f222",
+      "immutable": false,
+      "viewBox": "0 0 1440 810"
+    },
+    {
+      "path": "graphics/light/cross/pattern/flow.svg",
+      "category": "grammar-pattern",
+      "mime_type": "image/svg+xml",
+      "bytes": 69792,
+      "sha256": "f7c3e7efc1a7c4af7823e9cac52d7ff0ffb0128f5a72e135c87138bf46fac423",
       "immutable": false,
       "viewBox": "0 0 1440 810"
     },
@@ -1706,8 +3206,8 @@
       "path": "graphics/light/cross/pattern/lattice.svg",
       "category": "grammar-pattern",
       "mime_type": "image/svg+xml",
-      "bytes": 20367,
-      "sha256": "7104da0f3a1b4f1199957350330db147056872da0bb6646c311d9c9c916fe734",
+      "bytes": 23388,
+      "sha256": "b9ecb4184a2faa12d5b5d86edd9cbf8d39082f90dea10bbab9a93e92dc1f5d58",
       "immutable": false,
       "viewBox": "0 0 1440 810"
     },
@@ -1715,8 +3215,8 @@
       "path": "graphics/light/cross/pattern/rhythm.svg",
       "category": "grammar-pattern",
       "mime_type": "image/svg+xml",
-      "bytes": 19149,
-      "sha256": "5669cfc211a1fa5c6b4b715cf319c9141b07e2ce20bfbc7b414a5df0f05ea065",
+      "bytes": 22715,
+      "sha256": "8f45e3b02acc6e5d6ffba90b1c20b566cf02e8e7256a9d03f782d7f672403ee3",
       "immutable": false,
       "viewBox": "0 0 1440 810"
     },
@@ -1805,8 +3305,17 @@
       "path": "graphics/light/junction/pattern/architecture.svg",
       "category": "grammar-pattern",
       "mime_type": "image/svg+xml",
-      "bytes": 3069,
-      "sha256": "457d1e955d21e1366da7440da4f46610598edaa47b7df23e1976afb280bd864e",
+      "bytes": 5937,
+      "sha256": "fcc8c81da91b29f1eefa179c963eb1a77b4c290750a5e9b8d7d9269265833676",
+      "immutable": false,
+      "viewBox": "0 0 1440 810"
+    },
+    {
+      "path": "graphics/light/junction/pattern/flow.svg",
+      "category": "grammar-pattern",
+      "mime_type": "image/svg+xml",
+      "bytes": 72338,
+      "sha256": "f632c66d0e51c07e81c4a45251167310ccfdd6440034d3ffbab2010106a2428a",
       "immutable": false,
       "viewBox": "0 0 1440 810"
     },
@@ -1814,8 +3323,8 @@
       "path": "graphics/light/junction/pattern/lattice.svg",
       "category": "grammar-pattern",
       "mime_type": "image/svg+xml",
-      "bytes": 21031,
-      "sha256": "908f0f709a1c7420e2ecd66263ea2a885ad52cce01cfb127ee504cfcc47314d6",
+      "bytes": 24052,
+      "sha256": "a2b8c79627989bc1694ff381313e79b2ffc53523672796abb321165b43ef3524",
       "immutable": false,
       "viewBox": "0 0 1440 810"
     },
@@ -1823,8 +3332,8 @@
       "path": "graphics/light/junction/pattern/rhythm.svg",
       "category": "grammar-pattern",
       "mime_type": "image/svg+xml",
-      "bytes": 19847,
-      "sha256": "ee21d501185b2ecb57ee332ff967ab893a8ae9de8a1f4050f76fcb4d04d12cd5",
+      "bytes": 23393,
+      "sha256": "e6e770e531b17462062c9365dc414dd37d5c5132fff3e1e65bfa615e29ebceff",
       "immutable": false,
       "viewBox": "0 0 1440 810"
     },
@@ -1913,8 +3422,17 @@
       "path": "graphics/light/path/pattern/architecture.svg",
       "category": "grammar-pattern",
       "mime_type": "image/svg+xml",
-      "bytes": 3168,
-      "sha256": "5574f5b15aa226ae50aba661be446349d74aa1125765ddefab5fbc8b12dfe85a",
+      "bytes": 5889,
+      "sha256": "ea3ad4b5759859e2d187cb72b14cb16790e6178015d004718291c34fe4a1dafb",
+      "immutable": false,
+      "viewBox": "0 0 1440 810"
+    },
+    {
+      "path": "graphics/light/path/pattern/flow.svg",
+      "category": "grammar-pattern",
+      "mime_type": "image/svg+xml",
+      "bytes": 75445,
+      "sha256": "4f7fd62e8de33048e7813326ac491742b15da43e693c2a1342afd0c3581702ea",
       "immutable": false,
       "viewBox": "0 0 1440 810"
     },
@@ -1922,8 +3440,8 @@
       "path": "graphics/light/path/pattern/lattice.svg",
       "category": "grammar-pattern",
       "mime_type": "image/svg+xml",
-      "bytes": 22268,
-      "sha256": "ce04e3121c07a835efb15214b3e62a053b4cc1afef9869d5929e98b05837645c",
+      "bytes": 25289,
+      "sha256": "6b4f84df37002c46dde709147cd24e90e1fe61a3299cec1436d292133c3be1da",
       "immutable": false,
       "viewBox": "0 0 1440 810"
     },
@@ -1931,8 +3449,8 @@
       "path": "graphics/light/path/pattern/rhythm.svg",
       "category": "grammar-pattern",
       "mime_type": "image/svg+xml",
-      "bytes": 20668,
-      "sha256": "229d055b222f385eec807d922ccdc84f396c57674d3aa33318be33434999b73c",
+      "bytes": 24215,
+      "sha256": "97ce42ea31e28c718658660f81406b8a15e6f97861f8a1d99b7e8b1b94314f13",
       "immutable": false,
       "viewBox": "0 0 1440 810"
     },
@@ -2021,8 +3539,17 @@
       "path": "graphics/light/pinwheel/pattern/architecture.svg",
       "category": "grammar-pattern",
       "mime_type": "image/svg+xml",
-      "bytes": 3234,
-      "sha256": "ebbc9b6d800891f4d0b1469cb82429dd8366b863a749a117eb1b8ec224019f53",
+      "bytes": 6104,
+      "sha256": "8ca452174d4829e7c736ec4ae1d96eb17d5abf5144225c931075a270049b2378",
+      "immutable": false,
+      "viewBox": "0 0 1440 810"
+    },
+    {
+      "path": "graphics/light/pinwheel/pattern/flow.svg",
+      "category": "grammar-pattern",
+      "mime_type": "image/svg+xml",
+      "bytes": 74832,
+      "sha256": "1f71db14c8215ad2e49627ca78b09d6d101faccbba55bdf9f9980d3e03cfee92",
       "immutable": false,
       "viewBox": "0 0 1440 810"
     },
@@ -2030,8 +3557,8 @@
       "path": "graphics/light/pinwheel/pattern/lattice.svg",
       "category": "grammar-pattern",
       "mime_type": "image/svg+xml",
-      "bytes": 21699,
-      "sha256": "ae6bdd38f33bec78c3483a656fab07db34c25cd7081b0f06f1e4197fecbac746",
+      "bytes": 24720,
+      "sha256": "aea1000e12008e945baed3000dcda94cfeb93f98da218077d5aee8969e9df6df",
       "immutable": false,
       "viewBox": "0 0 1440 810"
     },
@@ -2039,8 +3566,8 @@
       "path": "graphics/light/pinwheel/pattern/rhythm.svg",
       "category": "grammar-pattern",
       "mime_type": "image/svg+xml",
-      "bytes": 20583,
-      "sha256": "329a7765601513b6249e06b48c8a16bd7023b689c7ac30a1195a13c63ee65dc0",
+      "bytes": 24129,
+      "sha256": "c217e5900cafbdf06f33efaefdfb25437fd3b3496d71847a4ad09edf54a9db61",
       "immutable": false,
       "viewBox": "0 0 1440 810"
     },
@@ -2129,8 +3656,17 @@
       "path": "graphics/light/triskelion/pattern/architecture.svg",
       "category": "grammar-pattern",
       "mime_type": "image/svg+xml",
-      "bytes": 3183,
-      "sha256": "363f3731bed267b34c6e79a70f9a376666ed94eb68582854675a45ae087e115f",
+      "bytes": 5979,
+      "sha256": "fbe5cdf12aa827c1a7427b36cbddcc6ded4f4afb3fe36fd6d4940c326ea398f5",
+      "immutable": false,
+      "viewBox": "0 0 1440 810"
+    },
+    {
+      "path": "graphics/light/triskelion/pattern/flow.svg",
+      "category": "grammar-pattern",
+      "mime_type": "image/svg+xml",
+      "bytes": 67064,
+      "sha256": "6cf9c3accc9ee9ac0e6aad03a86378105b933f788145f2e06a4034b683dddf22",
       "immutable": false,
       "viewBox": "0 0 1440 810"
     },
@@ -2138,8 +3674,8 @@
       "path": "graphics/light/triskelion/pattern/lattice.svg",
       "category": "grammar-pattern",
       "mime_type": "image/svg+xml",
-      "bytes": 20148,
-      "sha256": "3f61d171bb3f97aafbcde1a086ab477adca7c2d51597b23eb95292f9cf58acbc",
+      "bytes": 23169,
+      "sha256": "86de800e3c68b77b45a2e08f8234f8b3e586ac94c9556c906dffb7ea7ad33893",
       "immutable": false,
       "viewBox": "0 0 1440 810"
     },
@@ -2147,8 +3683,8 @@
       "path": "graphics/light/triskelion/pattern/rhythm.svg",
       "category": "grammar-pattern",
       "mime_type": "image/svg+xml",
-      "bytes": 19588,
-      "sha256": "aabbc0cd736b6ad49a2d97042acdc0f9445bcffd77c74c81fcb33c7685efae46",
+      "bytes": 23135,
+      "sha256": "bfb536cb659a7005e16ab63dae98eb5c79cf91833386f0bbb534176b5917ea09",
       "immutable": false,
       "viewBox": "0 0 1440 810"
     },
@@ -2237,8 +3773,17 @@
       "path": "graphics/mono-dark/asterisk/pattern/architecture.svg",
       "category": "grammar-pattern",
       "mime_type": "image/svg+xml",
-      "bytes": 3300,
-      "sha256": "5c3a5e42e9d1cc8d48f1ddfb16550f21aa5714450bfd0c0618897ccd1d957e37",
+      "bytes": 6169,
+      "sha256": "ac3400e8032d353483e1ee0c240ea0c432a157165c6d591021ae0344b330713a",
+      "immutable": false,
+      "viewBox": "0 0 1440 810"
+    },
+    {
+      "path": "graphics/mono-dark/asterisk/pattern/flow.svg",
+      "category": "grammar-pattern",
+      "mime_type": "image/svg+xml",
+      "bytes": 82152,
+      "sha256": "945291764d7ce4ad44f56e552113b69fc9e5f591619c5fe606cf0eeb260b748e",
       "immutable": false,
       "viewBox": "0 0 1440 810"
     },
@@ -2246,8 +3791,8 @@
       "path": "graphics/mono-dark/asterisk/pattern/lattice.svg",
       "category": "grammar-pattern",
       "mime_type": "image/svg+xml",
-      "bytes": 23336,
-      "sha256": "2c039f729b863ae6f515d2a0e4d1f1b07a07ba301fab266db4e3e344141fb494",
+      "bytes": 26357,
+      "sha256": "a75a3f8525a38816265b63f30137f85d24439772e1bfe4173fbdc780c76c8421",
       "immutable": false,
       "viewBox": "0 0 1440 810"
     },
@@ -2255,8 +3800,8 @@
       "path": "graphics/mono-dark/asterisk/pattern/rhythm.svg",
       "category": "grammar-pattern",
       "mime_type": "image/svg+xml",
-      "bytes": 21531,
-      "sha256": "80dbdfb287babe30271e64a6c3688d0ff4c431d26a16fddcd6a70de0e3ed9d36",
+      "bytes": 25077,
+      "sha256": "4df3d8cc5e71997dcb5dd80c3b12a6a8cc69ea77a7d08f269a1ce0b5db3df70b",
       "immutable": false,
       "viewBox": "0 0 1440 810"
     },
@@ -2345,8 +3890,17 @@
       "path": "graphics/mono-dark/cross/pattern/architecture.svg",
       "category": "grammar-pattern",
       "mime_type": "image/svg+xml",
-      "bytes": 3003,
-      "sha256": "aeb8e5a92b317f6cd6d21d1ee688880177f3095c7a443a18e842bb5c7c327119",
+      "bytes": 5798,
+      "sha256": "6c80b8fe954c2b0ff6f99cd635f67ae4a31aaf5da8d04b367fe2bf0a90f42b94",
+      "immutable": false,
+      "viewBox": "0 0 1440 810"
+    },
+    {
+      "path": "graphics/mono-dark/cross/pattern/flow.svg",
+      "category": "grammar-pattern",
+      "mime_type": "image/svg+xml",
+      "bytes": 69796,
+      "sha256": "bd25474c5b478c7ad927e6d46966a600700753a0dc58d097903cf232483e41ec",
       "immutable": false,
       "viewBox": "0 0 1440 810"
     },
@@ -2354,8 +3908,8 @@
       "path": "graphics/mono-dark/cross/pattern/lattice.svg",
       "category": "grammar-pattern",
       "mime_type": "image/svg+xml",
-      "bytes": 20371,
-      "sha256": "9499bbebb0bbf2be2f1cadd4a1778619f7f7559a5009278dda738c54817ab93a",
+      "bytes": 23392,
+      "sha256": "672c1e1f4c8aa1c245ba70229232ea2d343b0f4f7722924b1503b872c29a0838",
       "immutable": false,
       "viewBox": "0 0 1440 810"
     },
@@ -2363,8 +3917,8 @@
       "path": "graphics/mono-dark/cross/pattern/rhythm.svg",
       "category": "grammar-pattern",
       "mime_type": "image/svg+xml",
-      "bytes": 19153,
-      "sha256": "d4635a266e288a606aecdd953d7aa158c12cb1ae2090e81cdad9cef3266b5785",
+      "bytes": 22719,
+      "sha256": "c9c9070225230ef3994bc4abcbe087aa20b87ea6a590d7cdd8275aa62befb173",
       "immutable": false,
       "viewBox": "0 0 1440 810"
     },
@@ -2453,8 +4007,17 @@
       "path": "graphics/mono-dark/junction/pattern/architecture.svg",
       "category": "grammar-pattern",
       "mime_type": "image/svg+xml",
-      "bytes": 3073,
-      "sha256": "bb1c9816fc5b26e7c97ac6847cdb6ba2b6e44f9978ad864d0a703513c868c51a",
+      "bytes": 5941,
+      "sha256": "6591e3200c918e9a3fb2a6c5047c6cbf8d724291d37881e382da3ce54e7a3e46",
+      "immutable": false,
+      "viewBox": "0 0 1440 810"
+    },
+    {
+      "path": "graphics/mono-dark/junction/pattern/flow.svg",
+      "category": "grammar-pattern",
+      "mime_type": "image/svg+xml",
+      "bytes": 72342,
+      "sha256": "79361df57714e0b07bd2dfea1169110cb17e93a2576791b2ffc7686d718767da",
       "immutable": false,
       "viewBox": "0 0 1440 810"
     },
@@ -2462,8 +4025,8 @@
       "path": "graphics/mono-dark/junction/pattern/lattice.svg",
       "category": "grammar-pattern",
       "mime_type": "image/svg+xml",
-      "bytes": 21035,
-      "sha256": "39586c404b3dcaf5d00b9e5cf1b8958a6a2c2a3f1230b7d4947896e4f2fc470b",
+      "bytes": 24056,
+      "sha256": "8797ae40931cb557693bd7fd0f18ee7ea0e0d8df4938881721f891030f4d3242",
       "immutable": false,
       "viewBox": "0 0 1440 810"
     },
@@ -2471,8 +4034,8 @@
       "path": "graphics/mono-dark/junction/pattern/rhythm.svg",
       "category": "grammar-pattern",
       "mime_type": "image/svg+xml",
-      "bytes": 19851,
-      "sha256": "0d814d7bb61d3bb1a2f47ca0f1a315d627acb6d7d2f9c370d7271e0d2c6b693f",
+      "bytes": 23397,
+      "sha256": "c9e55ed184c271f27f06cacff8c2d595c0f40a5d146d9714a471f4114d7cd96c",
       "immutable": false,
       "viewBox": "0 0 1440 810"
     },
@@ -2561,8 +4124,17 @@
       "path": "graphics/mono-dark/path/pattern/architecture.svg",
       "category": "grammar-pattern",
       "mime_type": "image/svg+xml",
-      "bytes": 3172,
-      "sha256": "83276f1f4db43c75a0814983e2c799ec0b843821041240cfbc7b47e8a5765fa5",
+      "bytes": 5893,
+      "sha256": "6f996e819d72f831c38f13457816b4ceb6c1b570128faadf5fa46b29709d6e9d",
+      "immutable": false,
+      "viewBox": "0 0 1440 810"
+    },
+    {
+      "path": "graphics/mono-dark/path/pattern/flow.svg",
+      "category": "grammar-pattern",
+      "mime_type": "image/svg+xml",
+      "bytes": 75449,
+      "sha256": "0238d9db0784aad9d84e9d74efe8fcfcb1f6a46f45f2b365d28da21cfeda9481",
       "immutable": false,
       "viewBox": "0 0 1440 810"
     },
@@ -2570,8 +4142,8 @@
       "path": "graphics/mono-dark/path/pattern/lattice.svg",
       "category": "grammar-pattern",
       "mime_type": "image/svg+xml",
-      "bytes": 22272,
-      "sha256": "db7fb1e901d2998ba15ae2d601a311ebb254e51e09236810e8333ef873087ee6",
+      "bytes": 25293,
+      "sha256": "5e88bc266c0565d18e21a886d8e86cb907a77e096a382b9ea49d65ff3deecff5",
       "immutable": false,
       "viewBox": "0 0 1440 810"
     },
@@ -2579,8 +4151,8 @@
       "path": "graphics/mono-dark/path/pattern/rhythm.svg",
       "category": "grammar-pattern",
       "mime_type": "image/svg+xml",
-      "bytes": 20672,
-      "sha256": "1bd10ecf6b8f975ba782a38139152ed87b07da0271aa539cda9b8c6d532653f9",
+      "bytes": 24219,
+      "sha256": "e4c6de2cec7eab18cb09182fb9a0eb4f0c497cfc10404526dc28b0b679b07e8c",
       "immutable": false,
       "viewBox": "0 0 1440 810"
     },
@@ -2669,8 +4241,17 @@
       "path": "graphics/mono-dark/pinwheel/pattern/architecture.svg",
       "category": "grammar-pattern",
       "mime_type": "image/svg+xml",
-      "bytes": 3238,
-      "sha256": "c55fa0c69a00c670841beda9f8b09f2f95eac6b4c5559574a8e1ea3b811e2b41",
+      "bytes": 6108,
+      "sha256": "c31c2e9ba65f8eccaf646dd7ebefebaa023131113d5bcad1f1a42ff6e6cc043d",
+      "immutable": false,
+      "viewBox": "0 0 1440 810"
+    },
+    {
+      "path": "graphics/mono-dark/pinwheel/pattern/flow.svg",
+      "category": "grammar-pattern",
+      "mime_type": "image/svg+xml",
+      "bytes": 74836,
+      "sha256": "28b383ca326575a5440f605b49c8997d7b20246e85b03659d210d1f848aa4178",
       "immutable": false,
       "viewBox": "0 0 1440 810"
     },
@@ -2678,8 +4259,8 @@
       "path": "graphics/mono-dark/pinwheel/pattern/lattice.svg",
       "category": "grammar-pattern",
       "mime_type": "image/svg+xml",
-      "bytes": 21703,
-      "sha256": "56c62a411005566f6ff0aed4178c92736ede34a5ce620c7a707d5dc045681992",
+      "bytes": 24724,
+      "sha256": "6bd4ed0d36bdda597dc5e2ed59f4717cf569c8af3cdd9dd23a617f4df26d5588",
       "immutable": false,
       "viewBox": "0 0 1440 810"
     },
@@ -2687,8 +4268,8 @@
       "path": "graphics/mono-dark/pinwheel/pattern/rhythm.svg",
       "category": "grammar-pattern",
       "mime_type": "image/svg+xml",
-      "bytes": 20587,
-      "sha256": "4a891aa5188b78e493adfac0cc84204b8d66955d3f21b0a6c46cc84c47dd72f1",
+      "bytes": 24133,
+      "sha256": "1ea482e6afd1bff6f10ba0830cb05b7bd1d71b8354d8bb3a8b8369aed5ca1ed4",
       "immutable": false,
       "viewBox": "0 0 1440 810"
     },
@@ -2777,8 +4358,17 @@
       "path": "graphics/mono-dark/triskelion/pattern/architecture.svg",
       "category": "grammar-pattern",
       "mime_type": "image/svg+xml",
-      "bytes": 3187,
-      "sha256": "330688f224a28c1e74606a8fb387b38031eb0d27a0d89d0508572050b61f71b0",
+      "bytes": 5983,
+      "sha256": "fc66f1a78f93929f56426849a00a647707f8957f7138d7c8781a88f1a7d58be6",
+      "immutable": false,
+      "viewBox": "0 0 1440 810"
+    },
+    {
+      "path": "graphics/mono-dark/triskelion/pattern/flow.svg",
+      "category": "grammar-pattern",
+      "mime_type": "image/svg+xml",
+      "bytes": 67068,
+      "sha256": "2692db2af640d2cff645166a5d1638d8a56375de4f9b6e57087b89e9e1c1ccbc",
       "immutable": false,
       "viewBox": "0 0 1440 810"
     },
@@ -2786,8 +4376,8 @@
       "path": "graphics/mono-dark/triskelion/pattern/lattice.svg",
       "category": "grammar-pattern",
       "mime_type": "image/svg+xml",
-      "bytes": 20152,
-      "sha256": "1a8c5a87968deeb7ffd8fd8bc326a360bbdae7886a2ffec20950d29810b9cee6",
+      "bytes": 23173,
+      "sha256": "76715994b7eb4fda0c0767a05fbd13e67b0bf64f95e2e22c3829a562778a46a2",
       "immutable": false,
       "viewBox": "0 0 1440 810"
     },
@@ -2795,8 +4385,8 @@
       "path": "graphics/mono-dark/triskelion/pattern/rhythm.svg",
       "category": "grammar-pattern",
       "mime_type": "image/svg+xml",
-      "bytes": 19592,
-      "sha256": "e3d6bef23b00789271df1743ff93b1fba1af850cb747331f6f9ad0c0a09ecdca",
+      "bytes": 23139,
+      "sha256": "1ffd5ed9fe03d479832f4ccbef2e369f9988c76dc7bed6631afb7ce70237df7f",
       "immutable": false,
       "viewBox": "0 0 1440 810"
     },
@@ -2885,8 +4475,17 @@
       "path": "graphics/mono-light/asterisk/pattern/architecture.svg",
       "category": "grammar-pattern",
       "mime_type": "image/svg+xml",
-      "bytes": 3301,
-      "sha256": "5bfae2a156550333035c58215698c480954f96586cc3dd2f02ec18d251de11fd",
+      "bytes": 6170,
+      "sha256": "17a77bfc679b4d85acca2bf8c091a477f31e76abf29b47948f4517c6ea6c3e4a",
+      "immutable": false,
+      "viewBox": "0 0 1440 810"
+    },
+    {
+      "path": "graphics/mono-light/asterisk/pattern/flow.svg",
+      "category": "grammar-pattern",
+      "mime_type": "image/svg+xml",
+      "bytes": 82153,
+      "sha256": "600802cc7c6b578a52be762b1c2c89401c423f93332c2a466dc2dbeb67590d7c",
       "immutable": false,
       "viewBox": "0 0 1440 810"
     },
@@ -2894,8 +4493,8 @@
       "path": "graphics/mono-light/asterisk/pattern/lattice.svg",
       "category": "grammar-pattern",
       "mime_type": "image/svg+xml",
-      "bytes": 23337,
-      "sha256": "1c5d809a939415fd1c292950dae5ce241686bbd98362a1750b19200b16adb17a",
+      "bytes": 26358,
+      "sha256": "75b676b6d40c315822b514561664093f95e4c77c0c5d60e0e70250f6c8c54967",
       "immutable": false,
       "viewBox": "0 0 1440 810"
     },
@@ -2903,8 +4502,8 @@
       "path": "graphics/mono-light/asterisk/pattern/rhythm.svg",
       "category": "grammar-pattern",
       "mime_type": "image/svg+xml",
-      "bytes": 21532,
-      "sha256": "448e221da8885fbfeb6faf273fd0b39d17642f3f41ad4368dc539b5e6828fd43",
+      "bytes": 25078,
+      "sha256": "4cfc70b0f62b5f69ff0444b14c0346a92d1d70e9f487243a9703860bba9644bf",
       "immutable": false,
       "viewBox": "0 0 1440 810"
     },
@@ -2993,8 +4592,17 @@
       "path": "graphics/mono-light/cross/pattern/architecture.svg",
       "category": "grammar-pattern",
       "mime_type": "image/svg+xml",
-      "bytes": 3004,
-      "sha256": "76d20249cbbfd5964f9dad9e71ae73a4be5ef71005e4f14c8880a68dc22ea9a7",
+      "bytes": 5799,
+      "sha256": "d99d753bd1e28192bfb37ad2d8d415fa08c1f6af967cbb172bcacd12575cf5f7",
+      "immutable": false,
+      "viewBox": "0 0 1440 810"
+    },
+    {
+      "path": "graphics/mono-light/cross/pattern/flow.svg",
+      "category": "grammar-pattern",
+      "mime_type": "image/svg+xml",
+      "bytes": 69797,
+      "sha256": "3f2bc7ffd17541e5ce1eb49431c9eecdaa90107bdea82b8ae55f72beedd19724",
       "immutable": false,
       "viewBox": "0 0 1440 810"
     },
@@ -3002,8 +4610,8 @@
       "path": "graphics/mono-light/cross/pattern/lattice.svg",
       "category": "grammar-pattern",
       "mime_type": "image/svg+xml",
-      "bytes": 20372,
-      "sha256": "6c129ac081d23c6120c1886b8296705c867cf09cad8113b91c2731bdb153e250",
+      "bytes": 23393,
+      "sha256": "0088e762129fe0c90bafd3f6a540bafc002d51341b73c293f7bfeb6edfb9775d",
       "immutable": false,
       "viewBox": "0 0 1440 810"
     },
@@ -3011,8 +4619,8 @@
       "path": "graphics/mono-light/cross/pattern/rhythm.svg",
       "category": "grammar-pattern",
       "mime_type": "image/svg+xml",
-      "bytes": 19154,
-      "sha256": "9209cb32406ed9cb81f43b65044773923a5c2590d808ff026c2b58c2e197ad25",
+      "bytes": 22720,
+      "sha256": "0c27df7eb59b3579b0ee511e0a12c04ab9ff67a765fcdae49c9b0fb6ec9e32e6",
       "immutable": false,
       "viewBox": "0 0 1440 810"
     },
@@ -3101,8 +4709,17 @@
       "path": "graphics/mono-light/junction/pattern/architecture.svg",
       "category": "grammar-pattern",
       "mime_type": "image/svg+xml",
-      "bytes": 3074,
-      "sha256": "dea3081fc82fa58d1eeb852534f7c2cab7d34f00663b76c82052f5f786a51c67",
+      "bytes": 5942,
+      "sha256": "d8057eb8e791885ba12dde4a073e700aecac52476605d90b77dc7771e07eb0cb",
+      "immutable": false,
+      "viewBox": "0 0 1440 810"
+    },
+    {
+      "path": "graphics/mono-light/junction/pattern/flow.svg",
+      "category": "grammar-pattern",
+      "mime_type": "image/svg+xml",
+      "bytes": 72343,
+      "sha256": "b366f2076452b1485dc99eddda494f4ad1e33d7d2b709ea9b7f88c969461395f",
       "immutable": false,
       "viewBox": "0 0 1440 810"
     },
@@ -3110,8 +4727,8 @@
       "path": "graphics/mono-light/junction/pattern/lattice.svg",
       "category": "grammar-pattern",
       "mime_type": "image/svg+xml",
-      "bytes": 21036,
-      "sha256": "689b86fbe4ecb8a8e8e5e932cee51b834bafa7da5dfed2129c3695466076f239",
+      "bytes": 24057,
+      "sha256": "4ceea107f55c6055cf6214d5a04077941fbbe62a440b3b49483849f07d232d44",
       "immutable": false,
       "viewBox": "0 0 1440 810"
     },
@@ -3119,8 +4736,8 @@
       "path": "graphics/mono-light/junction/pattern/rhythm.svg",
       "category": "grammar-pattern",
       "mime_type": "image/svg+xml",
-      "bytes": 19852,
-      "sha256": "8af36862c3b5020e6866d763bd751bc04520c2381e3ccf43316f2ac4c69bd4c4",
+      "bytes": 23398,
+      "sha256": "3c07dd092e362d89717d56ff7264e4d4f47bdc2fdf38bd890c6fd017f6e9f389",
       "immutable": false,
       "viewBox": "0 0 1440 810"
     },
@@ -3209,8 +4826,17 @@
       "path": "graphics/mono-light/path/pattern/architecture.svg",
       "category": "grammar-pattern",
       "mime_type": "image/svg+xml",
-      "bytes": 3173,
-      "sha256": "e7700f07e6a76d49776da9e5c425251bc6573ecc63bd480e429c109553803b1d",
+      "bytes": 5894,
+      "sha256": "f067d3f4714302fb06f22d5a4e22edec4ee665a9899106cf515bb9d2216a61c2",
+      "immutable": false,
+      "viewBox": "0 0 1440 810"
+    },
+    {
+      "path": "graphics/mono-light/path/pattern/flow.svg",
+      "category": "grammar-pattern",
+      "mime_type": "image/svg+xml",
+      "bytes": 75450,
+      "sha256": "4ec27274c9b1c0170bc086b34b05a39c61dd3cba9152d1cf04398c91cfd0f01f",
       "immutable": false,
       "viewBox": "0 0 1440 810"
     },
@@ -3218,8 +4844,8 @@
       "path": "graphics/mono-light/path/pattern/lattice.svg",
       "category": "grammar-pattern",
       "mime_type": "image/svg+xml",
-      "bytes": 22273,
-      "sha256": "3eefee642a2aa916ff33359e7f47473783c84f797a01a35385068b4bc6cbec4e",
+      "bytes": 25294,
+      "sha256": "19aadb8ccc07fb043dd8ab038af84145724d880b6fd0fcd6c3f3dcd516a839c6",
       "immutable": false,
       "viewBox": "0 0 1440 810"
     },
@@ -3227,8 +4853,8 @@
       "path": "graphics/mono-light/path/pattern/rhythm.svg",
       "category": "grammar-pattern",
       "mime_type": "image/svg+xml",
-      "bytes": 20673,
-      "sha256": "c69d6f6617fcd0bd68b3e71e13bb23f0c436f7b200e72f8acbc08121f8c37248",
+      "bytes": 24220,
+      "sha256": "2a4a77a16730fcb916fcb328dcf3b37df875a3a7efc8cace70869cbd8140144d",
       "immutable": false,
       "viewBox": "0 0 1440 810"
     },
@@ -3317,8 +4943,17 @@
       "path": "graphics/mono-light/pinwheel/pattern/architecture.svg",
       "category": "grammar-pattern",
       "mime_type": "image/svg+xml",
-      "bytes": 3239,
-      "sha256": "0f9ac84e2d1eb29a0dc27bc6ac2ab173e33f85e77a722b82c3ce637b4d652a60",
+      "bytes": 6109,
+      "sha256": "48d7c00b2b7306b5edee87bd8cb7284f001a11b812e0a8b479ded0f8475460d6",
+      "immutable": false,
+      "viewBox": "0 0 1440 810"
+    },
+    {
+      "path": "graphics/mono-light/pinwheel/pattern/flow.svg",
+      "category": "grammar-pattern",
+      "mime_type": "image/svg+xml",
+      "bytes": 74837,
+      "sha256": "d94c6edf341f65d09c9904151b912e94104120a192518afee1187e85a96c9bdd",
       "immutable": false,
       "viewBox": "0 0 1440 810"
     },
@@ -3326,8 +4961,8 @@
       "path": "graphics/mono-light/pinwheel/pattern/lattice.svg",
       "category": "grammar-pattern",
       "mime_type": "image/svg+xml",
-      "bytes": 21704,
-      "sha256": "d2f5f43d82b0baaed6633f80d13e6dbb31880cb3d895a6d81e3b1b269423e994",
+      "bytes": 24725,
+      "sha256": "f21dfdb80a5b93d1c0dcfe1d6ded9b5fd905e48974148545ee64949ccee9e792",
       "immutable": false,
       "viewBox": "0 0 1440 810"
     },
@@ -3335,8 +4970,8 @@
       "path": "graphics/mono-light/pinwheel/pattern/rhythm.svg",
       "category": "grammar-pattern",
       "mime_type": "image/svg+xml",
-      "bytes": 20588,
-      "sha256": "e371848a0c47929cdb2d911785cbab28b8e05036b0e3d82c6f6d1bc40eec7de1",
+      "bytes": 24134,
+      "sha256": "c54b189d00c2378b864c232aeeac7303aca447d40c3858831c5128fce024232e",
       "immutable": false,
       "viewBox": "0 0 1440 810"
     },
@@ -3425,8 +5060,17 @@
       "path": "graphics/mono-light/triskelion/pattern/architecture.svg",
       "category": "grammar-pattern",
       "mime_type": "image/svg+xml",
-      "bytes": 3188,
-      "sha256": "802d04583fb9d4eb552d68f529762cadc89bd2ed17307a404533179309191ca7",
+      "bytes": 5984,
+      "sha256": "ceafd3109690f786d3b3e76cabe8333713c74c04db81cdeed534e98f44761d9e",
+      "immutable": false,
+      "viewBox": "0 0 1440 810"
+    },
+    {
+      "path": "graphics/mono-light/triskelion/pattern/flow.svg",
+      "category": "grammar-pattern",
+      "mime_type": "image/svg+xml",
+      "bytes": 67069,
+      "sha256": "be634ac4db8b97711aeb3af2238ef31e29d6fd55326f597146531a0520f955b9",
       "immutable": false,
       "viewBox": "0 0 1440 810"
     },
@@ -3434,8 +5078,8 @@
       "path": "graphics/mono-light/triskelion/pattern/lattice.svg",
       "category": "grammar-pattern",
       "mime_type": "image/svg+xml",
-      "bytes": 20153,
-      "sha256": "35988e989ca1659e9527f3235bfe0595b6429a02e85d5165cb82aa49944966af",
+      "bytes": 23174,
+      "sha256": "cab9a499565c45ae2ba05124580a6256a8574731432c482e362b3da1b3e1d06d",
       "immutable": false,
       "viewBox": "0 0 1440 810"
     },
@@ -3443,8 +5087,8 @@
       "path": "graphics/mono-light/triskelion/pattern/rhythm.svg",
       "category": "grammar-pattern",
       "mime_type": "image/svg+xml",
-      "bytes": 19593,
-      "sha256": "7f48fdee8d549cbfd198a5b762383a68181b5a8f799d38f70c15be3f3bb31589",
+      "bytes": 23140,
+      "sha256": "3ab84c6698debba62bf6eab94793553574a9845d9b15b59100f95f9642c36ea9",
       "immutable": false,
       "viewBox": "0 0 1440 810"
     },
@@ -3488,8 +5132,8 @@
       "path": "identity-system.css",
       "category": "styles",
       "mime_type": "text/css",
-      "bytes": 2256,
-      "sha256": "2401716ad2c0a6d3e56b21cc43c1682ddee824735695aa8c25015b3320b72886",
+      "bytes": 3236,
+      "sha256": "b7229be9edb4553d0ba72bf4935b2a9eab174db5a41639e02a6637e1a3e10259",
       "immutable": false
     },
     {
@@ -3498,6 +5142,24 @@
       "mime_type": "image/svg+xml",
       "bytes": 1362,
       "sha256": "1a3676c870d4fa3095143a24edeff413c36545018d0ea3123603d2cd3f45b120",
+      "immutable": true,
+      "viewBox": "0 0 512 512"
+    },
+    {
+      "path": "svg/asterisk-hc-dark.svg",
+      "category": "marks",
+      "mime_type": "image/svg+xml",
+      "bytes": 1362,
+      "sha256": "94905199d96dcc459d03d364dabd86dda41a1eb641faa098769439800a33436f",
+      "immutable": true,
+      "viewBox": "0 0 512 512"
+    },
+    {
+      "path": "svg/asterisk-hc.svg",
+      "category": "marks",
+      "mime_type": "image/svg+xml",
+      "bytes": 1362,
+      "sha256": "58d36c01673d82da60efacbc1453e720fb0bd04ba1d21f2f1dad90090373a1cf",
       "immutable": true,
       "viewBox": "0 0 512 512"
     },
@@ -3534,6 +5196,24 @@
       "mime_type": "image/svg+xml",
       "bytes": 1269,
       "sha256": "1548c54d2aae12cf48774f4b8132741ea558eac0e3024420e9d236a3d83fc258",
+      "immutable": true,
+      "viewBox": "0 0 512 512"
+    },
+    {
+      "path": "svg/cross-hc-dark.svg",
+      "category": "marks",
+      "mime_type": "image/svg+xml",
+      "bytes": 1269,
+      "sha256": "87ecd9417ee89baeffc42ea9c6314a81c62892dce64ddee5835c9e6f9ec8f3e1",
+      "immutable": true,
+      "viewBox": "0 0 512 512"
+    },
+    {
+      "path": "svg/cross-hc.svg",
+      "category": "marks",
+      "mime_type": "image/svg+xml",
+      "bytes": 1269,
+      "sha256": "614096c8454f7121cae2f57c291c70ea9223681524bfff1adb32c7b4c5b49ea0",
       "immutable": true,
       "viewBox": "0 0 512 512"
     },
@@ -3628,6 +5308,24 @@
       "viewBox": "0 0 512 512"
     },
     {
+      "path": "svg/path-hc-dark.svg",
+      "category": "marks",
+      "mime_type": "image/svg+xml",
+      "bytes": 1201,
+      "sha256": "ed94eb2479df8fa60f9dd87a8af4151f0a87c724e268ac51b2cf968e592ee7fd",
+      "immutable": true,
+      "viewBox": "0 0 512 512"
+    },
+    {
+      "path": "svg/path-hc.svg",
+      "category": "marks",
+      "mime_type": "image/svg+xml",
+      "bytes": 1201,
+      "sha256": "a08400b4e6eeee9187319dd8f6454e20219b2aa232abc2e6369ceffe9abf3c1f",
+      "immutable": true,
+      "viewBox": "0 0 512 512"
+    },
+    {
       "path": "svg/path-mono-dark.svg",
       "category": "marks",
       "mime_type": "image/svg+xml",
@@ -3660,6 +5358,24 @@
       "mime_type": "image/svg+xml",
       "bytes": 1298,
       "sha256": "393afc4f3acbb1cee111fce8f0e8f9109df870c99a535f14a04d5f11564322d2",
+      "immutable": true,
+      "viewBox": "0 0 512 512"
+    },
+    {
+      "path": "svg/pinwheel-hc-dark.svg",
+      "category": "marks",
+      "mime_type": "image/svg+xml",
+      "bytes": 1298,
+      "sha256": "c80fce95f311b26920053fc73c2a09d72828c6cc74ce2e7565addf89ed967617",
+      "immutable": true,
+      "viewBox": "0 0 512 512"
+    },
+    {
+      "path": "svg/pinwheel-hc.svg",
+      "category": "marks",
+      "mime_type": "image/svg+xml",
+      "bytes": 1298,
+      "sha256": "85bfec536d037f422fa69995bff3ac072381a7f9071a243fd8f4a4bc6c34ba26",
       "immutable": true,
       "viewBox": "0 0 512 512"
     },
@@ -3700,6 +5416,24 @@
       "viewBox": "0 0 512 512"
     },
     {
+      "path": "svg/triskelion-hc-dark.svg",
+      "category": "marks",
+      "mime_type": "image/svg+xml",
+      "bytes": 1470,
+      "sha256": "a73253e2b2d9e642942ff24c5c4fe15afc639cd658417914a974eeeb6c1dc62d",
+      "immutable": true,
+      "viewBox": "0 0 512 512"
+    },
+    {
+      "path": "svg/triskelion-hc.svg",
+      "category": "marks",
+      "mime_type": "image/svg+xml",
+      "bytes": 1470,
+      "sha256": "183f63c0891166f5bc214aae017bd46c057fa836bf47f2653247fc1db2a8de16",
+      "immutable": true,
+      "viewBox": "0 0 512 512"
+    },
+    {
       "path": "svg/triskelion-mono-dark.svg",
       "category": "marks",
       "mime_type": "image/svg+xml",
@@ -3730,8 +5464,8 @@
       "path": "tokens.json",
       "category": "spec",
       "mime_type": "application/json",
-      "bytes": 1166,
-      "sha256": "950cae46635d8f2d7463a0588bb70c2c7266fd648e7457ea037c912474b9f340",
+      "bytes": 2061,
+      "sha256": "62273e3a3c6a34b88fcd1c59bd3b7a02483f33829cc60229e95b574d5919daa8",
       "immutable": true
     },
     {

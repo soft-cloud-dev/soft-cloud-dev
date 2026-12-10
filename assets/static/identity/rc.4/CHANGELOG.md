@@ -1,7 +1,17 @@
 # Changelog
 
+## Unreleased High Contrast extension — 2026-12-10
+
+- Added `hc.light` / `hc.dark` palettes for pinwheel, asterisk, triskelion, path and cross (Junction already had them). Every HC colour is at least 3:1 on its surface and every HC pair at least 4.5:1. Pending brand-owner approval.
+- `variant="hc"` now works for all six marks; added `svg/name-hc.svg` and `svg/name-hc-dark.svg`.
+- Grammar gains `hc-light` and `hc-dark` treatments: 468 decorative SVGs in six treatments.
+- Geometry and default light/dark colours are unchanged from rc.3; the verifier checks this.
+
 ## Unreleased pattern revision — 2026-12-09
 
+- Added the reusable constant-flow pattern (`flow`) as a fourth pattern per family: 24 patterns, 312 decorative SVGs in four treatments. 12 s linear loop, explicit activation only (`#play` fragment or specimen toggle), one active animation per view, static under `prefers-reduced-motion`.
+- Flow loops seamlessly by construction: the drift vector is an integer combination of the staggered lattice basis (240,0)/(120,135) and the rotation phase derives from the translation-invariant `vi*j - vj*i`. Peripheral rotors turn by exactly one symmetry step. Flow keeps full-strength accent and base out of the quiet zone, in mono themes too (no `layer` tone in the carrier).
+- Verifier: the loop-seam check applies the end state statically and compares it with the start frame (an infinite animation set to `currentTime = duration` wraps to progress 0, so that comparison proves nothing); it also asserts the keyframe end matrices equal the declared vector and step. Restored the three-tone check for rhythm and lattice.
 - Revised architecture, rhythm and lattice across the six families and four themes. Rhythm uses family-specific spacing on a staggered grid. Lattice uses the same mesh coordinates across families.
 - Added rendered checks for base and accent exclusion in the architecture quiet zone, accent density and multiple visible tones. Updated the offline specimen and review PNGs.
 

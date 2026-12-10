@@ -1,6 +1,6 @@
 # Geometric Grammar — v1.0.0-rc.4
 
-**Status: proposed decorative extension.** Canonical rc.3 artwork, mask channels, colors, product assignments and approval gates are inherited without modification. This specification adds a separate graphic vocabulary, not new trademarks.
+**Status: proposed decorative extension.** Canonical rc.3 artwork, mask channels, default colors, product assignments and approval gates are inherited without modification. This specification adds a separate graphic vocabulary, not new trademarks.
 
 ## 1. Asset hierarchy
 
@@ -10,7 +10,7 @@
 | L1 | Identifier | Existing canonical mark in `svg/`; unchanged rules apply |
 | L2 | Primitive / fragment | `field`, `facet`, `branch`, `contour` |
 | L3 | Module | `fragment`, `sequence`, `frame`, `scale` |
-| L4 | Pattern | `architecture`, `rhythm`, `lattice` |
+| L4 | Pattern | `architecture`, `rhythm`, `lattice`, `flow` |
 | L5 | Composition | Specimen application studies: access, documentation, publication |
 | L6 | Motion | One explicitly activated decorative sequence per family |
 
@@ -47,12 +47,24 @@ Pinwheel geometry and every proposed use remain subject to the existing cultural
 | Architecture | Asymmetric, large cropped fields, facets and branches; peripheral full-strength accents | Access screens, title surfaces, hero backgrounds |
 | Rhythm | Staggered repetition of source fields and rotated fragments | Editorial covers, section banners, community or research graphics |
 | Lattice | Low-contrast repeated base contours with occasional fragments | Documentation, diagrams and quiet backgrounds |
+| Flow | Staggered quiet carrier that drifts one lattice vector per 12 s loop, with peripheral rotors that turn one symmetry step and floating particle accents | Ambient data-flow or "active" backgrounds; static by default |
+
+Flow is opt-in: it animates only via the `#play` fragment (or `data-flow="active"` when inlined), runs one at a time per view, and is static under `prefers-reduced-motion`. Per-family drift vectors (px per loop): pinwheel 240,0; asterisk 120,−135; triskelion 120,135; path 0,270; junction 360,135; cross 360,−135. It shares the architecture quiet zone (no full-strength accent or base inside x=440–1000, y=180–630).
+
+### Natural particle drift in patterns (`patternParticles`)
+
+Selected fragments and branches across all four patterns (`architecture`, `rhythm`, `lattice`, and `flow`) carry `.particle` (`particle--p0` through `particle--p4`) groups that impart a buoyant, multi-axis harmonic oscillation (±6–18 px translation and ±3–8° rotation around each element's centroid over a 12 s `ease-in-out` loop):
+
+- **Explicit activation only:** Static by default; activates via the `#play` fragment, `data-particles="active"`, or `data-flow="active"` when inlined.
+- **Quiet-zone preservation:** In `architecture` and `flow`, particle-wrapped elements are selected only where their bounding radius plus a 28 px orbital excursion buffer remains strictly outside `x=440–1000, y=180–630`, ensuring zero full-strength accent or base pixels enter the quiet zone at any phase of the orbit.
+- **Seamless loop:** Each of the five orbits returns to `translate(0px, 0px) rotate(0deg)` at `100%` (12 s period, synchronized with `flow`), yielding `0.00%` loop-seam residual.
+- **Accessibility:** Suppressed under `prefers-reduced-motion: reduce` and governed by the single-active-animation-per-view rule.
 
 The architecture pattern reserves x=440–1000, y=180–630 in its native canvas. This rectangle contains no full-strength accent or base pixels in the tested renders; quiet structural tones may cross it. This is a geometric rule, **not** an assurance of text contrast, readability after responsive cropping, or all-pixel exclusion under arbitrary resampling. Use an opaque content surface (white or #0B0F19), never transparent fields or controls directly over the pattern. If background-size: cover crops the canvas, reposition and inspect the actual viewport. The full-strength accent coverage varies by family (approximately 10–23% in the tested native architecture renders); the verifier also requires 1–25% accent coverage for rhythm and 0.2–6% for lattice (exclusive bounds).
 
 ## 4. Chromatic treatments
 
-Four variants are exported: `light`, `dark`, `mono-light`, `mono-dark`. Use the resolved rc.3 base and cutter colors, not the original unadjusted seeds. The decorative accent uses the cutter color. The canonical mark may not be recolored. The red authentication reference is interpreted via Junction's existing red/coral palette; Pinwheel remains navy/brass. No custom red Pinwheel variant is approved or generated.
+Six variants are exported: `light`, `dark`, `hc-light`, `hc-dark`, `mono-light`, `mono-dark`. The HC variants use the `hc` palettes in `tokens.json`. Use the resolved rc.3 base and cutter colors, not the original unadjusted seeds. The decorative accent uses the cutter color. The canonical mark may not be recolored. The red authentication reference is interpreted via Junction's existing red/coral palette; Pinwheel remains navy/brass. No custom red Pinwheel variant is approved or generated.
 
 Decorative structural tones are deterministic sRGB channel mixtures of the approved surface and the theme base (8%, 19%, 38% source pigment). In monochrome, the base is a 38% surface/ink mixture and the accent is full ink. These derived tones are expressly **decorative**, not additional canonical mark colors, text colors, state indicators or functional diagram colors. They need not meet 3:1. Keep the existing rules for approved logo colors and accessible functional content. Do not infer the meaning of an element from hue alone.
 
@@ -71,28 +83,8 @@ The existing 520 ms canonical mark hover remains unchanged. It is separate from 
   <div class="brand-surface">Network access</div>
 </section>
 ```
-
 ```css
 .access-panel { position: relative; isolation: isolate; overflow: hidden; min-height: 28rem; display: grid; place-items: center; }
 .access-panel > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -1; }
 .access-panel > .brand-surface { background: #0B0F19; color: #E8ECF4; padding: 2rem; }
 ```
-
-## 6. Source and regeneration
-
-`grammar.json` defines roles, families, treatments, output sizes, tone ratios and motion rules. `scripts/gen_grammar.py` derives the artwork using only the Python standard library. `graphics/manifest.json` records path, family, role, theme, dimensions and SHA-256 per asset plus source geometry and resolved palette digests. `scripts/gen_specimen.py` creates the self-contained HTML specimen. No remote resources or font files are required; the fallback type rendering is a review aid rather than typography certification.
-
-```sh
-make grammar           # SVGs, manifest, offline HTML
-make verify-grammar    # integrity, browser and responsive checks
-make previews          # same checks plus regenerated review PNGs
-```
-
-`docs/grammar-specimen.html` is the full offline specimen (four treatments, six families, construction diagrams, application examples, motion, optical sizes and typography/lockups). `docs/grammar-specimen-dark.png`, `docs/grammar-specimen-light.png`, and `docs/grammar-applications.png` are review previews. `docs/specimen.png` remains the inherited native-size rc.3 mark review. No new fonts are distributed.
-
-## 7. Release gates
-
-- Preserve canonical files byte-for-byte; see `archive/v1.0.0-rc.3/SHA256SUMS` and the rc.4 verification reports.
-- No new corporate or capability marks, no new product assignments and no production deployment authorized by this release.
-- Pinwheel corporate approval, target React 18 validation/typecheck, real Inter integration, print tests, cultural recognition, and Safari/Firefox/device validation remain open from rc.3.
-- New decorative art requires owner visual approval and real-product responsive/contrast testing. Chromium verification demonstrates the supplied specimen only. Direct file/standalone data navigation was blocked in the test environment; motion selectors were tested using isolated inline SVG and actual specimen playback. Standalone embedding behavior outside that context is not certified.

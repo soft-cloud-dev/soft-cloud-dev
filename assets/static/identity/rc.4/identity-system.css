@@ -2,55 +2,85 @@
 :root, [data-theme="light"], [data-theme="color"] {
   --mark-base-opacity: 1;
   --pinwheel-base: #182747;
+  --pinwheel-hc-base: #182747;
   --pinwheel-cutter: #D37F0E;
+  --pinwheel-hc-cutter: #D37F0E;
   --asterisk-base: #162E7A;
+  --asterisk-hc-base: #10225E;
   --asterisk-cutter: #069FCA;
+  --asterisk-hc-cutter: #069FCA;
   --triskelion-base: #14523E;
+  --triskelion-hc-base: #093223;
   --triskelion-cutter: #42A574;
+  --triskelion-hc-cutter: #42A574;
   --path-base: #391868;
+  --path-hc-base: #351563;
   --path-cutter: #9B7EFB;
+  --path-hc-cutter: #9B7EFB;
   --junction-base: #C14C4D;
   --junction-hc-base: #540C10;
   --junction-cutter: #E27174;
   --junction-hc-cutter: #E27174;
   --cross-base: #103F50;
+  --cross-hc-base: #0A2E3C;
   --cross-cutter: #0A9BE5;
+  --cross-hc-cutter: #0A9BE5;
 }
 
 [data-theme="dark"] {
   --mark-base-opacity: 1;
   --pinwheel-base: #3E5FA1;
+  --pinwheel-hc-base: #3E5FA1;
   --pinwheel-cutter: #FFB84D;
+  --pinwheel-hc-cutter: #FFE0A3;
   --asterisk-base: #2E55D3;
+  --asterisk-hc-base: #2E55D3;
   --asterisk-cutter: #47D4FF;
+  --asterisk-hc-cutter: #9EE8FF;
   --triskelion-base: #1F7055;
+  --triskelion-hc-base: #1F7055;
   --triskelion-cutter: #62D99D;
+  --triskelion-hc-cutter: #A3F5C8;
   --path-base: #793ECB;
+  --path-hc-base: #793ECB;
   --path-cutter: #B49EFF;
+  --path-hc-cutter: #E2D9FF;
   --junction-base: #B83B3D;
   --junction-hc-base: #A93C3E;
   --junction-cutter: #FF9496;
   --junction-hc-cutter: #FFD5D6;
   --cross-base: #24758D;
+  --cross-hc-base: #206B82;
   --cross-cutter: #59C4FF;
+  --cross-hc-cutter: #B6E8FF;
 }
 
 [data-theme="mono"] {
   --mark-base-opacity: 0.38;
   --pinwheel-base: currentColor;
+  --pinwheel-hc-base: currentColor;
   --pinwheel-cutter: currentColor;
+  --pinwheel-hc-cutter: currentColor;
   --asterisk-base: currentColor;
+  --asterisk-hc-base: currentColor;
   --asterisk-cutter: currentColor;
+  --asterisk-hc-cutter: currentColor;
   --triskelion-base: currentColor;
+  --triskelion-hc-base: currentColor;
   --triskelion-cutter: currentColor;
+  --triskelion-hc-cutter: currentColor;
   --path-base: currentColor;
+  --path-hc-base: currentColor;
   --path-cutter: currentColor;
+  --path-hc-cutter: currentColor;
   --junction-base: currentColor;
   --junction-hc-base: currentColor;
   --junction-cutter: currentColor;
   --junction-hc-cutter: currentColor;
   --cross-base: currentColor;
+  --cross-hc-base: currentColor;
   --cross-cutter: currentColor;
+  --cross-hc-cutter: currentColor;
 }
 
 .brand-mark { flex: none; display: inline-block; vertical-align: middle; }

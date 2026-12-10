@@ -8,9 +8,9 @@ assets/static/identity/rc.4/ using pure Python standard library.
 Checks:
 1. Canonical source files (canonical-geometry.json, grammar.json, tokens.json,
    typography.json, brand-map.json) exist and parse cleanly.
-2. Deterministic regeneration of all 288 geometric grammar SVGs matches disk
+2. Deterministic regeneration of all 468 geometric grammar SVGs matches disk
    byte-for-byte.
-3. All 26 canonical SVGs and 288 grammar SVGs are well-formed XML, match their
+3. All 36 canonical SVGs and 468 grammar SVGs are well-formed XML, match their
    declared dimensions/viewBox, and contain no <script>, <foreignObject>, or
    external href/src references.
 4. Canonical safe area [36, 476], radial envelope (<=220), and channel stroke
@@ -28,7 +28,9 @@ import hashlib
 import html
 import json
 import math
+import subprocess
 import sys
+import tempfile
 import xml.etree.ElementTree as ET
 from pathlib import Path
 from typing import Any
@@ -574,10 +576,10 @@ def verify_assets(asset_dir: Path) -> list[str]:
             if ratio < 4.5:
                 errors.append(f"Text contrast failure {theme}.{role}: {ratio:.2f}:1 < 4.5")
 
-    # 3. Canonical SVGs (26 expected)
+    # 3. Canonical SVGs (36 expected)
     svg_files = sorted((asset_dir / "svg").glob("*.svg"))
-    if len(svg_files) != 26:
-        errors.append(f"Expected 26 canonical SVGs in svg/, found {len(svg_files)}")
+    if len(svg_files) != 36:
+        errors.append(f"Expected 36 canonical SVGs in svg/, found {len(svg_files)}")
     for svg_path in svg_files:
         el = ET.fromstring(svg_path.read_text(encoding="utf-8"))
         if el.tag != f"{SVG_NS}svg" or el.get("viewBox") != "0 0 512 512":
@@ -589,15 +591,25 @@ def verify_assets(asset_dir: Path) -> list[str]:
                 if (attr.endswith("href") or attr == "src") and not val.startswith("#"):
                     errors.append(f"Forbidden external link attr {attr}={val!r} in {svg_path.name}")
 
-    # 4. Deterministic regeneration of all 288 grammar SVGs
+    # 4. Deterministic regeneration of all 468 grammar SVGs
     if g_manifest.get("canonical_sha256") != sha256_file(asset_dir / "canonical-geometry.json"):
         errors.append("graphics/manifest.json canonical_sha256 mismatch")
     if g_manifest.get("tokens_sha256") != sha256_file(asset_dir / "tokens.json"):
         errors.append("graphics/manifest.json tokens_sha256 mismatch")
 
-    rendered = render_grammar_assets(asset_dir)
-    if len(rendered) != 288:
-        errors.append(f"Expected 288 rendered grammar SVGs, got {len(rendered)}")
+    with tempfile.TemporaryDirectory() as temp_dir:
+        temp_root = Path(temp_dir)
+        subprocess.run(
+            [sys.executable, str(ROOT / "scripts" / "gen-identity-grammar.py"), str(asset_dir), str(temp_root)],
+            check=True,
+            stdout=subprocess.DEVNULL,
+        )
+        rendered = {
+            p.relative_to(temp_root).as_posix(): p.read_bytes()
+            for p in (temp_root / "graphics").rglob("*.svg")
+        }
+    if len(rendered) != 468:
+        errors.append(f"Expected 468 rendered grammar SVGs, got {len(rendered)}")
     disk_grammar = {
         p.relative_to(asset_dir).as_posix(): p
         for p in (asset_dir / "graphics").rglob("*.svg")
@@ -655,7 +667,7 @@ def main() -> int:
     manifest = json.loads((asset_dir / "manifest.json").read_text(encoding="utf-8"))
     print(
         f"[OK] Verified {manifest['asset_count']} rc.4 identity assets "
-        f"(26 canonical marks, 288 grammar SVGs, deterministic math & WCAG contrast)"
+        f"(36 canonical marks, 468 grammar SVGs, deterministic math & WCAG contrast)"
     )
     return 0
 
