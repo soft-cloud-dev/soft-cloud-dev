@@ -204,13 +204,6 @@ export function mergeWebAwesomeChunks(waDst) {
     }
     return null;
   };
-  const findChunkPathForSource = (sourcePath) => {
-    const chunk = fs.readdirSync(chunkDir).find((f) =>
-      f.endsWith('.js') &&
-      fs.readFileSync(path.join(chunkDir, f), 'utf8').includes(`// ${sourcePath}`)
-    );
-    return chunk ? path.join(chunkDir, chunk) : null;
-  };
   const writeChunk = (fd, content) => {
     fs.ftruncateSync(fd, 0);
     const bytes = Buffer.from(content, 'utf8');
@@ -233,15 +226,19 @@ export function mergeWebAwesomeChunks(waDst) {
     }
   }
 
-  const cardChunkPath = findChunkPathForSource('src/components/card/card.ts');
-  if (cardChunkPath && fs.existsSync(cardChunkPath)) {
-    let cc = fs.readFileSync(cardChunkPath, 'utf8');
-    cc = cc.replace(
-      /import\s+\{\s*e\s*\}\s+from\s+"(\.\/chunk\.[A-Z0-9]+\.js)";/,
-      'import {\n  e as e2\n} from "$1";'
-    );
-    cc = cc.replace(/class=\$\{e\(\{/g, 'class=${e2({');
-    fs.writeFileSync(cardChunkPath, cc, 'utf8');
+  const cardChunk = findChunkForSource('src/components/card/card.ts');
+  if (cardChunk) {
+    try {
+      let cc = cardChunk.content;
+      cc = cc.replace(
+        /import\s+\{\s*e\s*\}\s+from\s+"(\.\/chunk\.[A-Z0-9]+\.js)";/,
+        'import {\n  e as e2\n} from "$1";'
+      );
+      cc = cc.replace(/class=\$\{e\(\{/g, 'class=${e2({');
+      writeChunk(cardChunk.fd, cc);
+    } finally {
+      fs.closeSync(cardChunk.fd);
+    }
   }
 
   const redirectMap = new Map();
