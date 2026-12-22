@@ -119,6 +119,26 @@ export function resolveBreadcrumbTrail(routeManifest, localeCode, pageSlug) {
   };
 }
 
+function enhanceCollapsibleNav(doc, nav, itemCount) {
+  if (!nav || itemCount < 4) return;
+  if (typeof nav.querySelector === "function" && nav.querySelector(".sc-breadcrumbs__expand")) {
+    return;
+  }
+  const btn = doc.createElement("button");
+  if (typeof btn.addEventListener !== "function") return;
+  btn.className = "sc-breadcrumbs__expand";
+  btn.setAttribute("type", "button");
+  btn.setAttribute("aria-expanded", "false");
+  btn.setAttribute("aria-label", `${nav.getAttribute("aria-label") || "Breadcrumbs"} (…)`);
+  btn.textContent = "…";
+  btn.addEventListener("click", () => {
+    nav.setAttribute("data-sc-expanded", "1");
+    btn.setAttribute("aria-expanded", "true");
+  });
+  nav.setAttribute("data-sc-collapsible", "1");
+  nav.appendChild(btn);
+}
+
 /**
  * Create a semantic `<nav aria-label="..."><ol>...</ol></nav>` DOM tree for `trail`.
  */
@@ -155,6 +175,7 @@ export function renderBreadcrumbNav(doc, trail) {
   }
 
   nav.appendChild(list);
+  enhanceCollapsibleNav(doc, nav, trail.items.length);
   return nav;
 }
 
@@ -217,6 +238,7 @@ export function mountBreadcrumbs(hostEl, options = {}) {
   const existingNav =
     typeof hostEl.querySelector === "function" ? hostEl.querySelector("nav.sc-breadcrumbs") : null;
   if (existingNav && existingNav.getAttribute?.("data-sc-rendered-key") === trail.key) {
+    enhanceCollapsibleNav(doc, existingNav, trail.items.length);
     hostEl.hidden = false;
     hostEl.setAttribute?.("data-sc-mounted", "true");
     return () => clearHost(hostEl);

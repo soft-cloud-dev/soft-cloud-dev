@@ -175,13 +175,31 @@ if (themeButton) {
   });
 }
 
+function syncThemeFromStorage() {
+  try {
+    const stored = window.localStorage.getItem('myst:theme') || window.localStorage.getItem('softcloud-theme');
+    if (stored === 'dark' || stored === 'light') {
+      applyThemeLocally(stored);
+    }
+  } catch {
+    // Non-fatal when browser storage throws SecurityError.
+  }
+  syncThemeButtonLabel();
+}
+
 window.addEventListener('storage', (event) => {
   if (!event.key || event.key === 'softcloud-theme' || event.key === 'myst:theme') {
     if (event.newValue === 'dark' || event.newValue === 'light') {
       applyThemeLocally(event.newValue);
+    } else {
+      syncThemeFromStorage();
     }
     syncThemeButtonLabel();
   }
+});
+
+window.addEventListener('pageshow', () => {
+  syncThemeFromStorage();
 });
 
 // ---------------------------------------------------------------------------
@@ -193,6 +211,44 @@ const results = byId('results');
 const matches = byId('matches');
 
 const normalized = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+
+const SEARCH_ALTERNATIVES = ['Python', 'Linux', 'FreeBSD', 'Guides'];
+
+function formatNoMatchesMessage(rawQuery) {
+  const baseMsg = strings.searchNoMatches || 'No matches. Try “Python” or “Linux”.';
+  const picks = SEARCH_ALTERNATIVES.filter((term) => {
+    const nt = normalized(term);
+    return !rawQuery.includes(nt) && !nt.includes(rawQuery);
+  });
+  const first = picks[0] || 'Linux';
+  const second = picks[1] || 'Guides';
+  return baseMsg.replace('Python', first).replace('Linux', second);
+}
+
+function appendResultRow(row) {
+  const [pathSlug, name, desc, explicitHref] = row;
+  const docLang = (document.documentElement.lang || 'en').slice(0, 2).toLowerCase();
+  const localePrefix = `${baseUrl}/${docLang}/`;
+  const resolvedHref = explicitHref || `${baseUrl}/${pathSlug}/`;
+  const link = document.createElement('a');
+  const slugEl = document.createElement('small');
+  link.href = resolvedHref;
+  link.textContent = name;
+  if (docLang !== 'en' && !resolvedHref.startsWith(localePrefix) && resolvedHref !== `${baseUrl}/${docLang}`) {
+    link.setAttribute('hreflang', 'en');
+    link.setAttribute('data-sc-en-only', '1');
+    const badge = document.createElement('span');
+    badge.className = 'lang-tag';
+    badge.textContent = 'EN';
+    badge.title = strings.englishOnlyDoc || 'English documentation';
+    link.append(' ', badge);
+  }
+  const routeText = explicitHref ? explicitHref.replace(/\/$/, '') : `/${pathSlug}`;
+  const shortDesc = desc ? String(desc).split('—')[0].trim() : '';
+  slugEl.textContent = pathSlug === 'experiment' && shortDesc ? `${routeText} · ${shortDesc}` : routeText;
+  link.append(slugEl);
+  results.append(link);
+}
 
 function findPages() {
   if (!query || !results || !matches) return;
@@ -212,7 +268,7 @@ function findPages() {
   if (!q) {
     matches.textContent = strings.searchSuggested || 'Suggested pages';
   } else if (items.length === 0) {
-    matches.textContent = strings.searchNoMatches || 'No matches. Try “Python” or “Linux”.';
+    matches.textContent = formatNoMatchesMessage(q0);
   } else if (items.length === 1) {
     matches.textContent = (strings.searchMatchOne || '{count} matching page').replace('{count}', '1');
   } else {
@@ -220,27 +276,13 @@ function findPages() {
   }
 
   results.replaceChildren();
-  const docLang = (document.documentElement.lang || 'en').slice(0, 2).toLowerCase();
-  const localePrefix = `${baseUrl}/${docLang}/`;
-  for (const row of items) {
-    const [pathSlug, name, _desc, explicitHref] = row;
-    const resolvedHref = explicitHref || `${baseUrl}/${pathSlug}/`;
-    const link = document.createElement('a');
-    const slugEl = document.createElement('small');
-    link.href = resolvedHref;
-    link.textContent = name;
-    if (docLang !== 'en' && !resolvedHref.startsWith(localePrefix) && resolvedHref !== `${baseUrl}/${docLang}`) {
-      link.setAttribute('hreflang', 'en');
-      link.setAttribute('data-sc-en-only', '1');
-      const badge = document.createElement('span');
-      badge.className = 'lang-tag';
-      badge.textContent = 'EN';
-      badge.title = strings.englishOnlyDoc || 'English documentation';
-      link.append(' ', badge);
+  if (q && items.length === 0) {
+    const notebooksRow = catalog.find((r) => r[0] === 'notebooks');
+    if (notebooksRow) appendResultRow(notebooksRow);
+  } else {
+    for (const row of items) {
+      appendResultRow(row);
     }
-    slugEl.textContent = explicitHref ? explicitHref.replace(/\/$/, '') : `/${pathSlug}`;
-    link.append(slugEl);
-    results.append(link);
   }
   results.scrollTop = 0;
 }
@@ -367,7 +409,7 @@ function reportCopy(ok) {
 
 async function performCopy(button, target) {
   if (!button || !target) return;
-  const text = (target.innerText || target.textContent || '').trim();
+  const text = (target.innerText || target.textContent || '').replace(/\n{2,}/g, '\n').trim();
   if (!text) return;
   let copied = false;
   try {
