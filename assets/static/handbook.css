@@ -650,13 +650,13 @@ body:has(.sc-handbook) article.article-grid {
 
 /* Site-wide page breadcrumb navigation (omitted on the homepage). */
 .sc-breadcrumbs-host {
-  --sc-bc-link: #1d4ed8;
-  --sc-bc-link-hover: #1e3a8a;
-  --sc-bc-label: #475569;
-  --sc-bc-sep: #64748b;
-  --sc-bc-current: #0f172a;
-  --sc-bc-focus: #1d4ed8;
-  --sc-bc-hover-bg: #f1f5f9;
+  --sc-bc-link: var(--myst-color-link, #b80017);
+  --sc-bc-link-hover: var(--myst-color-link-hover, #9a0013);
+  --sc-bc-label: var(--myst-color-text-secondary, #40444e);
+  --sc-bc-sep: var(--myst-color-text-tertiary, #535966);
+  --sc-bc-current: var(--myst-color-text, #090a0d);
+  --sc-bc-focus: var(--myst-color-focus-outline, #2a5db4);
+  --sc-bc-hover-bg: var(--myst-color-surface-hover, #e9eef5);
   grid-column: body;
   min-width: 0;
   padding-top: 1.5rem;
@@ -667,20 +667,24 @@ body:has(.sc-handbook) article.article-grid {
   display: none !important;
 }
 
-.sc-breadcrumbs-host:not([hidden]) + .myst-fm-block {
+.sc-breadcrumbs-host:not([hidden]) ~ .myst-fm-block {
   padding-top: 0.75rem !important;
+}
+
+.sc-breadcrumbs-host:not([hidden]) ~ .myst-fm-block .myst-fm-block-header {
+  margin-bottom: 0.75rem !important;
 }
 
 :root.dark .sc-breadcrumbs-host,
 :root.wa-dark .sc-breadcrumbs-host,
 :root[data-theme="dark"] .sc-breadcrumbs-host {
-  --sc-bc-link: #7cb3ff;
-  --sc-bc-link-hover: #bfdbfe;
-  --sc-bc-label: #cbd5e1;
-  --sc-bc-sep: #94a3b8;
-  --sc-bc-current: #f8fafc;
-  --sc-bc-focus: #60a5fa;
-  --sc-bc-hover-bg: rgba(148, 163, 184, 0.16);
+  --sc-bc-link: var(--myst-color-link, #ff8592);
+  --sc-bc-link-hover: var(--myst-color-link-hover, #ffa3af);
+  --sc-bc-label: var(--myst-color-text-secondary, #bdcadd);
+  --sc-bc-sep: var(--myst-color-text-tertiary, #b2bfd2);
+  --sc-bc-current: var(--myst-color-text, #f7f9ff);
+  --sc-bc-focus: var(--myst-color-focus-outline, #91cdff);
+  --sc-bc-hover-bg: var(--myst-color-surface-hover, #1c283b);
 }
 
 .sc-breadcrumbs {
@@ -1170,9 +1174,11 @@ main article table {
 [data-name="outputs-container"]::before {
   content: "Recorded output";
   display: block;
-  font: 600 max(14px, .875rem)/1.4 var(--sc-id-font-mono);
+  font: 600 max(13px, .8125rem)/1.4 var(--sc-id-font-sans, Inter, system-ui, sans-serif);
   color: var(--myst-color-text-secondary, var(--sc-id-text-secondary));
-  margin-bottom: .35rem;
+  padding-bottom: .4rem;
+  margin-bottom: .5rem;
+  border-bottom: 1px solid var(--myst-color-border, #ced4dd);
 }
 /* Match the recorded_output labels in i18n/locales.yml. */
 html:lang(pl) [data-name="outputs-container"]::before { content: "Zapisany wynik"; }
@@ -1452,6 +1458,20 @@ main article .myst-jp-stream-output {
   padding: 0;
   background: transparent !important;
   color: var(--myst-color-text);
+}
+
+/* Keep notebook/code copy buttons discoverable on touch and before hover, matching Overview. */
+main article .myst-code button[title*="Copy"],
+main article .myst-code button[aria-label*="Copy"] {
+  opacity: 0.72;
+  transition: opacity 0.15s ease;
+}
+
+main article .myst-code button[title*="Copy"]:hover,
+main article .myst-code button[title*="Copy"]:focus-visible,
+main article .myst-code button[aria-label*="Copy"]:hover,
+main article .myst-code button[aria-label*="Copy"]:focus-visible {
+  opacity: 1;
 }
 
 /* Compact expandable breadcrumbs on narrow viewports (<= 480px) */
