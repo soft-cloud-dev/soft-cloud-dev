@@ -130,6 +130,19 @@ class TestOverviewRenderer(unittest.TestCase):
                     quick_guides = soup.select_one("nav.quick a").get("href")
                     self.assertEqual(quick_guides, f"{base_url}{expected_prefix}/guides/")
 
+                    if code == "en":
+                        self.assertEqual(len(soup.select("[data-sc-en-only]")), 0)
+                    else:
+                        en_links = soup.select("a[data-sc-en-only='1']")
+                        self.assertGreaterEqual(len(en_links), 6)
+                        for el_a in en_links:
+                            self.assertEqual(el_a.get("hreflang"), "en")
+                            badge = el_a.select_one(".lang-tag")
+                            self.assertIsNotNone(badge)
+                            self.assertEqual(badge.get_text(strip=True), "EN")
+                        self.assertIsNone(soup.select_one(f'a[href="{base_url}{expected_prefix}/guides/"] .lang-tag'))
+                        self.assertIsNone(soup.select_one(f'a[href="{base_url}{expected_prefix}/linux/"] .lang-tag'))
+
                     # Authoritative Edit This Page link
                     edit_href = soup.select_one('a[title="Edit This Page"]').get("href")
                     expected_edit_suffix = "/README.md" if code == "en" else f"/i18n/{code}/README.md"

@@ -15,10 +15,10 @@ Software Cloud computational pipeline, repository scaffold, and build environmen
 The **Software Cloud Reference Platform** ([my.softcloud.dev](https://my.softcloud.dev/)) is engineered around strict computational determinism, reproducibility, and security. Built upon **Jupyter Book 2 (JB2)**, **MyST Markdown**, **Web Awesome 3.16.0 (Lit SSR DSD)**, and the **Visual Identity System (`1.0.0-rc.4`)**, every artifact—from environment dependency resolution and localized prose to static HTML and SVG assets—is verified before deployment.
 
 It anchors four active SoftCloud engineering pillars under one shared specification contract:
-1. **Systems & Laboratories (`Triskelion`)**: [SoftCloud Node Linux](projects/linux.md) and [FreeBSD Laboratory](/projects/freebsd-lab).
-2. **Internet Registries (`Path`)**: [NSDB & RIRDB](/projects/registries) daily DNS delegation and 5-RIR allocation datasets.
-3. **Lexical Intelligence (`Asterisk`)**: [TokenDB & Lexical Market](/projects/tokendb) content-addressed segmentation lexicons and Viterbi engines.
-4. **Security, Access & Routing (`Cross` / `Junction`)**: [Browser Gateway](/projects/browser-gateway), [FreeIPA Laboratory](projects/freeipa.md), and `networks.solutions`.
+1. **Systems & Laboratories (`Triskelion`)**: [SoftCloud Node Linux](projects/linux.md) and [FreeBSD Laboratory](projects/freebsd-lab.md).
+2. **Internet Registries (`Path`)**: [NSDB & RIRDB](projects/registries.md) daily DNS delegation and 5-RIR allocation datasets.
+3. **Lexical Intelligence (`Asterisk`)**: [TokenDB & Lexical Market](projects/tokendb.md) content-addressed segmentation lexicons and Viterbi engines.
+4. **Security, Access & Routing (`Cross` / `Junction`)**: [Browser Gateway](projects/browser-gateway.md), [FreeIPA Laboratory](projects/freeipa.md), and `networks.solutions`.
 
 ### Core Architectural Tenants
 

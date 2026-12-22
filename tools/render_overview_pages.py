@@ -173,6 +173,35 @@ def _resolve_readme_audio(
     }
 
 
+def _is_english_fallback(
+    route_manifest: dict[str, Any],
+    slug: str,
+    locale_code: str,
+    default_locale: str,
+    output_html_dir: Path | None = None,
+) -> bool:
+    """Return True when a non-default locale link resolves to an untranslated default-locale route."""
+    if locale_code == default_locale or not slug:
+        return False
+    pages = route_manifest.get("pages", {})
+    aliases = route_manifest.get("aliases", {})
+    locales_meta = route_manifest.get("locales", {})
+
+    key = slug if slug else "index"
+    rec = pages.get(key) or (pages.get(aliases[key]) if key in aliases else None)
+    if isinstance(rec, dict):
+        t_cur = rec.get("translations", {}).get(locale_code)
+        if isinstance(t_cur, dict) and t_cur.get("available") and t_cur.get("route"):
+            return False
+        return True
+
+    if output_html_dir is not None:
+        prefix = str(locales_meta.get(locale_code, {}).get("prefix", "")).strip("/")
+        if prefix and (output_html_dir / prefix / slug / "index.html").is_file():
+            return False
+    return True
+
+
 def _resolve_route_href(
     route_manifest: dict[str, Any],
     slug: str,
@@ -335,6 +364,55 @@ def render_overview_html(
             quote=True,
         )
 
+    en_doc_title = t("english_only_doc", "English documentation")
+    en_badge_html = f'<span class="lang-tag" title="{en_doc_title}">EN</span>'
+
+    def is_en_only(slug: str) -> bool:
+        return _is_english_fallback(
+            route_manifest, slug, locale_code, default_locale, output_html_dir=output_html_dir
+        )
+
+    def en_attrs(flag: bool) -> str:
+        return ' hreflang="en" data-sc-en-only="1"' if flag else ""
+
+    def child_link(slug: str, key: str, default: str) -> str:
+        en_only = is_en_only(slug)
+        badge = f" {en_badge_html}" if en_only else ""
+        return f'<a href="{link(slug)}"{en_attrs(en_only)}>{t(key, default)}{badge}</a>'
+
+    def entry_link(slug: str, icon: str, key: str, default: str, trailing_icon: str = "") -> str:
+        en_only = is_en_only(slug)
+        label_html = (
+            f'<span class="entry-text">{t(key, default)} {en_badge_html}</span>'
+            if en_only
+            else t(key, default)
+        )
+        trail = f'<i class="icon {trailing_icon}" aria-hidden="true"></i>' if trailing_icon else ""
+        return (
+            f'<a class="entry" href="{link(slug)}"{en_attrs(en_only)}>'
+            f'<i class="icon {icon}" aria-hidden="true"></i>{label_html}{trail}</a>'
+        )
+
+    def quick_link(slug: str, icon: str, key: str, default: str) -> str:
+        en_only = is_en_only(slug)
+        label_html = (
+            f'<span class="quick-text">{t(key, default)} {en_badge_html}</span>'
+            if en_only
+            else t(key, default)
+        )
+        return (
+            f'<a href="{link(slug)}"{en_attrs(en_only)}>'
+            f'<i class="icon {icon}" aria-hidden="true"></i>{label_html}'
+            f'<i class="icon arrow" aria-hidden="true"></i></a>'
+        )
+
+    freeipa_en = locale_code != default_locale
+    freeipa_label = (
+        f'<span class="entry-text">{t("project_freeipa", "FreeIPA")} {en_badge_html}</span>'
+        if freeipa_en
+        else t("project_freeipa", "FreeIPA")
+    )
+
     self_canonical = canonical_url_for_page(domain, prefix, "")
     alternate_links = []
     for alt_code, alt_info in enabled_locales.items():
@@ -390,6 +468,7 @@ def render_overview_html(
         "audioError": raw_t("audio_error", "The overview could not play. Try again."),
         "copied": raw_t("copied", "Copied"),
         "copyFallback": raw_t("copy_fallback", "Copy failed"),
+        "englishOnlyDoc": raw_t("english_only_doc", "English documentation"),
     }
 
     audio_src = html_lib.escape(str(audio_meta.get("src", "")), quote=True)
@@ -439,38 +518,38 @@ def render_overview_html(
         <details>
           <summary class="entry"><i class="icon notes" aria-hidden="true"></i>{t("group_guides", "Guides")}<i class="icon down" aria-hidden="true"></i></summary>
           <div class="children">
-            <a href="{link("guides")}">{t("guide_publish", "Publish your first page")}</a>
-            <a href="{link("authoring-guide")}">{t("guide_authoring", "Authoring guide")}</a>
-            <a href="{link("contributing")}">{t("guide_contributing", "Contributor guide")}</a>
+            {child_link("guides", "guide_publish", "Publish your first page")}
+            {child_link("authoring-guide", "guide_authoring", "Authoring guide")}
+            {child_link("contributing", "guide_contributing", "Contributor guide")}
           </div>
         </details>
         <details>
           <summary class="entry"><i class="icon stack" aria-hidden="true"></i>{t("group_notebooks", "Notebooks")}<i class="icon down" aria-hidden="true"></i></summary>
           <div class="children">
-            <a href="{link("notebooks")}">{t("notebooks_all", "All notebooks")}</a>
-            <a href="{link("experiment")}">{t("notebooks_experiment", "Python verification")}</a>
-            <a href="{link("identity-geometry")}">{t("notebooks_identity_geometry", "Identity geometry")}</a>
+            {child_link("notebooks", "notebooks_all", "All notebooks")}
+            {child_link("experiment", "notebooks_experiment", "Python verification")}
+            {child_link("identity-geometry", "notebooks_identity_geometry", "Identity geometry")}
           </div>
         </details>
         <details>
           <summary class="entry"><i class="icon grid" aria-hidden="true"></i>{t("group_ui_library", "UI Library")}<i class="icon down" aria-hidden="true"></i></summary>
           <div class="children">
-            <a href="{link("ui-library")}">{t("ui_overview", "UI Library overview")}</a>
-            <a href="{link("components")}">{t("ui_catalog", "Component catalog")}</a>
-            <a href="{link("practical-patterns")}">{t("ui_patterns", "Practical UI patterns")}</a>
-            <a href="{link("design-tokens")}">{t("ui_tokens", "Design tokens")}</a>
+            {child_link("ui-library", "ui_overview", "UI Library overview")}
+            {child_link("components", "ui_catalog", "Component catalog")}
+            {child_link("practical-patterns", "ui_patterns", "Practical UI patterns")}
+            {child_link("design-tokens", "ui_tokens", "Design tokens")}
           </div>
         </details>
       </nav>
       <nav class="projects" aria-labelledby="projectHeading">
         <h2 id="projectHeading">{t("group_projects", "Projects")}</h2>
-        <a class="entry" href="{link("linux")}"><i class="icon stack" aria-hidden="true"></i>{t("project_linux", "SoftCloud Node Linux")}<i class="icon arrow small" aria-hidden="true"></i></a>
-        <a class="entry" href="https://freeipa.softcloud.dev/" target="_blank" rel="noopener"><i class="icon fingerprint" aria-hidden="true"></i>{t("project_freeipa", "FreeIPA")}<i class="icon out small" aria-hidden="true"></i></a>
+        {entry_link("linux", "stack", "project_linux", "SoftCloud Node Linux", "arrow small")}
+        <a class="entry" href="https://freeipa.softcloud.dev/" target="_blank" rel="noopener"{en_attrs(freeipa_en)}><i class="icon fingerprint" aria-hidden="true"></i>{freeipa_label}<i class="icon out small" aria-hidden="true"></i></a>
       </nav>
       <nav aria-labelledby="designHeading" class="design">
         <h2 id="designHeading">{t("group_design", "Design")}</h2>
-        <a class="entry" href="{link("identity")}"><i class="icon fingerprint" aria-hidden="true"></i>{t("design_identity", "Identity")}</a>
-        <a class="entry" href="{link("design-system")}"><i class="icon stack" aria-hidden="true"></i>{t("design_system", "Design System")}</a>
+        {entry_link("identity", "fingerprint", "design_identity", "Identity")}
+        {entry_link("design-system", "stack", "design_system", "Design System")}
       </nav>
     </aside>
   </div>
@@ -523,9 +602,9 @@ def render_overview_html(
       </section>
       <nav class="quick" aria-labelledby="quickHeading">
         <h2 id="quickHeading">{t("quick_heading", "Quick links")}</h2>
-        <a href="{link("guides")}"><i class="icon doc" aria-hidden="true"></i>{t("quick_publish", "Publish your first page")}<i class="icon arrow" aria-hidden="true"></i></a>
-        <a href="{link("practical-patterns")}"><i class="icon stack" aria-hidden="true"></i>{t("quick_patterns", "Browse UI patterns")}<i class="icon arrow" aria-hidden="true"></i></a>
-        <a href="{link("architecture")}"><i class="icon hierarchy" aria-hidden="true"></i>{t("quick_architecture", "Explore the architecture")}<i class="icon arrow" aria-hidden="true"></i></a>
+        {quick_link("guides", "doc", "quick_publish", "Publish your first page")}
+        {quick_link("practical-patterns", "stack", "quick_patterns", "Browse UI patterns")}
+        {quick_link("architecture", "hierarchy", "quick_architecture", "Explore the architecture")}
       </nav>
       <section class="overview-showcase" aria-label="SoftCloud Reference Platform">
         <div id="identity-showcase-host" data-mode="homepage">

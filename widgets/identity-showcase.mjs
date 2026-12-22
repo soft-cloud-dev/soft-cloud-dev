@@ -46,8 +46,9 @@ function isDarkActive() {
 
 const COPY = {
   en: {
-    eyebrow: 'SOFTCLOUD REFERENCE PLATFORM · FOUR ENGINEERING PILLARS & IDENTITY RC.4',
-    heading: 'One reproducible world across systems, registries, lexicons, and access.',
+    eyebrow: 'REFERENCE PLATFORM',
+    heading: 'Four engineering pillars',
+    enTitle: 'English documentation',
     cards: [
       [
         'triskelion',
@@ -90,41 +91,33 @@ const COPY = {
         'triskelion',
         'canonical',
         'Triskelion · Systems & Labs',
-        'Node Linux & FreeBSD Lab',
-        'Reproducible Linux Kubernetes node builds and VNET jail / vm-bhyve JupyterLab execution.',
+        'Systems & Laboratories',
+        'Reproducible Linux Kubernetes node builds and privilege-separated FreeBSD VNET jail / vm-bhyve execution.',
         [['Node Linux', '/linux'], ['FreeBSD Lab', '/projects/freebsd-lab']],
       ],
       [
         'path',
         'canonical',
         'Path · Internet Registries',
-        'NSDB & RIRDB',
-        'Daily ICANN CZDS DNS delegations and merged 5-RIR number allocations with SHA-256 provenance.',
-        [['Registries dossier', '/projects/registries']],
+        'Internet Registries',
+        'Daily ICANN CZDS DNS delegations (NSDB) and merged 5-RIR allocations (RIRDB) with SHA-256 provenance.',
+        [['NSDB & RIRDB', '/projects/registries']],
       ],
       [
         'asterisk',
         'canonical',
         'Asterisk · Lexical Intelligence',
-        'TokenDB & Lexical Market',
-        'Content-addressed DNS/CT segmentation lexicons, Viterbi/compound engines, and appraisal backtests.',
-        [['TokenDB dossier', '/projects/tokendb']],
+        'Lexical Intelligence',
+        'Content-addressed DNS/CT segmentation lexicons, native C Viterbi decoders, and appraisal backtests.',
+        [['TokenDB & Market', '/projects/tokendb']],
       ],
       [
         'cross',
         'canonical',
-        'Cross · Security & Access',
-        'Browser Gateway & FreeIPA',
-        'Isolated Firefox ESR MCP gateway with Ed25519 audit chain; FreeIPA keeps upstream identity.',
-        [['Browser Gateway', '/projects/browser-gateway'], ['FreeIPA', '/freeipa']],
-      ],
-      [
-        'junction',
-        'experimental',
-        'Junction · Conditional',
-        'networks.solutions',
-        'Network routing and classification workspace retaining crimson/coral junction architecture and HC.',
-        [['Registry details', '/identity/applications']],
+        'Cross · Security & Routing',
+        'Security, Access & Routing',
+        'Isolated Firefox ESR MCP gateway with Ed25519 audit chain, FreeIPA directory services, and networks.solutions.',
+        [['Browser Gateway', '/projects/browser-gateway'], ['FreeIPA', '/freeipa'], ['networks.solutions', '/identity/applications']],
       ],
     ],
     panels: {
@@ -137,8 +130,9 @@ const COPY = {
     },
   },
   pl: {
-    eyebrow: 'PLATFORMA REFERENCYJNA SOFTCLOUD · CZTERY FILARY I SYSTEM TOŻSAMOŚCI RC.4',
-    heading: 'Spójny ekosystem systemów, rejestrów danych, leksykonów i bramek dostępu.',
+    eyebrow: 'PLATFORMA REFERENCYJNA',
+    heading: 'Cztery filary inżynierskie',
+    enTitle: 'Dokumentacja w języku angielskim',
     cards: [
       ['triskelion', 'Systemy i laboratoria', '/projects/freebsd-lab', 'Obrazy węzłów Node Linux oraz izolowane jądra VNET jail / vm-bhyve w FreeBSD Lab.', [['Node Linux', '/pl/linux'], ['FreeBSD Lab', '/projects/freebsd-lab']]],
       ['path', 'Rejestry internetowe', '/projects/registries', 'Codzienne delegacje DNS (NSDB) oraz połączone zasoby 5 RIR IPv4/IPv6/ASN (RIRDB).', [['NSDB i RIRDB', '/projects/registries']]],
@@ -153,11 +147,10 @@ const COPY = {
       ['path', 'Dowód konstrukcji', '/identity-geometry'],
     ],
     projects: [
-      ['triskelion', 'canonical', 'Triskelion · Systemy i laboratoria', 'Node Linux i FreeBSD Lab', 'Powtarzalne obrazy węzłów Kubernetes i wykonanie w jailach VNET / vm-bhyve.', [['Node Linux', '/pl/linux'], ['FreeBSD Lab', '/projects/freebsd-lab']]],
-      ['path', 'canonical', 'Path · Rejestry danych', 'NSDB i RIRDB', 'Dzienne migawki delegacji DNS CZDS i alokacji RIR z sumami kontrolnymi SHA-256.', [['Dokumentacja rejestrów', '/projects/registries']]],
-      ['asterisk', 'canonical', 'Asterisk · Analiza leksykalna', 'TokenDB i Lexical Market', 'Leksykony segmentacji CAS, indeksy złożeń w C oraz walidacja wycen domen.', [['Dokumentacja TokenDB', '/projects/tokendb']]],
-      ['cross', 'canonical', 'Cross · Bezpieczeństwo i bramy', 'Browser Gateway i FreeIPA', 'Izolowana brama Firefox ESR z audytem Ed25519; FreeIPA zachowuje własną tożsamość.', [['Browser Gateway', '/projects/browser-gateway'], ['FreeIPA', '/pl/freeipa']]],
-      ['junction', 'experimental', 'Junction · Warunkowy', 'networks.solutions', 'Logika trasowania i klasyfikacji zachowująca architekturę i wariant HC znaku junction.', [['Rejestr', '/identity/applications']]],
+      ['triskelion', 'canonical', 'Triskelion · Systemy i laboratoria', 'Systemy i laboratoria', 'Powtarzalne obrazy węzłów Kubernetes oraz izolowane wykonanie w jailach VNET / vm-bhyve.', [['Node Linux', '/pl/linux'], ['FreeBSD Lab', '/projects/freebsd-lab']]],
+      ['path', 'canonical', 'Path · Rejestry internetowe', 'Rejestry internetowe', 'Dzienne migawki delegacji DNS CZDS (NSDB) i alokacji 5 RIR (RIRDB) z sumami SHA-256.', [['NSDB i RIRDB', '/projects/registries']]],
+      ['asterisk', 'canonical', 'Asterisk · Inteligencja leksykalna', 'Inteligencja leksykalna', 'Leksykony segmentacji CAS, natywne dekodery Viterbiego w C oraz walidacja wycen domen.', [['TokenDB i rynek', '/projects/tokendb']]],
+      ['cross', 'canonical', 'Cross · Bezpieczeństwo i trasowanie', 'Bezpieczeństwo, dostęp i trasowanie', 'Izolowana brama Firefox ESR z audytem Ed25519, usługi katalogowe FreeIPA oraz networks.solutions.', [['Browser Gateway', '/projects/browser-gateway'], ['FreeIPA', '/pl/freeipa'], ['networks.solutions', '/identity/applications']]],
     ],
     panels: {
       'project-linux': ['triskelion', 'lattice', 'canonical', 'Triskelion · Cykl życia', 'Tożsamość możliwości', 'Node Linux należy do rodziny triskelion (symetria 3-krotna, krok 120°) z wzorem lattice.', [['Znaki', '/identity/marks'], ['Wzory', '/identity/patterns']]],
@@ -169,8 +162,9 @@ const COPY = {
     },
   },
   de: {
-    eyebrow: 'SOFTCLOUD-REFERENZPLATTFORM · VIER SÄULEN & IDENTITÄTSSYSTEM RC.4',
-    heading: 'Eine reproduzierbare Plattform für Systeme, Registerdaten, Lexika und Zugriff.',
+    eyebrow: 'REFERENZPLATTFORM',
+    heading: 'Vier technische Säulen',
+    enTitle: 'Englischsprachige Dokumentation',
     cards: [
       ['triskelion', 'Systeme & Labore', '/projects/freebsd-lab', 'Node-Linux-Images und privileggetrennte FreeBSD-VNET-Jail- / vm-bhyve-Notebooks.', [['Node Linux', '/de/linux'], ['FreeBSD Lab', '/projects/freebsd-lab']]],
       ['path', 'Internet-Register', '/projects/registries', 'Tägliche DNS-Delegationen (NSDB) und vereinte 5-RIR-IPv4/IPv6/ASN-Datensätze (RIRDB).', [['NSDB & RIRDB', '/projects/registries']]],
@@ -185,11 +179,10 @@ const COPY = {
       ['path', 'Konstruktionsbeweis', '/identity-geometry'],
     ],
     projects: [
-      ['triskelion', 'canonical', 'Triskelion · Systeme & Labore', 'Node Linux & FreeBSD Lab', 'Reproduzierbare Kubernetes-Nodes und VNET-Jail- / vm-bhyve-Ausführung.', [['Node Linux', '/de/linux'], ['FreeBSD Lab', '/projects/freebsd-lab']]],
-      ['path', 'canonical', 'Path · Internet-Register', 'NSDB & RIRDB', 'Tägliche ICANN-CZDS-Delegationen und 5-RIR-Allokationen mit SHA-256-Nachweisen.', [['Register-Dossier', '/projects/registries']]],
-      ['asterisk', 'canonical', 'Asterisk · Lexik & Suche', 'TokenDB & Lexical Market', 'Inhaltsadressierte DNS/CT-Lexika, Viterbi-Dekomposition und Bewertungs-Backtests.', [['TokenDB-Dossier', '/projects/tokendb']]],
-      ['cross', 'canonical', 'Cross · Sicherheit & Zugang', 'Browser Gateway & FreeIPA', 'Isoliertes Firefox-ESR-Gateway mit Ed25519-Prüfkette; FreeIPA behält eigene Marke.', [['Browser Gateway', '/projects/browser-gateway'], ['FreeIPA', '/de/freeipa']]],
-      ['junction', 'experimental', 'Junction · Bedingt', 'networks.solutions', 'Routing- und Klassifizierungslogik mit karminroter junction-Architektur und HC.', [['Register', '/identity/applications']]],
+      ['triskelion', 'canonical', 'Triskelion · Systeme & Labore', 'Systeme und Labore', 'Reproduzierbare Kubernetes-Nodes und privileggetrennte VNET-Jail- / vm-bhyve-Ausführung.', [['Node Linux', '/de/linux'], ['FreeBSD Lab', '/projects/freebsd-lab']]],
+      ['path', 'canonical', 'Path · Internet-Register', 'Internet-Register', 'Tägliche ICANN-CZDS-Delegationen (NSDB) und 5-RIR-Allokationen (RIRDB) mit SHA-256-Nachweisen.', [['NSDB & RIRDB', '/projects/registries']]],
+      ['asterisk', 'canonical', 'Asterisk · Lexik & Suche', 'Lexikalische Intelligenz', 'Inhaltsadressierte DNS/CT-Lexika, native C-Viterbi-Decoder und Bewertungs-Backtests.', [['TokenDB & Markt', '/projects/tokendb']]],
+      ['cross', 'canonical', 'Cross · Sicherheit & Routing', 'Sicherheit, Zugang und Routing', 'Isoliertes Firefox-ESR-Gateway mit Ed25519-Prüfkette, FreeIPA und networks.solutions.', [['Browser Gateway', '/projects/browser-gateway'], ['FreeIPA', '/de/freeipa'], ['networks.solutions', '/identity/applications']]],
     ],
     panels: {
       'project-linux': ['triskelion', 'lattice', 'canonical', 'Triskelion · Lebenszyklus', 'Fähigkeitsidentität', 'Node Linux nutzt die Familie triskelion (3-zählige Symmetrie, 120°) mit lattice-Muster.', [['Zeichen', '/identity/marks'], ['Muster', '/identity/patterns']]],
@@ -201,8 +194,9 @@ const COPY = {
     },
   },
   es: {
-    eyebrow: 'PLATAFORMA DE REFERENCIA SOFTCLOUD · CUATRO PILARES E IDENTIDAD RC.4',
-    heading: 'Un entorno reproducible entre sistemas, registros, léxicos y acceso.',
+    eyebrow: 'PLATAFORMA DE REFERENCIA',
+    heading: 'Cuatro pilares de ingeniería',
+    enTitle: 'Documentación en inglés',
     cards: [
       ['triskelion', 'Sistemas y laboratorios', '/projects/freebsd-lab', 'Imágenes Node Linux y ejecución aislada en cárceles VNET / vm-bhyve.', [['Node Linux', '/es/linux'], ['FreeBSD Lab', '/projects/freebsd-lab']]],
       ['path', 'Registros de Internet', '/projects/registries', 'Delegaciones DNS diarias (NSDB) y asignaciones IP/ASN de los 5 RIR (RIRDB).', [['NSDB y RIRDB', '/projects/registries']]],
@@ -217,11 +211,10 @@ const COPY = {
       ['path', 'Prueba geométrica', '/identity-geometry'],
     ],
     projects: [
-      ['triskelion', 'canonical', 'Triskelion · Sistemas', 'Node Linux y FreeBSD Lab', 'Compilaciones reproducibles Kubernetes y ejecución aislada VNET / vm-bhyve.', [['Node Linux', '/es/linux'], ['FreeBSD Lab', '/projects/freebsd-lab']]],
-      ['path', 'canonical', 'Path · Registros', 'NSDB y RIRDB', 'Delegaciones DNS de ICANN CZDS y recursos RIR con verificación SHA-256.', [['Registros', '/projects/registries']]],
-      ['asterisk', 'canonical', 'Asterisk · Léxicos', 'TokenDB y Lexical Market', 'Léxicos CAS de segmentación, motores Viterbi en C y backtesting de dominios.', [['TokenDB', '/projects/tokendb']]],
-      ['cross', 'canonical', 'Cross · Seguridad', 'Browser Gateway y FreeIPA', 'Pasarela aislada Firefox ESR con auditoría Ed25519; FreeIPA mantiene su identidad.', [['Browser Gateway', '/projects/browser-gateway'], ['FreeIPA', '/es/freeipa']]],
-      ['junction', 'experimental', 'Junction · Condicional', 'networks.solutions', 'Enrutamiento y clasificación con arquitectura junction y variante de alto contraste.', [['Registro', '/identity/applications']]],
+      ['triskelion', 'canonical', 'Triskelion · Sistemas', 'Sistemas y laboratorios', 'Compilaciones reproducibles Kubernetes y ejecución aislada en cárceles VNET / vm-bhyve.', [['Node Linux', '/es/linux'], ['FreeBSD Lab', '/projects/freebsd-lab']]],
+      ['path', 'canonical', 'Path · Registros', 'Registros de Internet', 'Delegaciones DNS de ICANN CZDS (NSDB) y recursos de los 5 RIR (RIRDB) con SHA-256.', [['NSDB y RIRDB', '/projects/registries']]],
+      ['asterisk', 'canonical', 'Asterisk · Léxicos', 'Inteligencia léxica', 'Léxicos CAS de segmentación, motores Viterbi nativos en C y backtesting de dominios.', [['TokenDB y mercado', '/projects/tokendb']]],
+      ['cross', 'canonical', 'Cross · Seguridad', 'Seguridad, acceso y enrutamiento', 'Pasarela aislada Firefox ESR con auditoría Ed25519, directorio FreeIPA y networks.solutions.', [['Browser Gateway', '/projects/browser-gateway'], ['FreeIPA', '/es/freeipa'], ['networks.solutions', '/identity/applications']]],
     ],
     panels: {
       'project-linux': ['triskelion', 'lattice', 'canonical', 'Triskelion · Ciclo de vida', 'Identidad de capacidad', 'Node Linux usa triskelion (simetría de orden 3, paso de 120°) con patrón lattice.', [['Marcas', '/identity/marks'], ['Patrones', '/identity/patterns']]],
@@ -233,8 +226,9 @@ const COPY = {
     },
   },
   fr: {
-    eyebrow: 'PLATEFORME DE RÉFÉRENCE SOFTCLOUD · QUATRE PILIERS ET IDENTITÉ RC.4',
-    heading: 'Un univers reproductible : systèmes, registres Internet, lexiques et accès.',
+    eyebrow: 'PLATEFORME DE RÉFÉRENCE',
+    heading: 'Quatre piliers d’ingénierie',
+    enTitle: 'Documentation en anglais',
     cards: [
       ['triskelion', 'Systèmes et laboratoires', '/projects/freebsd-lab', 'Nœuds Node Linux et carnets isolés sous cages VNET FreeBSD / vm-bhyve.', [['Node Linux', '/fr/linux'], ['FreeBSD Lab', '/projects/freebsd-lab']]],
       ['path', 'Registres Internet', '/projects/registries', 'Délégations DNS quotidiennes (NSDB) et allocations IP/ASN 5-RIR (RIRDB).', [['NSDB et RIRDB', '/projects/registries']]],
@@ -249,11 +243,10 @@ const COPY = {
       ['path', 'Preuve géométrique', '/identity-geometry'],
     ],
     projects: [
-      ['triskelion', 'canonical', 'Triskelion · Systèmes', 'Node Linux et FreeBSD Lab', 'Builds reproductibles Kubernetes et exécution isolée sous VNET / vm-bhyve.', [['Node Linux', '/fr/linux'], ['FreeBSD Lab', '/projects/freebsd-lab']]],
-      ['path', 'canonical', 'Path · Registres Internet', 'NSDB et RIRDB', 'Délégations DNS CZDS et allocations 5-RIR accompagnées de preuves SHA-256.', [['Registres', '/projects/registries']]],
-      ['asterisk', 'canonical', 'Asterisk · Lexiques', 'TokenDB et Lexical Market', 'Lexiques CAS de segmentation, moteurs Viterbi C et évaluation temporelle.', [['TokenDB', '/projects/tokendb']]],
-      ['cross', 'canonical', 'Cross · Sécurité', 'Browser Gateway et FreeIPA', 'Passerelle Firefox ESR isolée avec audit Ed25519 ; FreeIPA garde son identité.', [['Browser Gateway', '/projects/browser-gateway'], ['FreeIPA', '/fr/freeipa']]],
-      ['junction', 'experimental', 'Junction · Conditionnel', 'networks.solutions', 'Logique de routage et classification conservant junction et la variante HC.', [['Registre', '/identity/applications']]],
+      ['triskelion', 'canonical', 'Triskelion · Systèmes', 'Systèmes et laboratoires', 'Builds reproductibles Kubernetes et exécution isolée sous prisons VNET / vm-bhyve.', [['Node Linux', '/fr/linux'], ['FreeBSD Lab', '/projects/freebsd-lab']]],
+      ['path', 'canonical', 'Path · Registres Internet', 'Registres Internet', 'Délégations DNS CZDS (NSDB) et allocations 5-RIR (RIRDB) accompagnées de preuves SHA-256.', [['NSDB et RIRDB', '/projects/registries']]],
+      ['asterisk', 'canonical', 'Asterisk · Lexiques', 'Intelligence lexicale', 'Lexiques CAS de segmentation, moteurs Viterbi en C et évaluation temporelle de domaines.', [['TokenDB et marché', '/projects/tokendb']]],
+      ['cross', 'canonical', 'Cross · Sécurité', 'Sécurité, accès et routage', 'Passerelle Firefox ESR isolée avec audit Ed25519, annuaire FreeIPA et networks.solutions.', [['Browser Gateway', '/projects/browser-gateway'], ['FreeIPA', '/fr/freeipa'], ['networks.solutions', '/identity/applications']]],
     ],
     panels: {
       'project-linux': ['triskelion', 'lattice', 'canonical', 'Triskelion · Cycle de vie', 'Identité de capacité', 'Node Linux relève de triskelion (symétrie d\'ordre 3, pas de 120°) avec motif lattice.', [['Marques', '/identity/marks'], ['Motifs', '/identity/patterns']]],
@@ -276,6 +269,9 @@ const SHOWCASE_CSS = `
   --s-muted: #4b5565;
   --s-border: #d9dfe7;
   --s-link: #b80017;
+  --s-lang-bg: #eef2f6;
+  --s-lang-fg: #334155;
+  --s-lang-border: #94a3b8;
 }
 .sc-show-root[data-dark="true"] {
   --s-surface: #0b0f19;
@@ -284,6 +280,9 @@ const SHOWCASE_CSS = `
   --s-muted: #a3adbf;
   --s-border: #303c50;
   --s-link: #ff8592;
+  --s-lang-bg: #162032;
+  --s-lang-fg: #dbe4f3;
+  --s-lang-border: #4c5a70;
 }
 .sc-show-platform {
   position: relative;
@@ -319,11 +318,11 @@ const SHOWCASE_CSS = `
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: flex-end;
-  gap: 1rem;
+  gap: 0.75rem 1.25rem;
 }
 .sc-show-eyebrow {
   display: block;
-  margin-bottom: 0.35rem;
+  margin-bottom: 0.28rem;
   font: 600 0.72rem/1.3 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -348,14 +347,15 @@ const SHOWCASE_CSS = `
   gap: 0.85rem;
 }
 .sc-show-card {
-  display: grid;
-  gap: 0.45rem;
-  align-content: start;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
   padding: 0.9rem 1rem;
   border: 1px solid var(--s-border);
   border-radius: 8px;
   background: var(--s-panel);
   color: var(--s-ink);
+  min-width: 0;
 }
 .sc-show-card-head {
   display: flex;
@@ -378,9 +378,28 @@ const SHOWCASE_CSS = `
 .sc-show-sublinks {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem 0.75rem;
+  align-items: center;
+  gap: 0.25rem 0.65rem;
   font-size: 0.78rem;
-  margin-top: 0.15rem;
+  margin-block-start: auto;
+  padding-block-start: 0.25rem;
+}
+.sc-show-lang {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-inline-start: 0.36em;
+  padding: 0.1em 0.36em;
+  border-radius: 4px;
+  border: 1px solid var(--s-lang-border);
+  background: var(--s-lang-bg);
+  color: var(--s-lang-fg);
+  font: 650 max(11px, 0.68em)/1.2 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-decoration: none;
+  vertical-align: middle;
+  flex: none;
 }
 .sc-show-layers {
   display: flex;
@@ -469,15 +488,16 @@ const SHOWCASE_CSS = `
 .sc-show-platform{padding:0;border:0;border-radius:0;background:none;overflow:visible;margin-top:1rem}
 .sc-show-bg{display:none}
 .sc-show-frame{background:none;border:0;border-radius:0;padding:0;gap:1rem}
-.sc-show-eyebrow{font-size:max(14px,.8rem)}
-.sc-show-title{font-size:clamp(1.5rem,1.1rem + 2cqi,2.2rem)}
+.sc-show-eyebrow{font-size:max(13px,.78rem)}
+.sc-show-title{font-size:clamp(1.45rem,1.08rem + 1.75cqi,2.05rem)}
 .sc-show-grid{grid-template-columns:minmax(0,1fr);gap:0}
-@container showcase (min-width:36rem){.sc-show-grid{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:2rem}}
-@container showcase (min-width:72rem){.sc-show-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@container showcase (min-width:36rem){.sc-show-grid{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:1.5rem}}
+@container showcase (min-width:72rem){.sc-show-grid{grid-template-columns:repeat(4,minmax(0,1fr));column-gap:1.5rem}}
 .sc-show-card{background:none;border:0;border-top:1px solid var(--s-border);border-radius:0;padding:1rem 0;gap:.5rem}
 .sc-show-card a{font-size:max(16px,1.05rem)}
 .sc-show-card p,.sc-show-panel p{font-size:max(16px,1rem);line-height:1.5}
-.sc-show-sublinks{font-size:max(14px,.9rem);gap:.25rem 1rem}
+.sc-show-sublinks{font-size:max(14px,.88rem);gap:.2rem .65rem}
+.sc-show-sublinks a{font-size:max(14px,.88rem)}
 .sc-show-sublinks a,.sc-show-layers a{display:inline-flex;align-items:center;min-height:44px}
 .sc-show-layers{font-size:max(14px,.9rem)}
 .sc-show-badge{font-size:max(12px,.75rem)}
@@ -502,11 +522,30 @@ export default {
     function patternUrl(name, pattern, dark) {
       return `${base}graphics/${dark ? 'dark' : 'light'}/${name}/pattern/${pattern}.svg`;
     }
+    function isEnglishOnlyHref(href) {
+      if (lang === 'en' || !href) return false;
+      const clean = String(href);
+      if (clean.startsWith('#')) return false;
+      return !(clean === `/${lang}` || clean.startsWith(`/${lang}/`));
+    }
+    function buildLink(label, href, extraAttrs = {}, leadingChildren = []) {
+      const enOnly = isEnglishOnlyHref(href);
+      const attrs = { ...extraAttrs, href };
+      if (enOnly) {
+        attrs.hreflang = 'en';
+        attrs['data-sc-en-only'] = '1';
+      }
+      const children = [...leadingChildren, label];
+      if (enOnly) {
+        children.push(el('span', { className: 'sc-show-lang', title: t.enTitle, textContent: 'EN' }));
+      }
+      return el('a', attrs, children);
+    }
     function renderLinkRow(linkPairs) {
       const children = [];
       linkPairs.forEach(([label, href], idx) => {
-        if (idx > 0) children.push(' · ');
-        children.push(el('a', { href, textContent: label }));
+        if (idx > 0) children.push(el('span', { 'aria-hidden': 'true', textContent: '·' }));
+        children.push(buildLink(label, href));
       });
       return el('div', { className: 'sc-show-sublinks' }, children);
     }
@@ -527,7 +566,7 @@ export default {
             el('div', { className: 'sc-show-card' }, [
               el('div', { className: 'sc-show-card-head' }, [
                 el('img', { src: markUrl(mark, dark), alt: '', width: 24, height: 24 }),
-                el('a', { href, textContent: title }),
+                buildLink(title, href),
               ]),
               el('p', { textContent: desc }),
               renderLinkRow(sublinks),
@@ -540,10 +579,12 @@ export default {
           [
             el('strong', { textContent: t.layersLabel }),
             ...t.layers.map(([mark, label, href]) =>
-              el('a', { className: 'sc-show-layer-link', href }, [
-                el('img', { src: markUrl(mark, dark), alt: '', width: 16, height: 16 }),
+              buildLink(
                 label,
-              ])
+                href,
+                { className: 'sc-show-layer-link' },
+                [el('img', { src: markUrl(mark, dark), alt: '', width: 16, height: 16 })]
+              )
             ),
           ]
         );
@@ -572,7 +613,7 @@ export default {
             el('article', { className: 'sc-show-card' }, [
               el('span', { className: 'sc-show-badge', 'data-kind': badgeKind, textContent: badgeText }),
               el('div', { className: 'sc-show-card-head' }, [
-                el('img', { src: markUrl(mark, dark), alt: `${mark} capability mark`, width: 32, height: 32 }),
+                el('img', { src: markUrl(mark, dark), alt: `${mark} capability mark`, width: 28, height: 28 }),
                 el('strong', { textContent: title }),
               ]),
               el('p', { textContent: desc }),
@@ -581,7 +622,7 @@ export default {
           )
         );
         wrapper.append(
-          el('section', { className: 'sc-show-panel', 'aria-label': 'SoftCloud engineering pillars and capability marks' }, [
+          el('section', { className: 'sc-show-platform', 'aria-label': 'SoftCloud engineering pillars and capability marks' }, [
             el('img', { className: 'sc-show-bg', src: patternUrl('path', 'lattice', dark), alt: '' }),
             el('div', { className: 'sc-show-frame' }, [grid]),
           ])
@@ -591,7 +632,7 @@ export default {
         const linkChildren = [];
         linkPairs.forEach(([label, href], idx) => {
           if (idx > 0) linkChildren.push(' · ');
-          linkChildren.push(el('a', { href, textContent: label }));
+          linkChildren.push(buildLink(label, href));
         });
 
         wrapper.append(

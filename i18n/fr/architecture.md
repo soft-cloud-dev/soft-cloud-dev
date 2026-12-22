@@ -16,10 +16,10 @@ Spécifications du pipeline informatique, de l'échafaudage du dépôt et de l'e
 La **Plateforme de Référence Software Cloud** ([my.softcloud.dev](https://my.softcloud.dev/)) est conçue autour d'un déterminisme informatique strict, de la reproductibilité et de la sécurité. Construite sur **Jupyter Book 2 (JB2)**, **MyST Markdown**, **Web Awesome 3.16.0 (Lit SSR DSD)** et le **Système d'Identité Visuelle (`1.0.0-rc.4`)**, chaque composante est vérifiée avant le déploiement.
 
 Elle fédère quatre piliers d'ingénierie actifs sous un contrat de spécification commun :
-1. **Systèmes et laboratoires (`Triskelion`)** : [SoftCloud Node Linux](projects/linux.md) et [Laboratoire FreeBSD](/projects/freebsd-lab).
-2. **Registres Internet (`Path`)** : [NSDB et RIRDB](/projects/registries) — délégations DNS quotidiennes et ressources des 5 RIR.
-3. **Intelligence lexicale (`Asterisk`)** : [TokenDB et Lexical Market](/projects/tokendb) — lexiques de segmentation CAS et décodeurs Viterbi.
-4. **Sécurité, accès et routage (`Cross` / `Junction`)** : [Browser Gateway](/projects/browser-gateway), [FreeIPA](projects/freeipa.md) et `networks.solutions`.
+1. **Systèmes et laboratoires (`Triskelion`)** : [SoftCloud Node Linux](projects/linux.md) et [Laboratoire FreeBSD](projects/freebsd-lab.md).
+2. **Registres Internet (`Path`)** : [NSDB et RIRDB](projects/registries.md) — délégations DNS quotidiennes et ressources des 5 RIR.
+3. **Intelligence lexicale (`Asterisk`)** : [TokenDB et Lexical Market](projects/tokendb.md) — lexiques de segmentation CAS et décodeurs Viterbi.
+4. **Sécurité, accès et routage (`Cross` / `Junction`)** : [Browser Gateway](projects/browser-gateway.md), [FreeIPA](projects/freeipa.md) et `networks.solutions`.
 
 ### Principes architecturaux fondamentaux
 

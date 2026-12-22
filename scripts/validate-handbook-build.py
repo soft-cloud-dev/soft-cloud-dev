@@ -142,6 +142,16 @@ def validate(root: Path) -> list[str]:
             for text in expected["links"]:
                 if not any(text.lower() in label.lower() for label, _ in links):
                     errors.append(f"[en] Overview link missing: {text}")
+            if localized.select("[data-sc-en-only]"):
+                errors.append("[en] English Overview must not render EN fallback badges")
+        else:
+            en_badges = localized.select("a[data-sc-en-only='1'] .lang-tag")
+            if len(en_badges) < 6 or any(b.get_text(strip=True) != "EN" for b in en_badges):
+                errors.append(f"[{code}] Overview missing expected EN badges on untranslated destinations")
+            for tr_href in (f"{prefix}/guides/", f"{prefix}/experiment/", f"{prefix}/linux/", f"{prefix}/projects/"):
+                tr_link = localized.select_one(f'a[href="{tr_href}"]')
+                if tr_link is not None and tr_link.get("data-sc-en-only") == "1":
+                    errors.append(f"[{code}] Translated route {tr_href} wrongly marked as EN-only")
 
         # Verify all local links resolve to compiled routes
         for a in localized.find_all("a"):
@@ -202,6 +212,31 @@ def validate(root: Path) -> list[str]:
                     f"[{code}] {slug} Edit This Page link mismatch: expected {expected_slug_edit}, "
                     f"got {slug_edit_link.get('href') if slug_edit_link else None}"
                 )
+            if slug == "projects":
+                proj_main = slug_soup.select_one("main")
+                proj_hrefs = [str(a.get("href") or "") for a in (proj_main.find_all("a") if proj_main else [])]
+                for needle in ("linux", "freebsd-lab", "registries", "tokendb", "browser-gateway", "freeipa"):
+                    if not any(needle in h for h in proj_hrefs):
+                        errors.append(f"[{code}] /projects/ catalog missing link for {needle}")
+                proj_h2s = [h.get_text(" ", strip=True) for h in (proj_main.select("article h2") if proj_main else [])]
+                if len(proj_h2s) < 4:
+                    errors.append(f"[{code}] /projects/ catalog expected 4 Reference Platform category headings, got {len(proj_h2s)}")
+
+        exp_page = (sub / "experiment" / "index.html") if (sub / "experiment" / "index.html").is_file() else (sub / "experiment.html")
+        if not exp_page.is_file():
+            errors.append(f"[{code}] Missing compiled verification notebook (/experiment/)")
+        else:
+            exp_soup = BeautifulSoup(exp_page.read_text(encoding="utf-8"), "html.parser")
+            outputs = exp_soup.select('[data-name="outputs-container"]')
+            if not outputs:
+                errors.append(f"[{code}] /experiment/ is missing executed outputs-container")
+            else:
+                out_text = " ".join(o.get_text(" ", strip=True) for o in outputs)
+                if "3.12.14" not in out_text:
+                    errors.append(f"[{code}] /experiment/ recorded output missing 3.12.14: {out_text!r}")
+                for forbidden in (".gemini", "worktrees", "Executable:", ".venv", "/Users/", "/home/"):
+                    if forbidden in out_text:
+                        errors.append(f"[{code}] /experiment/ recorded output leaks machine path ({forbidden!r})")
 
     return errors
 

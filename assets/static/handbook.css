@@ -1177,3 +1177,38 @@ html:lang(pl) [data-name="outputs-container"]::before { content: "Zapisany wynik
 html:lang(de) [data-name="outputs-container"]::before { content: "Aufgezeichnete Ausgabe"; }
 html:lang(es) [data-name="outputs-container"]::before { content: "Salida registrada"; }
 html:lang(fr) [data-name="outputs-container"]::before { content: "Sortie enregistrée"; }
+
+/* Explicit EN indicator on links from localized pages to English-only documentation. */
+html:not(:lang(en)) main article :is(
+  a[href^="https://my.softcloud.dev/"]:not([href="https://my.softcloud.dev/"]):not([href="https://my.softcloud.dev"]):not([href^="https://my.softcloud.dev/pl/"]):not([href^="https://my.softcloud.dev/de/"]):not([href^="https://my.softcloud.dev/es/"]):not([href^="https://my.softcloud.dev/fr/"]),
+  a[href^="https://linux.softcloud.dev"],
+  a[href^="https://freeipa.softcloud.dev"],
+  a[href="https://github.com/soft-cloud-dev/nsdb"],
+  a[href="https://github.com/soft-cloud-dev/rirdb"],
+  a[href="https://github.com/soft-cloud-dev/linux"]
+):not(.sc-show-root *):not(.sc-breadcrumbs *):not(.myst-fm-block-header *):not([title="Edit This Page"]):not(.anchor)::after {
+  content: "EN";
+  display: inline-block;
+  margin-inline-start: 0.38em;
+  padding: 0.08em 0.38em;
+  border-radius: 4px;
+  border: 1px solid #94a3b8;
+  background: #eef2f6;
+  color: #334155;
+  font: 650 max(11px, 0.72em)/1.2 var(--sc-id-font-mono, ui-monospace, monospace);
+  letter-spacing: 0.04em;
+  vertical-align: middle;
+  text-decoration: none;
+}
+:is(:root.dark, :root.wa-dark, :root[data-theme="dark"]):not(:lang(en)) main article :is(
+  a[href^="https://my.softcloud.dev/"]:not([href="https://my.softcloud.dev/"]):not([href="https://my.softcloud.dev"]):not([href^="https://my.softcloud.dev/pl/"]):not([href^="https://my.softcloud.dev/de/"]):not([href^="https://my.softcloud.dev/es/"]):not([href^="https://my.softcloud.dev/fr/"]),
+  a[href^="https://linux.softcloud.dev"],
+  a[href^="https://freeipa.softcloud.dev"],
+  a[href="https://github.com/soft-cloud-dev/nsdb"],
+  a[href="https://github.com/soft-cloud-dev/rirdb"],
+  a[href="https://github.com/soft-cloud-dev/linux"]
+):not(.sc-show-root *):not(.sc-breadcrumbs *):not(.myst-fm-block-header *):not([title="Edit This Page"]):not(.anchor)::after {
+  background: #162032;
+  color: #dbe4f3;
+  border-color: #4c5a70;
+}

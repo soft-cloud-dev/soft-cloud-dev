@@ -16,10 +16,10 @@ Spezifikationen der Berechnungs-Pipeline, des Repository-Gerüsts und der Build-
 Die **Software Cloud Referenzplattform** ([my.softcloud.dev](https://my.softcloud.dev/)) ist auf strikten rechnerischen Determinismus, Reproduzierbarkeit und Sicherheit ausgelegt. Auf Basis von **Jupyter Book 2 (JB2)**, **MyST Markdown**, **Web Awesome 3.16.0 (Lit SSR DSD)** und dem **Visuellen Identitätssystem (`1.0.0-rc.4`)** wird jedes Artefakt vor dem Deployment verifiziert.
 
 Sie vereint vier aktive SoftCloud-Ingenieursäulen unter einem gemeinsamen Spezifikationsvertrag:
-1. **Systeme & Labore (`Triskelion`)**: [SoftCloud Node Linux](projects/linux.md) und [FreeBSD-Labor](/projects/freebsd-lab).
-2. **Internet-Register (`Path`)**: [NSDB & RIRDB](/projects/registries) für tägliche DNS-Delegationen und 5-RIR-Allokationen.
-3. **Lexikalische Intelligenz (`Asterisk`)**: [TokenDB & Lexical Market](/projects/tokendb) für CAS-Segmentierungslexika und Viterbi-Decoder.
-4. **Sicherheit, Zugang & Routing (`Cross` / `Junction`)**: [Browser Gateway](/projects/browser-gateway), [FreeIPA](projects/freeipa.md) und `networks.solutions`.
+1. **Systeme & Labore (`Triskelion`)**: [SoftCloud Node Linux](projects/linux.md) und [FreeBSD-Labor](projects/freebsd-lab.md).
+2. **Internet-Register (`Path`)**: [NSDB & RIRDB](projects/registries.md) für tägliche DNS-Delegationen und 5-RIR-Allokationen.
+3. **Lexikalische Intelligenz (`Asterisk`)**: [TokenDB & Lexical Market](projects/tokendb.md) für CAS-Segmentierungslexika und Viterbi-Decoder.
+4. **Sicherheit, Zugang & Routing (`Cross` / `Junction`)**: [Browser Gateway](projects/browser-gateway.md), [FreeIPA](projects/freeipa.md) und `networks.solutions`.
 
 ### Zentrale Architekturprinzipien
 
