@@ -17,7 +17,7 @@ Each canonical mark uses a `512×512` viewBox centered at `(256, 256)`, a safe a
 ## Mark catalogue (`light` and `dark` approved surfaces)
 
 <div class="sc-id-mark-grid">
-  <article class="sc-id-mark-card">
+  <div class="sc-id-mark-card">
     <span class="sc-id-badge sc-id-badge--hold">Tier 0 · Corporate Hold</span>
     <h3>Pinwheel</h3>
     <div class="sc-id-mark-card__preview sc-id-mark-card__preview--light">
@@ -29,9 +29,9 @@ Each canonical mark uses a `512×512` viewBox centered at `(256, 256)`, a safe a
       <img src="../assets/static/identity/rc.4/svg/pinwheel-mono-dark.svg" alt="Pinwheel monochrome mark (dark)" width="64" height="64">
     </div>
     <p>4-fold symmetry · 90° hover step · Orchestration &amp; engines</p>
-  </article>
+  </div>
 
-  <article class="sc-id-mark-card">
+  <div class="sc-id-mark-card">
     <span class="sc-id-badge sc-id-badge--canonical">Tier 1 · Proposed</span>
     <h3>Asterisk</h3>
     <div class="sc-id-mark-card__preview sc-id-mark-card__preview--light">
@@ -43,9 +43,9 @@ Each canonical mark uses a `512×512` viewBox centered at `(256, 256)`, a safe a
       <img src="../assets/static/identity/rc.4/svg/asterisk-mono-dark.svg" alt="Asterisk monochrome mark (dark)" width="64" height="64">
     </div>
     <p>5-fold symmetry · 72° hover step · Intelligence &amp; discovery</p>
-  </article>
+  </div>
 
-  <article class="sc-id-mark-card">
+  <div class="sc-id-mark-card">
     <span class="sc-id-badge sc-id-badge--canonical">Tier 1 · Proposed</span>
     <h3>Triskelion</h3>
     <div class="sc-id-mark-card__preview sc-id-mark-card__preview--light">
@@ -57,9 +57,9 @@ Each canonical mark uses a `512×512` viewBox centered at `(256, 256)`, a safe a
       <img src="../assets/static/identity/rc.4/svg/triskelion-mono-dark.svg" alt="Triskelion monochrome mark (dark)" width="64" height="64">
     </div>
     <p>3-fold symmetry · 120° hover step · Lifecycle &amp; flow</p>
-  </article>
+  </div>
 
-  <article class="sc-id-mark-card">
+  <div class="sc-id-mark-card">
     <span class="sc-id-badge sc-id-badge--canonical">Tier 1 · Proposed</span>
     <h3>Path</h3>
     <div class="sc-id-mark-card__preview sc-id-mark-card__preview--light">
@@ -71,9 +71,9 @@ Each canonical mark uses a `512×512` viewBox centered at `(256, 256)`, a safe a
       <img src="../assets/static/identity/rc.4/svg/path-mono-dark.svg" alt="Path monochrome mark (dark)" width="64" height="64">
     </div>
     <p>2-fold symmetry · 180° hover step · Routing &amp; transit</p>
-  </article>
+  </div>
 
-  <article class="sc-id-mark-card">
+  <div class="sc-id-mark-card">
     <span class="sc-id-badge sc-id-badge--canonical">Tier 1 · Conditional + HC</span>
     <h3>Junction</h3>
     <div class="sc-id-mark-card__preview sc-id-mark-card__preview--light">
@@ -85,9 +85,9 @@ Each canonical mark uses a `512×512` viewBox centered at `(256, 256)`, a safe a
       <img src="../assets/static/identity/rc.4/svg/junction-hc-dark.svg" alt="Junction high-contrast mark (dark)" width="64" height="64">
     </div>
     <p>3-fold symmetry · 120° hover step · Decision &amp; branching</p>
-  </article>
+  </div>
 
-  <article class="sc-id-mark-card">
+  <div class="sc-id-mark-card">
     <span class="sc-id-badge sc-id-badge--canonical">Tier 1 · Proposed</span>
     <h3>Cross</h3>
     <div class="sc-id-mark-card__preview sc-id-mark-card__preview--light">
@@ -99,7 +99,7 @@ Each canonical mark uses a `512×512` viewBox centered at `(256, 256)`, a safe a
       <img src="../assets/static/identity/rc.4/svg/cross-mono-dark.svg" alt="Cross monochrome mark (dark)" width="64" height="64">
     </div>
     <p>4-fold symmetry · 90° hover step · Exchange &amp; validation</p>
-  </article>
+  </div>
 </div>
 
 ## Optical sizing and channel width contract

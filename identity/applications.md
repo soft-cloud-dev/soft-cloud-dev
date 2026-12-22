@@ -16,7 +16,7 @@ This documentation publishes the `1.0.0-rc.4` engineering specification. **Pinwh
 
 Quiet-zone pattern artwork sits strictly behind an opaque `#FFFFFF` or `#0B0F19` content card (`isolation: isolate; z-index: -1`), guaranteeing readable contrast for forms and navigation.
 
-<div class="sc-id-access-panel" data-theme="dark">
+<div class="sc-id-access-panel sc-id-access-panel--dark" data-theme="dark">
   <img src="../assets/static/identity/rc.4/graphics/dark/junction/pattern/architecture.svg" alt="">
   <div class="sc-id-surface">
     <span class="sc-id-badge sc-id-badge--experimental">Study B · Conditional</span>
@@ -25,7 +25,7 @@ Quiet-zone pattern artwork sits strictly behind an opaque `#FFFFFF` or `#0B0F19`
   </div>
 </div>
 
-<div class="sc-id-access-panel" data-theme="light">
+<div class="sc-id-access-panel sc-id-access-panel--light" data-theme="light">
   <img src="../assets/static/identity/rc.4/graphics/light/path/pattern/lattice.svg" alt="">
   <div class="sc-id-surface">
     <span class="sc-id-badge sc-id-badge--canonical">Study C · Documentation</span>

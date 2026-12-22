@@ -3,7 +3,7 @@ title: Visual Identity System
 description: Executable visual identity specification, canonical marks, geometric grammar, typography, and versioned rc.4 asset distribution.
 ---
 
-# SoftCloud Visual Identity System (`1.0.0-rc.4`)
+# Visual Identity System
 
 :::{wa-callout} Engineering release candidate
 :variant: warning

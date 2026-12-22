@@ -69,12 +69,12 @@ class TestVoicePlayerDarkMode(unittest.TestCase):
         self.assertIn("prefers-color-scheme: dark", self.content)
 
     def test_dark_mode_colors_match_dark_theme(self) -> None:
-        """Verify expected background and contrast colors for dark mode."""
-        # Dark surface background #121214 and border #27272a
-        self.assertIn("#121214", self.content)
-        self.assertIn("#27272a", self.content)
-        self.assertIn("#fafafa", self.content)
-        self.assertIn("#a1a1aa", self.content)
+        """Verify expected Overview-aligned surface, border, and contrast tokens for dark mode."""
+        # Dark surface fallback #121b29, border #334256, primary text #f7f9ff, secondary text #bdcadd
+        self.assertIn("var(--myst-color-surface, #121b29)", self.content)
+        self.assertIn("var(--myst-color-border, #334256)", self.content)
+        self.assertIn("var(--myst-color-text, #f7f9ff)", self.content)
+        self.assertIn("var(--myst-color-text-secondary, #bdcadd)", self.content)
 
 
     def test_dynamic_theme_toggle_reactivity(self) -> None:
