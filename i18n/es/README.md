@@ -67,7 +67,7 @@ assert sys.version_info[:3] == (3, 12, 14)
 
 Conoce la estructura, el proceso de autoría y el modelo de publicación del manual SoftCloud.
 
-**GUIDE**
+**GUÍA**
 
 :::::
 
@@ -78,7 +78,7 @@ Conoce la estructura, el proceso de autoría y el modelo de publicación del man
 
 Ejecuta el cuaderno de verificación de referencia y comprende su perfil de ejecución controlado.
 
-**NOTEBOOK**
+**CUADERNO**
 
 :::::
 

@@ -67,7 +67,7 @@ assert sys.version_info[:3] == (3, 12, 14)
 
 Lernen Sie Struktur, Erstellung und Veröffentlichungsablauf des SoftCloud-Handbuchs kennen.
 
-**GUIDE**
+**ANLEITUNG**
 
 :::::
 
@@ -87,7 +87,7 @@ Führen Sie das Referenz-Notebook zur Umgebungsverifikation aus und verstehen Si
 
 ### [Wiederverwendbares UI-Muster finden](ui-library.md)
 
-Entdecken Sie den Web-Awesome-Katalog, Design-Tokens und wiederverwendbare Oberflächenbeispiele.
+Entdecken Sie den Katalog von Web Awesome, Design-Tokens und wiederverwendbare UI-Beispiele.
 
 **UI-BIBLIOTHEK**
 

@@ -545,6 +545,9 @@ test('mobile and tablet homepage navigation drawer supports close button, backdr
     await expect(page).toHaveURL(/\/guides\/?$/);
     await expect(drawer).toBeHidden();
     expect(await page.evaluate(() => Boolean(document.querySelector('main')?.inert))).toBe(false);
+    // Wait for /guides lazy module imports to finish before the next viewport navigates back to /;
+    // WebKit surfaces cancelled dynamic module imports as unhandled page errors.
+    await page.waitForLoadState('networkidle');
   }
 
   expect(pageErrors).toEqual([]);
