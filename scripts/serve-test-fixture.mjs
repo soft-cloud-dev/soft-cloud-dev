@@ -26,21 +26,79 @@ const MIME = {
   '.ttf': 'font/ttf',
 };
 
-const server = http.createServer((req, res) => {
-  let reqPath = decodeURIComponent(req.url.split('?')[0]);
-  if (reqPath === '/') reqPath = '/index.html';
-  let filePath = path.join(dir, reqPath);
-  if (fs.existsSync(filePath) && fs.statSync(filePath).isDirectory()) {
-    filePath = path.join(filePath, 'index.html');
-  }
+const rootDir = fs.realpathSync(dir);
+const rootPrefix = rootDir.endsWith(path.sep) ? rootDir : `${rootDir}${path.sep}`;
 
-  if (!fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
-    res.writeHead(404, { 'Content-Type': 'text/plain' });
-    res.end('Not Found');
+function sendError(res, status) {
+  const messages = { 400: 'Bad Request', 403: 'Forbidden', 404: 'Not Found' };
+  res.writeHead(status, { 'Content-Type': 'text/plain' });
+  res.end(messages[status] || 'Error');
+}
+
+const server = http.createServer((req, res) => {
+  let reqPath;
+  try {
+    reqPath = decodeURIComponent((req.url || '/').split('?')[0]);
+  } catch {
+    sendError(res, 400);
+    return;
+  }
+  if (reqPath.includes('\0')) {
+    sendError(res, 400);
     return;
   }
 
-  const stat = fs.statSync(filePath);
+  const relative = reqPath === '/' ? 'index.html' : reqPath.replace(/^\/+/, '');
+  const candidate = path.resolve(rootDir, relative);
+  if (!candidate.startsWith(rootPrefix)) {
+    sendError(res, 403);
+    return;
+  }
+
+  let filePath;
+  try {
+    filePath = fs.realpathSync(candidate);
+  } catch {
+    sendError(res, 404);
+    return;
+  }
+  if (!filePath.startsWith(rootPrefix)) {
+    sendError(res, 403);
+    return;
+  }
+
+  let fd;
+  let stat;
+  try {
+    fd = fs.openSync(filePath, 'r');
+    stat = fs.fstatSync(fd);
+    if (stat.isDirectory()) {
+      fs.closeSync(fd);
+      fd = undefined;
+      const indexCandidate = path.resolve(filePath, 'index.html');
+      if (!indexCandidate.startsWith(rootPrefix)) {
+        sendError(res, 403);
+        return;
+      }
+      filePath = fs.realpathSync(indexCandidate);
+      if (!filePath.startsWith(rootPrefix)) {
+        sendError(res, 403);
+        return;
+      }
+      fd = fs.openSync(filePath, 'r');
+      stat = fs.fstatSync(fd);
+      if (stat.isDirectory()) {
+        fs.closeSync(fd);
+        sendError(res, 404);
+        return;
+      }
+    }
+  } catch {
+    if (fd !== undefined) fs.closeSync(fd);
+    sendError(res, 404);
+    return;
+  }
+
   const ext = path.extname(filePath);
   const contentType = MIME[ext] || 'application/octet-stream';
   const range = req.headers.range;
@@ -48,6 +106,7 @@ const server = http.createServer((req, res) => {
   if (range) {
     const match = /^bytes=(\d*)-(\d*)$/.exec(range.trim());
     if (!match) {
+      fs.closeSync(fd);
       res.writeHead(416, { 'Content-Range': `bytes */${stat.size}` });
       res.end();
       return;
@@ -59,6 +118,7 @@ const server = http.createServer((req, res) => {
       end = stat.size - 1;
     }
     if (start >= stat.size || end >= stat.size || start > end) {
+      fs.closeSync(fd);
       res.writeHead(416, { 'Content-Range': `bytes */${stat.size}` });
       res.end();
       return;
@@ -69,7 +129,7 @@ const server = http.createServer((req, res) => {
       'Content-Range': `bytes ${start}-${end}/${stat.size}`,
       'Content-Length': end - start + 1,
     });
-    fs.createReadStream(filePath, { start, end }).pipe(res);
+    fs.createReadStream(null, { fd, start, end }).pipe(res);
     return;
   }
 
@@ -78,7 +138,7 @@ const server = http.createServer((req, res) => {
     'Accept-Ranges': 'bytes',
     'Content-Length': stat.size,
   });
-  fs.createReadStream(filePath).pipe(res);
+  fs.createReadStream(null, { fd }).pipe(res);
 });
 
 server.listen(port, () => {

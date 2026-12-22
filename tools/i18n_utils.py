@@ -60,7 +60,6 @@ def atomic_write_bytes(target: Path, data: bytes) -> None:
             f.write(data)
             f.flush()
             os.fsync(f.fileno())
-        os.chmod(tmp_path, 0o644)
         os.replace(tmp_path, target)
     except Exception:
         if tmp_path.exists():

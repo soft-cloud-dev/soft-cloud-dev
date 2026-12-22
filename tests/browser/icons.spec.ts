@@ -7,15 +7,24 @@ test.describe('Font Awesome & Web Awesome Icon Integration (WA-001, WA-ICON-001,
 
     page.on('request', (request) => {
       const url = request.url();
+      let parsed: URL;
+      try {
+        parsed = new URL(url);
+      } catch {
+        return;
+      }
+      const host = parsed.hostname.toLowerCase();
+      const isFontAwesomeHost =
+        host === 'fontawesome.com' || host.endsWith('.fontawesome.com');
+      const isLocalTestHost =
+        (host === '127.0.0.1' || host === 'localhost') && parsed.port === '4173';
       if (
-        url.includes('fontawesome.com') ||
-        url.includes('ka-p.fontawesome.com') ||
-        url.includes('kit.fontawesome.com') ||
-        (url.includes('svgs/') && !url.includes('127.0.0.1:4173') && !url.includes('localhost:4173'))
+        isFontAwesomeHost ||
+        (parsed.pathname.includes('svgs/') && !isLocalTestHost)
       ) {
         externalIconRequests.push(url);
       }
-      if (url.includes('/vendor/fontawesome/svgs/')) {
+      if (parsed.pathname.includes('/vendor/fontawesome/svgs/')) {
         localSvgRequests.push(url);
       }
     });
