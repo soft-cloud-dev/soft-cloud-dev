@@ -194,8 +194,9 @@ test.describe('Breadcrumb navigation', () => {
       await page.goto('/', { waitUntil: 'networkidle' });
       await expect(page.locator('#softcloud-breadcrumbs-root')).toHaveCount(0);
 
-      // Navigate via top navbar (SPA transition from / -> /guides)
-      await page.locator('nav.myst-top-nav-bar').getByRole('link', { name: 'Guides', exact: true }).click();
+      // Navigate from Overview homepage to /guides/ via Quick Links
+      await page.locator('nav.quick a').first().click();
+      await page.waitForLoadState('networkidle');
       await expect(page).toHaveURL(/\/guides\/?$/);
       await expect(page.locator('nav.sc-breadcrumbs')).toBeVisible();
       await expect(page.locator('nav.sc-breadcrumbs [aria-current="page"]')).toHaveText('Guides');
