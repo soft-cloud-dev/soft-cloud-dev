@@ -220,12 +220,24 @@ function findPages() {
   }
 
   results.replaceChildren();
+  const docLang = (document.documentElement.lang || 'en').slice(0, 2).toLowerCase();
+  const localePrefix = `${baseUrl}/${docLang}/`;
   for (const row of items) {
     const [pathSlug, name, _desc, explicitHref] = row;
+    const resolvedHref = explicitHref || `${baseUrl}/${pathSlug}/`;
     const link = document.createElement('a');
     const slugEl = document.createElement('small');
-    link.href = explicitHref || `${baseUrl}/${pathSlug}/`;
+    link.href = resolvedHref;
     link.textContent = name;
+    if (docLang !== 'en' && !resolvedHref.startsWith(localePrefix) && resolvedHref !== `${baseUrl}/${docLang}`) {
+      link.setAttribute('hreflang', 'en');
+      link.setAttribute('data-sc-en-only', '1');
+      const badge = document.createElement('span');
+      badge.className = 'lang-tag';
+      badge.textContent = 'EN';
+      badge.title = strings.englishOnlyDoc || 'English documentation';
+      link.append(' ', badge);
+    }
     slugEl.textContent = explicitHref ? explicitHref.replace(/\/$/, '') : `/${pathSlug}`;
     link.append(slugEl);
     results.append(link);

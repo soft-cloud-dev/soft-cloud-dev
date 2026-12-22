@@ -194,6 +194,7 @@ locales:
       projects_freeipa_desc: "Identity, policy, and access management laboratory."
       edit_page: "Edit This Page"
       source_note: "Source-backed documentation."
+      english_only_doc: "English documentation"
 
   pl:
     code: "pl"
@@ -364,6 +365,7 @@ locales:
       projects_freeipa_desc: "Laboratorium tożsamości, zasad i zarządzania dostępem."
       edit_page: "Edytuj tę stronę"
       source_note: "Dokumentacja oparta na źródłach."
+      english_only_doc: "Dokumentacja w języku angielskim"
 
   de:
     code: "de"
@@ -534,6 +536,7 @@ locales:
       projects_freeipa_desc: "Labor für Identität, Richtlinien und Zugriffsverwaltung."
       edit_page: "Diese Seite bearbeiten"
       source_note: "Quellenbasierte Dokumentation."
+      english_only_doc: "Englischsprachige Dokumentation"
 
   es:
     code: "es"
@@ -704,6 +707,7 @@ locales:
       projects_freeipa_desc: "Laboratorio de identidad, políticas y gestión de acceso."
       edit_page: "Editar esta página"
       source_note: "Documentación respaldada por fuentes."
+      english_only_doc: "Documentación en inglés"
 
   fr:
     code: "fr"
@@ -874,3 +878,4 @@ locales:
       projects_freeipa_desc: "Laboratoire d’identité, de politiques et de gestion des accès."
       edit_page: "Modifier cette page"
       source_note: "Documentation fondée sur les sources."
+      english_only_doc: "Documentation en anglais"

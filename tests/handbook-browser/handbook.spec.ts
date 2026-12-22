@@ -39,6 +39,9 @@ async function checkPlatform(page: Page, prefix: string, testInfo: TestInfo) {
       headerOverflow: head.scrollWidth - head.clientWidth,
       descriptionSizes: Array.from(grid.querySelectorAll('.sc-show-card p'),
         p => parseFloat(getComputedStyle(p).fontSize)),
+      columns: getComputedStyle(grid).gridTemplateColumns.split(' ').length,
+      sublinkBottoms: Array.from(grid.querySelectorAll('.sc-show-sublinks'),
+        row => Math.round(row.getBoundingClientRect().bottom)),
     };
   });
   writeFileSync(testInfo.outputPath('platform-' + metrics.viewport + '.json'), JSON.stringify(metrics, null, 2));
@@ -49,6 +52,17 @@ async function checkPlatform(page: Page, prefix: string, testInfo: TestInfo) {
   expect(metrics.headerOverflow).toBeLessThanOrEqual(1);
   expect(metrics.descriptionSizes).toHaveLength(4);
   expect(Math.min(...metrics.descriptionSizes)).toBeGreaterThanOrEqual(16);
+  if (metrics.columns === 4) {
+    expect(metrics.sublinkBottoms).toHaveLength(4);
+    expect(Math.max(...metrics.sublinkBottoms) - Math.min(...metrics.sublinkBottoms)).toBeLessThanOrEqual(1);
+  }
+  if (prefix) {
+    await expect(host.locator('.sc-show-sublinks a[data-sc-en-only="1"] .sc-show-lang').first()).toHaveText('EN');
+    await expect(host.locator(`.sc-show-sublinks a[href="${prefix}/linux"] .sc-show-lang`)).toHaveCount(0);
+    await expect(host.locator(`.sc-show-sublinks a[href="${prefix}/freeipa"] .sc-show-lang`)).toHaveCount(0);
+  } else {
+    await expect(host.locator('.sc-show-lang')).toHaveCount(0);
+  }
 }
 
 for (const locale of locales) {
@@ -474,6 +488,39 @@ for (const locale of locales) {
     const output = page.locator('[data-name="outputs-container"]').first();
     await expect(output).toBeVisible();
     expect(await output.evaluate(el => getComputedStyle(el, '::before').content)).toBe(JSON.stringify(outputLabels[locale.code]));
+    const recordedText = (await output.innerText()).trim();
+    expect(recordedText).toBe('3.12.14');
+    expect(recordedText).not.toContain('.gemini');
+    expect(recordedText).not.toContain('worktrees');
+    expect(recordedText).not.toContain('Executable:');
     await page.screenshot({ path: testInfo.outputPath('handbook-' + locale.code + '-notebook.png'), fullPage: true });
   });
 }
+
+test('projects catalog unifies four Reference Platform categories, six projects, and Polish EN badges', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const enRes = await page.goto('/projects/', { waitUntil: 'networkidle' });
+  expect(enRes?.ok()).toBeTruthy();
+  await expect(page.locator('main article h2')).toHaveCount(4);
+  await expect(page.locator('main .sc-show-root .sc-show-card')).toHaveCount(4);
+  for (const needle of ['/linux', 'freebsd-lab', 'registries', 'tokendb', 'browser-gateway', '/freeipa']) {
+    await expect(page.locator(`main article a[href*="${needle}"]`).first()).toBeVisible();
+  }
+
+  const plRes = await page.goto('/pl/projects/', { waitUntil: 'networkidle' });
+  expect(plRes?.ok()).toBeTruthy();
+  await expect(page.locator('main article h2')).toHaveCount(4);
+  await expect(page.locator('main .sc-show-root .sc-show-card')).toHaveCount(4);
+  const plFreebsdBadge = await page
+    .locator('main article a[href*="freebsd-lab"]:not(.sc-show-root *)')
+    .first()
+    .evaluate(el => getComputedStyle(el, '::after').content);
+  expect(plFreebsdBadge).toBe('"EN"');
+  const plLinuxLocalBadge = await page
+    .locator('main article a[href="/pl/linux"]:not(.sc-show-root *)')
+    .first()
+    .evaluate(el => getComputedStyle(el, '::after').content);
+  expect(plLinuxLocalBadge).toBe('none');
+  await expect(page.locator('main .sc-show-root a[href="/projects/freebsd-lab"] .sc-show-lang')).toHaveText('EN');
+  await expect(page.locator('main .sc-show-root a[href="/pl/linux"] .sc-show-lang')).toHaveCount(0);
+});

@@ -16,10 +16,10 @@ Specyfikacje potoku obliczeniowego Software Cloud, szkieletu repozytorium oraz �
 Platforma referencyjna **Software Cloud** ([my.softcloud.dev](https://my.softcloud.dev/)) została zaprojektowana wokół ścisłego determinizmu obliczeniowego, powtarzalności i bezpieczeństwa. Oparta na **Jupyter Book 2 (JB2)**, **MyST Markdown**, **Web Awesome 3.16.0 (Lit SSR DSD)** oraz **Systemie identyfikacji wizualnej (`1.0.0-rc.4`)**, weryfikuje każdy artefakt przed wdrożeniem.
 
 Łączy cztery aktywne filary inżynierskie SoftCloud pod jednym kontraktem specyfikacji:
-1. **Systemy i laboratoria (`Triskelion`)**: [SoftCloud Node Linux](projects/linux.md) i [Laboratorium FreeBSD](/projects/freebsd-lab).
-2. **Rejestry internetowe (`Path`)**: [NSDB i RIRDB](/projects/registries) — dzienne delegacje DNS oraz połączone zasoby 5 RIR.
-3. **Inteligencja leksykalna (`Asterisk`)**: [TokenDB i Lexical Market](/projects/tokendb) — leksykony segmentacji CAS i dekodery Viterbiego.
-4. **Bezpieczeństwo, dostęp i trasowanie (`Cross` / `Junction`)**: [Browser Gateway](/projects/browser-gateway), [FreeIPA](projects/freeipa.md) oraz `networks.solutions`.
+1. **Systemy i laboratoria (`Triskelion`)**: [SoftCloud Node Linux](projects/linux.md) i [Laboratorium FreeBSD](projects/freebsd-lab.md).
+2. **Rejestry internetowe (`Path`)**: [NSDB i RIRDB](projects/registries.md) — dzienne delegacje DNS oraz połączone zasoby 5 RIR.
+3. **Inteligencja leksykalna (`Asterisk`)**: [TokenDB i Lexical Market](projects/tokendb.md) — leksykony segmentacji CAS i dekodery Viterbiego.
+4. **Bezpieczeństwo, dostęp i trasowanie (`Cross` / `Junction`)**: [Browser Gateway](projects/browser-gateway.md), [FreeIPA](projects/freeipa.md) oraz `networks.solutions`.
 
 ### Główne założenia architektoniczne
 

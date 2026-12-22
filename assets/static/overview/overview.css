@@ -263,6 +263,34 @@ details[open] .down { transform: rotate(180deg); }
 #sidebar .projects h2 { margin-bottom: 1rem; }
 #sidebar .design .entry { padding-left: .95rem; gap: 1.35rem; }
 #sidebar .design h2 { margin-bottom: .91rem; }
+.entry-text,
+.quick-text {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .2rem .42em;
+  min-width: 0;
+}
+.lang-tag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: .1em .38em;
+  border-radius: 4px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--muted);
+  font: 650 max(11px, .66em)/1.2 var(--mono);
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  text-decoration: none;
+  vertical-align: middle;
+  flex: none;
+}
+.children a .lang-tag,
+#results a .lang-tag {
+  margin-inline-start: .38em;
+}
 
 #page { min-width: 0; }
 .toolbar {
