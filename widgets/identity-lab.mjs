@@ -573,7 +573,9 @@ export default {
     }
 
     const { canon, grammar, tokens, typography, brandMap } = spec;
-    const uid = Math.random().toString(36).slice(2, 8);
+    const uidBytes = new Uint8Array(4);
+    globalThis.crypto.getRandomValues(uidBytes);
+    const uid = Array.from(uidBytes, (b) => b.toString(16).padStart(2, '0')).join('');
     let currentArtifactSvg = null;
     let currentParams = {};
 

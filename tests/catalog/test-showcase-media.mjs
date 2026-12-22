@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync, statSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 
 const ROOT = process.cwd();
@@ -51,10 +51,9 @@ function visit(node, cb) {
 test('real-media showcase assets are bundled and valid binary files', () => {
   const manifest = text('assets/static/showcase/README.md');
   for (const [name, magic] of binaryAssets) {
-    const path = rootFile('assets/static/showcase/' + name);
-    assert.ok(existsSync(path), path);
-    assert.ok(statSync(path).size > 10000, path + ' is too small');
-    const data = readFileSync(path);
+    const filePath = rootFile('assets/static/showcase/' + name);
+    const data = readFileSync(filePath);
+    assert.ok(data.length > 10000, filePath + ' is too small');
     assert.ok(data.subarray(0, magic.length).equals(magic), name + ' has invalid file signature');
     assert.ok(manifest.includes(String.fromCharCode(96) + name + String.fromCharCode(96)), name + ' missing attribution');
   }

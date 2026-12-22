@@ -26,21 +26,83 @@ const MIME = {
   '.ttf': 'font/ttf',
 };
 
+const rootDir = fs.realpathSync(dir);
+const rootPrefix = rootDir.endsWith(path.sep) ? rootDir : `${rootDir}${path.sep}`;
+
+function resolveContainedPath(rawUrl) {
+  let reqPath;
+  try {
+    reqPath = decodeURIComponent((rawUrl || '/').split('?')[0]);
+  } catch {
+    return { status: 400 };
+  }
+  if (reqPath.includes('\0')) {
+    return { status: 400 };
+  }
+  const relative = reqPath === '/' ? 'index.html' : reqPath.replace(/^\/+/, '');
+  const candidate = path.resolve(rootDir, relative);
+  if (candidate !== rootDir && !candidate.startsWith(rootPrefix)) {
+    return { status: 403 };
+  }
+  let realPath;
+  try {
+    realPath = fs.realpathSync(candidate);
+  } catch {
+    return { status: 404 };
+  }
+  if (realPath !== rootDir && !realPath.startsWith(rootPrefix)) {
+    return { status: 403 };
+  }
+  let stat = fs.statSync(realPath);
+  if (stat.isDirectory()) {
+    const indexCandidate = path.resolve(realPath, 'index.html');
+    if (!indexCandidate.startsWith(rootPrefix)) {
+      return { status: 403 };
+    }
+    try {
+      realPath = fs.realpathSync(indexCandidate);
+    } catch {
+      return { status: 404 };
+    }
+    if (!realPath.startsWith(rootPrefix)) {
+      return { status: 403 };
+    }
+    stat = fs.statSync(realPath);
+    if (stat.isDirectory()) {
+      return { status: 404 };
+    }
+  }
+  return { status: 200, filePath: realPath };
+}
+
 const server = http.createServer((req, res) => {
-  let reqPath = decodeURIComponent(req.url.split('?')[0]);
-  if (reqPath === '/') reqPath = '/index.html';
-  let filePath = path.join(dir, reqPath);
-  if (fs.existsSync(filePath) && fs.statSync(filePath).isDirectory()) {
-    filePath = path.join(filePath, 'index.html');
+  const resolved = resolveContainedPath(req.url);
+  if (resolved.status !== 200) {
+    const messages = { 400: 'Bad Request', 403: 'Forbidden', 404: 'Not Found' };
+    res.writeHead(resolved.status, { 'Content-Type': 'text/plain' });
+    res.end(messages[resolved.status] || 'Error');
+    return;
   }
 
-  if (!fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
+  const { filePath } = resolved;
+  let fd;
+  let stat;
+  try {
+    fd = fs.openSync(filePath, 'r');
+    stat = fs.fstatSync(fd);
+    if (stat.isDirectory()) {
+      fs.closeSync(fd);
+      res.writeHead(404, { 'Content-Type': 'text/plain' });
+      res.end('Not Found');
+      return;
+    }
+  } catch {
+    if (fd !== undefined) fs.closeSync(fd);
     res.writeHead(404, { 'Content-Type': 'text/plain' });
     res.end('Not Found');
     return;
   }
 
-  const stat = fs.statSync(filePath);
   const ext = path.extname(filePath);
   const contentType = MIME[ext] || 'application/octet-stream';
   const range = req.headers.range;
@@ -48,6 +110,7 @@ const server = http.createServer((req, res) => {
   if (range) {
     const match = /^bytes=(\d*)-(\d*)$/.exec(range.trim());
     if (!match) {
+      fs.closeSync(fd);
       res.writeHead(416, { 'Content-Range': `bytes */${stat.size}` });
       res.end();
       return;
@@ -59,6 +122,7 @@ const server = http.createServer((req, res) => {
       end = stat.size - 1;
     }
     if (start >= stat.size || end >= stat.size || start > end) {
+      fs.closeSync(fd);
       res.writeHead(416, { 'Content-Range': `bytes */${stat.size}` });
       res.end();
       return;
@@ -69,7 +133,7 @@ const server = http.createServer((req, res) => {
       'Content-Range': `bytes ${start}-${end}/${stat.size}`,
       'Content-Length': end - start + 1,
     });
-    fs.createReadStream(filePath, { start, end }).pipe(res);
+    fs.createReadStream(null, { fd, start, end }).pipe(res);
     return;
   }
 
@@ -78,7 +142,7 @@ const server = http.createServer((req, res) => {
     'Accept-Ranges': 'bytes',
     'Content-Length': stat.size,
   });
-  fs.createReadStream(filePath).pipe(res);
+  fs.createReadStream(null, { fd }).pipe(res);
 });
 
 server.listen(port, () => {

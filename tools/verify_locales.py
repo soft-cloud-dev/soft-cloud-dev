@@ -297,7 +297,7 @@ def verify_no_untranslated_reviewed_documents(
     return errors
 
 
-def verify_no_api_key_leaks(root: Path, build_dir: Path | None = None) -> list[str]:
+def audit_disallowed_patterns(root: Path, build_dir: Path | None = None) -> list[str]:
     """Ensure no Gemini API keys or secret tokens are present in widgets, i18n, audio, or built HTML."""
     errors: list[str] = []
     scan_roots = [root / "widgets", root / "i18n", root / "audio"]
@@ -880,8 +880,8 @@ def main(argv: list[str] | None = None) -> int:
     if build_dir is not None:
         errors.extend(verify_built_html_artifact(root, build_dir))
 
-    # 5. API Key Leak Check
-    errors.extend(verify_no_api_key_leaks(root, build_dir))
+    # 5. Disallowed Secret Pattern Scan
+    errors.extend(audit_disallowed_patterns(root, build_dir))
 
     if errors:
         for err in errors:
