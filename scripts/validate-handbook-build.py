@@ -23,7 +23,7 @@ OVERVIEW_EXPECTED_COPY = {
             "Publish your first page",
             "Browse UI patterns",
             "Explore the architecture",
-            "Explore SoftCloud projects",
+            "SoftCloud Node Linux",
             "FreeIPA",
         ),
     },
@@ -59,7 +59,7 @@ def validate(root: Path) -> list[str]:
         css_text = overview_css.read_text(encoding="utf-8")
         if "data:" in css_text:
             errors.append("static/overview/overview.css must not embed inline data: URIs")
-        if ".overview-projects" not in css_text or "#sidebar" not in css_text:
+        if "#sidebar" not in css_text:
             errors.append("static/overview/overview.css missing expected Overview shell selectors")
 
     for font_name in ("inter.woff2", "jetbrains-mono.woff2"):
@@ -102,13 +102,19 @@ def validate(root: Path) -> list[str]:
             ".listenBox #listen",
             ".feature .notebook #snippet",
             "nav.quick",
-            ".overview-projects",
             "#identity-showcase-host",
             "dialog#drawer",
             "dialog#finder",
         ):
             if localized.select_one(selector) is None:
                 errors.append(f"[{code}] Overview homepage missing {selector}")
+
+        prefix = "" if code == "en" else f"/{code}"
+        directory = localized.select("#identity-showcase-host a.project-directory")
+        if len(directory) != 1 or directory[0].get("href") != f"{prefix}/projects/":
+            errors.append(f"[{code}] Expected one link to {prefix}/projects/ in Reference Platform")
+        if localized.select_one(".overview-projects") is not None:
+            errors.append(f"[{code}] Duplicate Overview projects strip")
 
         # Zero inline data: URIs in images, audio, or stylesheet links
         for tag_name, attr in (("img", "src"), ("audio", "src"), ("link", "href")):
@@ -168,7 +174,6 @@ def validate(root: Path) -> list[str]:
             )
 
         # Verify book-theme subpages retain nav.myst-top-nav-bar and authoritative Edit This Page links
-        prefix = "" if code == "en" else f"/{code}"
         for slug in ("guides", "notebooks", "ui-library", "projects"):
             slug_page = (sub / slug / "index.html") if (sub / slug / "index.html").is_file() else (sub / f"{slug}.html")
             if not slug_page.is_file():

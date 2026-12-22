@@ -8,7 +8,7 @@ Deterministic renderer for the SoftCloud Executable Handbook Overview homepage
 Preserves MyST `--strict` compilation of README.md (for `/index.json`, link checks,
 provenance, and route-manifest.json) while emitting the standalone Overview shell
 with zero inline `data:` URIs, BASE_URL-aware links, synced theme state, and the
-retained Projects + Visual Identity rc.4 Showcase sections below Quick Links.
+Reference Platform showcase below Quick Links.
 """
 
 from __future__ import annotations
@@ -464,8 +464,8 @@ def render_overview_html(
       </nav>
       <nav class="projects" aria-labelledby="projectHeading">
         <h2 id="projectHeading">{t("group_projects", "Projects")}</h2>
-        <a class="entry" href="{link("linux")}"><i class="icon external" aria-hidden="true"></i>{t("project_linux", "SoftCloud Node Linux")}<i class="icon external small" aria-hidden="true"></i></a>
-        <a class="entry" href="https://freeipa.softcloud.dev/" target="_blank" rel="noopener"><i class="icon external" aria-hidden="true"></i>{t("project_freeipa", "FreeIPA")}<i class="icon external small" aria-hidden="true"></i></a>
+        <a class="entry" href="{link("linux")}"><i class="icon stack" aria-hidden="true"></i>{t("project_linux", "SoftCloud Node Linux")}<i class="icon arrow small" aria-hidden="true"></i></a>
+        <a class="entry" href="https://freeipa.softcloud.dev/" target="_blank" rel="noopener"><i class="icon fingerprint" aria-hidden="true"></i>{t("project_freeipa", "FreeIPA")}<i class="icon out small" aria-hidden="true"></i></a>
       </nav>
       <nav aria-labelledby="designHeading" class="design">
         <h2 id="designHeading">{t("group_design", "Design")}</h2>
@@ -505,7 +505,7 @@ def render_overview_html(
           <p class="eyebrow">{t("feature_eyebrow", "Featured notebook")}</p>
           <h2 id="featureTitle">{t("feature_title", "Verify your Python environment")}</h2>
           <p>{t("feature_description", "Check the interpreter version against the handbook’s pinned runtime.")}</p>
-          <a class="primary" href="{link("experiment")}">{t("feature_cta", "Open notebook")} <i class="icon out" aria-hidden="true"></i></a>
+          <a class="primary" href="{link("experiment")}">{t("feature_cta", "Open notebook")} <i class="icon arrow" aria-hidden="true"></i></a>
         </div>
         <article class="notebook" aria-label="{t("notebook_aria", "Verification notebook preview")}">
           <div class="cover">
@@ -527,13 +527,10 @@ def render_overview_html(
         <a href="{link("practical-patterns")}"><i class="icon stack" aria-hidden="true"></i>{t("quick_patterns", "Browse UI patterns")}<i class="icon arrow" aria-hidden="true"></i></a>
         <a href="{link("architecture")}"><i class="icon hierarchy" aria-hidden="true"></i>{t("quick_architecture", "Explore the architecture")}<i class="icon arrow" aria-hidden="true"></i></a>
       </nav>
-      <section class="overview-projects" aria-labelledby="projectsStripHeading">
-        <h2 id="projectsStripHeading"><a href="{link("projects")}">{t("projects_heading", "Explore SoftCloud projects")}</a></h2>
-        <p><a href="{link("linux")}">SoftCloud Node Linux</a> — {t("projects_linux_desc", "Reproducible Linux/Kubernetes node documentation.")}</p>
-        <p><a href="https://freeipa.softcloud.dev/" target="_blank" rel="noopener">FreeIPA</a> — {t("projects_freeipa_desc", "Identity, policy, and access management laboratory.")}</p>
-      </section>
       <section class="overview-showcase" aria-label="SoftCloud Reference Platform">
-        <div id="identity-showcase-host" data-mode="homepage"></div>
+        <div id="identity-showcase-host" data-mode="homepage">
+          <a class="project-directory" href="{link("projects")}">{t("all_projects", "All projects")} <i class="icon arrow" aria-hidden="true"></i></a>
+        </div>
       </section>
       <footer class="overview-meta">
         <span>{t("source_note", "Source-backed documentation.")}</span>
