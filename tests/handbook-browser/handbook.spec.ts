@@ -451,3 +451,15 @@ for (const locale of locales) {
     expect(await output.evaluate(el => getComputedStyle(el, '::before').content)).toBe(JSON.stringify(outputLabels[locale.code]));
   });
 }
+
+for (const locale of locales) {
+  test(locale.code + ' built notebook output label and visual', async ({ page }, testInfo) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const response = await page.goto(locale.prefix + '/experiment/', { waitUntil: 'networkidle' });
+    expect(response?.ok()).toBeTruthy();
+    const output = page.locator('[data-name="outputs-container"]').first();
+    await expect(output).toBeVisible();
+    expect(await output.evaluate(el => getComputedStyle(el, '::before').content)).toBe(JSON.stringify(outputLabels[locale.code]));
+    await page.screenshot({ path: testInfo.outputPath('handbook-' + locale.code + '-notebook.png'), fullPage: true });
+  });
+}
