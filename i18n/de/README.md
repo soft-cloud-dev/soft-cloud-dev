@@ -1,6 +1,6 @@
 ---
-title: Ausführbares SoftCloud-Handbuch
-description: Anleitungen, ausführbare Notebooks, UI-Muster und Systemlabore mit überprüfbaren Quellen.
+title: Ausführbares Handbuch — SoftCloud
+description: Technische Anleitungen und Notebooks, die sich aus dem Quellcode reproduzieren lassen.
 site:
   hide_title_block: true
   hide_outline: true
@@ -17,20 +17,22 @@ site:
 :::::{div}
 :class: sc-handbook__intro
 
-DAS SOFTCLOUD-HANDBUCH
+SOFTCLOUD
 
-# Ingenieurwissen, das sich reproduzieren lässt.
+# Ausführbares Handbuch
 
-Praktische Anleitungen, ausführbare Notebooks und wiederverwendbare UI-Beispiele — mit ihren Quellen verknüpft.
+Technische Anleitungen und Notebooks, die sich aus dem Quellcode reproduzieren lassen.
 
-[Mit einer Anleitung beginnen](guides.md) [Notebooks durchsuchen](notebooks.md)
+[Notebook öffnen](notebooks/experiment.ipynb)
 
 :::::
 
 :::::{div}
 :class: sc-handbook__verification
 
-### Rechnerische Verifikation
+### Python-Umgebung überprüfen
+
+Prüfen Sie die Interpreter-Version gegen die fixierte Laufzeit des Handbuchs.
 
 ```python
 import sys
@@ -38,11 +40,11 @@ print(sys.version.split()[0])
 assert sys.version_info[:3] == (3, 12, 14)
 ```
 
-**Erforderliches Ausführungsprofil**
+**Aufgezeichnete Ausgabe**
 
-`CPython 3.12.14 · Linux x86-64 · jb2-python`
+`3.12.14`
 
-[Verifikations-Notebook öffnen](notebooks/experiment.ipynb)
+[experiment.ipynb](notebooks/experiment.ipynb)
 
 :::::
 
@@ -55,7 +57,7 @@ assert sys.version_info[:3] == (3, 12, 14)
 }
 ```
 
-## Einen Einstieg wählen
+## Schnellzugriff
 
 ::::::{div}
 :class: sc-handbook__routes
@@ -65,31 +67,31 @@ assert sys.version_info[:3] == (3, 12, 14)
 
 ### [Erste Seite veröffentlichen](guides.md)
 
-Lernen Sie Struktur, Erstellung und Veröffentlichungsablauf des SoftCloud-Handbuchs kennen.
+Lernen Sie Struktur, Autorenprozess und Veröffentlichungsmodell des SoftCloud-Handbuchs kennen.
 
 **ANLEITUNG**
 
 :::::
 
 :::::{div}
-:class: sc-handbook__route sc-handbook__route--notebook
+:class: sc-handbook__route sc-handbook__route--library
 
-### [Umgebungsprüfung reproduzieren](notebooks/experiment.ipynb)
+### [UI-Muster durchsuchen](components/practical-patterns.md)
 
-Führen Sie das Referenz-Notebook zur Umgebungsverifikation aus und verstehen Sie das kontrollierte Ausführungsprofil.
+Entdecken Sie praxisnahe Web-Awesome-Muster, Design-Tokens und wiederverwendbare Oberflächenbeispiele.
 
-**NOTEBOOK**
+**UI-BIBLIOTHEK**
 
 :::::
 
 :::::{div}
-:class: sc-handbook__route sc-handbook__route--library
+:class: sc-handbook__route sc-handbook__route--notebook
 
-### [Wiederverwendbares UI-Muster finden](ui-library.md)
+### [Architektur erkunden](architecture.md)
 
-Entdecken Sie den Katalog von Web Awesome, Design-Tokens und wiederverwendbare UI-Beispiele.
+Überprüfen Sie Spezifikation, Abhängigkeits-Pinning, strikte Build-Pipeline und Verifikationsgarantien.
 
-**UI-BIBLIOTHEK**
+**ARCHITEKTUR**
 
 :::::
 
@@ -111,16 +113,5 @@ Entdecken Sie den Katalog von Web Awesome, Design-Tokens und wiederverwendbare U
   "mode": "homepage"
 }
 ```
-
-::::::{div}
-:class: sc-handbook__overview
-
-## Reproduzierbare Entwicklung, überprüfbare Ergebnisse
-
-SoftCloud veröffentlicht computergestützte Forschung, Cloud-Architektur und Betriebshandbücher zusammen mit ausführbaren Referenzen. Nicht fixierte Abhängigkeiten, abweichende Binärdateien, versteckter Umgebungszustand und ungeprüfte Laufzeit-Kernels erschweren die Reproduktion.
-
-Der Publikationsvertrag umfasst SHA-256-gesicherte Abhängigkeiten, eine kanonische CPython-3.12.14-Laufzeit unter Linux x86-64, strenge Vorabprüfung und automatisierte CI/CD. Lesen Sie die [Architektur und Spezifikation](architecture.md) sowie den [Hintergrund und Betriebsumfang](introduction.md) für weitere Einzelheiten.
-
-::::::
 
 :::::::

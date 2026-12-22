@@ -1213,6 +1213,8 @@ def inject_language_switcher_into_html(
         if html_file.name.startswith("404") or "_locales" in html_file.parts:
             continue
         text = html_file.read_text(encoding="utf-8")
+        if 'data-sc-overview-shell="1"' in text:
+            continue
         if 'id="softcloud-i18n-manifest"' in text:
             updated = re.sub(
                 r'<script\b[^>]*\bid=["\']softcloud-i18n-manifest["\'][^>]*>.*?</script>',
@@ -1392,6 +1394,8 @@ def inject_breadcrumbs_into_html(
         rel = html_file.relative_to(html_dir).as_posix()
         loc_code, slug = infer_locale_and_slug(rel, enabled_locales, default_locale)
         text = html_file.read_text(encoding="utf-8")
+        if 'data-sc-overview-shell="1"' in text:
+            continue
         updated = text
 
         trail_res = _resolve_trail_from_manifest(route_manifest, loc_code, slug)
@@ -1486,6 +1490,19 @@ def assemble_combined_html(
         root, locales_cfg, base_myst, outer_base_url=outer_base_url, output_html_dir=output_html_dir
     )
     atomic_write_json(output_html_dir / "i18n" / "route-manifest.json", route_manifest)
+
+    # 5.1 Render localized Overview homepages and build-derived search catalogs
+    from render_overview_pages import render_overview_pages
+
+    overview_pages = render_overview_pages(
+        root=root,
+        output_html_dir=output_html_dir,
+        route_manifest=route_manifest,
+        locales_cfg=locales_cfg,
+        base_myst=base_myst,
+        outer_base_url=outer_base_url,
+    )
+    print(f"[OK] Rendered {len(overview_pages)} Overview homepage(s) in {output_html_dir}")
 
     # 6. Inject language switcher into all built HTML files
     injected_count = inject_language_switcher_into_html(

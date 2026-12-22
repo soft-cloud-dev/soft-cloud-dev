@@ -82,7 +82,7 @@ class LexiconAndParityTests(unittest.TestCase):
         readme_doc = ga.extract_document(ROOT / "README.md", ROOT)
         headings = [e.text for e in readme_doc.elements if e.kind == "heading"]
         code_blocks = [e for e in readme_doc.elements if e.kind == "code_block"]
-        self.assertEqual(len(headings), 8)
+        self.assertEqual(len(headings), 7)
         self.assertEqual(len(code_blocks), 1)
 
         sample = (

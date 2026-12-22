@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify the compiled Executable Handbook, not just its source Markdown.
+"""Verify the compiled Executable Handbook Overview shell and subpages.
 
 Runs after MyST builds and after the multilingual site is assembled.
 No browser, live server, or network access is required.
@@ -14,69 +14,57 @@ from urllib.parse import urlsplit
 from bs4 import BeautifulSoup
 
 
+OVERVIEW_EXPECTED_COPY = {
+    "en": {
+        "headline": "Executable Handbook",
+        "quick_heading": "Quick links",
+        "links": (
+            "Open notebook",
+            "Publish your first page",
+            "Browse UI patterns",
+            "Explore the architecture",
+            "Explore SoftCloud projects",
+            "FreeIPA",
+        ),
+    },
+    "pl": {
+        "headline": "Podręcznik wykonywalny",
+        "quick_heading": "Szybkie linki",
+    },
+    "de": {
+        "headline": "Ausführbares Handbuch",
+        "quick_heading": "Schnellzugriff",
+    },
+    "es": {
+        "headline": "Manual ejecutable",
+        "quick_heading": "Enlaces rápidos",
+    },
+    "fr": {
+        "headline": "Manuel exécutable",
+        "quick_heading": "Liens rapides",
+    },
+}
+
+
 def validate(root: Path) -> list[str]:
     errors: list[str] = []
     page = root / "index.html"
     if not page.is_file():
         return ["Missing compiled root handbook route (/)"]
 
-    soup = BeautifulSoup(page.read_text(encoding="utf-8"), "html.parser")
-    source = soup.select_one(".sc-handbook")
-    if source is None:
-        return ["Compiled handbook is missing its .sc-handbook container"]
+    overview_css = root / "static" / "overview" / "overview.css"
+    if not overview_css.is_file():
+        errors.append("Missing compiled Overview stylesheet: static/overview/overview.css")
+    else:
+        css_text = overview_css.read_text(encoding="utf-8")
+        if "data:" in css_text:
+            errors.append("static/overview/overview.css must not embed inline data: URIs")
+        if ".overview-projects" not in css_text or "#sidebar" not in css_text:
+            errors.append("static/overview/overview.css missing expected Overview shell selectors")
 
-    for selector in (".sc-handbook__hero", ".sc-handbook__intro",
-                     ".sc-handbook__verification", ".sc-handbook__routes",
-                     ".sc-handbook__projects"):
-        if source.select_one(selector) is None:
-            errors.append(f"Compiled handbook missing {selector}")
-
-    # MyST headings can contain an anchor element. BeautifulSoup's tag.string
-    # becomes None for those headings, even though the visible heading exists.
-    headline = next(
-        (heading for heading in source.find_all(["h1", "h2"])
-         if "Engineering knowledge you can reproduce." in heading.get_text(" ", strip=True)),
-        None,
-    )
-    if headline is None:
-        errors.append("Handbook headline is missing")
-    if len(source.select(".sc-handbook__route")) != 3:
-        errors.append("Expected exactly three handbook starting-point rows")
-
-    links = [(a.get_text(" ", strip=True), a.get("href", "")) for a in source.find_all("a")]
-    for text in ("Start with a guide", "Browse notebooks", "Open verification notebook",
-                 "Publish your first page", "Reproduce an environment check",
-                 "Find a reusable UI pattern", "Explore SoftCloud projects",
-                 "FreeIPA"):
-        if not any(text.lower() in label.lower() for label, _ in links):
-            errors.append(f"Handbook action link missing: {text}")
-
-    for text, href in links:
-        parsed = urlsplit(href)
-        if href.startswith(("javascript:", "data:")):
-            errors.append(f"Unsafe link in handbook: {text}")
-        if not href or parsed.scheme or parsed.netloc or href.startswith("#"):
-            continue
-        local_path = parsed.path
-        if not local_path.startswith("/"):
-            continue
-        route = root / local_path.lstrip("/")
-        if route.is_file():
-            continue
-        if not ((route / "index.html").is_file() or (root / (local_path.lstrip("/") + ".html")).is_file()):
-            errors.append(f"Handbook link target has no compiled route: {text} ({href})")
-
-    # The theme may fingerprint the CSS during build. Verify that the compiled
-    # assets contain the actual design rules rather than assuming a fixed name.
-    css_found = False
-    for css_path in root.rglob("*.css"):
-        if css_path.stat().st_size > 8_000_000:
-            continue
-        if ".sc-handbook__hero" in css_path.read_text(encoding="utf-8", errors="replace"):
-            css_found = True
-            break
-    if not css_found:
-        errors.append("Compiled site is missing the handbook design CSS")
+    for font_name in ("inter.woff2", "jetbrains-mono.woff2"):
+        if not (root / "static" / "overview" / "fonts" / font_name).is_file():
+            errors.append(f"Missing externalized Overview font: static/overview/fonts/{font_name}")
 
     components_index = root / "components" / "index.html"
     if not components_index.is_file():
@@ -96,51 +84,119 @@ def validate(root: Path) -> list[str]:
             continue
         doc_text = doc.read_text(encoding="utf-8")
         localized = BeautifulSoup(doc_text, "html.parser")
-        if localized.select_one(".sc-handbook") is None:
-            errors.append(f"[{code}] Missing handbook container")
-        if len(localized.select(".sc-handbook__route")) != 3:
-            errors.append(f"[{code}] Expected three starting points")
+
         html = localized.find("html")
         if not html or html.get("lang") != code:
             errors.append(f"[{code}] Incorrect document language")
+        if not html or html.get("data-sc-overview-shell") != "1":
+            errors.append(f"[{code}] Homepage is missing data-sc-overview-shell=\"1\"")
+
+        # Required Overview shell landmarks and controls
+        for selector in (
+            "#dock #sidebar",
+            "header.toolbar",
+            "#openSearch",
+            "[data-sc-lang-switcher]",
+            "#theme",
+            "main#main .intro",
+            ".listenBox #listen",
+            ".feature .notebook #snippet",
+            "nav.quick",
+            ".overview-projects",
+            "#identity-showcase-host",
+            "dialog#drawer",
+            "dialog#finder",
+        ):
+            if localized.select_one(selector) is None:
+                errors.append(f"[{code}] Overview homepage missing {selector}")
+
+        # Zero inline data: URIs in images, audio, or stylesheet links
+        for tag_name, attr in (("img", "src"), ("audio", "src"), ("link", "href")):
+            for tag in localized.find_all(tag_name):
+                val = str(tag.get(attr) or "")
+                if val.startswith("data:"):
+                    errors.append(f"[{code}] Disallowed data: URI on <{tag_name} {attr}>")
+
+        # Catalog script must be present on disk
+        catalog_path = root / "static" / "overview" / f"catalog-{code}.js"
+        if not catalog_path.is_file():
+            errors.append(f"[{code}] Missing search catalog: {catalog_path.relative_to(root)}")
+
+        # Localized headline and quick links heading
+        expected = OVERVIEW_EXPECTED_COPY[code]
+        h1 = localized.select_one("main#main h1")
+        if h1 is None or expected["headline"] not in h1.get_text(" ", strip=True):
+            errors.append(f"[{code}] Overview headline mismatch (expected {expected['headline']!r})")
+        qh = localized.select_one("nav.quick h2")
+        if qh is None or expected["quick_heading"] not in qh.get_text(" ", strip=True):
+            errors.append(f"[{code}] Quick links heading mismatch (expected {expected['quick_heading']!r})")
+
+        if code == "en":
+            links = [(a.get_text(" ", strip=True), a.get("href", "")) for a in localized.find_all("a")]
+            for text in expected["links"]:
+                if not any(text.lower() in label.lower() for label, _ in links):
+                    errors.append(f"[en] Overview link missing: {text}")
+
+        # Verify all local links resolve to compiled routes
+        for a in localized.find_all("a"):
+            href = str(a.get("href") or "")
+            label = a.get_text(" ", strip=True)
+            parsed = urlsplit(href)
+            if href.startswith(("javascript:", "data:")):
+                errors.append(f"[{code}] Unsafe link in Overview: {label}")
+            if not href or parsed.scheme or parsed.netloc or href.startswith("#"):
+                continue
+            local_path = parsed.path
+            if not local_path.startswith("/"):
+                continue
+            route = root / local_path.lstrip("/")
+            if route.is_file():
+                continue
+            if not ((route / "index.html").is_file() or (root / (local_path.lstrip("/") + ".html")).is_file()):
+                errors.append(f"[{code}] Overview link target has no compiled route: {label} ({href})")
+
+        # Authoritative Edit This Page metadata
         expected_readme_edit = (
             f"{github_edit_base}/README.md"
             if code == "en"
             else f"{github_edit_base}/i18n/{code}/README.md"
         )
-        if expected_readme_edit not in doc_text or "/_build/locales/" in doc_text:
+        edit_link = localized.select_one('a[title="Edit This Page"]')
+        if edit_link is None or edit_link.get("href") != expected_readme_edit or "/_build/locales/" in doc_text:
             errors.append(
                 f"[{code}] Homepage Edit This Page metadata mismatch: expected {expected_readme_edit}"
             )
-        header = localized.select_one("nav.myst-top-nav-bar")
-        if header is None:
-            errors.append(f"[{code}] Missing top navbar")
-            continue
+
+        # Verify book-theme subpages retain nav.myst-top-nav-bar and authoritative Edit This Page links
         prefix = "" if code == "en" else f"/{code}"
-        links = {a.get("href", "").rstrip("/") for a in header.find_all("a")}
         for slug in ("guides", "notebooks", "ui-library", "projects"):
-            expected = f"{prefix}/{slug}"
-            if expected not in links:
-                errors.append(
-                    f"[{code}] Missing localized navbar destination {expected}; "
-                    f"actual links={sorted(links)}"
-                )
             slug_page = (sub / slug / "index.html") if (sub / slug / "index.html").is_file() else (sub / f"{slug}.html")
             if not slug_page.is_file():
                 errors.append(f"[{code}] Missing localized page for {slug}")
+                continue
+            slug_soup = BeautifulSoup(slug_page.read_text(encoding="utf-8"), "html.parser")
+            header = slug_soup.select_one("nav.myst-top-nav-bar")
+            if header is None:
+                errors.append(f"[{code}] Subpage /{slug}/ missing top navbar")
             else:
-                slug_soup = BeautifulSoup(slug_page.read_text(encoding="utf-8"), "html.parser")
-                expected_slug_edit = (
-                    f"{github_edit_base}/{slug}.md"
-                    if code == "en"
-                    else f"{github_edit_base}/i18n/{code}/{slug}.md"
-                )
-                slug_edit_link = slug_soup.select_one('a[title="Edit This Page"]')
-                if slug_edit_link is None or slug_edit_link.get("href") != expected_slug_edit:
+                nav_links = {a.get("href", "").rstrip("/") for a in header.find_all("a")}
+                expected_nav = f"{prefix}/{slug}"
+                if expected_nav not in nav_links:
                     errors.append(
-                        f"[{code}] {slug} Edit This Page link mismatch: expected {expected_slug_edit}, "
-                        f"got {slug_edit_link.get('href') if slug_edit_link else None}"
+                        f"[{code}] Missing localized navbar destination {expected_nav} on /{slug}/; "
+                        f"actual links={sorted(nav_links)}"
                     )
+            expected_slug_edit = (
+                f"{github_edit_base}/{slug}.md"
+                if code == "en"
+                else f"{github_edit_base}/i18n/{code}/{slug}.md"
+            )
+            slug_edit_link = slug_soup.select_one('a[title="Edit This Page"]')
+            if slug_edit_link is None or slug_edit_link.get("href") != expected_slug_edit:
+                errors.append(
+                    f"[{code}] {slug} Edit This Page link mismatch: expected {expected_slug_edit}, "
+                    f"got {slug_edit_link.get('href') if slug_edit_link else None}"
+                )
 
     return errors
 
@@ -155,7 +211,7 @@ def main() -> int:
         for message in errors:
             print(f"[FAIL] {message}", file=sys.stderr)
         return 1
-    print("[OK] Executable Handbook compiled route, CSS, sections, and actions verified")
+    print("[OK] Executable Handbook Overview shell, assets, catalogs, and subpages verified")
     return 0
 
 

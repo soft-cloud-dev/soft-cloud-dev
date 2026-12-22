@@ -56,16 +56,12 @@ test('all /identity/*, /design-system/*, and /identity-geometry/ routes render c
   expect(failedAssets, 'Zero broken local assets').toEqual([]);
 });
 
-test('homepage integrates rc.4 geometric grammar lattice, platform showcase, and unified top navigation', async ({ page, request }) => {
+test('homepage integrates Overview shell, rc.4 platform showcase, and Design navigation links', async ({ page, request }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   const res = await page.goto('/', { waitUntil: 'networkidle' });
   expect(res?.ok()).toBeTruthy();
 
-  const heroBg = await page.locator('.sc-handbook__hero').evaluate((el) => {
-    return getComputedStyle(el, '::before').backgroundImage;
-  });
-  expect(heroBg).toContain('lattice.svg');
-
+  await expect(page.locator('html')).toHaveAttribute('data-sc-overview-shell', '1');
   const platform = page.locator('.sc-show-platform').first();
   await expect(platform).toBeVisible({ timeout: 10000 });
   const bgImg = platform.locator('.sc-show-bg');
@@ -76,9 +72,9 @@ test('homepage integrates rc.4 geometric grammar lattice, platform showcase, and
   expect(loadedPlatformImgs).toBeGreaterThanOrEqual(9);
   await expect(platform.locator('.sc-show-card')).toHaveCount(4);
 
-  const nav = page.locator('nav.myst-top-nav-bar');
-  await expect(nav.getByRole('link', { name: 'Identity', exact: true })).toHaveAttribute('href', '/identity');
-  await expect(nav.getByRole('link', { name: 'Design System', exact: true })).toHaveAttribute('href', '/design-system');
+  const designNav = page.locator('#sidebar nav.design');
+  await expect(designNav.getByRole('link', { name: 'Identity', exact: true })).toHaveAttribute('href', '/identity/');
+  await expect(designNav.getByRole('link', { name: 'Design System', exact: true })).toHaveAttribute('href', '/design-system/');
 
   for (const assetPath of [
     '/static/identity/rc.4/manifest.json',

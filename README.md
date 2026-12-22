@@ -1,6 +1,6 @@
 ---
-title: SoftCloud Executable Handbook
-description: Guides, executable notebooks, UI patterns, and systems laboratories with verifiable sources.
+title: Executable Handbook — SoftCloud
+description: Engineering guides and notebooks you can reproduce from source.
 site:
   hide_title_block: true
   hide_outline: true
@@ -17,20 +17,22 @@ site:
 :::::{div}
 :class: sc-handbook__intro
 
-THE SOFTCLOUD HANDBOOK
+SOFTCLOUD
 
-# Engineering knowledge you can reproduce.
+# Executable Handbook
 
-Practical guides, executable notebooks, and reusable UI examples — connected to their source.
+Engineering guides and notebooks you can reproduce from source.
 
-[Start with a guide](guides.md) [Browse notebooks](notebooks.md)
+[Open notebook](notebooks/experiment.ipynb)
 
 :::::
 
 :::::{div}
 :class: sc-handbook__verification
 
-### Computational verification
+### Verify your Python environment
+
+Check the interpreter version against the handbook’s pinned runtime.
 
 ```python
 import sys
@@ -38,11 +40,11 @@ print(sys.version.split()[0])
 assert sys.version_info[:3] == (3, 12, 14)
 ```
 
-**Required execution profile**
+**Recorded output**
 
-`CPython 3.12.14 · Linux x86-64 · jb2-python`
+`3.12.14`
 
-[Open verification notebook](notebooks/experiment.ipynb)
+[experiment.ipynb](notebooks/experiment.ipynb)
 
 :::::
 
@@ -54,7 +56,7 @@ assert sys.version_info[:3] == (3, 12, 14)
 }
 ```
 
-## Choose a starting point
+## Quick links
 
 ::::::{div}
 :class: sc-handbook__routes
@@ -71,24 +73,24 @@ Learn the documentation structure, authoring workflow, and publishing model for 
 :::::
 
 :::::{div}
-:class: sc-handbook__route sc-handbook__route--notebook
+:class: sc-handbook__route sc-handbook__route--library
 
-### [Reproduce an environment check](notebooks/experiment.ipynb)
+### [Browse UI patterns](components/practical-patterns.md)
 
-Run the reference environment verification notebook and understand its controlled execution profile.
+Explore practical Web Awesome patterns, design tokens, and reusable interface examples.
 
-**NOTEBOOK**
+**UI LIBRARY**
 
 :::::
 
 :::::{div}
-:class: sc-handbook__route sc-handbook__route--library
+:class: sc-handbook__route sc-handbook__route--notebook
 
-### [Find a reusable UI pattern](ui-library.md)
+### [Explore the architecture](architecture.md)
 
-Explore the Web Awesome catalog, design tokens, and reusable interface examples.
+Review the specification, dependency locking, strict build pipeline, and verification guarantees.
 
-**UI LIBRARY**
+**ARCHITECTURE**
 
 :::::
 
@@ -110,16 +112,5 @@ Explore the Web Awesome catalog, design tokens, and reusable interface examples.
   "mode": "homepage"
 }
 ```
-
-::::::{div}
-:class: sc-handbook__overview
-
-## Reproducible engineering, accountable results
-
-SoftCloud publishes computational research, cloud architecture, and operational guidance alongside executable references. Unpinned dependencies, divergent binaries, implicit environment state, and unverified runtime kernels can make research difficult to reproduce.
-
-Its publication contract uses SHA-256 dependency locking, a canonical CPython 3.12.14 runtime on Linux x86-64, strict preflight verification, and automated CI/CD. See the [Architecture & Specification](architecture.md) for guarantees and the [background and operational scope](introduction.md) for context.
-
-::::::
 
 :::::::

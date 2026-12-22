@@ -162,12 +162,13 @@ class TestBreadcrumbNavigation(unittest.TestCase):
         )
         self.assertEqual(rc, 0)
 
-        # Homepage omits breadcrumbs container, subpages render semantic breadcrumbs
+        # Homepage uses the dedicated Overview shell and omits breadcrumbs; subpages render semantic breadcrumbs
         en_home = (out_dir / "index.html").read_text(encoding="utf-8")
+        self.assertIn('data-sc-overview-shell="1"', en_home)
         self.assertNotIn('id="softcloud-breadcrumbs-root"', en_home)
-        self.assertIn("breadcrumbs.mjs", en_home)
 
         en_guides = (out_dir / "guides" / "index.html").read_text(encoding="utf-8")
+        self.assertIn("breadcrumbs.mjs", en_guides)
         self.assertIn('id="softcloud-breadcrumbs-root"', en_guides)
         self.assertIn('aria-label="Breadcrumbs"', en_guides)
         self.assertIn('href="/"', en_guides)

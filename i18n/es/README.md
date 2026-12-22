@@ -1,6 +1,6 @@
 ---
-title: Manual ejecutable de SoftCloud
-description: Guías, cuadernos ejecutables, patrones de interfaz y laboratorios de sistemas con fuentes verificables.
+title: Manual ejecutable — SoftCloud
+description: Guías de ingeniería y cuadernos que puedes reproducir desde las fuentes.
 site:
   hide_title_block: true
   hide_outline: true
@@ -17,20 +17,22 @@ site:
 :::::{div}
 :class: sc-handbook__intro
 
-EL MANUAL DE SOFTCLOUD
+SOFTCLOUD
 
-# Conocimiento de ingeniería reproducible.
+# Manual ejecutable
 
-Guías prácticas, cuadernos ejecutables y ejemplos de interfaz reutilizables, vinculados a sus fuentes.
+Guías de ingeniería y cuadernos que puedes reproducir desde las fuentes.
 
-[Empezar con una guía](guides.md) [Explorar cuadernos](notebooks.md)
+[Abrir cuaderno](notebooks/experiment.ipynb)
 
 :::::
 
 :::::{div}
 :class: sc-handbook__verification
 
-### Verificación computacional
+### Verifica tu entorno Python
+
+Comprueba la versión del intérprete frente al entorno de ejecución fijado en el manual.
 
 ```python
 import sys
@@ -38,11 +40,11 @@ print(sys.version.split()[0])
 assert sys.version_info[:3] == (3, 12, 14)
 ```
 
-**Perfil de ejecución requerido**
+**Salida registrada**
 
-`CPython 3.12.14 · Linux x86-64 · jb2-python`
+`3.12.14`
 
-[Abrir cuaderno de verificación](notebooks/experiment.ipynb)
+[experiment.ipynb](notebooks/experiment.ipynb)
 
 :::::
 
@@ -55,7 +57,7 @@ assert sys.version_info[:3] == (3, 12, 14)
 }
 ```
 
-## Elige un punto de partida
+## Enlaces rápidos
 
 ::::::{div}
 :class: sc-handbook__routes
@@ -65,31 +67,31 @@ assert sys.version_info[:3] == (3, 12, 14)
 
 ### [Publica tu primera página](guides.md)
 
-Conoce la estructura, el proceso de autoría y el modelo de publicación del manual SoftCloud.
+Conoce la estructura de la documentación, el flujo de autoría y el modelo de publicación del manual SoftCloud.
 
 **GUÍA**
 
 :::::
 
 :::::{div}
-:class: sc-handbook__route sc-handbook__route--notebook
+:class: sc-handbook__route sc-handbook__route--library
 
-### [Reproduce una comprobación del entorno](notebooks/experiment.ipynb)
+### [Explorar patrones UI](components/practical-patterns.md)
 
-Ejecuta el cuaderno de verificación de referencia y comprende su perfil de ejecución controlado.
+Explora patrones prácticos de Web Awesome, tokens de diseño y ejemplos de interfaz reutilizables.
 
-**CUADERNO**
+**BIBLIOTECA UI**
 
 :::::
 
 :::::{div}
-:class: sc-handbook__route sc-handbook__route--library
+:class: sc-handbook__route sc-handbook__route--notebook
 
-### [Encuentra un patrón de interfaz](ui-library.md)
+### [Explorar la arquitectura](architecture.md)
 
-Explora el catálogo de Web Awesome, los tokens de diseño y los ejemplos reutilizables.
+Revisa la especificación, el bloqueo de dependencias, el flujo estricto de compilación y las garantías de verificación.
 
-**BIBLIOTECA UI**
+**ARQUITECTURA**
 
 :::::
 
@@ -111,16 +113,5 @@ Explora el catálogo de Web Awesome, los tokens de diseño y los ejemplos reutil
   "mode": "homepage"
 }
 ```
-
-::::::{div}
-:class: sc-handbook__overview
-
-## Ingeniería reproducible, resultados verificables
-
-SoftCloud publica investigación computacional, arquitectura de nube y documentación operativa junto con referencias ejecutables. Las dependencias sin fijar, los binarios divergentes, el estado implícito del entorno y los núcleos sin verificar dificultan reproducir resultados.
-
-Su contrato de publicación utiliza dependencias bloqueadas con SHA-256, un entorno canónico CPython 3.12.14 sobre Linux x86-64, verificación previa estricta y CI/CD automatizado. Consulta [Arquitectura y especificación](architecture.md) y el [contexto y alcance operativo](introduction.md) para conocer los detalles.
-
-::::::
 
 :::::::

@@ -1,6 +1,6 @@
 ---
-title: Podręcznik wykonywalny SoftCloud
-description: Poradniki, wykonywalne notatniki, wzorce UI i laboratoria systemowe z weryfikowalnymi źródłami.
+title: Podręcznik wykonywalny — SoftCloud
+description: Poradniki inżynierskie i notatniki, które możesz odtworzyć ze źródeł.
 site:
   hide_title_block: true
   hide_outline: true
@@ -17,20 +17,22 @@ site:
 :::::{div}
 :class: sc-handbook__intro
 
-PODRĘCZNIK SOFTCLOUD
+SOFTCLOUD
 
-# Wiedza inżynierska, którą można odtworzyć.
+# Podręcznik wykonywalny
 
-Praktyczne poradniki, wykonywalne notatniki i wielokrotnego użytku przykłady UI — powiązane ze źródłem.
+Poradniki inżynierskie i notatniki, które możesz odtworzyć ze źródeł.
 
-[Rozpocznij od poradnika](guides.md) [Przeglądaj notatniki](notebooks.md)
+[Otwórz notatnik](notebooks/experiment.ipynb)
 
 :::::
 
 :::::{div}
 :class: sc-handbook__verification
 
-### Weryfikacja obliczeniowa
+### Zweryfikuj środowisko Python
+
+Sprawdź wersję interpretera względem przypiętego środowiska uruchomieniowego podręcznika.
 
 ```python
 import sys
@@ -38,11 +40,11 @@ print(sys.version.split()[0])
 assert sys.version_info[:3] == (3, 12, 14)
 ```
 
-**Wymagany profil wykonania**
+**Zapisany wynik**
 
-`CPython 3.12.14 · Linux x86-64 · jb2-python`
+`3.12.14`
 
-[Otwórz notatnik weryfikacyjny](notebooks/experiment.ipynb)
+[experiment.ipynb](notebooks/experiment.ipynb)
 
 :::::
 
@@ -55,7 +57,7 @@ assert sys.version_info[:3] == (3, 12, 14)
 }
 ```
 
-## Wybierz punkt początkowy
+## Szybkie linki
 
 ::::::{div}
 :class: sc-handbook__routes
@@ -65,31 +67,31 @@ assert sys.version_info[:3] == (3, 12, 14)
 
 ### [Opublikuj pierwszą stronę](guides.md)
 
-Poznaj strukturę dokumentacji, sposób tworzenia treści i proces publikowania podręcznika SoftCloud.
+Poznaj strukturę dokumentacji, proces tworzenia treści i model publikacji podręcznika SoftCloud.
 
 **PORADNIK**
 
 :::::
 
 :::::{div}
-:class: sc-handbook__route sc-handbook__route--notebook
+:class: sc-handbook__route sc-handbook__route--library
 
-### [Odtwórz kontrolę środowiska](notebooks/experiment.ipynb)
+### [Przeglądaj wzorce UI](components/practical-patterns.md)
 
-Uruchom referencyjny notatnik weryfikujący środowisko i poznaj kontrolowany profil wykonania.
+Poznaj praktyczne wzorce Web Awesome, tokeny projektowe i przykłady interfejsów do ponownego użycia.
 
-**NOTATNIK**
+**BIBLIOTEKA UI**
 
 :::::
 
 :::::{div}
-:class: sc-handbook__route sc-handbook__route--library
+:class: sc-handbook__route sc-handbook__route--notebook
 
-### [Znajdź wzorzec UI](ui-library.md)
+### [Poznaj architekturę](architecture.md)
 
-Przeglądaj katalog Web Awesome, tokeny projektowe i przykłady UI do ponownego użycia.
+Zapoznaj się ze specyfikacją, blokowaniem zależności, ścisłym potokiem budowania i gwarancjami weryfikacji.
 
-**BIBLIOTEKA UI**
+**ARCHITEKTURA**
 
 :::::
 
@@ -111,16 +113,5 @@ Przeglądaj katalog Web Awesome, tokeny projektowe i przykłady UI do ponownego 
   "mode": "homepage"
 }
 ```
-
-::::::{div}
-:class: sc-handbook__overview
-
-## Powtarzalna inżynieria, weryfikowalne wyniki
-
-SoftCloud publikuje badania obliczeniowe, architekturę chmurową i wskazówki operacyjne wraz z wykonywalnymi materiałami referencyjnymi. Nieprzypięte zależności, różne wersje plików binarnych, ukryty stan środowiska i nieweryfikowane jądra wykonawcze utrudniają odtwarzanie wyników.
-
-Kontrakt publikacji obejmuje blokowanie zależności skrótami SHA-256, kanoniczne środowisko CPython 3.12.14 na Linux x86-64, ścisłą kontrolę wstępną i zautomatyzowane CI/CD. Zobacz [Architekturę i specyfikację](architecture.md) oraz [kontekst i zakres operacyjny](introduction.md) aby poznać założenia.
-
-::::::
 
 :::::::
