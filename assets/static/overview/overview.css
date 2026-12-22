@@ -581,8 +581,11 @@ code u { color: #fff3a7; text-decoration: none; }
   border-top-color: var(--subtle);
 }
 
-/* The Overview column is narrower than the default showcase container. */
-@container showcase (min-width: 60rem) {
+/* Keep two columns until four cards fit; the fluid root size shrinks rem thresholds on tablets. */
+@container showcase (min-width: 36rem) {
+  .overview-showcase .sc-show-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container showcase (min-width: 960px) {
   .overview-showcase .sc-show-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 

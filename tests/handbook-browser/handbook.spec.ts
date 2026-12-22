@@ -85,6 +85,18 @@ for (const locale of locales) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBeTruthy();
     expect(errors).toEqual([]);
     await page.screenshot({ path: testInfo.outputPath('overview-' + locale.code + '-desktop.png'), fullPage: true });
+
+    for (const [containerWidth, expectedColumns] of [[959, 2], [960, 4]] as const) {
+      await page.locator('#identity-showcase-host .sc-show-root').evaluate((el, width) => {
+        (el as HTMLElement).style.width = width + 'px';
+      }, containerWidth);
+      const metrics = await page.locator('#identity-showcase-host .sc-show-grid').evaluate((el) => ({
+        columns: getComputedStyle(el).gridTemplateColumns.split(' ').length,
+        overflow: el.scrollWidth - el.clientWidth,
+      }));
+      expect(metrics.columns).toBe(expectedColumns);
+      expect(metrics.overflow).toBeLessThanOrEqual(1);
+    }
   });
 
   test(locale.code + ' mobile overview homepage at 390px and 320px', async ({ page }, testInfo) => {
@@ -116,12 +128,14 @@ for (const locale of locales) {
   });
 
   test(locale.code + ' tablet overview fits cleanly without clipping', async ({ page }, testInfo) => {
-    for (const width of [768, 820, 834, 1024]) {
+    for (const width of [768, 820, 834, 900, 1024]) {
       await page.setViewportSize({ width, height: 1024 });
       const response = await page.goto(locale.prefix + '/', { waitUntil: 'networkidle' });
       expect(response?.ok()).toBeTruthy();
       await expectNotebookFits(page);
       await checkPlatform(page, locale.prefix, testInfo);
+      expect(await page.locator('#identity-showcase-host .sc-show-grid').evaluate((el) =>
+        getComputedStyle(el).gridTemplateColumns.split(' ').length)).toBe(2);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 2)).toBeTruthy();
       await page.screenshot({
         path: testInfo.outputPath('overview-' + locale.code + '-tablet-' + width + '.png'),
