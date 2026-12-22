@@ -222,7 +222,7 @@ function formatNoMatchesMessage(rawQuery) {
   });
   const first = picks[0] || 'Linux';
   const second = picks[1] || 'Guides';
-  return baseMsg.replace('Python', first).replace('Linux', second);
+  return baseMsg.replace(/Python|Linux/g, term => term === 'Python' ? first : second);
 }
 
 function appendResultRow(row) {
@@ -253,7 +253,7 @@ function appendResultRow(row) {
 function findPages() {
   if (!query || !results || !matches) return;
   const q0 = normalized(query.value);
-  const q = ({ python: 'experiment', py: 'experiment' })[q0] || q0;
+  const q = q0 === 'python' || q0 === 'py' ? 'experiment' : q0;
   const terms = q ? q.split(/\s+/) : [];
   const items = q
     ? catalog

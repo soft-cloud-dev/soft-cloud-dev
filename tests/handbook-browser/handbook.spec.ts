@@ -457,7 +457,7 @@ for (const locale of locales) {
     await page.locator('#openSearch').click();
     for (const alias of ['python', 'py']) {
       await page.locator('#query').fill(alias);
-      await expect(page.locator('#results a[href$="/experiment/"]')).toHaveCount(1);
+      await expect(page.locator('#results a').first()).toHaveAttribute('href', locale.prefix + '/experiment/');
     }
   });
 }
@@ -485,6 +485,14 @@ for (const locale of locales) {
     await page.setViewportSize({ width: 1440, height: 900 });
     const response = await page.goto(locale.prefix + '/experiment/', { waitUntil: 'networkidle' });
     expect(response?.ok()).toBeTruthy();
+    const home = page.locator('nav.sc-breadcrumbs').getByRole('link', { name: 'SoftCloud Hub', exact: true });
+    await expect(home).toHaveAttribute('href', locale.prefix + '/');
+    await expect(home).toBeVisible();
+    const icon = home.locator('wa-icon');
+    await expect(icon).toHaveAttribute('src', /\/vendor\/fontawesome\/svgs\/regular\/house\.svg$/);
+    await expect(icon).toHaveAttribute('aria-hidden', 'true');
+    await expect(icon.locator('svg path').first()).toBeAttached();
+    await expect(icon).toBeVisible();
     const output = page.locator('[data-name="outputs-container"]').first();
     await expect(output).toBeVisible();
     expect(await output.evaluate(el => getComputedStyle(el, '::before').content)).toBe(JSON.stringify(outputLabels[locale.code]));
@@ -537,6 +545,7 @@ test('notebook visual parity, compact mobile breadcrumbs, and theme sync across 
   await expect(page).toHaveURL(/\/experiment\/?$/);
   await expect(page.locator('html')).toHaveClass(/\bdark\b/);
 
+  await expect(page.locator('nav.sc-breadcrumbs .sc-breadcrumbs__expand')).toBeHidden();
   const desktopNb = await page.evaluate(() => {
     const code = document.querySelector('main article .myst-code-body code')!;
     const activeToc = document.querySelector('.myst-toc a[aria-current="page"]')!;
@@ -553,6 +562,7 @@ test('notebook visual parity, compact mobile breadcrumbs, and theme sync across 
   // Toggle notebook to light, go Back: Overview must follow the last choice.
   await page.locator('.myst-theme-button').click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
   await page.goBack({ waitUntil: 'networkidle' });
   await expect(page).toHaveURL(/\/$/);
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
@@ -570,9 +580,11 @@ test('notebook visual parity, compact mobile breadcrumbs, and theme sync across 
 
   await page.setViewportSize({ width: 320, height: 740 });
   const expandBtn = page.locator('nav.sc-breadcrumbs .sc-breadcrumbs__expand');
+  await expect(page.locator('nav.sc-breadcrumbs li:visible')).toHaveCount(2);
   await expect(expandBtn).toBeVisible();
   await expandBtn.click();
   await expect(page.locator('nav.sc-breadcrumbs')).toHaveAttribute('data-sc-expanded', '1');
+  await expect(page.locator('nav.sc-breadcrumbs li:visible')).toHaveCount(4);
 });
 
 test('search no-match hint excludes the typed term and offers the notebook catalog', async ({ page }) => {
@@ -580,6 +592,102 @@ test('search no-match hint excludes the typed term and offers the notebook catal
   await page.goto('/', { waitUntil: 'networkidle' });
   await page.locator('#openSearch').click();
   await page.locator('#query').fill('Python 999');
-  await expect(page.locator('#matches')).not.toContainText(/Python/i);
+  await expect(page.locator('#matches')).toHaveText('No matches. Try “Linux” or “FreeBSD”.');
   await expect(page.locator('#results a').first()).toHaveAttribute('href', '/notebooks/');
+});
+
+test('MyST keeps navigation on one row and aligns the desktop rail with Overview', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/', { waitUntil: 'networkidle' });
+  const overview = await page.evaluate(() => ({
+    rail: document.querySelector('#dock')!.getBoundingClientRect().right,
+    logo: document.querySelector('#sidebar img')!.getBoundingClientRect().left,
+    height: document.querySelector('header')!.getBoundingClientRect().height,
+  }));
+
+  await page.locator('.feature a.primary').click();
+  await expect(page.locator('.myst-top-nav')).toBeVisible();
+  await expect(page.locator('.sc-lang-trigger')).toBeVisible();
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
+  for (const width of [1440, 1280, 1024]) {
+    await page.setViewportSize({ width, height: 900 });
+    const layout = await page.evaluate(() => {
+      const rect = (selector: string) => document.querySelector(selector)!.getBoundingClientRect();
+      const links = Array.from(document.querySelectorAll('.myst-top-nav-item > a'),
+        link => link.getBoundingClientRect());
+      const rail = rect('.myst-primary-sidebar-pointer');
+      return {
+        rows: new Set(links.filter(link => link.width > 0).map(link => link.top)).size,
+        visible: links.filter(link => link.width > 0).length,
+        logo: rect('.myst-home-link img').left,
+        header: rect('.myst-top-nav').bottom,
+        rail: { left: rail.left, right: rail.right, top: rail.top, bottom: rail.bottom },
+        title: rect('main h1').left,
+        overflow: document.documentElement.scrollWidth - innerWidth,
+      };
+    });
+    expect(layout.visible).toBe(6);
+    expect(layout.rows).toBe(1);
+    expect(layout.overflow).toBeLessThanOrEqual(1);
+    if (width >= 1280) {
+      expect(layout.rail.left).toBe(0);
+      expect(Math.abs(layout.rail.top - layout.header)).toBeLessThanOrEqual(1);
+      expect(Math.abs(layout.rail.bottom - 900)).toBeLessThanOrEqual(1);
+      expect(layout.rail.right).toBeLessThan(layout.title);
+    }
+    if (width === 1440) {
+      expect(Math.abs(layout.rail.right - overview.rail)).toBeLessThanOrEqual(1);
+      expect(Math.abs(layout.logo - overview.logo)).toBeLessThanOrEqual(1);
+      expect(Math.abs(layout.header - overview.height)).toBeLessThanOrEqual(1);
+    }
+  }
+});
+
+test('Contents follows the reader, without moving focus or scrolling the article', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 640 });
+  await page.goto('/architecture/');
+  const nav = page.locator('nav.myst-outline');
+  const current = nav.locator('a[aria-current="location"]');
+  const links = nav.locator('li a');
+  await expect(current).toHaveAttribute('href', await links.first().getAttribute('href') as string);
+  const last = await links.last().getAttribute('href') as string;
+  await page.keyboard.press('End');
+  await expect(current).toHaveAttribute('href', last);
+  await expect(current).toBeInViewport({ ratio: 0.99 });
+  await expect(nav.locator('button')).toBeInViewport();
+  await expect(current).not.toBeFocused();
+  const endY = await page.evaluate(() => scrollY);
+  await nav.locator('button').click();
+  await expect(nav.locator('button')).toHaveAttribute('aria-expanded', 'false');
+  await nav.locator('button').click();
+  await expect(current).toHaveAttribute('href', last);
+  await expect(current).toBeInViewport({ ratio: 0.99 });
+  expect(await page.evaluate(() => scrollY)).toBe(endY);
+  await nav.locator('a[href="#id-3-4-myst-yml"]').click();
+  await expect(page.locator('#id-3-4-myst-yml')).toBeInViewport();
+  await expect(current).toHaveAttribute('href', '#id-3-4-myst-yml');
+  await expect(current).toBeInViewport({ ratio: 0.99 });
+  await page.keyboard.press('Home');
+  await expect(current).toHaveAttribute('href', await links.first().getAttribute('href') as string);
+  await expect(current).toBeInViewport({ ratio: 0.99 });
+});
+
+test('Contents tracks keyboard focus inside a section and leaves the inline mobile list alone', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('/architecture/#id-3-2-gitignore');
+  const current = page.locator('nav.myst-outline a[aria-current="location"]');
+  await expect(current).toHaveAttribute('href', '#id-3-2-gitignore');
+  const anchor = page.locator('#id-3-3-requirements-in a');
+  await anchor.focus();
+  await expect(current).toHaveAttribute('href', '#id-3-3-requirements-in');
+  await expect(anchor).toBeFocused();
+  // Focusing a heading below the fold also causes a browser scroll event.
+  const next = page.locator('#id-3-5-computational-notebook-notebooks-experiment-ipynb a');
+  await next.focus();
+  await expect(next).toBeInViewport();
+  await expect(current).toHaveAttribute('href', await next.getAttribute('href') as string);
+  await page.setViewportSize({ width: 390, height: 800 });
+  await expect.poll(() => page.locator('.myst-outline').evaluate(el =>
+    getComputedStyle(el.parentElement!.parentElement!).position)).not.toBe('sticky');
+  await expect(next).toBeFocused();
 });

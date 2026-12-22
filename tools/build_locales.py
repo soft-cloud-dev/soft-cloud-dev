@@ -1195,6 +1195,7 @@ def inject_language_switcher_into_html(
         f'<script type="module" data-softcloud-lang-switcher="1">\n'
         f'import {{ mountLanguageSwitcher, ensureLanguageSwitcherHost, loadEmbeddedRouteManifest, installNavigationSync }} from "{widget_src}";\n'
         f'import {{ initNavDrawer }} from "{nav_drawer_src}";\n'
+        f'import {{ initDocumentOutline }} from "{clean_base}/widgets/document-outline.mjs";\n'
         f'const manifest = loadEmbeddedRouteManifest(document);\n'
         f'const baseUrl = {json.dumps(clean_base)};\n'
         f'window.__SC_ROUTE_MANIFEST__ = manifest;\n'
@@ -1205,6 +1206,7 @@ def inject_language_switcher_into_html(
         f'}}\n'
         f'installNavigationSync({{ routeManifest: manifest, baseUrl }});\n'
         f'initNavDrawer();\n'
+        f'initDocumentOutline();\n'
         f'</script>\n'
     )
 

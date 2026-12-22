@@ -216,7 +216,7 @@ dialog::backdrop {
   display: flex;
   align-items: center;
   min-height: max(46px, 3.32rem);
-  font-size: max(16px, 1.29rem);
+  font-size: max(16px, 1.1rem);
   letter-spacing: -.02em;
   gap: 1.57rem;
   margin-left: 1rem;
@@ -253,7 +253,7 @@ details[open] .down { transform: rotate(180deg); }
   border-left: 1px solid var(--line);
 }
 #sidebar .projects .entry {
-  font-size: max(15px, 1.105rem);
+  font-size: max(15px, 1rem);
   min-height: max(44px, 3.16rem);
   gap: .86rem;
   padding-left: 1rem;
@@ -310,7 +310,7 @@ details[open] .down { transform: rotate(180deg); }
   width: 27.8rem;
   max-width: 48%;
   height: 2.95rem;
-  font-size: max(16px, 1.18rem);
+  font-size: max(16px, 1.05rem);
   background: var(--panel);
   color: var(--muted);
   border: 1px solid var(--line);
@@ -339,7 +339,7 @@ kbd + kbd { margin-left: -.6em; }
   left: 0;
 }
 .popup::after { left: auto; right: 0; }
-#langButton { gap: .48em; font-size: max(16px, 1.25rem); font-weight: 620; }
+#langButton { gap: .48em; font-size: max(16px, 1.1rem); font-weight: 620; }
 #langButton i { height: 1.5em; width: 1.5em; }
 #theme { font-size: max(18px, 1.25rem); width: 2em; margin-inline: -.43rem -.25rem; }
 #theme i { height: 1.63em; width: 1.63em; }
@@ -374,7 +374,7 @@ main { max-width: 65.3rem; width: 88.5%; margin: 0 auto; padding: 2.9rem 0 3.15r
   display: flex;
   align-items: center;
   gap: 1.06rem;
-  font-size: 1.13rem;
+  font-size: max(12px, .95rem);
   height: 2.1rem;
   letter-spacing: .232em;
   font-weight: 810;
@@ -382,7 +382,7 @@ main { max-width: 65.3rem; width: 88.5%; margin: 0 auto; padding: 2.9rem 0 3.15r
 }
 .label i { color: var(--accent); width: 2.36rem; height: 2.7rem; }
 h1 {
-  font-size: 4.54rem;
+  font-size: 3.85rem;
   line-height: 1.12;
   font-weight: 850;
   letter-spacing: -.033em;
@@ -402,7 +402,7 @@ h1 {
   background: var(--panel);
   border: 1px solid var(--subtle);
   border-radius: .58rem;
-  font-size: max(15px, 1.15rem);
+  font-size: max(15px, 1rem);
   font-weight: 500;
   gap: .7em;
   min-height: 44px;
@@ -427,7 +427,7 @@ h1 {
 .summary {
   grid-column: 1 / -1;
   color: var(--muted);
-  font-size: 1.57rem;
+  font-size: max(16px, 1.3rem);
   letter-spacing: -.004em;
   line-height: 1.42;
   margin-top: .03rem;
@@ -449,12 +449,12 @@ h1 {
   gap: .82rem;
   text-transform: uppercase;
   color: var(--accent);
-  font: 600 1.19rem/1.3 var(--mono);
+  font: 600 max(13px, 1rem)/1.3 var(--mono);
   letter-spacing: .043em;
 }
 .eyebrow::before { content: ""; width: 2.45rem; border-top: 2px solid currentColor; }
 .story h2 {
-  font-size: 2.99rem;
+  font-size: 2.5rem;
   line-height: 1.08;
   font-weight: 820;
   letter-spacing: -.038em;
@@ -463,7 +463,7 @@ h1 {
 }
 .story p:not(.eyebrow) {
   color: var(--muted);
-  font-size: 1.475rem;
+  font-size: max(16px, 1.22rem);
   line-height: 1.39;
   letter-spacing: -.011em;
   max-width: 17.65em;
@@ -475,7 +475,7 @@ h1 {
   margin-top: 1.33rem;
   padding: 0 1.23rem 0 1.52rem;
   gap: .15em;
-  font-size: 1.41rem;
+  font-size: max(16px, 1.16rem);
   font-weight: 660;
   letter-spacing: -.013em;
   background: #be0015;
@@ -491,7 +491,7 @@ h1 {
   background: #0b0f19;
   color: #f5f7fb;
   border-radius: .65rem;
-  font: 500 1.28rem/1.53 var(--mono);
+  font: 500 max(14px, 1.1rem)/1.53 var(--mono);
   padding: 0 1.4rem;
   --rule: #758091;
   border: 1px solid transparent;
@@ -530,20 +530,20 @@ pre, code {
 }
 .notebook pre {
   padding: .76rem .26rem 1.3rem;
-  font-size: clamp(13px, 3.83cqi, 1.28rem);
-  line-height: 1.95rem;
+  font-size: clamp(13px, 3.83cqi, max(14px, 1.08rem));
+  line-height: 1.6;
 }
 .notebook .line { display: block; padding-left: 2ch; text-indent: -2ch; }
 .tuple { white-space: nowrap; }
 code b { color: #ec9af2; font-weight: inherit; }
 code em { color: #5df6d8; font-style: normal; }
 code u { color: #fff3a7; text-decoration: none; }
-.result { font-size: 1.07rem; letter-spacing: 0; padding: .98rem .38rem 1.73rem; color: #c1cada; }
-.result samp { font: 550 1.49rem/1.4 var(--mono); color: #fff; display: block; margin-top: .16em; }
+.result { font-size: max(13px, .95rem); letter-spacing: 0; padding: .98rem .38rem 1.73rem; color: #c1cada; }
+.result samp { font: 550 max(16px, 1.25rem)/1.4 var(--mono); color: #fff; display: block; margin-top: .16em; }
 
 .quick { border-bottom: 1px solid var(--line); }
 .quick h2 {
-  font-size: 2.4rem;
+  font-size: 2.05rem;
   line-height: 1.25;
   font-weight: 790;
   letter-spacing: -.035em;
@@ -553,7 +553,7 @@ code u { color: #fff3a7; text-decoration: none; }
 .quick a {
   display: flex;
   align-items: center;
-  font-size: 1.57rem;
+  font-size: max(16px, 1.3rem);
   font-weight: 700;
   letter-spacing: -.027em;
   gap: 1.66rem;
@@ -705,9 +705,6 @@ code u { color: #fff3a7; text-decoration: none; }
   main { width: 91%; }
   #sidebar .projects .entry { font-size: 14px; gap: .6rem; }
   #sidebar .entry { padding-right: 1rem; }
-  .summary { font-size: max(18px, 1.57rem); }
-  .notebook { font-size: 1.26rem; }
-  .story p:not(.eyebrow) { font-size: max(16px, 1.475rem); }
   #listen { font-size: 14px; min-height: 40px; }
 }
 @media (max-width: 1010px) {
@@ -730,18 +727,14 @@ code u { color: #fff3a7; text-decoration: none; }
   #sidebar .children a { font-size: 15px; min-height: 42px; }
   main { width: 92%; }
   #listen { min-height: 40px; }
-  .summary { font-size: max(18px, 1.57rem); }
-  .notebook { font-size: 1.266rem; }
-  .story p:not(.eyebrow) { font-size: max(16px, 1.475rem); }
   #results { font-size: 16px; }
   #finder .icon { font-size: 17px; }
 }
 @media (max-width: 840px) {
   #openSearch kbd { display: none; }
   #openSearch { width: auto; padding-inline: 12px; }
-  h1 { font-size: 4.06rem; }
+  h1 { font-size: 3.6rem; }
   .feature { grid-template-columns: 41% 55%; }
-  .notebook { font-size: 1.22rem; }
 }
 @media (max-width: 760px) {
   :root { font-size: 14px; }
@@ -772,13 +765,13 @@ code u { color: #fff3a7; text-decoration: none; }
   .intro:has(#seek:not([hidden])) { row-gap: 21px; }
   h1 {
     grid-area: 2 / 1 / 3 / -1;
-    font-size: clamp(39px, 8.52vw, 56px);
+    font-size: clamp(34px, 7.4vw, 48px);
     line-height: 1.02;
     letter-spacing: -.043em;
     margin: 8px 0 0;
     text-wrap: balance;
   }
-  .summary { font-size: clamp(17px, 3.8vw, 20px); line-height: 1.44; }
+  .summary { font-size: clamp(16px, 3.4vw, 18px); line-height: 1.44; }
   .feature {
     grid-template-columns: 1fr;
     gap: 24px;
@@ -788,9 +781,9 @@ code u { color: #fff3a7; text-decoration: none; }
   }
   .story { padding: 0; }
   .story .eyebrow { font-size: 14px; }
-  .story h2 { font-size: clamp(28px, 6.6vw, 35px); margin: 14px 0 12px; text-wrap: balance; }
-  .story p:not(.eyebrow) { font-size: 17px; max-width: 31em; line-height: 1.44; }
-  .primary { font-size: 17px; padding: 0 17px 0 20px; min-height: 46px; margin-top: 19px; }
+  .story h2 { font-size: clamp(25px, 5.8vw, 31px); margin: 14px 0 12px; text-wrap: balance; }
+  .story p:not(.eyebrow) { font-size: 16px; max-width: 31em; line-height: 1.44; }
+  .primary { font-size: 16px; padding: 0 17px 0 20px; min-height: 46px; margin-top: 19px; }
   .notebook { padding: 0 4%; font-size: clamp(13px, 3.12vw, 18px); }
   .notebook pre { padding: 14px 0 17px; font-size: inherit; line-height: 1.69; }
   .cover { min-height: 50px; }
@@ -799,8 +792,8 @@ code u { color: #fff3a7; text-decoration: none; }
   #copy .icon { width: 22px; height: 22px; }
   .result { font-size: 14px; padding: 12px 0 16px; }
   .result samp { font-size: 18px; }
-  .quick h2 { font-size: 27px; margin: 23px 0 10px; }
-  .quick a { font-size: clamp(16px, 3.6vw, 20px); gap: 14px; min-height: 62px; padding: 9px 0; }
+  .quick h2 { font-size: 23px; margin: 23px 0 10px; }
+  .quick a { font-size: clamp(16px, 3.2vw, 18px); gap: 14px; min-height: 62px; padding: 9px 0; }
   .quick i { width: 26px; height: 26px; }
   #finder { margin-top: 5dvh; }
 }
@@ -820,14 +813,14 @@ code u { color: #fff3a7; text-decoration: none; }
   .toolbar .logo { width: 95px; }
   .toolbar .icon, #theme i { width: 21px; height: 21px; }
   .toolbar > button, #openSearch { width: 38px; min-width: 38px; }
-  .story h2 { font-size: 27px; }
+  .story h2 { font-size: 24px; }
   #feedback { font-size: 12px; }
   .overview-showcase .sc-show-grid { grid-template-columns: minmax(0, 1fr); }
 }
 @media (min-width: 1011px) and (max-width: 1230px) and (orientation: portrait) {
   main { padding-block: 3.4rem; }
   .feature { margin-top: 4.25rem; padding-bottom: 4rem; }
-  .quick a { min-height: 5.5rem; font-size: 1.73rem; }
+  .quick a { min-height: 5.5rem; font-size: 1.45rem; }
   .quick h2 { margin-block: 2.4rem 1rem; }
   #sidebar nav { margin-top: 4rem; }
   #sidebar .entry, #sidebar .projects .entry { min-height: 51px; }

@@ -6,6 +6,7 @@ import unittest
 from pathlib import Path
 from urllib.parse import urlsplit
 
+import tinycss2
 import yaml
 
 
@@ -82,6 +83,21 @@ class HandbookInformationArchitectureTests(unittest.TestCase):
                     [item["url"] for item in cfg["site"]["nav"]],
                     ["/guides", "/notebooks", "/ui-library", "/projects", "/identity", "/design-system"],
                 )
+
+    def test_notebook_theme_is_not_nested_under_a_badge_selector(self):
+        css = (ROOT / self.config["site"]["options"]["style"]).read_text(encoding="utf-8")
+        rules = tinycss2.parse_stylesheet(css, skip_comments=True, skip_whitespace=True)
+        self.assertFalse([rule for rule in rules if rule.type == "error"])
+        selectors = {
+            selector.strip()
+            for rule in rules if rule.type == "qualified-rule"
+            for selector in tinycss2.serialize(rule.prelude).split(",")
+        }
+        self.assertIn(".sc-breadcrumbs__expand", selectors)
+        self.assertIn("main article .myst-code-body", selectors)
+        self.assertIn('main article [data-name="outputs-container"]', selectors)
+        faces = [rule for rule in rules if rule.type == "at-rule" and rule.lower_at_keyword == "font-face"]
+        self.assertGreaterEqual(len(faces), 2)
 
     def test_stylesheet_and_document_links_exist(self):
         style = self.config["site"]["options"]["style"]

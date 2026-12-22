@@ -119,6 +119,24 @@ export function resolveBreadcrumbTrail(routeManifest, localeCode, pageSlug) {
   };
 }
 
+// Use the catalog's standalone Icon component without loading the complete
+// Web Awesome runtime on text-only pages. The original anchor works without JS.
+function enhanceHomeLink(doc, nav) {
+  const home = nav.querySelector(".sc-breadcrumbs__item:first-child > a:not([aria-current])");
+  if (!home || home.querySelector("wa-icon")) return;
+
+  const icon = doc.createElement("wa-icon");
+  icon.setAttribute("aria-hidden", "true");
+  icon.setAttribute("src", new URL("../vendor/fontawesome/svgs/regular/house.svg", import.meta.url).href);
+  icon.addEventListener("wa-load", () => home.classList.add("sc-breadcrumbs__home"));
+  icon.addEventListener("wa-error", () => home.classList.remove("sc-breadcrumbs__home"));
+  home.appendChild(icon);
+
+  if (!customElements.get("wa-icon")) {
+    import("../vendor/webawesome/components/icon/icon.js").catch(() => icon.remove());
+  }
+}
+
 function enhanceCollapsibleNav(doc, nav, itemCount) {
   if (!nav || itemCount < 4) return;
   if (typeof nav.querySelector === "function" && nav.querySelector(".sc-breadcrumbs__expand")) {
@@ -175,6 +193,7 @@ export function renderBreadcrumbNav(doc, trail) {
   }
 
   nav.appendChild(list);
+  enhanceHomeLink(doc, nav);
   enhanceCollapsibleNav(doc, nav, trail.items.length);
   return nav;
 }
@@ -238,6 +257,7 @@ export function mountBreadcrumbs(hostEl, options = {}) {
   const existingNav =
     typeof hostEl.querySelector === "function" ? hostEl.querySelector("nav.sc-breadcrumbs") : null;
   if (existingNav && existingNav.getAttribute?.("data-sc-rendered-key") === trail.key) {
+    enhanceHomeLink(doc, existingNav);
     enhanceCollapsibleNav(doc, existingNav, trail.items.length);
     hostEl.hidden = false;
     hostEl.setAttribute?.("data-sc-mounted", "true");

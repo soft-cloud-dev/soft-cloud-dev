@@ -735,6 +735,22 @@ body:has(.sc-handbook) article.article-grid {
   transition: background-color 0.12s ease;
 }
 
+/* Keep the accessible link text visible until Web Awesome loads the local SVG. */
+.sc-breadcrumbs__link > wa-icon { display: none; }
+.sc-breadcrumbs__link.sc-breadcrumbs__home {
+  justify-content: center;
+  min-width: 28px;
+  min-height: 28px;
+  font-size: 0;
+  text-decoration: none;
+}
+
+.sc-breadcrumbs__home > wa-icon {
+  display: inline-flex;
+  font-size: 1.125rem;
+  pointer-events: none;
+}
+
 .sc-breadcrumbs__link:hover {
   color: var(--sc-bc-link-hover);
   background-color: var(--sc-bc-hover-bg);
@@ -1151,26 +1167,12 @@ main article table {
   gap: 0.55rem;
 }
 
-/* Audit fix: notebook/doc pages match Overview code scale and tokens. */
-main article .myst-code-body pre, main article .myst-code-body code,
-main article .myst-jp-stream-output, main article .myst-jp-stream-output code {
-  font-size: max(16px, 1rem);
-  line-height: 1.6;
-  font-family: var(--sc-id-font-mono);
-  font-weight: 500;
-}
-main article .myst-fm-block { padding-top: 1.75rem !important; margin-bottom: 1.5rem; }
-.myst-toc a[aria-current="page"], .myst-toc .myst-toc-item.active {
-  color: var(--sc-h-link-red, #b80017);
-  border-left: 4px solid currentColor;
-  font-weight: 700;
-}
 [data-name="outputs-container"]::before {
   content: "Recorded output";
   display: block;
   font: 600 max(14px, .875rem)/1.4 var(--sc-id-font-mono);
-  color: var(--sc-id-text-secondary);
-  margin-bottom: .25rem;
+  color: var(--myst-color-text-secondary, var(--sc-id-text-secondary));
+  margin-bottom: .35rem;
 }
 /* Match the recorded_output labels in i18n/locales.yml. */
 html:lang(pl) [data-name="outputs-container"]::before { content: "Zapisany wynik"; }
@@ -1211,6 +1213,7 @@ html:not(:lang(en)) main article :is(
   background: #162032;
   color: #dbe4f3;
   border-color: #4c5a70;
+}
 
 /* ==========================================================================
  * Visual Audit Unification: MyST Book-Theme & Notebooks aligned to Overview
@@ -1283,16 +1286,92 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* Match Overview's fluid toolbar without changing MyST's article text scale. */
+:root {
+  --sc-toolbar-height: 66px;
+  --sc-rail-width: clamp(235px, 20.72vw, 330px);
+  scroll-padding-top: var(--sc-toolbar-height) !important;
+}
+
 .myst-top-nav {
+  min-height: var(--sc-toolbar-height);
+  padding-block: 0;
+  display: flex;
+  align-items: center;
   background-color: var(--myst-color-bg) !important;
   border-bottom: 1px solid var(--myst-color-border);
+  box-shadow: none !important;
+}
+
+.myst-top-nav-bar { width: 100%; }
+
+.myst-top-nav-bar .myst-search-bar {
+  border-radius: 9px;
+  background-color: var(--myst-color-surface);
+}
+
+@media (min-width: 1024px) {
+  :root { --sc-toolbar-height: clamp(70px, 6.05vw, 90px); }
+
+  .myst-top-nav { padding-inline: 1.5rem; }
+  .myst-top-nav-bar { max-width: none; }
+  .myst-top-nav-bar > div:first-child {
+    min-width: 0;
+    margin-right: 1rem;
+  }
+  .myst-top-nav-bar .myst-home-link { margin-left: .5rem; }
+  .myst-top-nav-bar .myst-home-link-logo { margin-right: 0; }
+  .myst-top-nav-bar .myst-home-link-logo img {
+    width: clamp(132px, 11.84vw, 176px);
+    height: auto;
+  }
+  .myst-top-nav-item { margin-inline: clamp(6px, .75vw, 12px); }
+  .myst-top-nav-item > a {
+    margin-inline: 0;
+    min-height: 44px;
+    font-size: clamp(14px, 1.2vw, 16px);
+    white-space: nowrap;
+  }
+  .myst-top-nav-bar .myst-search-bar {
+    width: clamp(168px, 18vw, 360px);
+    height: 44px;
+    flex-shrink: 0;
+  }
+  main article > .lg\:sticky:has(> nav) {
+    top: var(--sc-toolbar-height) !important;
+  }
 }
 
 @media (min-width: 1280px) {
-  #myst-primary-sidebar .myst-primary-sidebar-pointer {
+  .myst-top-nav { padding-left: 0; }
+  .myst-top-nav-bar { align-self: stretch; }
+  .myst-top-nav-bar > div:first-child {
+    align-self: stretch;
+    width: var(--sc-rail-width);
+    padding: 6px 0 0 min(2.64vw, 39px);
+    margin-bottom: -1px;
+    margin-right: clamp(16px, 3vw, 56px);
     background-color: var(--myst-color-bg-secondary);
     border-right: 1px solid var(--myst-color-border);
   }
+  .myst-top-nav-bar .myst-home-link { margin-left: 0; }
+  #myst-primary-sidebar {
+    top: var(--sc-toolbar-height) !important;
+    bottom: 0;
+    grid-template-rows: minmax(0, 1fr);
+  }
+  #myst-primary-sidebar .myst-primary-sidebar-pointer {
+    grid-column: screen-start / body-start;
+    min-height: 0;
+    /* MyST writes an inline height based on its original 60px header. */
+    height: 100% !important;
+    width: var(--sc-rail-width);
+    padding-left: 1rem;
+    background-color: var(--myst-color-bg-secondary);
+    border-right: 1px solid var(--myst-color-border);
+  }
+  .myst-primary-sidebar-nav { scrollbar-width: thin; }
+  .myst-top-nav-bar .myst-search-bar { width: clamp(220px, 38vw - 260px, 430px); }
 }
 
 .myst-toc a[aria-current="page"],
@@ -1368,15 +1447,6 @@ main article [data-name="outputs-container"] {
   background-color: var(--myst-color-surface);
 }
 
-main article [data-name="outputs-container"]::before {
-  content: "Recorded output";
-  display: block;
-  font: 600 max(14px, 0.875rem)/1.4 var(--sc-id-font-mono);
-  color: var(--myst-color-text-secondary);
-  margin-bottom: 0.35rem;
-}
-
-
 main article .myst-jp-stream-output {
   margin: 0;
   padding: 0;
@@ -1392,9 +1462,12 @@ main article .myst-jp-stream-output {
 @media (max-width: 480px) {
   nav.sc-breadcrumbs[data-sc-collapsible="1"]:not([data-sc-expanded="1"]) {
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.25rem 0.45rem;
+    align-items: flex-start;
+    gap: 0.45rem;
+  }
+
+  nav.sc-breadcrumbs[data-sc-collapsible="1"] .sc-breadcrumbs__list {
+    min-width: 0;
   }
 
   nav.sc-breadcrumbs[data-sc-collapsible="1"]:not([data-sc-expanded="1"]) .sc-breadcrumbs__expand {
@@ -1402,6 +1475,7 @@ main article .myst-jp-stream-output {
     align-items: center;
     justify-content: center;
     order: -1;
+    flex: none;
     min-width: 28px;
     min-height: 28px;
     padding: 0 0.4rem;
@@ -1415,5 +1489,54 @@ main article .myst-jp-stream-output {
 
   nav.sc-breadcrumbs[data-sc-collapsible="1"]:not([data-sc-expanded="1"]) .sc-breadcrumbs__item:not(:nth-last-child(-n+2)) {
     display: none;
+  }
+}
+
+/* The desktop outline has its own scroll area below a stationary Contents toggle. */
+@media (min-width: 1024px) {
+  main article > .lg\:sticky:has(> .myst-outline-section) {
+    top: var(--sc-toolbar-height) !important;
+  }
+  .myst-outline-section nav.myst-outline {
+    display: flex;
+    flex-direction: column;
+    margin-top: 1rem;
+    max-height: calc(100dvh - var(--sc-toolbar-height) - 2rem) !important;
+    overflow: clip;
+  }
+  .myst-outline .myst-outline-header { flex: none; }
+  .myst-outline .CollapsibleContent[data-state="open"] {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    overflow-anchor: none;
+  }
+}
+
+/* MyST's observer can leave a stale active class after a long jump. */
+nav.myst-outline:has([aria-current="location"]) {
+  .myst-outline-item {
+    background: transparent;
+    border-left-color: var(--myst-color-border-strong);
+  }
+  .myst-outline-item > a {
+    padding-right: .5rem;
+    font-weight: 400;
+    color: var(--myst-color-text);
+    overflow-wrap: anywhere;
+  }
+  .myst-outline-item > a.pl-4 { color: var(--myst-color-text-tertiary); }
+  .myst-outline-item > a:focus-visible {
+    outline: 2px solid var(--myst-color-focus-outline);
+    outline-offset: -2px;
+  }
+  .myst-outline-item:hover,
+  .myst-outline-item:has(> [aria-current="location"]) {
+    border-left-color: var(--myst-color-active);
+  }
+  .myst-outline-item > a[aria-current="location"] {
+    background: var(--myst-color-active-bg);
+    color: var(--myst-color-active);
+    font-weight: 650;
   }
 }
