@@ -12,7 +12,7 @@ description: "Publikationsvorgänge, Einrichtung der Umgebung, Validierung und �
 }
 ```
 
-Dieser Leitfaden regelt den Workflow für Mitwirkende und die Publikationsabläufe. Architektonische Garantien verbleiben in [Architecture & Specification](architecture.md); Web-Awesome-Seitenkonventionen verbleiben im [component authoring guide](components/authoring-guide.md).
+Dieser Leitfaden regelt den Workflow für Mitwirkende und die Publikationsabläufe. Architektonische Garantien verbleiben in [Architektur und Spezifikation](architecture.md); Seitenkonventionen für Web Awesome verbleiben im [Komponenten-Autorenleitfaden](components/authoring-guide.md).
 ## Toolchain und Quelle der Wahrheit
 
 - Projekt und TOC: [`myst.yml`](https://github.com/soft-cloud-dev/soft-cloud-dev/blob/main/myst.yml)
@@ -32,7 +32,7 @@ node scripts/check-node-dependencies.mjs
 BASE_URL="" sh tools/build.sh
 ```
 
-Der Build-Treiber überprüft das Profil, verifiziert die Übersetzung Herkunft, baut jede aktivierte Locale, stellt Web Awesome-Assets bereit und validiert das resultierende Publikationsartefakt. Er ist keine Alternative zur Ausführung der automatisierten Test-Suiten des Repositorys.
+Der Build-Treiber überprüft das Profil, verifiziert die Übersetzungsherkunft, baut jede aktivierte Locale, stellt Assets für Web Awesome bereit und validiert das resultierende Publikationsartefakt. Er ist keine Alternative zur Ausführung der automatisierten Test-Suiten des Repositorys.
 ## Bearbeiten des Handbuchs
 
 1. Bearbeiten Sie die bestehenden maßgeblichen englischen Markdown- oder Notebook-Quellen. Fügen Sie keine Kopien von Repository-Implementierungsdateien in die narrative Dokumentation ein.
@@ -44,4 +44,4 @@ Der Build-Treiber überprüft das Profil, verifiziert die Übersetzung Herkunft,
 
 Der GitHub Actions-Workflow baut auf `main` auf und stellt die akzeptierte statische Website auf GitHub Pages bereit. Überprüfen Sie Änderungen zunächst in einem Branch oder Pull Request. Eine veröffentlichte Startseite darf keine browserseitige Notebook-Ausführung implizieren; Code und Ausgaben müssen auf einen verifizierten Build zurückführbar sein.
 
-Für Low-Level-Implementierung und Sicherheitskontrollen folgen Sie der [Architecture & Specification](architecture.md).
+Für Low-Level-Implementierung und Sicherheitskontrollen folgen Sie der [Architektur und Spezifikation](architecture.md).

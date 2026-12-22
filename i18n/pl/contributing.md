@@ -12,7 +12,7 @@ description: "Operacje publikacyjne, konfiguracja środowiska, walidacja i przep
 }
 ```
 
-Niniejszy przewodnik reguluje przepływ pracy współtwórców oraz operacje publikacyjne. Gwarancje architektoniczne pozostają w [Architecture & Specification](architecture.md); konwencje stron Web Awesome pozostają w [component authoring guide](components/authoring-guide.md).
+Niniejszy przewodnik reguluje przepływ pracy współtwórców oraz operacje publikacyjne. Gwarancje architektoniczne pozostają w [Architektura i specyfikacja](architecture.md); konwencje stron Web Awesome pozostają w [przewodniku tworzenia komponentów](components/authoring-guide.md).
 ## Narzędzia i źródło prawdy
 
 - Projekt i spis treści: [`myst.yml`](https://github.com/soft-cloud-dev/soft-cloud-dev/blob/main/myst.yml)
@@ -42,6 +42,6 @@ Sterownik kompilacji sprawdza profil, weryfikuje pochodzenie tłumaczenia, buduj
 5. Utrzymuj głębokie linki (deep links) do laboratoriów skierowane do ich niezależnych domen.
 ## Przegląd i publikacja
 
-Przepływ pracy GitHub Actions opiera się na `main` i wdraża zaakceptowaną witrynę statyczną na GitHub Pages. Najpierw należy przejrzeć zmiany w gałęzi (branch) lub pul requestcie. Opublikowana strona główna nie może sugerować wykonywania notatników po stronie przeglądarki; kod i wyniki muszą w dalszym ciągu pochodzić ze zweryfikowanej kompilacji.
+Przepływ pracy GitHub Actions opiera się na `main` i wdraża zaakceptowaną witrynę statyczną na GitHub Pages. Najpierw należy przejrzeć zmiany w gałęzi (branch) lub żądaniu ściągnięcia (pull request). Opublikowana strona główna nie może sugerować wykonywania notatników po stronie przeglądarki; kod i wyniki muszą w dalszym ciągu pochodzić ze zweryfikowanej kompilacji.
 
-Aby zapoznać się z implementacją niskiego poziomu i kontrolami bezpieczeństwa, skorzystaj z sekcji [Architecture & Specification](architecture.md).
+Aby zapoznać się z implementacją niskiego poziomu i kontrolami bezpieczeństwa, skorzystaj z sekcji [Architektura i specyfikacja](architecture.md).

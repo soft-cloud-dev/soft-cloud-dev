@@ -12,12 +12,12 @@ description: "Opérations de publication, configuration de l'environnement, vali
 }
 ```
 
-Ce guide régit le flux de travail des contributeurs et les opérations de publication. Les garanties architecturales restent dans [Architecture & Specification](architecture.md) ; les conventions des pages Web Awesome restent dans le [component authoring guide](components/authoring-guide.md).
+Ce guide régit le flux de travail des contributeurs et les opérations de publication. Les garanties architecturales restent dans [Architecture et spécification](architecture.md) ; les conventions des pages Web Awesome restent dans le [guide de rédaction des composants](components/authoring-guide.md).
 ## Chaîne d'outils et source de vérité
 
 - Projet et TOC : [`myst.yml`](https://github.com/soft-cloud-dev/soft-cloud-dev/blob/main/myst.yml)
 - Distributions Python verrouillées : [`requirements.lock`](https://github.com/soft-cloud-dev/soft-cloud-dev/blob/main/requirements.lock)
-- Pilote de construction local : [`tools/build.sh`](https://github.com/soft-cloud-dev/soft-cloud-dev/blob/main/tools/build.sh)
+- Pilote de compilation local : [`tools/build.sh`](https://github.com/soft-cloud-dev/soft-cloud-dev/blob/main/tools/build.sh)
 - Contrôle préliminaire : [`tools/check_profile.py`](https://github.com/soft-cloud-dev/soft-cloud-dev/blob/main/tools/check_profile.py)
 - Flux de publication : [`.github/workflows/deploy.yml`](https://github.com/soft-cloud-dev/soft-cloud-dev/blob/main/.github/workflows/deploy.yml)
 ## Développement local
@@ -44,4 +44,4 @@ Le pilote de compilation vérifie le profil, valide la provenance de la traducti
 
 Le flux de travail GitHub Actions s'appuie sur `main` et déploie le site statique accepté sur GitHub Pages. Examinez d'abord les modifications dans une branche ou une demande de fusion (*pull request*). Une page d'accueil publiée ne doit pas suggérer une exécution de carnet de calcul côté navigateur ; le code et les résultats doivent rester attribuables à une construction vérifiée.
 
-Pour l'implémentation de bas niveau et les contrôles de sécurité, suivez l'élément [Architecture & Specification](architecture.md).
+Pour l'implémentation de bas niveau et les contrôles de sécurité, suivez [Architecture et spécification](architecture.md).

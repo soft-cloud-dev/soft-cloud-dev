@@ -67,7 +67,7 @@ assert sys.version_info[:3] == (3, 12, 14)
 
 Poznaj strukturę dokumentacji, sposób tworzenia treści i proces publikowania podręcznika SoftCloud.
 
-**GUIDE**
+**PORADNIK**
 
 :::::
 
@@ -78,16 +78,16 @@ Poznaj strukturę dokumentacji, sposób tworzenia treści i proces publikowania 
 
 Uruchom referencyjny notatnik weryfikujący środowisko i poznaj kontrolowany profil wykonania.
 
-**NOTEBOOK**
+**NOTATNIK**
 
 :::::
 
 :::::{div}
 :class: sc-handbook__route sc-handbook__route--library
 
-### [Znajdź wzorzec interfejsu](ui-library.md)
+### [Znajdź wzorzec UI](ui-library.md)
 
-Przeglądaj katalog Web Awesome, tokeny projektowe i przykłady interfejsów do ponownego użycia.
+Przeglądaj katalog Web Awesome, tokeny projektowe i przykłady UI do ponownego użycia.
 
 **BIBLIOTEKA UI**
 

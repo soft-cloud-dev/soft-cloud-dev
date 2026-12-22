@@ -12,7 +12,7 @@ description: "Operaciones de publicación, configuración del entorno, validaci�
 }
 ```
 
-Esta guía regula el flujo de trabajo de los colaboradores y las operaciones de publicación. Las garantías arquitectónicas se mantienen en [Architecture & Specification](architecture.md); las convenciones de las páginas de Web Awesome se mantienen en la [component authoring guide](components/authoring-guide.md).
+Esta guía regula el flujo de trabajo de los colaboradores y las operaciones de publicación. Las garantías arquitectónicas se mantienen en [Arquitectura y especificación](architecture.md); las convenciones de las páginas de Web Awesome se mantienen en la [guía de autoría de componentes](components/authoring-guide.md).
 ## Cadena de herramientas y fuente de la verdad
 
 - Proyecto y TOC: [`myst.yml`](https://github.com/soft-cloud-dev/soft-cloud-dev/blob/main/myst.yml)
@@ -44,4 +44,4 @@ El controlador de compilación verifica el perfil, comprueba la procedencia de l
 
 El flujo de trabajo de GitHub Actions se basa en `main` y despliega el sitio estático aceptado en GitHub Pages. Primero revise los cambios en una rama o *pull request*. Una página de inicio publicada no debe sugerir la ejecución de cuadernos en el lado del navegador; el código y las salidas deben seguir siendo atribuibles a una compilación verificada.
 
-Para la implementación de bajo nivel y los controles de seguridad, siga la sección [Architecture & Specification](architecture.md).
+Para la implementación de bajo nivel y los controles de seguridad, siga la sección [Arquitectura y especificación](architecture.md).
