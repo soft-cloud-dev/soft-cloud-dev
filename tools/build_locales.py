@@ -1420,6 +1420,11 @@ def inject_breadcrumbs_into_html(
 
         if 'data-softcloud-breadcrumbs="1"' in updated:
             updated = existing_script_re.sub("", updated, count=1)
+        if "softcloud-theme-init.js" not in updated and "</head>" in updated:
+            theme_init_tag = (
+                f'<script src="{html_lib.escape(clean_base, quote=True)}/static/softcloud-theme-init.js"></script>\n'
+            )
+            updated = updated.replace("</head>", f"{theme_init_tag}</head>", 1)
         theme_script_tag = f'<script src="{html_lib.escape(clean_base, quote=True)}/static/softcloud-theme.js"></script>\n'
         inject_tail = (
             script_snippet

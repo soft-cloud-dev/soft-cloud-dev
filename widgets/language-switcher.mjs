@@ -608,7 +608,7 @@ const SWITCHER_STYLES = `
     align-items: flex-end;
     height: 36px;
     min-height: 36px;
-    font-family: var(--sc-id-font-sans, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
+    font-family: var(--sc-id-font-sans, Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
     font-size: 0.8125rem;
     z-index: 1000;
   }

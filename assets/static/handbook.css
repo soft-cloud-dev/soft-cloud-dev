@@ -892,14 +892,33 @@ body:has(.sc-handbook) article.article-grid {
 /* Consistent typography, tabular metrics, and code fonts across documentation pages */
 main article {
   font-family: var(--sc-id-font-sans);
+  --tw-prose-code: var(--myst-color-text);
 }
 
-main article :is(h1, h2, h3) {
+main article :is(h1, h2, h3, h4, h5, h6) {
+  font-family: var(--sc-id-font-sans);
   letter-spacing: -0.015em;
 }
 
 main article :is(code, pre, kbd, samp) {
   font-family: var(--sc-id-font-mono);
+}
+
+/* Harmonize inline prose code tokens with SoftCloud slate/navy surfaces (no magenta clash). */
+main article :not(pre) > code:not(nav.myst-outline *):not(.sc-wa-showcase *):not(.sc-token-color *):not(.sc-token-ramp-item *):not(.sc-token-types *):not(.sc-token-spaces *):not(.sc-token-radius *):not(.sc-token-shadow *):not(.sc-tokens__caption *):not(.sc-tokens__space-row *) {
+  color: var(--myst-color-text, #090a0d);
+  background-color: var(--myst-color-surface, #f8f9fb);
+  border: 1px solid var(--myst-color-border, #ced4dd);
+  border-radius: 4px;
+  padding: 0.08em 0.34em;
+  font-size: 0.875em;
+  font-weight: 500;
+}
+
+main article a > code {
+  color: inherit;
+  border-color: currentColor;
+  background-color: transparent;
 }
 
 main article table {
@@ -932,9 +951,40 @@ main article table {
 
 .sc-id-mark-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
   gap: 1rem;
   margin-block: 1rem;
+}
+
+@media (min-width: 1024px) {
+  .sc-id-mark-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .sc-id-mark-grid:has(> :nth-child(4):last-child) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.sc-id-mark-card > img {
+  width: 100%;
+  height: auto;
+  display: block;
+  margin: 0 !important;
+  border-radius: 6px;
+}
+
+.sc-id-mark-card figcaption {
+  color: var(--sc-id-text-secondary);
+  font-size: 0.85rem;
+  line-height: 1.45;
+  margin: 0;
+}
+
+/* Keep light-treatment primitive/module SVGs readable on dark-mode cards. */
+:is(:root.dark, :root.wa-dark, :root[data-theme="dark"]) .sc-id-mark-card > img[src*="/graphics/light/"] {
+  background-color: #ffffff;
+  border-radius: 8px;
+  padding: 0.5rem;
 }
 
 .sc-id-mark-card {
@@ -1037,15 +1087,76 @@ main article table {
   inset: 0;
   width: 100%;
   height: 100%;
+  margin: 0 !important;
   object-fit: cover;
   z-index: -1;
   pointer-events: none;
+}
+
+.sc-id-access-panel:is([data-theme="light"], .sc-id-access-panel--light) {
+  --sc-id-surface: #ffffff;
+  --sc-id-panel: #f3f5f8;
+  --sc-id-text-primary: #0b0f19;
+  --sc-id-text-secondary: #4b5565;
+  --sc-id-border: #d9dfe7;
+  --myst-color-text: #0b0f19;
+  --myst-color-surface: #f3f5f8;
+  --myst-color-border: #d9dfe7;
+  color-scheme: light;
+}
+
+.sc-id-access-panel:is([data-theme="dark"], .sc-id-access-panel--dark) {
+  --sc-id-surface: #0b0f19;
+  --sc-id-panel: #101725;
+  --sc-id-text-primary: #e8ecf4;
+  --sc-id-text-secondary: #a3adbf;
+  --sc-id-border: #303c50;
+  --myst-color-text: #e8ecf4;
+  --myst-color-surface: #101725;
+  --myst-color-border: #303c50;
+  color-scheme: dark;
+}
+
+.sc-id-access-panel:is([data-theme="dark"], .sc-id-access-panel--dark) .sc-id-badge--experimental {
+  background: #422006;
+  color: #fde68a;
+  border-color: #92400e;
+}
+
+.sc-id-access-panel:is([data-theme="dark"], .sc-id-access-panel--dark) .sc-id-badge--canonical {
+  background: #133022;
+  color: #a7f3d0;
+  border-color: #1f7055;
+}
+
+.sc-id-access-panel:is([data-theme="light"], .sc-id-access-panel--light) .sc-id-badge--canonical {
+  background: #e8f3ec;
+  color: #14523e;
+  border-color: #b8dec6;
+}
+
+.sc-id-access-panel:is([data-theme="light"], .sc-id-access-panel--light) .sc-id-badge--experimental {
+  background: #fef3c7;
+  color: #78350f;
+  border-color: #fcd34d;
 }
 
 .sc-id-access-panel > .sc-id-surface {
   max-width: 34rem;
   width: 100%;
   box-shadow: 0 12px 28px rgb(0 0 0 / 0.14);
+  --tw-prose-headings: var(--sc-id-text-primary);
+  --tw-prose-body: var(--sc-id-text-secondary);
+  --tw-prose-bold: var(--sc-id-text-primary);
+  --tw-prose-code: var(--sc-id-text-primary);
+}
+
+.sc-id-access-panel > .sc-id-surface :is(h1, h2, h3, h4, strong) {
+  color: var(--sc-id-text-primary);
+}
+
+.sc-id-access-panel > .sc-id-surface p {
+  color: var(--sc-id-text-secondary);
 }
 
 /* Homepage architectural Reference Platform composition */
@@ -1376,8 +1487,24 @@ body {
     background-color: var(--myst-color-bg-secondary);
     border-right: 1px solid var(--myst-color-border);
   }
-  .myst-primary-sidebar-nav { scrollbar-width: thin; }
+  .myst-primary-sidebar-nav {
+    scrollbar-width: thin;
+    padding-bottom: 1.5rem;
+  }
+  .myst-primary-sidebar-footer {
+    margin-right: 0;
+    padding: 0.85rem 1rem;
+    background-color: var(--myst-color-bg-secondary);
+    border-top: 1px solid var(--myst-color-border);
+  }
   .myst-top-nav-bar .myst-search-bar { width: clamp(220px, 38vw - 260px, 430px); }
+}
+
+/* Keep switcher host aligned smoothly with toolbar controls */
+.myst-top-nav-bar [data-sc-lang-switcher] {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
 }
 
 .myst-toc a[aria-current="page"],

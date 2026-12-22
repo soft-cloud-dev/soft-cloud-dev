@@ -1,6 +1,6 @@
 ---
 slug: design-system/components
-title: Design System Components
+title: Components
 description: Lit SSR Declarative Shadow DOM Web Awesome components, React BrandMark integration, and anywidget interactive islands.
 ---
 

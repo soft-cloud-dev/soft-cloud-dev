@@ -43,6 +43,58 @@ test('all /identity/*, /design-system/*, and /identity-geometry/ routes render c
     if (route !== '/identity-geometry/') {
       const callout = page.locator('wa-callout[did-ssr]').first();
       await expect(callout, `Lit SSR wa-callout missing on ${route}`).toBeVisible();
+      const borderWidth = await callout.evaluate((el) => parseFloat(getComputedStyle(el).borderTopWidth));
+      expect(borderWidth, `wa-callout border must not be reset to 0 on ${route}`).toBeGreaterThanOrEqual(1);
+    }
+
+    const h1Font = await page.locator('main h1').first().evaluate((el) => getComputedStyle(el).fontFamily);
+    expect(h1Font, `h1 font must stay Inter on ${route}`).toMatch(/\bInter\b/i);
+
+    if (route === '/identity/marks/') {
+      await expect(page.locator('.sc-id-mark-grid .sc-id-mark-card')).toHaveCount(6);
+    }
+
+    if (route === '/identity/applications/') {
+      const studyChecks = await page.evaluate(() => {
+        const parse = (c: string): [number, number, number] => {
+          const m = c.match(/\d+(\.\d+)?/g) || ['0', '0', '0'];
+          return [Number(m[0]), Number(m[1]), Number(m[2])];
+        };
+        const lum = (rgb: [number, number, number]) => {
+          const f = (v: number) => {
+            const s = v / 255;
+            return s <= 0.04045 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+          };
+          return 0.2126 * f(rgb[0]) + 0.7152 * f(rgb[1]) + 0.0722 * f(rgb[2]);
+        };
+        const cr = (fg: string, bg: string) => {
+          let l1 = lum(parse(fg));
+          let l2 = lum(parse(bg));
+          if (l1 < l2) [l1, l2] = [l2, l1];
+          return (l1 + 0.05) / (l2 + 0.05);
+        };
+        const checkPanel = (sel: string) => {
+          const surf = document.querySelector(`${sel} .sc-id-surface`)!;
+          const h3 = surf.querySelector('h3')!;
+          const p = surf.querySelector('p')!;
+          const bg = getComputedStyle(surf).backgroundColor;
+          return {
+            bg,
+            h3Cr: cr(getComputedStyle(h3).color, bg),
+            pCr: cr(getComputedStyle(p).color, bg),
+          };
+        };
+        return {
+          dark: checkPanel('.sc-id-access-panel--dark'),
+          light: checkPanel('.sc-id-access-panel--light'),
+        };
+      });
+      expect(studyChecks.dark.bg).toBe('rgb(11, 15, 25)');
+      expect(studyChecks.dark.h3Cr).toBeGreaterThanOrEqual(4.5);
+      expect(studyChecks.dark.pCr).toBeGreaterThanOrEqual(4.5);
+      expect(studyChecks.light.bg).toBe('rgb(255, 255, 255)');
+      expect(studyChecks.light.h3Cr).toBeGreaterThanOrEqual(4.5);
+      expect(studyChecks.light.pCr).toBeGreaterThanOrEqual(4.5);
     }
 
     await page.setViewportSize({ width: 390, height: 844 });

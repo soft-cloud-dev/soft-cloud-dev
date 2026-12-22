@@ -262,24 +262,26 @@ const COPY = {
 const SHOWCASE_CSS = `
 :host { display: block; max-width: 100%; }
 .sc-show-root {
-  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --s-surface: #ffffff;
-  --s-panel: #f3f5f8;
-  --s-ink: #0b0f19;
-  --s-muted: #4b5565;
-  --s-border: #d9dfe7;
-  --s-link: #b80017;
+  font-family: var(--sc-id-font-sans, 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif);
+  --s-surface: var(--myst-color-bg, #ffffff);
+  --s-panel: var(--myst-color-surface, #f8f9fb);
+  --s-ink: var(--myst-color-text, #090a0d);
+  --s-muted: var(--myst-color-text-secondary, #40444e);
+  --s-border: var(--myst-color-border, #ced4dd);
+  --s-link: var(--myst-color-link, #b80017);
+  --s-focus: var(--myst-color-focus-outline, #2a5db4);
   --s-lang-bg: #eef2f6;
   --s-lang-fg: #334155;
   --s-lang-border: #94a3b8;
 }
 .sc-show-root[data-dark="true"] {
-  --s-surface: #0b0f19;
-  --s-panel: #101725;
-  --s-ink: #e8ecf4;
-  --s-muted: #a3adbf;
-  --s-border: #303c50;
-  --s-link: #ff8592;
+  --s-surface: var(--myst-color-bg, #080d18);
+  --s-panel: var(--myst-color-surface, #121b29);
+  --s-ink: var(--myst-color-text, #f7f9ff);
+  --s-muted: var(--myst-color-text-secondary, #bdcadd);
+  --s-border: var(--myst-color-border, #334256);
+  --s-link: var(--myst-color-link, #ff8592);
+  --s-focus: var(--myst-color-focus-outline, #91cdff);
   --s-lang-bg: #162032;
   --s-lang-fg: #dbe4f3;
   --s-lang-border: #4c5a70;
@@ -368,7 +370,7 @@ const SHOWCASE_CSS = `
   text-decoration: none;
 }
 .sc-show-card a:hover { text-decoration: underline; }
-.sc-show-card a:focus-visible, .sc-show-layers a:focus-visible { outline: 2px solid #2458ae; outline-offset: 2px; border-radius: 3px; }
+.sc-show-card a:focus-visible, .sc-show-layers a:focus-visible { outline: 2px solid var(--s-focus); outline-offset: 2px; border-radius: 3px; }
 .sc-show-card p, .sc-show-panel p {
   margin: 0;
   font-size: 0.84rem;
@@ -496,8 +498,8 @@ const SHOWCASE_CSS = `
 .sc-show-card{background:none;border:0;border-top:1px solid var(--s-border);border-radius:0;padding:1rem 0;gap:.5rem}
 .sc-show-card a{font-size:max(16px,1.05rem)}
 .sc-show-card p,.sc-show-panel p{font-size:max(16px,1rem);line-height:1.5}
-.sc-show-sublinks{font-size:max(14px,.88rem);gap:.2rem .65rem}
-.sc-show-sublinks a{font-size:max(14px,.88rem)}
+.sc-show-sublinks{font-size:max(14px,.88rem);gap:0 .9rem}
+.sc-show-sublinks a{font-size:max(14px,.88rem);white-space:nowrap}
 .sc-show-sublinks a,.sc-show-layers a{display:inline-flex;align-items:center;min-height:44px}
 .sc-show-layers{font-size:max(14px,.9rem)}
 .sc-show-badge{font-size:max(12px,.75rem)}
@@ -542,12 +544,11 @@ export default {
       return el('a', attrs, children);
     }
     function renderLinkRow(linkPairs) {
-      const children = [];
-      linkPairs.forEach(([label, href], idx) => {
-        if (idx > 0) children.push(el('span', { 'aria-hidden': 'true', textContent: '·' }));
-        children.push(buildLink(label, href));
-      });
-      return el('div', { className: 'sc-show-sublinks' }, children);
+      return el(
+        'div',
+        { className: 'sc-show-sublinks' },
+        linkPairs.map(([label, href]) => buildLink(label, href))
+      );
     }
 
     function paint() {

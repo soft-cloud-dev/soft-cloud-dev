@@ -4,7 +4,7 @@ title: Interactive Specimen & Geometric Laboratory
 description: Full interactive geometric identity laboratory for construction inspection, primitive composition, pattern generation, chromatic switching, motion playback, optical sizing, and deterministic SVG export.
 ---
 
-# Interactive Specimen & Geometric Identity Laboratory
+# Interactive Specimen & Geometric Laboratory
 
 :::{wa-callout} Canonical vs. experimental boundary
 :variant: warning
