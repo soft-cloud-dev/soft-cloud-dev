@@ -238,6 +238,8 @@ export default {
       '.sc-wa-showcase wa-tab-panel img { width:100%; max-height:320px; aspect-ratio:16/9; object-fit:cover; }',
       '.sc-wa-showcase wa-card video { width:100%; aspect-ratio:16/9; object-fit:cover; }',
       '.sc-wa-showcase > wa-animated-image { max-width: min(100%, 360px); }',
+      '.sc-wa-showcase wa-button-group:not([orientation="vertical"]) > :is([appearance="outlined"], [appearance="filled-outlined"]) + wa-button:not([appearance="outlined"], [appearance="filled-outlined"]) { margin-inline-start: 0; }',
+      '.sc-wa-showcase wa-button-group[orientation="vertical"] > :is([appearance="outlined"], [appearance="filled-outlined"]) + wa-button:not([appearance="outlined"], [appearance="filled-outlined"]) { margin-block-start: 0; }',
       '.sc-wa-catalog-status { font-size:0.82rem; opacity:0.85; }'
     ].join(' ');
     const message = document.createElement('p');

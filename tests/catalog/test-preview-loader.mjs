@@ -50,3 +50,12 @@ test('preview restricts dynamic imports and clears failed promises', () => {
   assert.match(source, /moduleImports\.delete\(name\)/);
   assert.match(source, /Failed to import Web Awesome component/);
 });
+
+test('mixed-appearance button-group normalization avoids asymmetric gaps', () => {
+  const softcloudCss = readFileSync(new URL('../../assets/static/softcloud.css', import.meta.url), 'utf8');
+  for (const css of [source, softcloudCss]) {
+    assert.match(css, /wa-button-group:not\(\[orientation="vertical"\]\)\s*>\s*:is\(\[appearance="outlined"\],\s*\[appearance="filled-outlined"\]\)\s*\+\s*wa-button:not\(\[appearance="outlined"\],\s*\[appearance="filled-outlined"\]\)\s*\{\s*margin-inline-start:\s*0;\s*\}/);
+    assert.match(css, /wa-button-group\[orientation="vertical"\]\s*>\s*:is\(\[appearance="outlined"\],\s*\[appearance="filled-outlined"\]\)\s*\+\s*wa-button:not\(\[appearance="outlined"\],\s*\[appearance="filled-outlined"\]\)\s*\{\s*margin-block-start:\s*0;\s*\}/);
+  }
+  assert.match(softcloudCss, /wa-button:not\(wa-button-group wa-button\)\s*\{\s*margin-block:\s*0\.25rem;\s*\}/);
+});

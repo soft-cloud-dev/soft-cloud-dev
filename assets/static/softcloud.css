@@ -70,8 +70,19 @@ wa-callout {
 
 /* Button spacing, inline flow & circle class (WA-003) */
 wa-button {
-  margin: 0.25rem 0;
   vertical-align: middle;
+}
+
+wa-button:not(wa-button-group wa-button) {
+  margin-block: 0.25rem;
+}
+
+wa-button-group:not([orientation="vertical"]) > :is([appearance="outlined"], [appearance="filled-outlined"]) + wa-button:not([appearance="outlined"], [appearance="filled-outlined"]) {
+  margin-inline-start: 0;
+}
+
+wa-button-group[orientation="vertical"] > :is([appearance="outlined"], [appearance="filled-outlined"]) + wa-button:not([appearance="outlined"], [appearance="filled-outlined"]) {
+  margin-block-start: 0;
 }
 
 wa-button.sc-button-circle::part(button) {
