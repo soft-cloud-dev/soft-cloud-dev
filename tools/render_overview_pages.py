@@ -1,0 +1,676 @@
+#!/usr/bin/env python3
+"""
+tools/render_overview_pages.py
+------------------------------
+Deterministic renderer for the SoftCloud Executable Handbook Overview homepage
+(`/` and `/<locale>/`) and its build-derived search catalog (`catalog-<locale>.js`).
+
+Preserves MyST `--strict` compilation of README.md (for `/index.json`, link checks,
+provenance, and route-manifest.json) while emitting the standalone Overview shell
+with zero inline `data:` URIs, BASE_URL-aware links, synced theme state, and the
+retained Projects + Visual Identity rc.4 Showcase sections below Quick Links.
+"""
+
+from __future__ import annotations
+
+import argparse
+import html as html_lib
+import json
+import re
+import shutil
+import sys
+from pathlib import Path
+from typing import Any
+
+TOOLS_DIR = Path(__file__).resolve().parent
+if str(TOOLS_DIR) not in sys.path:
+    sys.path.insert(0, str(TOOLS_DIR))
+
+from i18n_utils import (
+    atomic_write_text,
+    canonical_url_for_page,
+    discover_toc_files,
+    get_enabled_locales,
+    load_locales_config,
+    load_yaml_file,
+    page_slug_from_rel_path,
+    route_url_for_page,
+)
+
+PRIORITY_SLUGS = (
+    "experiment",
+    "guides",
+    "notebooks",
+    "ui-library",
+    "projects",
+    "design-system",
+    "identity",
+    "architecture",
+)
+
+FRONTMATTER_RE = re.compile(r"\A---\r?\n(.*?)\r?\n---(?:\r?\n|\Z)", re.DOTALL)
+H1_RE = re.compile(r"^#\s+(.+?)\s*$", re.MULTILINE)
+
+
+def _normalize_base_url(raw_base: str = "") -> str:
+    clean = (raw_base or "").strip()
+    if not clean or clean == "/":
+        return ""
+    return "/" + clean.strip("/")
+
+
+def _extract_doc_meta(doc_path: Path, fallback_title: str) -> tuple[str, str]:
+    """Extract (title, description) from Markdown frontmatter/H1 or Jupyter notebook."""
+    if not doc_path.is_file():
+        return fallback_title, ""
+    try:
+        raw = doc_path.read_text(encoding="utf-8")
+    except Exception:
+        return fallback_title, ""
+
+    if doc_path.suffix.lower() == ".ipynb":
+        try:
+            nb = json.loads(raw)
+        except Exception:
+            return fallback_title, ""
+        title = fallback_title
+        desc = ""
+        for cell in nb.get("cells", []):
+            if cell.get("cell_type") != "markdown":
+                continue
+            src = "".join(cell.get("source", []))
+            for line in src.splitlines():
+                stripped = line.strip()
+                if not stripped:
+                    continue
+                if stripped.startswith("# ") and title == fallback_title:
+                    title = stripped[2:].strip()
+                elif not stripped.startswith("#") and not stripped.startswith("```") and not stripped.startswith(":::") and not desc:
+                    desc = re.sub(r"[*_`]", "", stripped)
+                    desc = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", desc).strip()
+                    break
+            if title != fallback_title and desc:
+                break
+        return title, desc
+
+    title = fallback_title
+    desc = ""
+    fm_match = FRONTMATTER_RE.match(raw)
+    body = raw
+    if fm_match:
+        fm_text = fm_match.group(1)
+        body = raw[fm_match.end() :]
+        try:
+            fm_data = load_yaml_file_from_text(fm_text)
+        except Exception:
+            fm_data = {}
+        if isinstance(fm_data, dict):
+            if fm_data.get("title"):
+                title = str(fm_data["title"]).strip()
+            if fm_data.get("description"):
+                desc = str(fm_data["description"]).strip()
+
+    if title == fallback_title:
+        h1_match = H1_RE.search(body)
+        if h1_match:
+            title = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", h1_match.group(1)).strip()
+
+    return title, desc
+
+
+def load_yaml_file_from_text(text: str) -> Any:
+    import yaml
+
+    return yaml.safe_load(text)
+
+
+def _format_duration_clock(seconds: float) -> str:
+    total = max(0, int(round(seconds)))
+    return f"{total // 60}:{total % 60:02d}"
+
+
+def _resolve_readme_audio(
+    root: Path,
+    locale_code: str,
+    default_locale: str,
+    base_url: str,
+) -> dict[str, Any]:
+    """Resolve readme narration audio metadata with English fallback."""
+    candidates: list[tuple[Path, str]] = []
+    if locale_code != default_locale:
+        candidates.append(
+            (root / "audio" / locale_code / "readme", f"{base_url}/audio/{locale_code}/readme")
+        )
+    candidates.append((root / "audio" / "readme", f"{base_url}/audio/readme"))
+
+    for audio_dir, url_prefix in candidates:
+        manifest_path = audio_dir / "manifest.json"
+        if not manifest_path.is_file():
+            continue
+        try:
+            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        except Exception:
+            continue
+        chunks = manifest.get("chunks") or []
+        if not chunks:
+            continue
+        first_file = str(chunks[0].get("audio_file") or "")
+        if not first_file or not (audio_dir / first_file).is_file():
+            continue
+        duration = float(manifest.get("total_duration_seconds") or chunks[0].get("duration_seconds") or 0.0)
+        return {
+            "src": f"{url_prefix}/{first_file}",
+            "durationSeconds": round(duration, 3),
+            "durationLabel": _format_duration_clock(duration),
+            "locale": str(manifest.get("locale") or "en"),
+        }
+
+    return {
+        "src": "",
+        "durationSeconds": 0.0,
+        "durationLabel": "0:00",
+        "locale": locale_code,
+    }
+
+
+def _resolve_route_href(
+    route_manifest: dict[str, Any],
+    slug: str,
+    locale_code: str,
+    default_locale: str,
+    base_url: str,
+    output_html_dir: Path | None = None,
+) -> str:
+    """Resolve a BASE_URL-prefixed, locale-aware href for a handbook slug."""
+    pages = route_manifest.get("pages", {})
+    aliases = route_manifest.get("aliases", {})
+    locales_meta = route_manifest.get("locales", {})
+
+    key = slug if slug else "index"
+    rec = pages.get(key) or (pages.get(aliases[key]) if key in aliases else None)
+    if isinstance(rec, dict):
+        translations = rec.get("translations", {})
+        t_cur = translations.get(locale_code)
+        if isinstance(t_cur, dict) and t_cur.get("available") and t_cur.get("route"):
+            route = str(t_cur["route"])
+            return route if route.endswith("/") else f"{route}/"
+        t_def = translations.get(default_locale)
+        if isinstance(t_def, dict) and t_def.get("available") and t_def.get("route"):
+            route = str(t_def["route"])
+            return route if route.endswith("/") else f"{route}/"
+
+    if not slug:
+        prefix = str(locales_meta.get(locale_code, {}).get("prefix", ""))
+        return route_url_for_page(prefix, "", base_url=base_url)
+
+    # Fallback check against compiled HTML output directory
+    if output_html_dir is not None:
+        prefix = str(locales_meta.get(locale_code, {}).get("prefix", "")).strip("/")
+        if prefix and (output_html_dir / prefix / slug / "index.html").is_file():
+            return f"{base_url}/{prefix}/{slug}/"
+        if (output_html_dir / slug / "index.html").is_file():
+            return f"{base_url}/{slug}/"
+
+    return f"{base_url}/{slug}/"
+
+
+def _effective_slug_for_file(
+    rel_file: str,
+    route_manifest: dict[str, Any],
+    root: Path,
+) -> str:
+    raw_slug = page_slug_from_rel_path(rel_file)
+    if not raw_slug:
+        return ""
+    flat_name = Path(raw_slug).name
+    flat_slug = "index-1" if flat_name.lower() in ("index", "readme") else flat_name
+    aliases = route_manifest.get("aliases", {})
+    pages = route_manifest.get("pages", {})
+    if raw_slug in aliases:
+        return aliases[raw_slug]
+    if raw_slug in pages:
+        return raw_slug
+    if flat_slug in aliases:
+        return aliases[flat_slug]
+    if flat_slug in pages:
+        return flat_slug
+    return flat_slug
+
+
+def build_search_catalog(
+    root: Path,
+    base_myst: dict[str, Any],
+    route_manifest: dict[str, Any],
+    locale_code: str,
+    default_locale: str,
+    base_url: str,
+    output_html_dir: Path | None = None,
+) -> list[list[str]]:
+    """Build prioritized `[slug, title, description, href]` search rows for a locale."""
+    toc_files = discover_toc_files(base_myst.get("project", {}).get("toc", []))
+    seen_slugs: set[str] = set()
+    rows_by_slug: dict[str, list[str]] = {}
+
+    for rel_file in toc_files:
+        slug = _effective_slug_for_file(rel_file, route_manifest, root)
+        if not slug or slug in seen_slugs:
+            continue
+        seen_slugs.add(slug)
+
+        en_path = root / rel_file
+        loc_path = (root / "i18n" / locale_code / rel_file) if locale_code != default_locale else en_path
+        en_title, en_desc = _extract_doc_meta(en_path, slug.replace("-", " ").title())
+        if locale_code != default_locale and loc_path.is_file():
+            title, desc = _extract_doc_meta(loc_path, en_title)
+            if not desc:
+                desc = en_desc
+        else:
+            title, desc = en_title, en_desc
+
+        href = _resolve_route_href(
+            route_manifest,
+            slug,
+            locale_code,
+            default_locale,
+            base_url,
+            output_html_dir=output_html_dir,
+        )
+        rows_by_slug[slug] = [slug, title, desc, href]
+
+    ordered: list[list[str]] = []
+    for p_slug in PRIORITY_SLUGS:
+        if p_slug in rows_by_slug:
+            ordered.append(rows_by_slug.pop(p_slug))
+            continue
+        match_key = next(
+            (k for k in rows_by_slug if Path(k).name == p_slug),
+            None,
+        )
+        if match_key is not None:
+            row = rows_by_slug.pop(match_key)
+            ordered.append([p_slug, row[1], row[2], row[3]])
+    for slug in sorted(rows_by_slug.keys(), key=lambda s: rows_by_slug[s][1].lower()):
+        ordered.append(rows_by_slug[slug])
+    return ordered
+
+
+def _escape_json_for_script(data: Any) -> str:
+    return (
+        json.dumps(data, ensure_ascii=False, separators=(",", ":"))
+        .replace("</", "<\\/")
+    )
+
+
+def render_overview_html(
+    *,
+    locale_code: str,
+    locale_info: dict[str, Any],
+    locales_cfg: dict[str, Any],
+    base_myst: dict[str, Any],
+    route_manifest: dict[str, Any],
+    audio_meta: dict[str, Any],
+    base_url: str,
+    output_html_dir: Path | None = None,
+) -> str:
+    """Render the complete HTML document for one localized Overview homepage."""
+    default_locale = str(locales_cfg.get("default_locale", "en"))
+    domain = str(locales_cfg.get("canonical_domain", "https://my.softcloud.dev")).rstrip("/")
+    enabled_locales = get_enabled_locales(locales_cfg)
+    html_lang = str(locale_info.get("html_lang", locale_code))
+    prefix = str(locale_info.get("prefix", ""))
+    ov = dict(enabled_locales[default_locale].get("overview") or {})
+    ov.update(locale_info.get("overview") or {})
+
+    def t(key: str, default: str = "") -> str:
+        return html_lib.escape(str(ov.get(key, default)), quote=True)
+
+    def raw_t(key: str, default: str = "") -> str:
+        return str(ov.get(key, default))
+
+    def link(slug: str) -> str:
+        return html_lib.escape(
+            _resolve_route_href(
+                route_manifest, slug, locale_code, default_locale, base_url, output_html_dir=output_html_dir
+            ),
+            quote=True,
+        )
+
+    self_canonical = canonical_url_for_page(domain, prefix, "")
+    alternate_links = []
+    for alt_code, alt_info in enabled_locales.items():
+        alt_hreflang = str(alt_info.get("hreflang", alt_code))
+        alt_url = canonical_url_for_page(domain, str(alt_info.get("prefix", "")), "")
+        alternate_links.append(
+            f'  <link rel="alternate" hreflang="{html_lib.escape(alt_hreflang, quote=True)}" '
+            f'href="{html_lib.escape(alt_url, quote=True)}" />'
+        )
+    alternate_links.append(
+        f'  <link rel="alternate" hreflang="x-default" '
+        f'href="{html_lib.escape(canonical_url_for_page(domain, "", ""), quote=True)}" />'
+    )
+
+    lang_dropdown_items = []
+    for alt_code, alt_info in enabled_locales.items():
+        alt_prefix = str(alt_info.get("prefix", ""))
+        alt_href = route_url_for_page(alt_prefix, "", base_url=base_url)
+        alt_name = html_lib.escape(str(alt_info.get("native_name", alt_code)))
+        alt_lang = html_lib.escape(str(alt_info.get("html_lang", alt_code)), quote=True)
+        alt_hreflang = html_lib.escape(str(alt_info.get("hreflang", alt_code)), quote=True)
+        if alt_code == locale_code:
+            lang_dropdown_items.append(
+                f'          <a lang="{alt_lang}" hreflang="{alt_hreflang}" href="{html_lib.escape(alt_href, quote=True)}" aria-current="page">'
+                f'{alt_name} <i class="icon check" aria-hidden="true"></i></a>'
+            )
+        else:
+            lang_dropdown_items.append(
+                f'          <a lang="{alt_lang}" hreflang="{alt_hreflang}" href="{html_lib.escape(alt_href, quote=True)}">'
+                f'{alt_name}</a>'
+            )
+
+    github_base = str(
+        base_myst.get("project", {}).get("github", "https://github.com/soft-cloud-dev/soft-cloud-dev")
+    ).rstrip("/")
+    edit_rel = "README.md" if locale_code == default_locale else f"{str(locale_info.get('source_dir', f'i18n/{locale_code}')).strip('/')}/README.md"
+    edit_url = f"{github_base}/edit/main/{edit_rel}"
+
+    runtime_strings = {
+        "searchSuggested": raw_t("search_suggested", "Suggested pages"),
+        "searchNoMatches": raw_t("search_no_matches", "No matches. Try “Python” or “Linux”."),
+        "searchMatchOne": raw_t("search_match_one", "{count} matching page"),
+        "searchMatchMany": raw_t("search_match_many", "{count} matching pages"),
+        "themeSwitchDark": raw_t("theme_switch_dark", "Switch to dark mode"),
+        "themeSwitchLight": raw_t("theme_switch_light", "Switch to light mode"),
+        "audioListen": raw_t("audio_listen", "Listen"),
+        "audioPause": raw_t("audio_pause", "Pause"),
+        "audioResume": raw_t("audio_resume", "Resume"),
+        "audioReplay": raw_t("audio_replay", "Replay"),
+        "audioRetry": raw_t("audio_retry", "Retry"),
+        "audioListenAria": raw_t("audio_listen_aria", "Listen to overview"),
+        "audioStateAria": raw_t("audio_state_aria", "{state} overview"),
+        "audioError": raw_t("audio_error", "The overview could not play. Try again."),
+        "copied": raw_t("copied", "Copied"),
+        "copyFallback": raw_t("copy_fallback", "Copy failed"),
+    }
+
+    audio_src = html_lib.escape(str(audio_meta.get("src", "")), quote=True)
+    audio_dur = str(audio_meta.get("durationSeconds", 0))
+    audio_label = html_lib.escape(str(audio_meta.get("durationLabel", "0:00")))
+    audio_elem_html = (
+        f'          <audio id="audio" preload="none" src="{audio_src}"></audio>'
+        if audio_src
+        else '          <audio id="audio" preload="none"></audio>'
+    )
+
+    base_esc = html_lib.escape(base_url, quote=True)
+    manifest_json = _escape_json_for_script(route_manifest)
+    strings_json = _escape_json_for_script(runtime_strings)
+    audio_json = _escape_json_for_script(audio_meta)
+    page_desc = html_lib.escape(raw_t("summary", "Engineering guides and notebooks you can reproduce from source."), quote=True)
+
+    return f"""<!doctype html>
+<html lang="{html_lib.escape(html_lang, quote=True)}" data-theme="light" data-sc-overview-shell="1">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="sc-locale" content="{html_lib.escape(locale_code, quote=True)}" />
+  <meta name="description" content="{page_desc}" />
+  <title>{t("page_title", "Executable Handbook — SoftCloud")}</title>
+  <link rel="icon" href="{base_esc}/images/favicon.ico" />
+  <script src="{base_esc}/static/softcloud-theme-init.js"></script>
+  <link rel="stylesheet" href="{base_esc}/static/overview/overview.css" />
+  <link rel="canonical" href="{html_lib.escape(self_canonical, quote=True)}" />
+{chr(10).join(alternate_links)}
+</head>
+<body>
+  <a class="skip" href="#main">{t("skip_to_content", "Skip to content")}</a>
+  <div id="dock">
+    <aside id="sidebar" aria-label="{t("nav_label", "Handbook navigation")}">
+      <div class="branding">
+        <a class="logo" href="#main" aria-label="{t("home_aria", "Software Cloud home")}">
+          <img class="light-only" src="{base_esc}/images/logo.svg" alt="SoftCloud" width="176" height="43" />
+          <img class="dark-only" src="{base_esc}/images/logo-dark.svg" alt="SoftCloud" width="176" height="43" />
+        </a>
+        <button id="closeNav" class="compact tool" type="button" aria-label="{t("close_nav", "Close navigation")}"><i class="icon close" aria-hidden="true"></i></button>
+      </div>
+      <nav aria-labelledby="bookHeading">
+        <h2 id="bookHeading">{t("group_handbook", "Handbook")}</h2>
+        <a class="selected entry" href="#main" aria-current="page"><i class="icon book" aria-hidden="true"></i>{t("nav_overview", "Overview")}</a>
+        <details>
+          <summary class="entry"><i class="icon notes" aria-hidden="true"></i>{t("group_guides", "Guides")}<i class="icon down" aria-hidden="true"></i></summary>
+          <div class="children">
+            <a href="{link("guides")}">{t("guide_publish", "Publish your first page")}</a>
+            <a href="{link("authoring-guide")}">{t("guide_authoring", "Authoring guide")}</a>
+            <a href="{link("contributing")}">{t("guide_contributing", "Contributor guide")}</a>
+          </div>
+        </details>
+        <details>
+          <summary class="entry"><i class="icon stack" aria-hidden="true"></i>{t("group_notebooks", "Notebooks")}<i class="icon down" aria-hidden="true"></i></summary>
+          <div class="children">
+            <a href="{link("notebooks")}">{t("notebooks_all", "All notebooks")}</a>
+            <a href="{link("experiment")}">{t("notebooks_experiment", "Python verification")}</a>
+            <a href="{link("identity-geometry")}">{t("notebooks_identity_geometry", "Identity geometry")}</a>
+          </div>
+        </details>
+        <details>
+          <summary class="entry"><i class="icon grid" aria-hidden="true"></i>{t("group_ui_library", "UI Library")}<i class="icon down" aria-hidden="true"></i></summary>
+          <div class="children">
+            <a href="{link("ui-library")}">{t("ui_overview", "UI Library overview")}</a>
+            <a href="{link("components")}">{t("ui_catalog", "Component catalog")}</a>
+            <a href="{link("practical-patterns")}">{t("ui_patterns", "Practical UI patterns")}</a>
+            <a href="{link("design-tokens")}">{t("ui_tokens", "Design tokens")}</a>
+          </div>
+        </details>
+      </nav>
+      <nav class="projects" aria-labelledby="projectHeading">
+        <h2 id="projectHeading">{t("group_projects", "Projects")}</h2>
+        <a class="entry" href="{link("linux")}"><i class="icon external" aria-hidden="true"></i>{t("project_linux", "SoftCloud Node Linux")}<i class="icon external small" aria-hidden="true"></i></a>
+        <a class="entry" href="https://freeipa.softcloud.dev/" target="_blank" rel="noopener"><i class="icon external" aria-hidden="true"></i>{t("project_freeipa", "FreeIPA")}<i class="icon external small" aria-hidden="true"></i></a>
+      </nav>
+      <nav aria-labelledby="designHeading" class="design">
+        <h2 id="designHeading">{t("group_design", "Design")}</h2>
+        <a class="entry" href="{link("identity")}"><i class="icon fingerprint" aria-hidden="true"></i>{t("design_identity", "Identity")}</a>
+        <a class="entry" href="{link("design-system")}"><i class="icon stack" aria-hidden="true"></i>{t("design_system", "Design System")}</a>
+      </nav>
+    </aside>
+  </div>
+  <dialog id="drawer" closedby="any" aria-label="{t("drawer_label", "Navigation")}"></dialog>
+  <div id="page">
+    <header class="toolbar">
+      <button id="openNav" class="compact" type="button" aria-label="{t("open_nav", "Open navigation")}" aria-controls="drawer" aria-expanded="false" aria-haspopup="dialog"><i class="icon menu" aria-hidden="true"></i></button>
+      <div class="compact mobile-logo"></div>
+      <button id="openSearch" type="button" aria-label="{t("search_label", "Search the handbook")}" aria-haspopup="dialog" aria-keyshortcuts="Control+k Meta+k"><i class="icon search" aria-hidden="true"></i><span>{t("search_label", "Search the handbook")}</span><kbd>Ctrl</kbd><kbd>K</kbd></button>
+      <div class="popup" id="softcloud-lang-switcher-root" data-sc-lang-switcher="1" data-sc-base-url="{base_esc}">
+        <button id="langButton" type="button" aria-label="{t("lang_button_aria", "Documentation language")}" aria-controls="languages" aria-expanded="false"><i class="icon globe" aria-hidden="true"></i>{t("lang_code", locale_code.upper())}</button>
+        <div class="dropdown" id="languages" hidden>
+{chr(10).join(lang_dropdown_items)}
+        </div>
+      </div>
+      <button id="theme" type="button" aria-label="{t("theme_switch_dark", "Switch to dark mode")}"><i class="icon moon light-only" aria-hidden="true"></i><i class="icon sun dark-only" aria-hidden="true"></i></button>
+    </header>
+    <main id="main">
+      <div class="intro">
+        <p class="label"><i class="icon mark" aria-hidden="true"></i>{t("brand_label", "SoftCloud")}</p>
+        <h1>{t("title", "Executable Handbook")}</h1>
+        <p class="summary">{t("summary", "Engineering guides and notebooks you can reproduce from source.")}</p>
+        <div class="listenBox">
+          <button id="listen" type="button" aria-label="{t("audio_listen_aria", "Listen to overview")}"><i class="icon audio" aria-hidden="true"></i><span><span id="audioText">{t("audio_listen", "Listen")}</span> · <span id="time">{audio_label}</span></span></button>
+          <input type="range" min="0" max="{html_lib.escape(audio_dur, quote=True)}" step="0.1" value="0" id="seek" aria-label="{t("audio_seek_aria", "Seek through the overview")}" hidden />
+{audio_elem_html}
+          <span class="sr" id="notice" role="status"></span>
+        </div>
+      </div>
+      <section class="feature" aria-labelledby="featureTitle">
+        <div class="story">
+          <p class="eyebrow">{t("feature_eyebrow", "Featured notebook")}</p>
+          <h2 id="featureTitle">{t("feature_title", "Verify your Python environment")}</h2>
+          <p>{t("feature_description", "Check the interpreter version against the handbook’s pinned runtime.")}</p>
+          <a class="primary" href="{link("experiment")}">{t("feature_cta", "Open notebook")} <i class="icon out" aria-hidden="true"></i></a>
+        </div>
+        <article class="notebook" aria-label="{t("notebook_aria", "Verification notebook preview")}">
+          <div class="cover">
+            <a href="{link("experiment")}"><i class="icon file" aria-hidden="true"></i>experiment.ipynb</a>
+            <span class="copy-wrap">
+              <button id="copy" type="button" command="--copy" commandfor="snippet" aria-label="{t("copy_aria", "Copy Python code")}" title="{t("copy_aria", "Copy Python code")}"><i class="icon copy" aria-hidden="true"></i></button>
+              <span id="feedback" role="status" aria-live="polite"></span>
+            </span>
+          </div>
+          <pre><code id="snippet"><b>import</b> sys
+<em>print</em>(sys.version.split()[<u>0</u>])
+<b>assert</b> sys.version_info[:<u>3</u>] == <span class="tuple">(<u>3</u>, <u>12</u>, <u>14</u>)</span></code></pre>
+          <div class="result">{t("recorded_output", "Recorded output")}<samp>3.12.14</samp></div>
+        </article>
+      </section>
+      <nav class="quick" aria-labelledby="quickHeading">
+        <h2 id="quickHeading">{t("quick_heading", "Quick links")}</h2>
+        <a href="{link("guides")}"><i class="icon doc" aria-hidden="true"></i>{t("quick_publish", "Publish your first page")}<i class="icon arrow" aria-hidden="true"></i></a>
+        <a href="{link("practical-patterns")}"><i class="icon stack" aria-hidden="true"></i>{t("quick_patterns", "Browse UI patterns")}<i class="icon arrow" aria-hidden="true"></i></a>
+        <a href="{link("architecture")}"><i class="icon hierarchy" aria-hidden="true"></i>{t("quick_architecture", "Explore the architecture")}<i class="icon arrow" aria-hidden="true"></i></a>
+      </nav>
+      <section class="overview-projects" aria-labelledby="projectsStripHeading">
+        <h2 id="projectsStripHeading"><a href="{link("projects")}">{t("projects_heading", "Explore SoftCloud projects")}</a></h2>
+        <p><a href="{link("linux")}">SoftCloud Node Linux</a> — {t("projects_linux_desc", "Reproducible Linux/Kubernetes node documentation.")}</p>
+        <p><a href="https://freeipa.softcloud.dev/" target="_blank" rel="noopener">FreeIPA</a> — {t("projects_freeipa_desc", "Identity, policy, and access management laboratory.")}</p>
+      </section>
+      <section class="overview-showcase" aria-label="SoftCloud Reference Platform">
+        <div id="identity-showcase-host" data-mode="homepage"></div>
+      </section>
+      <footer class="overview-meta">
+        <span>{t("source_note", "Source-backed documentation.")}</span>
+        <a href="{html_lib.escape(edit_url, quote=True)}" title="Edit This Page" target="_blank" rel="noopener">{t("edit_page", "Edit This Page")}</a>
+      </footer>
+    </main>
+  </div>
+  <dialog id="finder" closedby="any" aria-labelledby="searchLabel">
+    <form method="dialog" class="searchForm">
+      <label id="searchLabel" class="sr" for="query">{t("search_input_label", "Search handbook titles and descriptions")}</label>
+      <i class="icon search" aria-hidden="true"></i>
+      <input id="query" type="search" placeholder="{t("search_label", "Search the handbook")}" autocomplete="off" autofocus />
+      <button aria-label="{t("search_close", "Close search")}" type="button" class="tool" id="closeSearch"><i class="icon close" aria-hidden="true"></i></button>
+    </form>
+    <p id="matches" role="status"></p>
+    <div id="results"></div>
+  </dialog>
+  <script id="softcloud-i18n-manifest" type="application/json">{manifest_json}</script>
+  <script>
+    window.__SC_ROOT_BASE_URL__ = {json.dumps(base_url)};
+    window.__SC_OVERVIEW_STRINGS__ = {strings_json};
+    window.__SC_OVERVIEW_AUDIO__ = {audio_json};
+  </script>
+  <script src="{base_esc}/static/overview/catalog-{html_lib.escape(locale_code, quote=True)}.js"></script>
+  <script src="{base_esc}/static/softcloud-theme.js"></script>
+  <script type="module" src="{base_esc}/static/overview/overview.mjs"></script>
+</body>
+</html>
+"""
+
+
+def render_overview_pages(
+    *,
+    root: Path,
+    output_html_dir: Path,
+    route_manifest: dict[str, Any],
+    locales_cfg: dict[str, Any] | None = None,
+    base_myst: dict[str, Any] | None = None,
+    outer_base_url: str = "",
+) -> list[Path]:
+    """Copy Overview static assets, emit per-locale search catalogs, and render all Overview homepages."""
+    if locales_cfg is None:
+        locales_cfg = load_locales_config(root)
+    if base_myst is None:
+        base_myst = load_yaml_file(root / "myst.yml")
+
+    base_url = _normalize_base_url(outer_base_url)
+    default_locale = str(locales_cfg.get("default_locale", "en"))
+    enabled_locales = get_enabled_locales(locales_cfg)
+
+    overview_static_src = root / "assets" / "static" / "overview"
+    overview_static_dst = output_html_dir / "static" / "overview"
+    if overview_static_src.is_dir():
+        overview_static_dst.mkdir(parents=True, exist_ok=True)
+        shutil.copytree(overview_static_src, overview_static_dst, dirs_exist_ok=True)
+    else:
+        overview_static_dst.mkdir(parents=True, exist_ok=True)
+
+    # Ensure shared theme scripts exist even if stage-webawesome-assets hasn't run yet.
+    static_dst = output_html_dir / "static"
+    static_dst.mkdir(parents=True, exist_ok=True)
+    for helper in ("softcloud-theme-init.js", "softcloud-theme.js"):
+        src = root / "assets" / "static" / helper
+        if src.is_file():
+            shutil.copy2(src, static_dst / helper)
+
+    written: list[Path] = []
+    for code, info in enabled_locales.items():
+        prefix = str(info.get("prefix", "")).strip("/")
+        catalog = build_search_catalog(
+            root=root,
+            base_myst=base_myst,
+            route_manifest=route_manifest,
+            locale_code=code,
+            default_locale=default_locale,
+            base_url=base_url,
+            output_html_dir=output_html_dir,
+        )
+        catalog_path = overview_static_dst / f"catalog-{code}.js"
+        catalog_js = f"window.__SC_OVERVIEW_CATALOG__ = {json.dumps(catalog, ensure_ascii=False, separators=(',', ':'))};\n"
+        atomic_write_text(catalog_path, catalog_js)
+
+        audio_meta = _resolve_readme_audio(root, code, default_locale, base_url)
+        # Ensure resolved narration audio is always present in the assembled artifact
+        # even if README.md changed since the last TTS run.
+        audio_src = str(audio_meta.get("src") or "")
+        if audio_src:
+            rel_audio = audio_src[len(base_url):] if (base_url and audio_src.startswith(base_url)) else audio_src
+            rel_audio = rel_audio.lstrip("/")
+            audio_file_src = root / rel_audio
+            audio_file_dst = output_html_dir / rel_audio
+            if audio_file_src.is_file() and not audio_file_dst.is_file():
+                audio_file_dst.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(audio_file_src, audio_file_dst)
+                manifest_src = audio_file_src.parent / "manifest.json"
+                if manifest_src.is_file() and not (audio_file_dst.parent / "manifest.json").is_file():
+                    shutil.copy2(manifest_src, audio_file_dst.parent / "manifest.json")
+        html_doc = render_overview_html(
+            locale_code=code,
+            locale_info=info,
+            locales_cfg=locales_cfg,
+            base_myst=base_myst,
+            route_manifest=route_manifest,
+            audio_meta=audio_meta,
+            base_url=base_url,
+            output_html_dir=output_html_dir,
+        )
+        target = (output_html_dir / "index.html") if code == default_locale else (output_html_dir / prefix / "index.html")
+        atomic_write_text(target, html_doc)
+        written.append(target)
+
+    return written
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--root", default=".", help="Repository root directory")
+    parser.add_argument("--output-dir", default="_build/html", help="Combined HTML output directory")
+    parser.add_argument("--base-url", default="", help="Outer BASE_URL prefix (e.g. '' or '/preview')")
+    args = parser.parse_args(argv)
+
+    root = Path(args.root).resolve()
+    output_html_dir = Path(args.output_dir).resolve()
+    manifest_path = output_html_dir / "i18n" / "route-manifest.json"
+    if not manifest_path.is_file():
+        print(f"[FAIL] Missing route manifest: {manifest_path}", file=sys.stderr)
+        return 1
+    route_manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    written = render_overview_pages(
+        root=root,
+        output_html_dir=output_html_dir,
+        route_manifest=route_manifest,
+        outer_base_url=args.base_url,
+    )
+    print(f"[OK] Rendered {len(written)} Overview homepage(s) and search catalogs in {output_html_dir}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

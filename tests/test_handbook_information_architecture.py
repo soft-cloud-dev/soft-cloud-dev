@@ -90,6 +90,11 @@ class HandbookInformationArchitectureTests(unittest.TestCase):
                      "sc-handbook__routes", "sc-handbook__projects"):
             self.assertIn(name, css)
 
+        overview_css = (ROOT / "assets" / "static" / "overview" / "overview.css").read_text(encoding="utf-8")
+        for name in ("#sidebar", ".toolbar", ".feature", ".quick", ".overview-projects", ".overview-showcase"):
+            self.assertIn(name, overview_css)
+        self.assertNotIn("data:", overview_css)
+
         for page in HANDBOOK_PAGES:
             text = (ROOT / page).read_text(encoding="utf-8")
             for target in re.findall(r"\]\(([^\s)]+)(?:\s+[^)]*)?\)", text):

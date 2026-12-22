@@ -13,78 +13,71 @@
         {
           "index": "frontmatter",
           "source_heading": "__frontmatter__",
-          "source_sha256": "f2e09580139cc59ba7022c8724086e64ce4691ecdc81fab947e5b253ab38ce92",
+          "source_sha256": "b924647c4f8ce340a46e9511e80184c8548349f86b3f9ff1fdc80b4697c6b86e",
           "translated_heading": "__frontmatter__",
-          "translated_sha256": "c7fb26a7ff223d5f1d0d5d4e99821ff44b03210eb68c8c12dff9e32a4baa50dd"
+          "translated_sha256": "d1ca5f66d041bacc820903bc788c2bb6ea9ec83b117a797c4bafee978e61985f"
         },
         {
           "index": "0",
           "source_heading": "__preamble__",
-          "source_sha256": "b80718844f64db5a9c287223c84c3f787dde35b1ad448650300c24189f6fedd7",
+          "source_sha256": "56a22078c5a886e1e75f515f6e96992f7f27ca164d3879fb34dea07e2cc6333e",
           "translated_heading": "__preamble__",
-          "translated_sha256": "429604df598fa43c9c675e9f558db0ebbb1ee6b92ff4cfb88d317d08c5362d77"
+          "translated_sha256": "56a22078c5a886e1e75f515f6e96992f7f27ca164d3879fb34dea07e2cc6333e"
         },
         {
           "index": "1",
-          "source_heading": "Engineering knowledge you can reproduce.",
-          "source_sha256": "a4d93df697af2e64ba4f835d7707fc86e7af31dfcc2d9de435cf3f6cbd6ccb9b",
-          "translated_heading": "Wiedza inżynierska, którą można odtworzyć.",
-          "translated_sha256": "e595603990990c598d3598042434bbc669e1f7fe910e4742e8c7cea46af3e690"
+          "source_heading": "Executable Handbook",
+          "source_sha256": "3e23e4d2c08edc2a004cd83b9379d56405195b84c00c64c5d5625a3cb4460b4b",
+          "translated_heading": "Podręcznik wykonywalny",
+          "translated_sha256": "f3417c1d8fb0099a5fecd6d3016d479bd114c1f54a4e5fef17f652a557d782b4"
         },
         {
           "index": "2",
-          "source_heading": "Computational verification",
-          "source_sha256": "e89fee9f90e4d5c793cd1f5289b11dc4d26213dc1404b1119280864a89dd6cd9",
-          "translated_heading": "Weryfikacja obliczeniowa",
-          "translated_sha256": "c34dea86ece311ee6839c310a80ee4c92dd5df5a318665e425425c2c206087f8"
+          "source_heading": "Verify your Python environment",
+          "source_sha256": "5fb1cad95d2b24002d77e3f5167e4d2234bf90c871cdc732ab634dec2834d992",
+          "translated_heading": "Zweryfikuj środowisko Python",
+          "translated_sha256": "5645e55aa3885fce1a5d051866a86768c5019cbb952543df9908915a08bb9320"
         },
         {
           "index": "3",
-          "source_heading": "Choose a starting point",
-          "source_sha256": "6e9f54fc455440436f122a653a2e369323f33a785325484af0c4a0b15e4b485f",
-          "translated_heading": "Wybierz punkt początkowy",
-          "translated_sha256": "1602b6b1a44550b4bb41632a6acf35e2005a48b308cac33821915695b3197e8b"
+          "source_heading": "Quick links",
+          "source_sha256": "44fa411d464ef0b9f196f1d3ea6570353c2c2dd589882c2a8d1f86b5a0fdfc89",
+          "translated_heading": "Szybkie linki",
+          "translated_sha256": "21aa3c3527f46f97137196828b8c35233ec23a0d8e1743f9ba96ca8b45aa1858"
         },
         {
           "index": "4",
           "source_heading": "[Publish your first page](guides.md)",
-          "source_sha256": "2b9ce306c458e58aff22bc6c13370004a428f4eda213dd6929900afdd39a39d5",
+          "source_sha256": "17a240510d6fd4481a34f453191548d763c0b50cde4004bc73faa08539173ccd",
           "translated_heading": "[Opublikuj pierwszą stronę](guides.md)",
-          "translated_sha256": "866fd84ca181a66b15c2ac774f4e090eb54669b44cf717d2bcf32a6e64273b02"
+          "translated_sha256": "bad429ae63d16bc02b7c743b8ad7131d009f03193432887522141455bdadd495"
         },
         {
           "index": "5",
-          "source_heading": "[Reproduce an environment check](notebooks/experiment.ipynb)",
-          "source_sha256": "b8a5c99759014bca3e41a268ba1b0515605cba89ed925b47d6716726af188fbb",
-          "translated_heading": "[Odtwórz kontrolę środowiska](notebooks/experiment.ipynb)",
-          "translated_sha256": "c04d7fecfec8af25445ae8adad832cd9436531f69a4a007ffd9766a9a0e5e728"
+          "source_heading": "[Browse UI patterns](components/practical-patterns.md)",
+          "source_sha256": "e4900e306c4d064691d17960df7d9b3f736c01d1d9829ecfc9ec0b0d231cf861",
+          "translated_heading": "[Przeglądaj wzorce UI](components/practical-patterns.md)",
+          "translated_sha256": "5fea888e9d9cff978933a3967601a7aa2629f586f5517c83f5eed544d95d1c58"
         },
         {
           "index": "6",
-          "source_heading": "[Find a reusable UI pattern](ui-library.md)",
-          "source_sha256": "d68ff25bbc6fdb764825bb7c9cb25055bff890287147b8eed2f971ef23fbff4f",
-          "translated_heading": "[Znajdź wzorzec UI](ui-library.md)",
-          "translated_sha256": "3f54084e639929c2af5dc8f6bb37feeb0cfacf836d82ef71e74462f6a6f9f4c0"
+          "source_heading": "[Explore the architecture](architecture.md)",
+          "source_sha256": "ed8737a8ae47f93373a43f24ae693fde8fdc713e9aa777a97ae6feeadd4ecb36",
+          "translated_heading": "[Poznaj architekturę](architecture.md)",
+          "translated_sha256": "21d044ecd0de69f8ed9040541790c4cc0a97facd6f6bef8cbc7f1febb1cee4a6"
         },
         {
           "index": "7",
           "source_heading": "[Explore SoftCloud projects](projects.md)",
-          "source_sha256": "091f2de2bd9d191fe90b3bfd2bc625eec7f9d394d19f587e61e6de2923f38ddb",
+          "source_sha256": "c90defaa7defbbe8bbba58bddabd720d3f5aa5539454c284d55f62f7ab83ec94",
           "translated_heading": "[Poznaj projekty SoftCloud](projects.md)",
-          "translated_sha256": "e12359a1c5fb698726184b139f6426ebcedb34d8b9b920b2c65e13076d2f0384"
-        },
-        {
-          "index": "8",
-          "source_heading": "Reproducible engineering, accountable results",
-          "source_sha256": "c014c11936eaf85e4d0d8506c9bf2d82bc3a493fc3139ca778623d2f97e1e8b5",
-          "translated_heading": "Powtarzalna inżynieria, weryfikowalne wyniki",
-          "translated_sha256": "5e6d5732947ee7e0682306b6d9a29f0ca60112a660235a4eb6a92800edf32990"
+          "translated_sha256": "fe7d39e18b01293d7aad7b5f2da6f2958f7565ae40a733be65759cdd0a69b96b"
         }
       ],
       "source_commit": "f099fd0e3a7d2a228038df73c5e51d0cc52ceba7",
       "source_path": "README.md",
-      "source_sha256": "709ecb81e4ecafd1d1df5bc30fa55debc10c1b8e73b3725292ccbf7803caef70",
-      "translated_sha256": "24ea2a0839877cd6a454c1b09bb7e934c343f312f08b2cfb97d512b2b167b138",
+      "source_sha256": "b1c15e3cdbe4e259e1a91d42fc6eb223ab30ee66d0762a6669d8f317201abf4e",
+      "translated_sha256": "9bd7e309b4c2e7b5c4c4610219012053e9490b9396dbf3ce76914d3904603aa5",
       "translation_model": "gemini-2.5-flash"
     },
     "architecture.md": {
@@ -987,7 +980,7 @@
   },
   "glossary_sha256": "7e61cfea188c43c644698c11ae5c977ace9779d96abca314fea4b54c22a51afb",
   "locale": "pl",
-  "provenance_sha256": "699f9e7421c9bb59005101284b1d7ed46ae55ad498958c40b17ab740e5ace405",
+  "provenance_sha256": "6cc194821c74807125a1fcbad0b77ddb4f11dd62641ce24eb0d162f0a09a3c3e",
   "schema_version": "1.0",
   "source_locale": "en"
 }

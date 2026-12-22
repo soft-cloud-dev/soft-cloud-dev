@@ -456,19 +456,21 @@ def verify_built_html_artifact(root: Path, build_dir: Path) -> list[str]:
                     )
 
             # Verify language switcher host element, embedded manifest, and explicit initializer
+            is_overview_shell = 'data-sc-overview-shell="1"' in html_text
             if not re.search(r'<[a-zA-Z0-9-]+\b[^>]*\bdata-sc-lang-switcher\b', html_text):
                 errors.append(
                     f"[{code}] Missing [data-sc-lang-switcher] host element in {found_html.relative_to(build_dir)}"
                 )
-            if "language-switcher.mjs" not in html_text or "mountLanguageSwitcher(" not in html_text or "loadEmbeddedRouteManifest(" not in html_text:
-                errors.append(
-                    f"[{code}] Missing language-switcher.mjs mount initializer in {found_html.relative_to(build_dir)}"
-                )
+            if not is_overview_shell:
+                if "language-switcher.mjs" not in html_text or "mountLanguageSwitcher(" not in html_text or "loadEmbeddedRouteManifest(" not in html_text:
+                    errors.append(
+                        f"[{code}] Missing language-switcher.mjs mount initializer in {found_html.relative_to(build_dir)}"
+                    )
 
-            if "breadcrumbs.mjs" not in html_text or "initSiteBreadcrumbs(" not in html_text:
-                errors.append(
-                    f"[{code}] Missing breadcrumbs.mjs SPA initializer in {found_html.relative_to(build_dir)}"
-                )
+                if "breadcrumbs.mjs" not in html_text or "initSiteBreadcrumbs(" not in html_text:
+                    errors.append(
+                        f"[{code}] Missing breadcrumbs.mjs SPA initializer in {found_html.relative_to(build_dir)}"
+                    )
             if not active_slug:
                 if 'id="softcloud-breadcrumbs-root"' in html_text:
                     errors.append(

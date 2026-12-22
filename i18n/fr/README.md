@@ -1,6 +1,6 @@
 ---
-title: Manuel exécutable SoftCloud
-description: Guides, notebooks exécutables, modèles d'interface et laboratoires système aux sources vérifiables.
+title: Manuel exécutable — SoftCloud
+description: Guides d’ingénierie et notebooks reproductibles depuis leurs sources.
 site:
   hide_title_block: true
   hide_outline: true
@@ -17,20 +17,22 @@ site:
 :::::{div}
 :class: sc-handbook__intro
 
-LE MANUEL SOFTCLOUD
+SOFTCLOUD
 
-# Un savoir d'ingénierie reproductible.
+# Manuel exécutable
 
-Des guides pratiques, des notebooks exécutables et des exemples d'interface réutilisables, reliés à leurs sources.
+Guides d’ingénierie et notebooks reproductibles depuis leurs sources.
 
-[Commencer par un guide](guides.md) [Parcourir les notebooks](notebooks.md)
+[Ouvrir le notebook](notebooks/experiment.ipynb)
 
 :::::
 
 :::::{div}
 :class: sc-handbook__verification
 
-### Vérification computationnelle
+### Vérifier votre environnement Python
+
+Vérifiez la version de l’interpréteur par rapport à l’environnement figé du manuel.
 
 ```python
 import sys
@@ -38,11 +40,11 @@ print(sys.version.split()[0])
 assert sys.version_info[:3] == (3, 12, 14)
 ```
 
-**Profil d'exécution requis**
+**Sortie enregistrée**
 
-`CPython 3.12.14 · Linux x86-64 · jb2-python`
+`3.12.14`
 
-[Ouvrir le notebook de vérification](notebooks/experiment.ipynb)
+[experiment.ipynb](notebooks/experiment.ipynb)
 
 :::::
 
@@ -55,7 +57,7 @@ assert sys.version_info[:3] == (3, 12, 14)
 }
 ```
 
-## Choisir un point de départ
+## Liens rapides
 
 ::::::{div}
 :class: sc-handbook__routes
@@ -63,33 +65,33 @@ assert sys.version_info[:3] == (3, 12, 14)
 :::::{div}
 :class: sc-handbook__route sc-handbook__route--guide
 
-### [Publier sa première page](guides.md)
+### [Publier votre première page](guides.md)
 
-Découvrez la structure documentaire, le processus de rédaction et le modèle de publication du manuel SoftCloud.
+Découvrez la structure documentaire, le flux de rédaction et le modèle de publication du manuel SoftCloud.
 
 **GUIDE**
 
 :::::
 
 :::::{div}
-:class: sc-handbook__route sc-handbook__route--notebook
+:class: sc-handbook__route sc-handbook__route--library
 
-### [Reproduire un contrôle d'environnement](notebooks/experiment.ipynb)
+### [Parcourir les motifs UI](components/practical-patterns.md)
 
-Exécutez le notebook de vérification de référence et comprenez son profil d'exécution contrôlé.
+Découvrez des motifs pratiques Web Awesome, des jetons de design et des exemples d’interface réutilisables.
 
-**NOTEBOOK**
+**BIBLIOTHÈQUE UI**
 
 :::::
 
 :::::{div}
-:class: sc-handbook__route sc-handbook__route--library
+:class: sc-handbook__route sc-handbook__route--notebook
 
-### [Trouver un modèle d'interface réutilisable](ui-library.md)
+### [Explorer l’architecture](architecture.md)
 
-Découvrez le catalogue Web Awesome, les jetons de conception et les exemples d'interface réutilisables.
+Consultez la spécification, le verrouillage des dépendances, le pipeline strict et les garanties de vérification.
 
-**BIBLIOTHÈQUE UI**
+**ARCHITECTURE**
 
 :::::
 
@@ -102,7 +104,7 @@ Découvrez le catalogue Web Awesome, les jetons de conception et les exemples d'
 
 [**SoftCloud Node Linux**](projects/linux.md) — Documentation reproductible des nœuds Linux/Kubernetes.
 
-[**FreeIPA**](https://freeipa.softcloud.dev/) — Laboratoire d'identité, de politiques et de gestion des accès.
+[**FreeIPA**](https://freeipa.softcloud.dev/) — Laboratoire d’identité, de politiques et de gestion des accès.
 
 ::::::
 
@@ -111,16 +113,5 @@ Découvrez le catalogue Web Awesome, les jetons de conception et les exemples d'
   "mode": "homepage"
 }
 ```
-
-::::::{div}
-:class: sc-handbook__overview
-
-## Ingénierie reproductible, résultats vérifiables
-
-SoftCloud publie des recherches computationnelles, des architectures cloud et des guides opérationnels avec des références exécutables. Des dépendances non figées, des binaires divergents, un état d'environnement implicite et des noyaux d'exécution non vérifiés nuisent à la reproductibilité.
-
-Son contrat de publication s'appuie sur des dépendances verrouillées par SHA-256, un environnement CPython 3.12.14 sous Linux x86-64, des vérifications préalables strictes et une CI/CD automatisée. Consultez [Architecture et spécification](architecture.md) ainsi que le [contexte et périmètre opérationnel](introduction.md) pour davantage de détails.
-
-::::::
 
 :::::::
