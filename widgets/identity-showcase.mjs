@@ -463,6 +463,24 @@ const SHOWCASE_CSS = `
 @media (forced-colors: active) {
   .sc-show-bg { display: none; }
 }
+
+/* Audit fix: container-driven columns, Quick-links style, type floors (16px copy / 14px links). */
+.sc-show-root{container-type:inline-size;container-name:showcase}
+.sc-show-platform{padding:0;border:0;border-radius:0;background:none;overflow:visible;margin-top:1rem}
+.sc-show-bg{display:none}
+.sc-show-frame{background:none;border:0;border-radius:0;padding:0;gap:1rem}
+.sc-show-eyebrow{font-size:max(14px,.8rem)}
+.sc-show-title{font-size:clamp(1.5rem,1.1rem + 2cqi,2.2rem)}
+.sc-show-grid{grid-template-columns:minmax(0,1fr);gap:0}
+@container showcase (min-width:36rem){.sc-show-grid{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:2rem}}
+@container showcase (min-width:72rem){.sc-show-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.sc-show-card{background:none;border:0;border-top:1px solid var(--s-border);border-radius:0;padding:1rem 0;gap:.5rem}
+.sc-show-card a{font-size:max(16px,1.05rem)}
+.sc-show-card p,.sc-show-panel p{font-size:max(16px,1rem);line-height:1.5}
+.sc-show-sublinks{font-size:max(14px,.9rem);gap:.25rem 1rem}
+.sc-show-sublinks a,.sc-show-layers a{display:inline-flex;align-items:center;min-height:44px}
+.sc-show-layers{font-size:max(14px,.9rem)}
+.sc-show-badge{font-size:max(12px,.75rem)}
 `;
 
 export default {
@@ -471,6 +489,8 @@ export default {
     const lang = (document.documentElement.lang || 'en').slice(0, 2).toLowerCase();
     const t = COPY[lang] || COPY.en;
     const base = assetBase();
+    // Reuse the server-rendered, locale-aware link on each theme change.
+    const directoryLink = host.querySelector(':scope > a.project-directory');
 
     const styleNode = el('style', { textContent: SHOWCASE_CSS });
     const wrapper = el('div', { className: 'sc-show-root' });
@@ -537,6 +557,7 @@ export default {
                   el('h2', { id: 'sc-show-platform-heading', className: 'sc-show-title', textContent: t.heading }),
                 ]),
                 el('div', { className: 'sc-show-marks', 'aria-label': 'SoftCloud capability marks' }, marks),
+                directoryLink,
               ]),
               grid,
               layersStrip,

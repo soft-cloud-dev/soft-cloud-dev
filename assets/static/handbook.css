@@ -1150,3 +1150,30 @@ main article table {
   align-items: center;
   gap: 0.55rem;
 }
+
+/* Audit fix: notebook/doc pages match Overview code scale and tokens. */
+main article .myst-code-body pre, main article .myst-code-body code,
+main article .myst-jp-stream-output, main article .myst-jp-stream-output code {
+  font-size: max(16px, 1rem);
+  line-height: 1.6;
+  font-family: var(--sc-id-font-mono);
+  font-weight: 500;
+}
+main article .myst-fm-block { padding-top: 1.75rem !important; margin-bottom: 1.5rem; }
+.myst-toc a[aria-current="page"], .myst-toc .myst-toc-item.active {
+  color: var(--sc-h-link-red, #b80017);
+  border-left: 4px solid currentColor;
+  font-weight: 700;
+}
+[data-name="outputs-container"]::before {
+  content: "Recorded output";
+  display: block;
+  font: 600 max(14px, .875rem)/1.4 var(--sc-id-font-mono);
+  color: var(--sc-id-text-secondary);
+  margin-bottom: .25rem;
+}
+/* Match the recorded_output labels in i18n/locales.yml. */
+html:lang(pl) [data-name="outputs-container"]::before { content: "Zapisany wynik"; }
+html:lang(de) [data-name="outputs-container"]::before { content: "Aufgezeichnete Ausgabe"; }
+html:lang(es) [data-name="outputs-container"]::before { content: "Salida registrada"; }
+html:lang(fr) [data-name="outputs-container"]::before { content: "Sortie enregistrée"; }

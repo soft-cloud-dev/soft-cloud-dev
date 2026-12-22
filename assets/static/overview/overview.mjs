@@ -196,7 +196,8 @@ const normalized = (s) => String(s || '').toLowerCase().normalize('NFD').replace
 
 function findPages() {
   if (!query || !results || !matches) return;
-  const q = normalized(query.value);
+  const q0 = normalized(query.value);
+  const q = ({ python: 'experiment', py: 'experiment' })[q0] || q0;
   const terms = q ? q.split(/\s+/) : [];
   const items = q
     ? catalog

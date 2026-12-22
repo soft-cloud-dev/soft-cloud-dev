@@ -1,5 +1,5 @@
-import { test, expect, type Page } from '@playwright/test';
-import { existsSync } from 'node:fs';
+import { test, expect, type Page, type TestInfo } from '@playwright/test';
+import { existsSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 const locales = [
@@ -21,6 +21,36 @@ async function expectNotebookFits(page: Page) {
   expect(overflow, 'Notebook code block must not require horizontal scrolling').toBeLessThanOrEqual(1);
 }
 
+async function checkPlatform(page: Page, prefix: string, testInfo: TestInfo) {
+  const host = page.locator('#identity-showcase-host');
+  const link = host.locator('.sc-show-head a.project-directory');
+  await expect(link).toBeVisible();
+  await expect(host.locator('.sc-show-grid')).toBeVisible();
+  await expect(link).toHaveAttribute('href', prefix + '/projects/');
+  await expect(host.locator('a.project-directory')).toHaveCount(1);
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
+  const metrics = await host.evaluate(root => {
+    const grid = root.querySelector<HTMLElement>('.sc-show-grid')!;
+    const head = root.querySelector<HTMLElement>('.sc-show-head')!;
+    return {
+      viewport: window.innerWidth,
+      gridWidth: grid.clientWidth,
+      gridOverflow: grid.scrollWidth - grid.clientWidth,
+      headerOverflow: head.scrollWidth - head.clientWidth,
+      descriptionSizes: Array.from(grid.querySelectorAll('.sc-show-card p'),
+        p => parseFloat(getComputedStyle(p).fontSize)),
+    };
+  });
+  writeFileSync(testInfo.outputPath('platform-' + metrics.viewport + '.json'), JSON.stringify(metrics, null, 2));
+  await testInfo.attach('platform-' + metrics.viewport + '.json', {
+    body: JSON.stringify(metrics), contentType: 'application/json',
+  });
+  expect(metrics.gridOverflow).toBeLessThanOrEqual(1);
+  expect(metrics.headerOverflow).toBeLessThanOrEqual(1);
+  expect(metrics.descriptionSizes).toHaveLength(4);
+  expect(Math.min(...metrics.descriptionSizes)).toBeGreaterThanOrEqual(16);
+}
+
 for (const locale of locales) {
   test(locale.code + ' overview homepage, sidebar, quick links, projects, and showcase', async ({ page }, testInfo) => {
     const errors: string[] = [];
@@ -35,8 +65,11 @@ for (const locale of locales) {
     await expect(page.locator('main#main h1')).toHaveText(locale.headline);
     await expect(page.locator('nav.quick h2')).toHaveText(locale.quickHeading);
     await expect(page.locator('nav.quick a')).toHaveCount(3);
-    await expect(page.locator('.overview-projects')).toBeVisible();
+    await expect(page.locator('.overview-projects')).toHaveCount(0);
     await expect(page.locator('#identity-showcase-host .sc-show-platform')).toBeVisible({ timeout: 10000 });
+    await checkPlatform(page, locale.prefix, testInfo);
+    expect(await page.locator('#identity-showcase-host .sc-show-grid').evaluate((el) =>
+      getComputedStyle(el).gridTemplateColumns.split(' ').length)).toBe(4);
     await expect(page.locator('.feature a.primary')).toContainText(locale.cta);
     await expect(page.locator('.feature a.primary')).toHaveAttribute(
       'href',
@@ -73,6 +106,7 @@ for (const locale of locales) {
         );
       }, { message: 'A loaded SoftCloud logo must be visible in the mobile toolbar' }).toBe(true);
       await expectNotebookFits(page);
+      await checkPlatform(page, locale.prefix, testInfo);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 2)).toBeTruthy();
       await page.screenshot({
         path: testInfo.outputPath('overview-' + locale.code + '-mobile-' + width + '.png'),
@@ -87,9 +121,7 @@ for (const locale of locales) {
       const response = await page.goto(locale.prefix + '/', { waitUntil: 'networkidle' });
       expect(response?.ok()).toBeTruthy();
       await expectNotebookFits(page);
-      const projects = page.locator('.overview-projects');
-      const overflow = await projects.evaluate(node => node.scrollWidth - node.clientWidth);
-      expect(overflow, 'projects strip must not overflow').toBeLessThanOrEqual(1);
+      await checkPlatform(page, locale.prefix, testInfo);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 2)).toBeTruthy();
       await page.screenshot({
         path: testInfo.outputPath('overview-' + locale.code + '-tablet-' + width + '.png'),
@@ -390,3 +422,32 @@ test('book-theme subpage mobile and tablet navigation drawer works on /guides/ a
   await expect(plDrawer).toBeHidden();
   expect(pageErrors).toEqual([]);
 });
+
+for (const locale of locales) {
+  test(locale.code + ' search aliases find the notebook', async ({ page }) => {
+    await page.goto(locale.prefix + '/', { waitUntil: 'networkidle' });
+    await page.locator('#openSearch').click();
+    for (const alias of ['python', 'py']) {
+      await page.locator('#query').fill(alias);
+      await expect(page.locator('#results a[href$="/experiment/"]')).toHaveCount(1);
+    }
+  });
+}
+
+const outputLabels: Record<string, string> = {
+  en: 'Recorded output',
+  pl: 'Zapisany wynik',
+  de: 'Aufgezeichnete Ausgabe',
+  es: 'Salida registrada',
+  fr: 'Sortie enregistrée',
+};
+for (const locale of locales) {
+  test(locale.code + ' output label CSS is localized', async ({ page }) => {
+    await page.goto(locale.prefix + '/', { waitUntil: 'networkidle' });
+    await page.addStyleTag({ url: '/static/handbook.css' });
+    await page.evaluate(() => document.body.insertAdjacentHTML('beforeend', '<div data-name="outputs-container"></div>'));
+    const output = page.locator('[data-name="outputs-container"]').first();
+    await expect(output).toBeVisible();
+    expect(await output.evaluate(el => getComputedStyle(el, '::before').content)).toBe(JSON.stringify(outputLabels[locale.code]));
+  });
+}

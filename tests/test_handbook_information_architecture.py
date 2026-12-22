@@ -91,7 +91,7 @@ class HandbookInformationArchitectureTests(unittest.TestCase):
             self.assertIn(name, css)
 
         overview_css = (ROOT / "assets" / "static" / "overview" / "overview.css").read_text(encoding="utf-8")
-        for name in ("#sidebar", ".toolbar", ".feature", ".quick", ".overview-projects", ".overview-showcase"):
+        for name in ("#sidebar", ".toolbar", ".feature", ".quick", ".overview-showcase"):
             self.assertIn(name, overview_css)
         self.assertNotIn("data:", overview_css)
 
