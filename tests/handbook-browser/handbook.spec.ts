@@ -524,3 +524,62 @@ test('projects catalog unifies four Reference Platform categories, six projects,
   await expect(page.locator('main .sc-show-root a[href="/projects/freebsd-lab"] .sc-show-lang')).toHaveText('EN');
   await expect(page.locator('main .sc-show-root a[href="/pl/linux"] .sc-show-lang')).toHaveCount(0);
 });
+
+test('notebook visual parity, compact mobile breadcrumbs, and theme sync across browser Back navigation', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/', { waitUntil: 'networkidle' });
+
+  await page.locator('#theme').click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+
+  await page.locator('.feature a.primary').click();
+  await page.waitForLoadState('networkidle');
+  await expect(page).toHaveURL(/\/experiment\/?$/);
+  await expect(page.locator('html')).toHaveClass(/\bdark\b/);
+
+  const desktopNb = await page.evaluate(() => {
+    const code = document.querySelector('main article .myst-code-body code')!;
+    const activeToc = document.querySelector('.myst-toc a[aria-current="page"]')!;
+    return {
+      bodyBg: getComputedStyle(document.body).backgroundColor,
+      codeSize: parseFloat(getComputedStyle(code).fontSize),
+      tocBorderLeft: getComputedStyle(activeToc).borderLeftWidth,
+    };
+  });
+  expect(desktopNb.bodyBg).toBe('rgb(8, 13, 24)');
+  expect(desktopNb.codeSize).toBeGreaterThanOrEqual(16);
+  expect(desktopNb.tocBorderLeft).toBe('4px');
+
+  // Toggle notebook to light, go Back: Overview must follow the last choice.
+  await page.locator('.myst-theme-button').click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  await page.goBack({ waitUntil: 'networkidle' });
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  await expect(page.locator('html')).not.toHaveClass(/\bdark\b/);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/experiment/', { waitUntil: 'networkidle' });
+  const gap390 = await page.evaluate(() => {
+    const h1 = document.querySelector('main h1')!;
+    const intro = document.querySelector('main article .myst-jp-nb-block p')!;
+    return intro.getBoundingClientRect().top - h1.getBoundingClientRect().bottom;
+  });
+  expect(gap390).toBeGreaterThanOrEqual(16);
+  expect(gap390).toBeLessThanOrEqual(34);
+
+  await page.setViewportSize({ width: 320, height: 740 });
+  const expandBtn = page.locator('nav.sc-breadcrumbs .sc-breadcrumbs__expand');
+  await expect(expandBtn).toBeVisible();
+  await expandBtn.click();
+  await expect(page.locator('nav.sc-breadcrumbs')).toHaveAttribute('data-sc-expanded', '1');
+});
+
+test('search no-match hint excludes the typed term and offers the notebook catalog', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/', { waitUntil: 'networkidle' });
+  await page.locator('#openSearch').click();
+  await page.locator('#query').fill('Python 999');
+  await expect(page.locator('#matches')).not.toContainText(/Python/i);
+  await expect(page.locator('#results a').first()).toHaveAttribute('href', '/notebooks/');
+});

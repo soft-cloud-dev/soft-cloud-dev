@@ -19,7 +19,7 @@
       const root = document.documentElement;
       const storedTheme = (() => {
         try {
-          return localStorage.getItem('softcloud-theme') || localStorage.getItem('myst:theme');
+          return localStorage.getItem('myst:theme') || localStorage.getItem('softcloud-theme');
         } catch (e) {
           return null;
         }
@@ -52,15 +52,17 @@
       if (preferDom) {
         try {
           const prevSc = localStorage.getItem('softcloud-theme');
-          if (prevSc === 'light' || prevSc === 'dark') {
+          const prevMyst = localStorage.getItem('myst:theme');
+          if (prevSc === 'light' || prevSc === 'dark' || prevMyst === 'light' || prevMyst === 'dark') {
             localStorage.setItem('softcloud-theme', targetTheme);
+            localStorage.setItem('myst:theme', targetTheme);
           }
         } catch (e) {}
       }
 
       const effectiveStored = (() => {
         try {
-          return localStorage.getItem('softcloud-theme') || localStorage.getItem('myst:theme');
+          return localStorage.getItem('myst:theme') || localStorage.getItem('softcloud-theme');
         } catch (e) {
           return null;
         }
@@ -385,6 +387,10 @@
     if (!event.key || event.key === 'softcloud-theme' || event.key === 'myst:theme') {
       syncTheme(true);
     }
+  });
+
+  window.addEventListener('pageshow', function () {
+    syncTheme(true);
   });
 
   // Public SoftCloudTheme API

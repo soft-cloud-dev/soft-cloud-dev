@@ -5,7 +5,7 @@
  */
 (function () {
   try {
-    var stored = localStorage.getItem('softcloud-theme') || localStorage.getItem('myst:theme');
+    var stored = localStorage.getItem('myst:theme') || localStorage.getItem('softcloud-theme');
     var isDark = false;
     if (stored === 'dark') {
       isDark = true;

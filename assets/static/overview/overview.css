@@ -533,6 +533,7 @@ pre, code {
   font-size: clamp(13px, 3.83cqi, 1.28rem);
   line-height: 1.95rem;
 }
+.notebook .line { display: block; padding-left: 2ch; text-indent: -2ch; }
 .tuple { white-space: nowrap; }
 code b { color: #ec9af2; font-weight: inherit; }
 code em { color: #5df6d8; font-style: normal; }

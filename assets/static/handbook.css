@@ -1211,4 +1211,209 @@ html:not(:lang(en)) main article :is(
   background: #162032;
   color: #dbe4f3;
   border-color: #4c5a70;
+
+/* ==========================================================================
+ * Visual Audit Unification: MyST Book-Theme & Notebooks aligned to Overview
+ * ========================================================================== */
+
+@font-face {
+  font-family: 'Inter';
+  src: url("../static/overview/fonts/inter.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url("../static/overview/fonts/jetbrains-mono.woff2") format("woff2");
+  font-weight: 100 800;
+  font-display: swap;
+}
+
+:root {
+  --myst-color-bg: #ffffff;
+  --myst-color-bg-secondary: #f0f3f7;
+  --myst-color-surface: #f8f9fb;
+  --myst-color-surface-hover: #e9eef5;
+  --myst-color-text: #090a0d;
+  --myst-color-prose-body: #1f2430;
+  --myst-color-text-secondary: #40444e;
+  --myst-color-text-tertiary: #535966;
+  --myst-color-border: #ced4dd;
+  --myst-color-border-strong: #b6bec9;
+  --myst-color-active: #c20015;
+  --myst-color-active-bg: #eee8ec;
+  --myst-color-active-surface: #f8f2f4;
+  --myst-color-accent-text: #a50012;
+  --myst-color-link: #b80017;
+  --myst-color-link-hover: #9a0013;
+  --myst-color-link-underline: #c20015;
+  --myst-color-focus-ring: #2a5db4;
+  --myst-color-focus-outline: #2a5db4;
+}
+
+:root.dark,
+:root.wa-dark,
+:root[data-theme="dark"] {
+  --myst-color-bg: #080d18;
+  --myst-color-bg-secondary: #101725;
+  --myst-color-surface: #121b29;
+  --myst-color-surface-hover: #1c283b;
+  --myst-color-text: #f7f9ff;
+  --myst-color-prose-body: #e2e8f4;
+  --myst-color-text-secondary: #bdcadd;
+  --myst-color-text-tertiary: #b2bfd2;
+  --myst-color-border: #334256;
+  --myst-color-border-strong: #4c5a70;
+  --myst-color-active: #ff7889;
+  --myst-color-active-bg: #30202c;
+  --myst-color-active-surface: #241925;
+  --myst-color-accent-text: #ffa3af;
+  --myst-color-link: #ff8592;
+  --myst-color-link-hover: #ffa3af;
+  --myst-color-link-underline: #ff7889;
+  --myst-color-focus-ring: #91cdff;
+  --myst-color-focus-outline: #91cdff;
+}
+
+body {
+  font-family: var(--sc-id-font-sans);
+  background-color: var(--myst-color-bg);
+  color: var(--myst-color-text);
+  -webkit-font-smoothing: antialiased;
+}
+
+.myst-top-nav {
+  background-color: var(--myst-color-bg) !important;
+  border-bottom: 1px solid var(--myst-color-border);
+}
+
+@media (min-width: 1280px) {
+  #myst-primary-sidebar .myst-primary-sidebar-pointer {
+    background-color: var(--myst-color-bg-secondary);
+    border-right: 1px solid var(--myst-color-border);
+  }
+}
+
+.myst-toc a[aria-current="page"],
+.myst-toc .myst-toc-item.active {
+  background-color: var(--myst-color-active-bg) !important;
+  color: var(--myst-color-active) !important;
+  border-left: 4px solid currentColor;
+  border-radius: 3px 0 0 3px !important;
+  padding-left: calc(0.5rem - 4px);
+  font-weight: 700;
+}
+
+/* Remove empty mobile outline spacer so title-to-intro gap stays 24–32px */
+main article > div:has(> nav:empty) {
+  display: none !important;
+}
+
+main article .myst-fm-block {
+  padding-top: 1.25rem !important;
+  margin-bottom: 0.75rem !important;
+}
+
+main article .myst-fm-block h1 {
+  margin-bottom: 0 !important;
+}
+
+main article .myst-jp-nb-block > p:first-child {
+  margin-top: 0.5rem;
+}
+
+/* Unified code cells & recorded output matching Overview scale (16px desktop) */
+main article .myst-code {
+  border-radius: 0.65rem;
+  border: 1px solid var(--myst-color-border-strong) !important;
+  border-left-width: 1px !important;
+  background-color: var(--myst-color-surface);
+  box-shadow: none !important;
+}
+
+main article .myst-code-body,
+.dark main article .myst-code-body.hljs {
+  background-color: var(--myst-color-surface) !important;
+  border-radius: 0.65rem;
+  padding: 0.9rem 1.1rem;
+}
+
+main article .myst-code-body pre,
+main article .myst-code-body code,
+main article .myst-jp-stream-output,
+main article .myst-jp-stream-output code {
+  font-size: max(16px, 1rem);
+  line-height: 1.65;
+  font-family: var(--sc-id-font-mono) !important;
+  font-weight: 500 !important;
+}
+
+@media (max-width: 640px) {
+  main article .myst-code-body pre,
+  main article .myst-code-body code,
+  main article .myst-jp-stream-output,
+  main article .myst-jp-stream-output code {
+    font-size: clamp(14px, 3.8vw, 16px);
+    white-space: pre-wrap !important;
+    overflow-wrap: anywhere;
+  }
+}
+
+main article [data-name="outputs-container"] {
+  margin-top: -0.5rem;
+  padding: 0.75rem 1.1rem 0.9rem;
+  border: 1px solid var(--myst-color-border);
+  border-radius: 0.65rem;
+  background-color: var(--myst-color-surface);
+}
+
+main article [data-name="outputs-container"]::before {
+  content: "Recorded output";
+  display: block;
+  font: 600 max(14px, 0.875rem)/1.4 var(--sc-id-font-mono);
+  color: var(--myst-color-text-secondary);
+  margin-bottom: 0.35rem;
+}
+
+
+main article .myst-jp-stream-output {
+  margin: 0;
+  padding: 0;
+  background: transparent !important;
+  color: var(--myst-color-text);
+}
+
+/* Compact expandable breadcrumbs on narrow viewports (<= 480px) */
+.sc-breadcrumbs__expand {
+  display: none;
+}
+
+@media (max-width: 480px) {
+  nav.sc-breadcrumbs[data-sc-collapsible="1"]:not([data-sc-expanded="1"]) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.45rem;
+  }
+
+  nav.sc-breadcrumbs[data-sc-collapsible="1"]:not([data-sc-expanded="1"]) .sc-breadcrumbs__expand {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    order: -1;
+    min-width: 28px;
+    min-height: 28px;
+    padding: 0 0.4rem;
+    border: 1px solid var(--myst-color-border-strong);
+    border-radius: 4px;
+    background: var(--myst-color-surface);
+    color: var(--sc-bc-link);
+    font: 600 0.8125rem/1 var(--sc-id-font-sans);
+    cursor: pointer;
+  }
+
+  nav.sc-breadcrumbs[data-sc-collapsible="1"]:not([data-sc-expanded="1"]) .sc-breadcrumbs__item:not(:nth-last-child(-n+2)) {
+    display: none;
+  }
 }

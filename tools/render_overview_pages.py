@@ -594,9 +594,9 @@ def render_overview_html(
               <span id="feedback" role="status" aria-live="polite"></span>
             </span>
           </div>
-          <pre><code id="snippet"><b>import</b> sys
-<em>print</em>(sys.version.split()[<u>0</u>])
-<b>assert</b> sys.version_info[:<u>3</u>] == <span class="tuple">(<u>3</u>, <u>12</u>, <u>14</u>)</span></code></pre>
+          <pre><code id="snippet"><span class="line"><b>import</b> sys
+</span><span class="line"><em>print</em>(sys.version.split()[<u>0</u>])
+</span><span class="line"><b>assert</b> sys.version_info[:<u>3</u>] == <span class="tuple">(<u>3</u>, <u>12</u>, <u>14</u>)</span></span></code></pre>
           <div class="result">{t("recorded_output", "Recorded output")}<samp>3.12.14</samp></div>
         </article>
       </section>
