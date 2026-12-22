@@ -29,62 +29,44 @@ const MIME = {
 const rootDir = fs.realpathSync(dir);
 const rootPrefix = rootDir.endsWith(path.sep) ? rootDir : `${rootDir}${path.sep}`;
 
-function resolveContainedPath(rawUrl) {
-  let reqPath;
-  try {
-    reqPath = decodeURIComponent((rawUrl || '/').split('?')[0]);
-  } catch {
-    return { status: 400 };
-  }
-  if (reqPath.includes('\0')) {
-    return { status: 400 };
-  }
-  const relative = reqPath === '/' ? 'index.html' : reqPath.replace(/^\/+/, '');
-  const candidate = path.resolve(rootDir, relative);
-  if (candidate !== rootDir && !candidate.startsWith(rootPrefix)) {
-    return { status: 403 };
-  }
-  let realPath;
-  try {
-    realPath = fs.realpathSync(candidate);
-  } catch {
-    return { status: 404 };
-  }
-  if (realPath !== rootDir && !realPath.startsWith(rootPrefix)) {
-    return { status: 403 };
-  }
-  let stat = fs.statSync(realPath);
-  if (stat.isDirectory()) {
-    const indexCandidate = path.resolve(realPath, 'index.html');
-    if (!indexCandidate.startsWith(rootPrefix)) {
-      return { status: 403 };
-    }
-    try {
-      realPath = fs.realpathSync(indexCandidate);
-    } catch {
-      return { status: 404 };
-    }
-    if (!realPath.startsWith(rootPrefix)) {
-      return { status: 403 };
-    }
-    stat = fs.statSync(realPath);
-    if (stat.isDirectory()) {
-      return { status: 404 };
-    }
-  }
-  return { status: 200, filePath: realPath };
+function sendError(res, status) {
+  const messages = { 400: 'Bad Request', 403: 'Forbidden', 404: 'Not Found' };
+  res.writeHead(status, { 'Content-Type': 'text/plain' });
+  res.end(messages[status] || 'Error');
 }
 
 const server = http.createServer((req, res) => {
-  const resolved = resolveContainedPath(req.url);
-  if (resolved.status !== 200) {
-    const messages = { 400: 'Bad Request', 403: 'Forbidden', 404: 'Not Found' };
-    res.writeHead(resolved.status, { 'Content-Type': 'text/plain' });
-    res.end(messages[resolved.status] || 'Error');
+  let reqPath;
+  try {
+    reqPath = decodeURIComponent((req.url || '/').split('?')[0]);
+  } catch {
+    sendError(res, 400);
+    return;
+  }
+  if (reqPath.includes('\0')) {
+    sendError(res, 400);
     return;
   }
 
-  const { filePath } = resolved;
+  const relative = reqPath === '/' ? 'index.html' : reqPath.replace(/^\/+/, '');
+  const candidate = path.resolve(rootDir, relative);
+  if (!candidate.startsWith(rootPrefix)) {
+    sendError(res, 403);
+    return;
+  }
+
+  let filePath;
+  try {
+    filePath = fs.realpathSync(candidate);
+  } catch {
+    sendError(res, 404);
+    return;
+  }
+  if (!filePath.startsWith(rootPrefix)) {
+    sendError(res, 403);
+    return;
+  }
+
   let fd;
   let stat;
   try {
@@ -92,14 +74,28 @@ const server = http.createServer((req, res) => {
     stat = fs.fstatSync(fd);
     if (stat.isDirectory()) {
       fs.closeSync(fd);
-      res.writeHead(404, { 'Content-Type': 'text/plain' });
-      res.end('Not Found');
-      return;
+      fd = undefined;
+      const indexCandidate = path.resolve(filePath, 'index.html');
+      if (!indexCandidate.startsWith(rootPrefix)) {
+        sendError(res, 403);
+        return;
+      }
+      filePath = fs.realpathSync(indexCandidate);
+      if (!filePath.startsWith(rootPrefix)) {
+        sendError(res, 403);
+        return;
+      }
+      fd = fs.openSync(filePath, 'r');
+      stat = fs.fstatSync(fd);
+      if (stat.isDirectory()) {
+        fs.closeSync(fd);
+        sendError(res, 404);
+        return;
+      }
     }
   } catch {
     if (fd !== undefined) fs.closeSync(fd);
-    res.writeHead(404, { 'Content-Type': 'text/plain' });
-    res.end('Not Found');
+    sendError(res, 404);
     return;
   }
 
