@@ -32,8 +32,10 @@ test.describe('Responsive Layout & Print Media (WA-006, WA-009, WA-010)', () => 
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/');
 
-    // Wait for layout to stabilize
-    await page.waitForTimeout(500);
+    // Wait for fonts and layout frame instead of a fixed sleep
+    await page.evaluate(() =>
+      document.fonts.ready.then(() => new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r()))))
+    );
 
     // Verify root document does not overflow horizontally
     const overflowInfo = await page.evaluate(() => {
@@ -97,7 +99,8 @@ test.describe('Responsive Layout & Print Media (WA-006, WA-009, WA-010)', () => 
 
     // 1. Light theme contrast test
     await page.evaluate(() => window.SoftCloudTheme?.setTheme('light'));
-    await page.waitForTimeout(300);
+    await expect(page.locator('html')).toHaveClass(/wa-light/);
+    await page.evaluate(() => new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r()))));
 
     const lightColors = await page.evaluate(() => {
       const badge = document.querySelector('.sc-wa-telemetry-status.online') as HTMLElement;
@@ -123,7 +126,8 @@ test.describe('Responsive Layout & Print Media (WA-006, WA-009, WA-010)', () => 
 
     // 2. Dark theme contrast test
     await page.evaluate(() => window.SoftCloudTheme?.setTheme('dark'));
-    await page.waitForTimeout(300);
+    await expect(page.locator('html')).toHaveClass(/wa-dark/);
+    await page.evaluate(() => new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r()))));
 
     const darkColors = await page.evaluate(() => {
       const badge = document.querySelector('.sc-wa-telemetry-status.online') as HTMLElement;

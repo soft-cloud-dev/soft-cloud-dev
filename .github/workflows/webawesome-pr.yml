@@ -35,14 +35,26 @@ jobs:
           node-version: '22'
           cache: 'npm'
 
+      - name: Cache Playwright browsers
+        id: playwright-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
       - name: Install Node dependencies
         env:
           DEBIAN_FRONTEND: noninteractive
           PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/ms-playwright
+          PW_CACHE_HIT: ${{ steps.playwright-cache.outputs.cache-hit }}
         run: |
           npm ci
           node scripts/check-node-dependencies.mjs
-          npx playwright install --with-deps chromium webkit
+          if [ "$PW_CACHE_HIT" = "true" ]; then
+            npx playwright install-deps chromium webkit
+          else
+            npx playwright install --with-deps chromium webkit
+          fi
 
       - name: Run shared CI verification driver
         env:

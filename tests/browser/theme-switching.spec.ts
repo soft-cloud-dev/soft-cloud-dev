@@ -45,7 +45,7 @@ test.describe('Theme Switching & Appearance', () => {
   });
 
   test('repeated and DOM-driven theme toggling preserves coordinated surface and text contrast', async ({ page }) => {
-    await page.goto('/', { waitUntil: 'networkidle' });
+    await page.goto('/', { waitUntil: 'load' });
     await page.waitForFunction(() => typeof window.SoftCloudTheme === 'object' && document.readyState === 'complete');
 
     function parseRgb(str: string): [number, number, number] {
@@ -94,7 +94,7 @@ test.describe('Theme Switching & Appearance', () => {
     // Rapid repeated toggling via SoftCloudTheme API
     for (const mode of ['dark', 'light', 'dark', 'light'] as const) {
       await page.evaluate((m) => window.SoftCloudTheme.setTheme(m), mode);
-      await page.waitForTimeout(50);
+      await expect(page.locator('html')).toHaveClass(new RegExp(`wa-${mode}`));
       const res = await readProbe();
       expect(contrast(res.fg, res.bg)).toBeGreaterThanOrEqual(4.5);
       expect(contrast(res.quietFg, res.bg)).toBeGreaterThanOrEqual(4.5);
@@ -113,7 +113,6 @@ test.describe('Theme Switching & Appearance', () => {
     expect(contrast(transient.quietFg, transient.bg)).toBeGreaterThanOrEqual(4.5);
 
     // After observer runs, wa-light must be synced (not reverted back to dark)
-    await page.waitForTimeout(50);
     await expect(page.locator('html')).toHaveClass(/wa-light/);
     await expect(page.locator('html')).not.toHaveClass(/wa-dark/);
     const settled = await readProbe();
