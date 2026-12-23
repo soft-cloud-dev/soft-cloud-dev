@@ -104,6 +104,55 @@ test("Calendar gate, CRUD sync across reload, views, XSS safety, and offline que
   await expect(page.locator(".sc-cal-sync-pill")).toContainText("Synced");
   await expect(page.locator(".sc-cal-pill", { hasText: "FreeIPA Replica Check" })).toBeVisible();
 
+  // Verify calendar.css actually applies (including inside MyST's open Shadow DOM)
+  const layoutStyles = await page.evaluate(() => {
+    const mount = document.getElementById("sc-cal-mount");
+    const rootNode = mount?.shadowRoot || document;
+    const grid = rootNode.querySelector(".sc-cal-month-grid");
+    const statusBar = rootNode.querySelector(".sc-cal-status-bar");
+    const calRoot = rootNode.querySelector(".sc-cal");
+    return {
+      hasShadow: Boolean(mount?.shadowRoot),
+      gridDisplay: grid ? getComputedStyle(grid).display : "",
+      gridColumns: grid ? getComputedStyle(grid).gridTemplateColumns.trim().split(/\s+/).length : 0,
+      statusDisplay: statusBar ? getComputedStyle(statusBar).display : "",
+      lightBg: calRoot ? getComputedStyle(calRoot).getPropertyValue("--sc-cal-bg").trim() : "",
+    };
+  });
+  expect(layoutStyles.gridDisplay).toBe("grid");
+  expect(layoutStyles.gridColumns).toBe(7);
+  expect(layoutStyles.statusDisplay).toBe("flex");
+
+  // Verify dark mode toggles cleanly inside Shadow DOM
+  await page.evaluate(() => {
+    document.documentElement.classList.add("dark");
+    document.documentElement.setAttribute("data-theme", "dark");
+  });
+  await expect
+    .poll(async () =>
+      page.evaluate(() => {
+        const mount = document.getElementById("sc-cal-mount");
+        const rootNode = mount?.shadowRoot || document;
+        const calRoot = rootNode.querySelector(".sc-cal");
+        return calRoot ? getComputedStyle(calRoot).getPropertyValue("--sc-cal-bg").trim() : "";
+      })
+    )
+    .toBe("#0f1726");
+  await page.evaluate(() => {
+    document.documentElement.classList.remove("dark");
+    document.documentElement.setAttribute("data-theme", "light");
+  });
+  await expect
+    .poll(async () =>
+      page.evaluate(() => {
+        const mount = document.getElementById("sc-cal-mount");
+        const rootNode = mount?.shadowRoot || document;
+        const calRoot = rootNode.querySelector(".sc-cal");
+        return calRoot ? getComputedStyle(calRoot).getPropertyValue("--sc-cal-bg").trim() : "";
+      })
+    )
+    .toBe("#ffffff");
+
   // Create a new event with HTML-like title to confirm XSS-safe text rendering
   const title = "Sync Test <img src=x onerror=window.__xss=1>";
   await page.locator(".sc-cal-toolbar").getByRole("button", { name: "+ New event" }).click();

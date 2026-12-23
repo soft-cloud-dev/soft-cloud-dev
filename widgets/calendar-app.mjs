@@ -295,8 +295,77 @@ function fmt(tpl, vars = {}) {
   return String(tpl || "").replace(/\{(\w+)\}/g, (_m, k) => String(vars[k] ?? ""));
 }
 
-function ensureCalendarStylesheet(baseUrl) {
+function isCalendarDarkMode(doc, targetEl) {
+  if (!doc) return false;
+  const docEl = doc.documentElement;
+  const body = doc.body;
+
+  if (
+    docEl?.classList?.contains("dark") ||
+    body?.classList?.contains("dark") ||
+    docEl?.getAttribute?.("data-theme") === "dark" ||
+    docEl?.getAttribute?.("data-mode") === "dark" ||
+    body?.getAttribute?.("data-theme") === "dark" ||
+    body?.getAttribute?.("data-mode") === "dark"
+  ) {
+    return true;
+  }
+  if (
+    docEl?.classList?.contains("light") ||
+    body?.classList?.contains("light") ||
+    docEl?.getAttribute?.("data-theme") === "light" ||
+    docEl?.getAttribute?.("data-mode") === "light" ||
+    body?.getAttribute?.("data-theme") === "light" ||
+    body?.getAttribute?.("data-mode") === "light"
+  ) {
+    return false;
+  }
+
+  const host = targetEl?.host || targetEl?.getRootNode?.()?.host;
+  const ancestor = (host || targetEl)?.parentElement?.closest?.(
+    ".dark, .light, [data-theme], [data-mode], [data-theme-mode]"
+  );
+  if (ancestor) {
+    if (
+      ancestor.classList.contains("dark") ||
+      ancestor.getAttribute("data-theme") === "dark" ||
+      ancestor.getAttribute("data-mode") === "dark" ||
+      ancestor.getAttribute("data-theme-mode") === "dark"
+    ) {
+      return true;
+    }
+    if (
+      ancestor.classList.contains("light") ||
+      ancestor.getAttribute("data-theme") === "light" ||
+      ancestor.getAttribute("data-mode") === "light" ||
+      ancestor.getAttribute("data-theme-mode") === "light"
+    ) {
+      return false;
+    }
+  }
+
+  try {
+    return Boolean(window.matchMedia?.("(prefers-color-scheme: dark)")?.matches);
+  } catch {
+    return false;
+  }
+}
+
+function ensureCalendarStylesheet(baseUrl, targetEl) {
   const href = `${baseUrl}/static/calendar.css`;
+  const rootNode = targetEl?.getRootNode?.();
+  if (rootNode && rootNode !== document && typeof rootNode.querySelectorAll === "function") {
+    const existingInShadow = Array.from(rootNode.querySelectorAll('link[rel="stylesheet"]')).some(
+      (l) => (l.getAttribute("href") || "").endsWith("/static/calendar.css")
+    );
+    if (!existingInShadow) {
+      const link = document.createElement("link");
+      link.rel = "stylesheet";
+      link.href = href;
+      rootNode.prepend(link);
+    }
+    return;
+  }
   const existing = Array.from(document.querySelectorAll('link[rel="stylesheet"]')).some((l) =>
     (l.getAttribute("href") || "").endsWith("/static/calendar.css")
   );
@@ -324,11 +393,45 @@ function installLightDismissFallback(dialogEl) {
 
 function render({ model, el }) {
   const baseUrl = String(window.__SC_ROOT_BASE_URL__ || "").replace(/\/+$/, "");
-  ensureCalendarStylesheet(baseUrl);
+  ensureCalendarStylesheet(baseUrl, el);
 
   const root = document.createElement("div");
   root.className = "sc-cal";
   el.replaceChildren(root);
+
+  function syncTheme() {
+    const targetDoc = root.ownerDocument || document;
+    const isDark = isCalendarDarkMode(targetDoc, el);
+    root.setAttribute("data-theme", isDark ? "dark" : "light");
+    root.style.colorScheme = isDark ? "dark" : "light";
+  }
+  syncTheme();
+
+  let themeObserver = null;
+  if (typeof MutationObserver !== "undefined") {
+    const targetDoc = root.ownerDocument || document;
+    themeObserver = new MutationObserver(() => syncTheme());
+    if (targetDoc.documentElement) {
+      themeObserver.observe(targetDoc.documentElement, {
+        attributes: true,
+        attributeFilter: ["class", "data-theme", "data-mode", "style"],
+      });
+    }
+    if (targetDoc.body && targetDoc.body !== targetDoc.documentElement) {
+      themeObserver.observe(targetDoc.body, {
+        attributes: true,
+        attributeFilter: ["class", "data-theme", "data-mode", "style"],
+      });
+    }
+  }
+  let colorSchemeMql = null;
+  const onColorSchemeChange = () => syncTheme();
+  try {
+    colorSchemeMql = window.matchMedia?.("(prefers-color-scheme: dark)") || null;
+    colorSchemeMql?.addEventListener?.("change", onColorSchemeChange);
+  } catch {
+    colorSchemeMql = null;
+  }
 
   let view = model?.get?.("view") || "month";
   try {
@@ -1265,6 +1368,8 @@ function render({ model, el }) {
     unsubAuth();
     unsubStore();
     store?.destroy();
+    themeObserver?.disconnect();
+    colorSchemeMql?.removeEventListener?.("change", onColorSchemeChange);
     clearInterval(syncTimer);
     clearTimeout(toastTimer);
     window.removeEventListener("online", onOnline);

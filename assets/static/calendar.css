@@ -3,6 +3,13 @@
  * Self-hosted styles with no embedded data URIs.
  */
 
+.sc-cal,
+.sc-cal *,
+.sc-cal *::before,
+.sc-cal *::after {
+  box-sizing: border-box;
+}
+
 .sc-cal {
   --sc-cal-bg: #ffffff;
   --sc-cal-surface: #f8f9fb;
@@ -38,7 +45,7 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]):not(.light) .sc-cal {
+  :root:not([data-theme="light"]):not(.light) .sc-cal:not([data-theme="light"]) {
     --sc-cal-bg: #0f1726;
     --sc-cal-surface: #141f31;
     --sc-cal-surface-alt: #1a283e;
@@ -69,9 +76,10 @@
   }
 }
 
-:root[data-theme="dark"] .sc-cal,
-:root.dark .sc-cal,
-:root.wa-dark .sc-cal {
+:root[data-theme="dark"] .sc-cal:not([data-theme="light"]),
+:root.dark .sc-cal:not([data-theme="light"]),
+:root.wa-dark .sc-cal:not([data-theme="light"]),
+.sc-cal[data-theme="dark"] {
   --sc-cal-bg: #0f1726;
   --sc-cal-surface: #141f31;
   --sc-cal-surface-alt: #1a283e;
@@ -278,6 +286,10 @@
   font-size: 0.82rem;
 }
 
+.sc-cal-status-bar .sc-cal-toolbar__group {
+  gap: 0.65rem;
+}
+
 .sc-cal-principal {
   color: var(--sc-cal-muted);
   font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -427,8 +439,12 @@
 
 .sc-cal-day__add {
   opacity: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   width: 22px;
   height: 22px;
+  padding: 0;
   border: 0;
   border-radius: 5px;
   background: transparent;
