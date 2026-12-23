@@ -374,7 +374,9 @@ function installDeferredValidation(formEl, doc) {
 let activeDialogController = null;
 
 function ensureAuthDialog(authClient, doc = document) {
-  if (activeDialogController) return activeDialogController;
+  if (activeDialogController && activeDialogController.element?.isConnected) {
+    return activeDialogController;
+  }
 
   let dialog = doc.getElementById("sc-auth-dialog");
   if (dialog) dialog.remove();
@@ -642,6 +644,9 @@ function ensureAuthDialog(authClient, doc = document) {
 
   activeDialogController = {
     open() {
+      if (!dialog.isConnected && doc.body) {
+        doc.body.appendChild(dialog);
+      }
       clearAlert();
       if (!dialog.open) {
         dialog.showModal();
@@ -654,22 +659,65 @@ function ensureAuthDialog(authClient, doc = document) {
       if (dialog.open) dialog.close();
     },
     element: dialog,
+    dialog,
   };
   return activeDialogController;
 }
 
+function isMystSubpage(doc = document) {
+  if (doc?.documentElement?.hasAttribute?.("data-sc-overview-shell")) return false;
+  return Boolean(
+    (typeof window !== "undefined" && (window.__remixContext || window.__remixManifest)) ||
+      doc?.querySelector?.('.myst-top-nav-bar, #myst-primary-sidebar, script[src*="entry.client"]')
+  );
+}
+
+function isHydrationReady(doc = document) {
+  if (!isMystSubpage(doc)) return true;
+  return typeof window !== "undefined" && window.__SC_MYST_HYDRATED__ === true;
+}
+
+function waitForPostHydration(doc = document, timeoutMs = 5000) {
+  if (isHydrationReady(doc)) return Promise.resolve();
+  return new Promise((resolve) => {
+    let settled = false;
+    let timer = null;
+    const finish = () => {
+      if (settled) return;
+      settled = true;
+      if (timer) clearTimeout(timer);
+      if (typeof window !== "undefined") {
+        window.removeEventListener("sc:myst-hydrated", finish);
+      }
+      resolve();
+    };
+    if (typeof window !== "undefined") {
+      window.addEventListener("sc:myst-hydrated", finish, { once: true });
+    }
+    timer = setTimeout(finish, timeoutMs);
+  });
+}
+
 /**
- * Find or create a stable host element in the MyST sidebar footer (replacing
- * "Made with MyST"), the Overview toolbar, or a top-bar fallback.
+ * Find or create a stable host element in the MyST top navigation bar (after
+ * `.myst-theme-button`), the Overview toolbar, or a header fallback.
  * @param {Document} doc
  * @param {string} baseUrl
  */
 export function ensureAccountMenuHost(doc = document, baseUrl = "") {
+  const topNav = doc.querySelector(".myst-top-nav-bar");
+  const topThemeBtn = topNav?.querySelector(".myst-theme-button");
   const existing = doc.getElementById("softcloud-account-menu-root");
+
   if (existing) {
-    if (existing.closest?.(".myst-primary-sidebar-footer")) {
-      existing.classList.add("sc-acc-host--sidebar-footer");
-      existing.closest(".myst-primary-sidebar-footer").classList.add("sc-acc-footer-replaced");
+    if (topNav && !topNav.contains(existing)) {
+      existing.classList.remove("sc-acc-host--sidebar-footer", "sc-acc-host-floating");
+      if (topThemeBtn?.parentElement) {
+        topThemeBtn.parentElement.insertBefore(existing, topThemeBtn.nextSibling);
+      } else {
+        const utilityCluster = topNav.querySelector(":scope > div:nth-child(2)") || topNav;
+        utilityCluster.appendChild(existing);
+      }
     }
     return existing;
   }
@@ -680,22 +728,29 @@ export function ensureAccountMenuHost(doc = document, baseUrl = "") {
   host.dataset.scBaseUrl = baseUrl;
   host.className = "sc-acc-host";
 
-  const sidebarFooter = doc.querySelector(".myst-primary-sidebar-footer");
-  if (sidebarFooter) {
-    host.classList.add("sc-acc-host--sidebar-footer");
-    sidebarFooter.classList.add("sc-acc-footer-replaced");
-    sidebarFooter.appendChild(host);
-    return host;
-  }
-  const langRoot = doc.getElementById("softcloud-lang-switcher-root");
-  if (langRoot?.parentElement) {
-    langRoot.parentElement.insertBefore(host, langRoot.nextSibling);
+  if (topNav) {
+    if (topThemeBtn?.parentElement) {
+      topThemeBtn.parentElement.insertBefore(host, topThemeBtn.nextSibling);
+      return host;
+    }
+    const topLangRoot = topNav.querySelector("#softcloud-lang-switcher-root");
+    if (topLangRoot?.parentElement) {
+      topLangRoot.parentElement.insertBefore(host, topLangRoot.nextSibling);
+      return host;
+    }
+    const utilityCluster = topNav.querySelector(":scope > div:nth-child(2)") || topNav;
+    utilityCluster.appendChild(host);
     return host;
   }
   const overviewToolbar = doc.querySelector("header.toolbar");
   if (overviewToolbar) {
     host.classList.add("popup");
     overviewToolbar.appendChild(host);
+    return host;
+  }
+  const langRoot = doc.getElementById("softcloud-lang-switcher-root");
+  if (langRoot?.parentElement) {
+    langRoot.parentElement.insertBefore(host, langRoot.nextSibling);
     return host;
   }
   const headerEnd = doc.querySelector(".navbar-header-items__end, .myst-header-bar");
@@ -721,16 +776,15 @@ export async function mountAccountMenu(hostEl, opts = {}) {
   ).replace(/\/+$/, "");
 
   const authClient = opts.authClient ?? (await getSharedAuthClient({ baseUrl, doc }));
+  if (typeof hostEl._scAccCleanup === "function") {
+    hostEl._scAccCleanup();
+  }
   const dialogCtrl = ensureAuthDialog(authClient, doc);
 
   hostEl.classList.add("sc-acc-host");
+  hostEl.classList.remove("sc-acc-host--sidebar-footer");
   if (hostEl.closest("header.toolbar")) {
     hostEl.classList.add("popup");
-  }
-  const inSidebarFooter = hostEl.closest(".myst-primary-sidebar-footer");
-  if (inSidebarFooter) {
-    hostEl.classList.add("sc-acc-host--sidebar-footer");
-    inSidebarFooter.classList.add("sc-acc-footer-replaced");
   }
 
   let menuOpen = false;
@@ -739,7 +793,18 @@ export async function mountAccountMenu(hostEl, opts = {}) {
 
   function setMenuOpen(next, restoreFocus = false) {
     menuOpen = Boolean(next);
-    if (menuEl) menuEl.hidden = !menuOpen;
+    if (menuEl) {
+      menuEl.hidden = !menuOpen;
+      if (menuOpen) {
+        menuEl.style.left = "";
+        menuEl.style.right = "";
+        const rect = menuEl.getBoundingClientRect?.();
+        const vw = doc.documentElement?.clientWidth || (typeof window !== "undefined" ? window.innerWidth : 0);
+        if (rect && vw > 0 && rect.left < 8) {
+          menuEl.style.right = `${Math.round(rect.left - 8)}px`;
+        }
+      }
+    }
     if (triggerBtn) triggerBtn.setAttribute("aria-expanded", String(menuOpen));
     if (menuOpen && menuEl) {
       const firstItem = menuEl.querySelector('[role="menuitem"]');
@@ -872,24 +937,38 @@ export async function mountAccountMenu(hostEl, opts = {}) {
     hostEl.append(triggerBtn, menuEl);
   }
 
-  doc.addEventListener("click", (event) => {
+  const onDocClick = (event) => {
     if (menuOpen && !hostEl.contains(event.target)) {
       setMenuOpen(false);
     }
-  });
-  doc.addEventListener("focusin", (event) => {
+  };
+  const onDocFocusIn = (event) => {
     if (menuOpen && !hostEl.contains(event.target)) {
       setMenuOpen(false);
     }
-  });
+  };
+  doc.addEventListener("click", onDocClick);
+  doc.addEventListener("focusin", onDocFocusIn);
 
   const unsub = authClient.subscribe((state) => render(state));
   render(authClient.getState());
+  hostEl.dataset.scAccMounted = "1";
+
+  const cleanup = () => {
+    unsub();
+    doc.removeEventListener("click", onDocClick);
+    doc.removeEventListener("focusin", onDocFocusIn);
+    delete hostEl.dataset.scAccMounted;
+    if (hostEl._scAccCleanup === cleanup) {
+      delete hostEl._scAccCleanup;
+    }
+  };
+  hostEl._scAccCleanup = cleanup;
 
   // Expose public helper so /calendar/ and other widgets can trigger the modal.
   window.SoftCloudAccount = {
-    openSignIn: () => dialogCtrl.open(),
-    closeSignIn: () => dialogCtrl.close(),
+    openSignIn: () => ensureAuthDialog(authClient, doc).open(),
+    closeSignIn: () => activeDialogController?.close(),
     collapseMenu: () => setMenuOpen(false),
     getClient: () => authClient,
   };
@@ -898,8 +977,10 @@ export async function mountAccountMenu(hostEl, opts = {}) {
     void authClient.getSession();
   }
 
-  return { destroy: unsub, openSignIn: () => dialogCtrl.open() };
+  return { destroy: cleanup, openSignIn: () => ensureAuthDialog(authClient, doc).open() };
 }
+
+const pendingSiteInitByDoc = new WeakMap();
 
 /**
  * Initialize the global Account Menu across Overview and MyST book-theme pages,
@@ -908,27 +989,56 @@ export async function mountAccountMenu(hostEl, opts = {}) {
 export async function initSiteAccountMenu(opts = {}) {
   const doc = opts.doc || document;
   const baseUrl = String(opts.baseUrl ?? window.__SC_ROOT_BASE_URL__ ?? "").replace(/\/+$/, "");
-  const hostEl = ensureAccountMenuHost(doc, baseUrl);
-  const mounted = await mountAccountMenu(hostEl, { baseUrl, doc });
 
-  // Re-attach if React hydration replaces the header container.
-  if (typeof MutationObserver !== "undefined" && !window.__SC_ACCOUNT_OBSERVER__) {
-    let reattaching = false;
-    const obs = new MutationObserver(() => {
-      if (reattaching) return;
-      if (!doc.getElementById("softcloud-account-menu-root")) {
-        reattaching = true;
-        const nextHost = ensureAccountMenuHost(doc, baseUrl);
-        void mountAccountMenu(nextHost, { baseUrl, doc }).finally(() => {
-          reattaching = false;
-        });
-      }
-    });
-    obs.observe(doc.body, { childList: true, subtree: true });
-    window.__SC_ACCOUNT_OBSERVER__ = obs;
+  if (pendingSiteInitByDoc.has(doc)) {
+    return pendingSiteInitByDoc.get(doc);
   }
 
-  return mounted;
+  const initPromise = (async () => {
+    await waitForPostHydration(doc, 5000);
+    let hostEl = ensureAccountMenuHost(doc, baseUrl);
+    let mounted = await mountAccountMenu(hostEl, { baseUrl, doc });
+
+    // Re-verify host & dialog connectivity if React replaced DOM while async auth resolved.
+    if (!hostEl.isConnected || !activeDialogController?.dialog?.isConnected) {
+      hostEl = ensureAccountMenuHost(doc, baseUrl);
+      mounted = await mountAccountMenu(hostEl, { baseUrl, doc });
+    }
+
+    // Re-attach if React SPA navigation replaces the top navigation bar or body children.
+    if (typeof MutationObserver !== "undefined" && !window.__SC_ACCOUNT_OBSERVER__) {
+      let reattaching = false;
+      const obs = new MutationObserver(() => {
+        if (reattaching || !isHydrationReady(doc)) return;
+        const curHost = doc.getElementById("softcloud-account-menu-root");
+        const topNav = doc.querySelector(".myst-top-nav-bar");
+        const needsHost =
+          !curHost ||
+          !curHost.isConnected ||
+          (topNav && !topNav.contains(curHost)) ||
+          !curHost.querySelector("#sc-account-trigger");
+        const needsDialog = !activeDialogController?.dialog?.isConnected;
+        if (needsHost || needsDialog) {
+          reattaching = true;
+          const nextHost = ensureAccountMenuHost(doc, baseUrl);
+          void mountAccountMenu(nextHost, { baseUrl, doc }).finally(() => {
+            reattaching = false;
+          });
+        }
+      });
+      obs.observe(doc.body, { childList: true, subtree: true });
+      window.__SC_ACCOUNT_OBSERVER__ = obs;
+    }
+
+    return mounted;
+  })().finally(() => {
+    if (pendingSiteInitByDoc.get(doc) === initPromise) {
+      pendingSiteInitByDoc.delete(doc);
+    }
+  });
+
+  pendingSiteInitByDoc.set(doc, initPromise);
+  return initPromise;
 }
 
 export default {

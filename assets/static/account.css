@@ -98,48 +98,10 @@
   z-index: 60;
 }
 
-/* Replace MyST "Made with MyST" sidebar footer link with sc-account */
+/* Hide MyST "Made with MyST" sidebar footer link */
 .myst-primary-sidebar-footer .myst-made-with-myst,
 .myst-made-with-myst {
   display: none !important;
-}
-
-.myst-primary-sidebar-footer.sc-acc-footer-replaced,
-.myst-primary-sidebar-footer:has(.sc-acc-host--sidebar-footer) {
-  position: relative;
-  opacity: 1 !important;
-  transform: none !important;
-  transition: none !important;
-  padding: 0.75rem 0.5rem 0.9rem !important;
-  overflow: visible;
-  z-index: 30;
-}
-
-.sc-acc-host--sidebar-footer {
-  display: flex;
-  width: 100%;
-  justify-content: stretch;
-}
-
-.sc-acc-host--sidebar-footer .sc-acc-trigger {
-  width: 100%;
-  justify-content: flex-start;
-  padding: 0.48rem 0.75rem;
-  min-height: 40px;
-}
-
-.sc-acc-host--sidebar-footer .sc-acc-trigger--signed-out {
-  justify-content: center;
-}
-
-.sc-acc-host--sidebar-footer .sc-acc-menu {
-  top: auto;
-  bottom: calc(100% + 8px);
-  left: 0;
-  right: 0;
-  min-width: 0;
-  width: 100%;
-  max-width: 100%;
 }
 
 .sc-acc-trigger {
@@ -605,15 +567,32 @@
   white-space: nowrap !important;
 }
 
-/* Overview toolbar integration adjustments */
+/* Overview toolbar and MyST top-right header integration */
+:is(header.toolbar, .myst-top-nav-bar) .sc-acc-host {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  max-width: 11em;
+  z-index: 40;
+}
+
 header.toolbar .sc-acc-host.popup {
   padding: 0;
   max-width: 9em;
 }
 
-header.toolbar .sc-acc-trigger {
+.myst-top-nav-bar .sc-acc-host {
+  margin-left: 0.25rem;
+}
+
+:is(header.toolbar, .myst-top-nav-bar) .sc-acc-trigger {
   max-width: 100%;
   min-width: 0;
+}
+
+.myst-top-nav-bar .sc-acc-trigger {
+  min-height: 40px;
 }
 
 header.toolbar .sc-acc-host.popup::before,
@@ -621,13 +600,27 @@ header.toolbar .sc-acc-host.popup::after {
   display: none;
 }
 
+:is(header.toolbar, .myst-top-nav-bar) .sc-acc-menu {
+  top: calc(100% + 8px);
+  bottom: auto;
+  right: 0;
+  left: auto;
+  max-width: calc(100vw - 1rem);
+}
+
 @media (max-width: 760px) {
-  header.toolbar .sc-acc-trigger__label {
+  .myst-top-nav-bar .sc-acc-host {
+    margin-left: 0;
+  }
+  :is(header.toolbar, .myst-top-nav-bar) .sc-acc-trigger__label {
     display: none;
   }
-  header.toolbar .sc-acc-trigger {
+  :is(header.toolbar, .myst-top-nav-bar) .sc-acc-trigger {
     padding: 0;
     width: 38px;
+    min-width: 38px;
+    height: 38px;
+    min-height: 38px;
     justify-content: center;
   }
 }

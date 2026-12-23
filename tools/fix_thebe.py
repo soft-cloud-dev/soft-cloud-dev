@@ -12,8 +12,9 @@ Resolves:
    Failed to load resource: the server responded with a status of 404 () (thebe-core.min.js.map, line 0)
    - Strips dangling //# sourceMappingURL=thebe-core.min.js.map comments from thebe-core.min.js.
    - Generates valid empty source map artifact(s) thebe-core.min.js.map.
-3. Early console filter injection in HTML pages to ensure no residual or browser-cached
-   thebe debug messages reach developer tools.
+3. Hydration & outline behavior patches in compiled MyST bundles:
+   - Emits `sc:myst-hydrated` strictly post-commit from root `useEffect`.
+   - Collapses mobile/tablet DocumentOutline (`< 1024px`) by default while keeping desktop open.
 """
 
 import sys
@@ -28,22 +29,6 @@ VALID_SOURCEMAP_CONTENT = json.dumps({
     "sources": [],
     "mappings": ""
 }, indent=2) + "\n"
-
-INLINE_HEAD_FILTER = """<script>
-(()=>{
-  if (typeof window === 'undefined' || window.__thebe_debug_filtered) return;
-  window.__thebe_debug_filtered = true;
-  const _origDebug = console.debug;
-  if (_origDebug) {
-    console.debug = function(...args) {
-      if (typeof args[0] === 'string' && (args[0].includes('thebe-core') || args[0].includes('thebe-react') || args[0].includes('thebe-lite'))) {
-        return;
-      }
-      return _origDebug.apply(console, args);
-    };
-  }
-})();
-</script>"""
 
 
 def strip_thebe_console_debug(js_code: str) -> tuple[str, int]:
@@ -178,6 +163,30 @@ def patch_myst_hydration_and_lang(js_code: str) -> tuple[str, int]:
                 f'(typeof window!="undefined"&&window.__SC_ROOT_BASE_URL__)||""}}),'
                 + m.group(1)
             ),
+            js_code,
+        )
+        count += n
+
+    if '__SC_MYST_HYDRATED__' not in js_code:
+        root_pat = re.compile(
+            r'(let\{theme:[^}]+,BASE_URL:[A-Za-z_$][\w$]*\}=[A-Za-z_$][\w$]*\(\),'
+            r'[A-Za-z_$][\w$]*=\(0,([A-Za-z_$][\w$]*)\.useCallback\)\([^;]+?;)'
+        )
+        js_code, n = root_pat.subn(
+            lambda m: (
+                f'{m.group(1)}(0,{m.group(2)}.useEffect)(()=>{{if(typeof window!=="undefined")'
+                f'{{window.__SC_MYST_HYDRATED__=!0;window.dispatchEvent(new CustomEvent("sc:myst-hydrated"))}}}},[]);'
+            ),
+            js_code,
+        )
+        count += n
+
+    if 'myst-outline-section' in js_code:
+        outline_pat = re.compile(
+            r'\(0,([A-Za-z_$][\w$]*)\.useEffect\)\(\(\)=>\{([A-Za-z_$][\w$]*)\(!0\)\},\[([A-Za-z_$][\w$]*)\]\)'
+        )
+        js_code, n = outline_pat.subn(
+            lambda m: f'(0,{m.group(1)}.useEffect)(()=>{{{m.group(2)}(Boolean({m.group(3)}))}},[{m.group(3)}])',
             js_code,
         )
         count += n
@@ -576,16 +585,13 @@ def process_thebe(html_dir: str) -> bool:
                 except Exception as e:
                     print(f"[WARN] Error processing CSS {fpath}: {e}", file=sys.stderr)
 
-            # Process HTML pages to inject early console.debug filter
+            # Process HTML pages for attribute spacing & storage resilience
             elif fname.endswith(".html"):
                 try:
                     with open(fpath, "r", encoding="utf-8") as f:
                         content = f.read()
 
                     orig_content = content
-                    if "__thebe_debug_filtered" not in content and "<head" in content:
-                        content = re.sub(r"(<head[^>]*>)", r"\1" + INLINE_HEAD_FILTER, content, count=1)
-
                     content = re.sub(
                         r'(id="softcloud-lang-switcher-root"[^>]*></div>)\s+(<button)',
                         r"\1\2",

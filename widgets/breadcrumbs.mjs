@@ -276,12 +276,67 @@ export function mountBreadcrumbs(hostEl, options = {}) {
   return () => clearHost(hostEl);
 }
 
+function isMystSubpage(doc = typeof document !== "undefined" ? document : null) {
+  if (!doc) return false;
+  if (doc.documentElement?.hasAttribute?.("data-sc-overview-shell")) return false;
+  return Boolean(
+    (typeof window !== "undefined" && (window.__remixContext || window.__remixManifest)) ||
+      doc.querySelector?.('.myst-top-nav-bar, #myst-primary-sidebar, script[src*="entry.client"]')
+  );
+}
+
+function isMystHydrationReady(doc = typeof document !== "undefined" ? document : null) {
+  if (!isMystSubpage(doc)) return true;
+  return typeof window !== "undefined" && window.__SC_MYST_HYDRATED__ === true;
+}
+
+function waitForMystHydration(
+  doc = typeof document !== "undefined" ? document : null,
+  timeoutMs = 5000
+) {
+  if (isMystHydrationReady(doc)) return Promise.resolve();
+  return new Promise((resolve) => {
+    let settled = false;
+    let timer = null;
+    const finish = () => {
+      if (settled) return;
+      settled = true;
+      if (timer) clearTimeout(timer);
+      if (typeof window !== "undefined") {
+        window.removeEventListener("sc:myst-hydrated", finish);
+      }
+      resolve();
+    };
+    if (typeof window !== "undefined") {
+      window.addEventListener("sc:myst-hydrated", finish, { once: true });
+    }
+    timer = setTimeout(finish, timeoutMs);
+  });
+}
+
 /**
  * Initialize or refresh breadcrumbs in `[data-sc-breadcrumbs]` when present.
  */
 export function initSiteBreadcrumbs(options = {}) {
   const doc = options.document || (typeof document !== "undefined" ? document : null);
   if (!doc || typeof doc.querySelector !== "function") return () => {};
+  if (!options.ignoreHydration && !isMystHydrationReady(doc)) {
+    let cancelled = false;
+    let innerCleanup = null;
+    void waitForMystHydration(doc, 5000).then(() => {
+      if (!cancelled) {
+        innerCleanup = initSiteBreadcrumbs({
+          ...options,
+          hostEl: options.hostEl?.isConnected ? options.hostEl : undefined,
+          ignoreHydration: true,
+        });
+      }
+    });
+    return () => {
+      cancelled = true;
+      if (typeof innerCleanup === "function") innerCleanup();
+    };
+  }
   const hostEl = options.hostEl || doc.querySelector("[data-sc-breadcrumbs]");
   if (!hostEl) return () => {};
   const routeManifest = options.routeManifest || loadEmbeddedRouteManifest(doc);
@@ -293,6 +348,15 @@ export function initSiteBreadcrumbs(options = {}) {
  */
 export function installBreadcrumbsSync(options = {}) {
   if (typeof window === "undefined" || typeof document === "undefined") return;
+  if (!options.ignoreHydration && !isMystHydrationReady(document)) {
+    if (window.__SC_BREADCRUMBS_NAV_SYNC_PENDING__) return;
+    window.__SC_BREADCRUMBS_NAV_SYNC_PENDING__ = true;
+    void waitForMystHydration(document, 5000).then(() => {
+      delete window.__SC_BREADCRUMBS_NAV_SYNC_PENDING__;
+      installBreadcrumbsSync({ ...options, ignoreHydration: true });
+    });
+    return;
+  }
   if (window.__SC_BREADCRUMBS_NAV_SYNC_INSTALLED__) return;
   window.__SC_BREADCRUMBS_NAV_SYNC_INSTALLED__ = true;
 
@@ -347,8 +411,15 @@ export function installBreadcrumbsSync(options = {}) {
 
 if (typeof document !== "undefined") {
   const boot = () => {
-    initSiteBreadcrumbs();
-    installBreadcrumbsSync();
+    const run = () => {
+      initSiteBreadcrumbs();
+      installBreadcrumbsSync();
+    };
+    if (isMystHydrationReady(document)) {
+      run();
+    } else {
+      void waitForMystHydration(document, 5000).then(run);
+    }
   };
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", boot, { once: true });

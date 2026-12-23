@@ -126,10 +126,56 @@ function isVisibleElement(el) {
 
 const SKIP_INERT_TAGS = new Set(["SCRIPT", "STYLE", "LINK", "META", "TEMPLATE", "NOSCRIPT", "DIALOG"]);
 
+function isMystSubpage(doc, win) {
+  if (!doc) return false;
+  if (doc.documentElement?.hasAttribute?.("data-sc-overview-shell")) return false;
+  return Boolean(
+    win?.__remixContext ||
+      win?.__remixManifest ||
+      doc.querySelector?.('.myst-top-nav-bar, #myst-primary-sidebar, script[src*="entry.client"]')
+  );
+}
+
+function isMystHydrationReady(doc, win) {
+  if (!isMystSubpage(doc, win)) return true;
+  return Boolean(win?.__SC_MYST_HYDRATED__ === true);
+}
+
+function waitForMystHydration(doc, win, timeoutMs = 5000) {
+  if (isMystHydrationReady(doc, win)) return Promise.resolve();
+  return new Promise((resolve) => {
+    let settled = false;
+    let timer = null;
+    const finish = () => {
+      if (settled) return;
+      settled = true;
+      if (timer) clearTimeout(timer);
+      win?.removeEventListener?.("sc:myst-hydrated", finish);
+      resolve();
+    };
+    win?.addEventListener?.("sc:myst-hydrated", finish, { once: true });
+    timer = setTimeout(finish, timeoutMs);
+  });
+}
+
 export function installNavDrawerController(options = {}) {
   const doc = options.document || (typeof document !== "undefined" ? document : null);
   const win = options.window || doc?.defaultView || (typeof window !== "undefined" ? window : null);
   if (!doc || !win) return () => {};
+
+  if (!options.ignoreHydration && !isMystHydrationReady(doc, win)) {
+    let cancelled = false;
+    let innerCleanup = null;
+    void waitForMystHydration(doc, win, 5000).then(() => {
+      if (!cancelled) {
+        innerCleanup = installNavDrawerController({ ...options, ignoreHydration: true });
+      }
+    });
+    return () => {
+      cancelled = true;
+      if (typeof innerCleanup === "function") innerCleanup();
+    };
+  }
 
   if (win.__SC_NAV_DRAWER_CLEANUP__) {
     win.__SC_NAV_DRAWER_CLEANUP__();
@@ -387,7 +433,7 @@ export function installNavDrawerController(options = {}) {
 
     if (typeof win.__scSetNavDrawerOpen === "function") {
       win.__scSetNavDrawerOpen(true);
-    } else if (win.__remixManifest) {
+    } else if (win.__remixContext || win.__remixManifest) {
       pendingOpenBeforeHydration = true;
     } else {
       setFallbackDomState(true);

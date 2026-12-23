@@ -1,6 +1,7 @@
 import { test, expect, type Page, type TestInfo } from '@playwright/test';
 import { spawn } from 'node:child_process';
 import { existsSync, writeFileSync } from 'node:fs';
+import net from 'node:net';
 import { resolve } from 'node:path';
 
 const locales = [
@@ -74,15 +75,31 @@ async function checkPlatform(page: Page, prefix: string, testInfo: TestInfo) {
   expect(metrics.columns).toBe(expectedColumns);
   if (prefix) {
     await expect(host.locator('.sc-show-sublinks a[data-sc-en-only="1"] .sc-show-lang').first()).toHaveText('EN');
-    await expect(host.locator(`.sc-show-sublinks a[href="${prefix}/linux"] .sc-show-lang`)).toHaveCount(0);
-    await expect(host.locator(`.sc-show-sublinks a[href="${prefix}/freeipa"] .sc-show-lang`)).toHaveCount(0);
+    await expect(host.locator(`.sc-show-sublinks a[href="${prefix}/projects/linux/"] .sc-show-lang`)).toHaveCount(0);
+    await expect(host.locator(`.sc-show-sublinks a[href="${prefix}/projects/freeipa/"] .sc-show-lang`)).toHaveCount(0);
   } else {
     await expect(host.locator('.sc-show-lang')).toHaveCount(0);
   }
 }
 
+const stubOfflineAccountApi = (target: Page | import('@playwright/test').BrowserContext) =>
+  target.addInitScript(() => {
+    const origFetch = window.fetch.bind(window);
+    window.fetch = (input, init) => {
+      const url = typeof input === 'string' ? input : input instanceof Request ? input.url : String(input);
+      if (url.startsWith('https://api.softcloud.dev/')) {
+        return Promise.resolve(new Response('{"authenticated":false}', {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        }));
+      }
+      return origFetch(input, init);
+    };
+  });
+
 for (const locale of locales) {
   test(locale.code + ' overview homepage, sidebar, quick links, projects, and showcase', async ({ page }, testInfo) => {
+    await stubOfflineAccountApi(page);
     const errors: string[] = [];
     page.on('pageerror', error => errors.push(error.message));
     await page.setViewportSize({ width: 1440, height: 900 });
@@ -98,7 +115,7 @@ for (const locale of locales) {
     await expect(page.locator('.overview-projects')).toHaveCount(0);
     await expect(page.locator('#identity-showcase-host .sc-show-platform')).toBeVisible({ timeout: 10000 });
     await checkPlatform(page, locale.prefix, testInfo);
-    await expect(page.locator('#identity-showcase-host .sc-show-layers strong')).toHaveText(locale.designFoundations);
+    await expect(page.locator('#design-foundations-host .sc-show-layers strong')).toHaveText(locale.designFoundations);
     expect(await page.locator('#identity-showcase-host .sc-show-grid').evaluate((el) =>
       getComputedStyle(el).gridTemplateColumns.split(' ').length)).toBe(2);
     await expect(page.locator('.feature a.primary')).toContainText(locale.cta);
@@ -107,12 +124,30 @@ for (const locale of locales) {
       new RegExp('^' + locale.prefix + '/(?:notebooks/)?experiment/$')
     );
 
+    const sectionOrder = await page.locator('main#main > div, main#main > section, main#main > nav').evaluateAll(els =>
+      els.map(el => el.className)
+    );
+    expect(sectionOrder.slice(0, 7)).toEqual([
+      expect.stringContaining('intro'),
+      expect.stringContaining('feature'),
+      expect.stringContaining('stats'),
+      expect.stringContaining('overview-showcase'),
+      expect.stringContaining('quick'),
+      expect.stringContaining('design-foundations'),
+      expect.stringContaining('gallery'),
+    ]);
+    await expect(page.locator('nav.quick a').first()).toHaveAttribute(
+      'href',
+      new RegExp('^' + locale.prefix + '/guides/#.+$')
+    );
+
     await expect(page.locator('#softcloud-account-menu-root')).toBeAttached();
     await expect(page.locator('.listenBox #listen')).toBeVisible();
     await expect(page.locator('#copy')).toBeVisible();
     await expect(page.locator('.feature .contours svg path')).toHaveCount(55);
     await expect(page.locator('nav.stats a[data-group]')).toHaveCount(4);
-    await expect(page.locator('section.gallery#library button[data-cat]')).toHaveCount(8);
+    await expect(page.locator('section.gallery#library .categories button[data-cat]')).toHaveCount(4);
+    await expect(page.locator('section.gallery#library .gallery-pills button.gallery-pill[data-cat]')).toHaveCount(4);
     await expect(page.locator('section.gallery#library .catalog-all')).toBeVisible();
 
     const footerLinks = await page.locator('footer.overview-meta a').evaluateAll(els =>
@@ -208,15 +243,25 @@ for (const locale of locales) {
     }
   });
 
-  test(locale.code + ' book-theme navbar remains in selected language during navigation', async ({ page, baseURL }) => {
+  test(locale.code + ' canonical sidebar navigation remains in selected language during SPA transitions', async ({ page, baseURL }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     const origin = (baseURL ?? 'http://127.0.0.1:4174').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     await page.goto(locale.prefix + '/guides/', { waitUntil: 'load' });
+    await expect(page.locator('#sc-canonical-sidebar')).toBeVisible();
     for (const idx of [1, 2, 3, 0]) {
-      await page.locator('nav.myst-top-nav-bar')
-        .getByRole('link', { name: locale.nav[idx], exact: true }).click();
+      const targetHref = `${locale.prefix}/${slugs[idx]}/`;
+      const targetLink = page.locator(`#sc-canonical-sidebar a[href="${targetHref}"]`);
+      const parentDetails = targetLink.locator('xpath=ancestor::details[1]');
+      if ((await parentDetails.count()) > 0) {
+        const isOpen = await parentDetails.evaluate((el) => (el as HTMLDetailsElement).open);
+        if (!isOpen) {
+          await parentDetails.locator('summary').click();
+        }
+      }
+      await targetLink.click();
       await expect(page).toHaveURL(new RegExp('^' + origin + locale.prefix + '/' + slugs[idx] + '/?$'));
       await expect(page.locator('main h1, main h2').first()).toBeVisible();
+      await expect(page.locator(`#sc-canonical-sidebar a.selected[href="${targetHref}"]`)).toHaveAttribute('aria-current', 'page');
     }
   });
 }
@@ -341,7 +386,7 @@ test('overview theme toggle meets WCAG AA contrast and persists onto book-theme 
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 
   await page.locator('nav.quick a').first().click();
-  await expect(page).toHaveURL(/\/guides\/?$/);
+  await expect(page).toHaveURL(/\/guides\/(?:#.+)?$/);
   const hasBookThemeShell = (await page.locator('nav.myst-top-nav-bar').count()) > 0;
   if (hasBookThemeShell) {
     await expect(page.locator('html')).toHaveClass(/\bdark\b/);
@@ -361,6 +406,7 @@ test('overview copy button announces feedback and handles storage SecurityError 
   });
 
   const pageErrors: string[] = [];
+  await stubOfflineAccountApi(page);
   page.on('pageerror', error => pageErrors.push(error.message));
 
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -390,6 +436,7 @@ test('introduction and architecture remain reachable in all five locales', async
 test('localized UI Library entry identifies the English-only catalog', async ({ page, baseURL, context }) => {
   const errors: string[] = [];
   const failedResources: string[] = [];
+  await stubOfflineAccountApi(context);
   const collectErrors = (target: Page) => {
     target.on('pageerror', error => errors.push(error.message));
     target.on('response', response => {
@@ -500,7 +547,9 @@ test('non-handbook mobile navbar keeps visible clickable SoftCloud logo on /linu
 });
 
 test('book-theme subpage mobile and tablet navigation drawer works on /guides/ and /pl/guides/', async ({ page }) => {
+  await stubOfflineAccountApi(page);
   const pageErrors: string[] = [];
+  await stubOfflineAccountApi(page);
   page.on('pageerror', error => pageErrors.push(error.message));
 
   await page.setViewportSize({ width: 390, height: 844 });
@@ -546,11 +595,15 @@ for (const locale of locales) {
     const output = page.locator('[data-name="outputs-container"]').first();
     await expect(output).toBeVisible();
     expect(await output.evaluate(el => getComputedStyle(el, '::before').content)).toBe(JSON.stringify(outputLabels[locale.code]));
-    const recordedText = (await output.innerText()).trim();
+    const streamOutput = output.locator('.myst-jp-stream-output').first();
+    await expect(streamOutput).toBeVisible();
+    const recordedText = (await streamOutput.innerText()).trim();
     expect(recordedText).toBe('3.12.14');
-    expect(recordedText).not.toContain('.gemini');
-    expect(recordedText).not.toContain('worktrees');
-    expect(recordedText).not.toContain('Executable:');
+    await expect(output.locator('button.sc-nb-compare')).toBeVisible();
+    const fullOutputText = await output.innerText();
+    expect(fullOutputText).not.toContain('.gemini');
+    expect(fullOutputText).not.toContain('worktrees');
+    expect(fullOutputText).not.toContain('Executable:');
     await page.screenshot({ path: testInfo.outputPath('handbook-' + locale.code + '-notebook.png'), fullPage: true });
   });
 }
@@ -592,7 +645,7 @@ test('projects catalog unifies four Reference Platform categories, six projects,
     .evaluate(el => getComputedStyle(el, '::after').content);
   expect(plLinuxLocalBadge).toBe('none');
   await expect(page.locator('main .sc-show-root a[href="/projects/freebsd-lab"] .sc-show-lang')).toHaveText('EN');
-  await expect(page.locator('main .sc-show-root a[href="/pl/linux"] .sc-show-lang')).toHaveCount(0);
+  await expect(page.locator('main .sc-show-root a[href="/pl/projects/linux/"] .sc-show-lang')).toHaveCount(0);
 });
 
 test('notebook visual parity, compact mobile breadcrumbs, and theme sync across browser Back navigation', async ({ page }) => {
@@ -605,11 +658,12 @@ test('notebook visual parity, compact mobile breadcrumbs, and theme sync across 
   await page.locator('.feature a.primary').click();
   await expect(page).toHaveURL(/\/experiment\/?$/);
   await expect(page.locator('html')).toHaveClass(/\bdark\b/);
+  await expect(page.locator('#sc-canonical-sidebar a.selected[aria-current="page"]')).toBeVisible();
 
   await expect(page.locator('nav.sc-breadcrumbs .sc-breadcrumbs__expand')).toBeHidden();
   const desktopNb = await page.evaluate(() => {
     const code = document.querySelector('main article .myst-code-body code')!;
-    const activeToc = document.querySelector('.myst-toc a[aria-current="page"]')!;
+    const activeToc = document.querySelector('#sc-canonical-sidebar a.selected[aria-current="page"]')!;
     return {
       bodyBg: getComputedStyle(document.body).backgroundColor,
       codeSize: parseFloat(getComputedStyle(code).fontSize),
@@ -630,14 +684,21 @@ test('notebook visual parity, compact mobile breadcrumbs, and theme sync across 
   await expect(page.locator('html')).not.toHaveClass(/\bdark\b/);
 
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/experiment/', { waitUntil: 'load' });
+  await page.goto('/experiment/', { waitUntil: 'networkidle' });
+  await expect(page.locator('.sc-nb-actions')).toBeVisible();
   const gap390 = await page.evaluate(() => {
     const h1 = document.querySelector('main h1')!;
-    const intro = document.querySelector('main article .myst-jp-nb-block p')!;
-    return intro.getBoundingClientRect().top - h1.getBoundingClientRect().bottom;
+    const outline = document.querySelector('main article .myst-outline-section');
+    const actions = document.querySelector('main article .sc-nb-actions')!;
+    return {
+      outlineTopDelta: outline ? outline.getBoundingClientRect().top - h1.getBoundingClientRect().bottom : 0,
+      actionsTopDelta: actions.getBoundingClientRect().top - (outline ? outline.getBoundingClientRect().bottom : h1.getBoundingClientRect().bottom),
+    };
   });
-  expect(gap390).toBeGreaterThanOrEqual(16);
-  expect(gap390).toBeLessThanOrEqual(34);
+  expect(gap390.outlineTopDelta).toBeGreaterThanOrEqual(8);
+  expect(gap390.outlineTopDelta).toBeLessThanOrEqual(60);
+  expect(gap390.actionsTopDelta).toBeGreaterThanOrEqual(0);
+  expect(gap390.actionsTopDelta).toBeLessThanOrEqual(48);
 
   await page.setViewportSize({ width: 320, height: 740 });
   const expandBtn = page.locator('nav.sc-breadcrumbs .sc-breadcrumbs__expand');
@@ -657,7 +718,7 @@ test('search no-match hint excludes the typed term and offers the notebook catal
   await expect(page.locator('#results a').first()).toHaveAttribute('href', '/notebooks/');
 });
 
-test('MyST keeps navigation on one row and aligns the desktop rail with Overview', async ({ page }) => {
+test('MyST keeps unified utility header on one row and aligns desktop rail with >= 32px content gutter', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/', { waitUntil: 'load' });
   const overview = await page.evaluate(() => ({
@@ -669,17 +730,22 @@ test('MyST keeps navigation on one row and aligns the desktop rail with Overview
   await page.locator('.feature a.primary').click();
   await expect(page.locator('.myst-top-nav')).toBeVisible();
   await expect(page.locator('.sc-lang-trigger')).toBeVisible();
+  await expect(page.locator('#sc-canonical-sidebar')).toBeVisible();
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
   for (const width of [1440, 1280, 1024]) {
-    await page.setViewportSize({ width, height: 900 });
+    await page.setViewportSize({ width, height: 800 });
     const layout = await page.evaluate(() => {
       const rect = (selector: string) => document.querySelector(selector)!.getBoundingClientRect();
-      const links = Array.from(document.querySelectorAll('.myst-top-nav-item > a'),
-        link => link.getBoundingClientRect());
+      const topNavLinks = Array.from(document.querySelectorAll('.myst-top-nav-item'),
+        el => el.getBoundingClientRect()).filter(r => r.width > 0 && r.height > 0);
+      const utilities = ['.myst-search-bar', '#softcloud-lang-switcher-root', '.myst-theme-button']
+        .map(sel => rect(sel))
+        .filter(r => r.width > 0 && r.height > 0);
       const rail = rect('.myst-primary-sidebar-pointer');
       return {
-        rows: new Set(links.filter(link => link.width > 0).map(link => link.top)).size,
-        visible: links.filter(link => link.width > 0).length,
+        visibleOldNavItems: topNavLinks.length,
+        utilityCount: utilities.length,
+        utilityRows: new Set(utilities.map(r => Math.round((r.top + r.height / 2) / 10))).size,
         logo: rect('.myst-home-link img').left,
         header: rect('.myst-top-nav').bottom,
         rail: { left: rail.left, right: rail.right, top: rail.top, bottom: rail.bottom },
@@ -687,14 +753,15 @@ test('MyST keeps navigation on one row and aligns the desktop rail with Overview
         overflow: document.documentElement.scrollWidth - innerWidth,
       };
     });
-    expect(layout.visible).toBe(6);
-    expect(layout.rows).toBe(1);
+    expect(layout.visibleOldNavItems).toBe(0);
+    expect(layout.utilityCount).toBe(3);
+    expect(layout.utilityRows).toBe(1);
     expect(layout.overflow).toBeLessThanOrEqual(1);
     if (width >= 1280) {
       expect(layout.rail.left).toBe(0);
       expect(Math.abs(layout.rail.top - layout.header)).toBeLessThanOrEqual(1);
-      expect(Math.abs(layout.rail.bottom - 900)).toBeLessThanOrEqual(1);
-      expect(layout.rail.right).toBeLessThan(layout.title);
+      expect(Math.abs(layout.rail.bottom - 800)).toBeLessThanOrEqual(1);
+      expect(layout.title - layout.rail.right).toBeGreaterThanOrEqual(32);
     }
     if (width === 1440) {
       expect(Math.abs(layout.rail.right - overview.rail)).toBeLessThanOrEqual(1);
@@ -834,11 +901,16 @@ test('hero contours, #compare modal, and WCAG AA contrast in light and dark mode
   const output = detail.locator('output');
 
   await input.fill('3.12.14');
-  await expect(output).toHaveText('✓ Match');
+  await expect(output.locator('.sc-compare-status.is-match')).toContainText('Python version match');
+  await expect(output.locator('.sc-compare-detail')).toHaveText('Your version is 3.12.14. This matches the pinned 3.12.14 runtime.');
   await input.fill('Python 3.12.14');
-  await expect(output).toHaveText('✓ Match');
-  await input.fill('3.11.0');
-  await expect(output).toHaveText('Mismatch · 3.12.14');
+  await expect(output.locator('.sc-compare-status.is-match')).toContainText('Python version match');
+  await input.fill('3.12.13');
+  await expect(output.locator('.sc-compare-status.is-mismatch')).toHaveText('Python version mismatch');
+  await expect(output.locator('.sc-compare-detail')).toHaveText('Your version is 3.12.13. This notebook requires 3.12.14.');
+  const setupLink = output.locator('a.compare-setup-link');
+  await expect(setupLink).toHaveText('View environment setup →');
+  await expect(setupLink).toHaveAttribute('href', '/experiment/#reproduce-locally');
   await input.fill('');
   await expect(output).toHaveText('');
 
@@ -897,7 +969,7 @@ test('nav.stats opens localized #detail inspector, preserves modifier navigation
   const detail = page.locator('dialog#detail');
   await expect(detail).toBeVisible();
   await expect(detail.locator('.component')).toHaveCount(6);
-  await expect(detail.locator('.component a[href="/pl/linux/"] .lang-tag')).toHaveCount(0);
+  await expect(detail.locator('.component a[href="/pl/projects/linux/"] .lang-tag')).toHaveCount(0);
   await expect(detail.locator('.component a[href="/projects/freebsd-lab/"] .lang-tag')).toHaveText('EN');
 });
 
@@ -935,9 +1007,16 @@ test('section.gallery#library opens component browser, filters, resets, and copi
   const gallery = page.locator('section.gallery#library');
   await expect(gallery.locator('h2')).toContainText('Web Awesome');
   await expect(gallery.locator('h2 small')).toHaveText('3.16.0');
-  await expect(gallery.locator('.catalog-all')).toBeVisible();
-  const catButtons = gallery.locator('button[data-cat]');
-  await expect(catButtons).toHaveCount(8);
+  await expect(gallery.locator('.catalog-all')).toContainText('All 90 components →');
+  const catButtons = gallery.locator('.categories button[data-cat]');
+  await expect(catButtons).toHaveCount(4);
+  const pillButtons = gallery.locator('.gallery-pills button.gallery-pill[data-cat]');
+  await expect(pillButtons).toHaveCount(4);
+
+  const cardRows = await catButtons.evaluateAll(els =>
+    new Set(els.map(el => Math.round(el.getBoundingClientRect().top / 4))).size
+  );
+  expect(cardRows).toBe(1);
 
   const miniatureSizes = await catButtons.locator('.miniature').evaluateAll(els =>
     els.map(el => {
@@ -950,7 +1029,7 @@ test('section.gallery#library opens component browser, filters, resets, and copi
     expect(s.h).toBeGreaterThan(40);
   }
 
-  await gallery.locator('button[data-cat="actions"]').click();
+  await gallery.locator('.categories button[data-cat="actions"]').click();
   const detail = page.locator('dialog#detail');
   await expect(detail).toBeVisible();
   await expect(detail.locator('.component')).toHaveCount(5);
@@ -979,6 +1058,13 @@ test('section.gallery#library opens component browser, filters, resets, and copi
   await copyBtn.click();
   await expect(copyBtn).toHaveText(/Copied/);
 
+  await page.keyboard.press('Escape');
+  await expect(detail).toBeHidden();
+  await gallery.locator('.gallery-pills button.gallery-pill[data-cat="feedback"]').click();
+  await expect(detail).toBeVisible();
+  await expect(detail.locator('.component').first()).toBeVisible();
+  await page.keyboard.press('Escape');
+
   const sourceLink = page.locator('footer.overview-meta a.source-link');
   await expect(sourceLink).toHaveAttribute('href', 'https://github.com/soft-cloud-dev/soft-cloud-dev');
 });
@@ -987,8 +1073,17 @@ test.describe('320px toolbar fit with mounted FreeIPA account menu', () => {
   let mockUrl = '';
   let mockProc: ReturnType<typeof spawn> | null = null;
 
-  test.beforeAll(async ({}, workerInfo) => {
-    const port = 4195 + workerInfo.workerIndex;
+  test.beforeAll(async () => {
+    const port = await new Promise<number>((resolvePort, rejectPort) => {
+      const srv = net.createServer();
+      srv.unref();
+      srv.on('error', rejectPort);
+      srv.listen(0, '127.0.0.1', () => {
+        const addr = srv.address();
+        const p = typeof addr === 'object' && addr ? addr.port : 0;
+        srv.close((err) => (err ? rejectPort(err) : resolvePort(p)));
+      });
+    });
     mockUrl = `http://127.0.0.1:${port}`;
     mockProc = spawn(process.execPath, ['scripts/mock-account-server.mjs'], {
       env: {
@@ -999,7 +1094,7 @@ test.describe('320px toolbar fit with mounted FreeIPA account menu', () => {
       stdio: 'ignore',
     });
     const start = Date.now();
-    while (Date.now() - start < 10_000) {
+    while (Date.now() - start < 20_000) {
       try {
         const res = await fetch(`${mockUrl}/v1/auth/session`);
         if (res.ok) break;
@@ -1083,4 +1178,235 @@ test.describe('320px toolbar fit with mounted FreeIPA account menu', () => {
       await assertToolbar320Fits(page, `signed-in ${locale.code}`);
     }
   });
+});
+
+test('unified subpage shell, canonical sidebar, >= 32px gutter, 320px fit, and zero React #418 errors', async ({ page, context }) => {
+  await stubOfflineAccountApi(context);
+  const pageErrors: string[] = [];
+  const consoleErrors: string[] = [];
+  let activeRoute = '';
+  page.on('pageerror', err => pageErrors.push(`${activeRoute}: ${err.message}`));
+  page.on('console', msg => {
+    if (msg.type() === 'error') consoleErrors.push(`${activeRoute}: ${msg.text()}`);
+  });
+
+  for (const route of ['/guides/', '/experiment/', '/architecture/', '/projects/linux/', '/projects/freeipa/', '/linux/', '/freeipa/']) {
+    activeRoute = route;
+    await page.setViewportSize({ width: 1280, height: 800 });
+    const res = await page.goto(route, { waitUntil: 'networkidle' });
+    expect(res?.ok(), `HTTP 200 on ${route}`).toBeTruthy();
+
+    const sidebar = page.locator('#sc-canonical-sidebar');
+    await expect(sidebar).toBeVisible();
+    await expect(sidebar.locator('h2')).toHaveText(['Handbook', 'Projects', 'Design']);
+    for (const slug of ['linux', 'freebsd-lab', 'registries', 'tokendb', 'browser-gateway', 'freeipa']) {
+      await expect(sidebar.locator(`a[href="/projects/${slug}/"]`)).toBeAttached();
+    }
+
+    const metrics = await page.evaluate(() => {
+      const oldNavVisible = Array.from(document.querySelectorAll('.myst-top-nav-item'))
+        .filter(el => {
+          const r = el.getBoundingClientRect();
+          return r.width > 0 && r.height > 0;
+        }).length;
+      const railRight = document.querySelector('#myst-primary-sidebar .myst-primary-sidebar-pointer')!.getBoundingClientRect().right;
+      const h1Left = document.querySelector('main h1')!.getBoundingClientRect().left;
+      return {
+        oldNavVisible,
+        gutter: h1Left - railRight,
+        overflow: document.documentElement.scrollWidth - window.innerWidth,
+      };
+    });
+    expect(metrics.oldNavVisible, `${route} must hide old top nav links`).toBe(0);
+    expect(metrics.gutter, `${route} desktop left gutter >= 32px`).toBeGreaterThanOrEqual(32);
+    expect(metrics.overflow, `${route} desktop overflow`).toBeLessThanOrEqual(1);
+    if (route === '/architecture/' || route === '/guides/') {
+      await expect(page.locator('nav.myst-outline')).toBeVisible();
+    }
+  }
+
+  for (const route of ['/experiment/', '/guides/', '/projects/', '/architecture/']) {
+    activeRoute = `${route}@320`;
+    await page.setViewportSize({ width: 320, height: 844 });
+    await page.goto(route, { waitUntil: 'networkidle' });
+    await expect(page.locator('nav.myst-top-nav-bar .myst-search-bar')).toBeVisible();
+    await expect(page.locator('nav.myst-top-nav-bar #softcloud-lang-switcher-root')).toBeVisible();
+    await expect(page.locator('nav.myst-top-nav-bar .myst-theme-button')).toBeVisible();
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1),
+      `${route} 320px zero horizontal overflow`
+    ).toBe(true);
+  }
+
+  expect(pageErrors, 'Zero uncaught page errors').toEqual([]);
+  expect(consoleErrors, 'Zero React #418 or console errors').toEqual([]);
+});
+
+test('theme icon parity (Sun in dark, Moon in light) persists across homepage, subpages, and Back navigation', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/', { waitUntil: 'load' });
+
+  // Light mode on /: Moon visible, Sun hidden
+  await expect(page.locator('#theme .icon.moon')).toBeVisible();
+  await expect(page.locator('#theme .icon.sun')).toBeHidden();
+
+  // Switch to dark mode on /: Sun visible, Moon hidden
+  await page.locator('#theme').click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect(page.locator('#theme .icon.sun')).toBeVisible();
+  await expect(page.locator('#theme .icon.moon')).toBeHidden();
+
+  // Navigate to /guides/: dark mode persists, Sun visible, Moon hidden
+  await page.locator('nav.quick a').first().click();
+  await expect(page).toHaveURL(/\/guides\/#publish-your-first-page$/);
+  await expect(page.locator('html')).toHaveClass(/\bdark\b/);
+  await expect(page.locator('.myst-theme-button .myst-theme-sun-icon')).toBeVisible();
+  await expect(page.locator('.myst-theme-button .myst-theme-moon-icon')).toBeHidden();
+
+  // Switch to light mode on /guides/: Moon visible, Sun hidden
+  await page.locator('.myst-theme-button').click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  await expect(page.locator('.myst-theme-button .myst-theme-moon-icon')).toBeVisible();
+  await expect(page.locator('.myst-theme-button .myst-theme-sun-icon')).toBeHidden();
+
+  // Browser Back to /: light mode & Moon icon persist
+  await page.goBack({ waitUntil: 'load' });
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  await expect(page.locator('#theme .icon.moon')).toBeVisible();
+  await expect(page.locator('#theme .icon.sun')).toBeHidden();
+});
+
+test('shared #finder returns identical grouped results for "python" and "ui" across /, /guides/, and /architecture/', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+
+  for (const [term, expectedGroups, expectedFirstHref] of [
+    ['python', ['Notebooks', 'Sections'], '/experiment/'],
+    ['ui', ['Pages', 'Sections', 'Notebooks', 'Components'], null],
+  ] as const) {
+    const snapshots: Array<{ route: string; groups: string[]; hrefs: string[] }> = [];
+    for (const [route, triggerSel] of [
+      ['/', '#openSearch'],
+      ['/guides/', 'button.myst-search-bar'],
+      ['/architecture/', 'button.myst-search-bar'],
+    ] as const) {
+      await page.goto(route, { waitUntil: 'networkidle' });
+      await page.locator(triggerSel).click();
+      const finder = page.locator('#finder');
+      await expect(finder).toBeVisible();
+      await page.locator('#query').fill(term);
+      if (expectedFirstHref) {
+        await expect(page.locator('#results a').first()).toHaveAttribute('href', expectedFirstHref);
+      } else {
+        await expect(page.locator('#results a').first()).toBeVisible();
+      }
+      const groups = await page.locator('#results .finder-group').allTextContents();
+      const hrefs = await page.locator('#results a').evaluateAll(els =>
+        els.map(el => el.getAttribute('href') || '')
+      );
+      expect(groups).toEqual(expect.arrayContaining([...expectedGroups]));
+      snapshots.push({ route, groups, hrefs });
+      await page.keyboard.press('Escape');
+      await expect(finder).toBeHidden();
+    }
+
+    expect(snapshots[1].groups).toEqual(snapshots[0].groups);
+    expect(snapshots[2].groups).toEqual(snapshots[0].groups);
+    expect(snapshots[1].hrefs).toEqual(snapshots[0].hrefs);
+    expect(snapshots[2].hrefs).toEqual(snapshots[0].hrefs);
+  }
+});
+
+test('homepage 1280x800 fold shows Reference Platform heading and card tops above y=800', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/', { waitUntil: 'load' });
+  const heading = page.locator('#sc-show-platform-heading');
+  await expect(heading).toHaveText('Reference Platform');
+  const grid = page.locator('#identity-showcase-host .sc-show-grid');
+  await expect(grid).toBeVisible();
+  const headingBox = await heading.boundingBox();
+  const gridBox = await grid.boundingBox();
+  expect(headingBox).not.toBeNull();
+  expect(gridBox).not.toBeNull();
+  expect(headingBox!.y + headingBox!.height).toBeLessThan(800);
+  expect(gridBox!.y).toBeLessThan(800);
+});
+
+test('/experiment/ notebook utility bar, inline Compare version, #reproduce-locally, and SPA lifecycle', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/notebooks/', { waitUntil: 'networkidle' });
+  await expect(page.locator('.sc-nb-actions')).toHaveCount(0);
+
+  // SPA transition from /notebooks/ -> /experiment/
+  await page.locator('#sc-canonical-sidebar a[href="/experiment/"]').click();
+  await expect(page).toHaveURL(/\/experiment\/?$/);
+
+  const downloadBtn = page.locator('a.sc-nb-download');
+  await expect(downloadBtn).toBeVisible();
+  await expect(downloadBtn).toContainText('Download notebook');
+  await expect(downloadBtn).toHaveAttribute('href', /\/static\/overview\/notebooks\/experiment-en\.ipynb$/);
+  const dlBox = await downloadBtn.boundingBox();
+  expect(dlBox).not.toBeNull();
+  expect(dlBox!.width).toBeGreaterThanOrEqual(44);
+  expect(dlBox!.height).toBeGreaterThanOrEqual(44);
+
+  const meta = page.locator('.sc-nb-meta');
+  await expect(meta).toContainText('3.12.14');
+  await expect(meta).toContainText('jb2-python');
+  await expect(page.locator('#reproduce-locally')).toBeVisible();
+  await expect(page.locator('main article a[href*="identity-geometry"]')).toBeVisible();
+
+  // Inline Compare version button beside 3.12.14
+  const compareBtn = page.locator('[data-name="outputs-container"] button.sc-nb-compare');
+  await expect(compareBtn).toBeVisible();
+  await compareBtn.click();
+
+  const detail = page.locator('dialog#detail');
+  await expect(detail).toBeVisible();
+  await detail.locator('input[type="search"]').fill('3.12.13');
+  await expect(detail.locator('.sc-compare-status.is-mismatch')).toHaveText('Python version mismatch');
+  await expect(detail.locator('.sc-compare-detail')).toHaveText('Your version is 3.12.13. This notebook requires 3.12.14.');
+  const setupLink = detail.locator('a.compare-setup-link');
+  await expect(setupLink).toHaveText('View environment setup →');
+  await setupLink.click();
+  await expect(detail).toBeHidden();
+  await expect(page).toHaveURL(/\/experiment\/#reproduce-locally$/);
+
+  // Leaving /experiment/ cleans up notebook action bar and inline compare button
+  const guidesGroup = page.locator('#sc-canonical-sidebar details[data-group-id="guides"]');
+  if (!(await guidesGroup.evaluate(el => (el as HTMLDetailsElement).open))) {
+    await guidesGroup.locator('summary').click();
+  }
+  await page.locator('#sc-canonical-sidebar a[href="/guides/"]').click();
+  await expect(page).toHaveURL(/\/guides\/?$/);
+  await expect(page.locator('.sc-nb-actions')).toHaveCount(0);
+  await expect(page.locator('.sc-nb-compare')).toHaveCount(0);
+});
+
+test('mobile ergonomics: 13-14px code on /, >= 44x44px targets on /experiment/, collapsed Contents on /guides/', async ({ page }) => {
+  for (const width of [320, 391]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto('/', { waitUntil: 'load' });
+    const fontSize = await page.locator('.notebook pre').evaluate(el => parseFloat(getComputedStyle(el).fontSize));
+    expect(fontSize, `.notebook pre font-size at ${width}px`).toBeGreaterThanOrEqual(13);
+    expect(fontSize, `.notebook pre font-size at ${width}px`).toBeLessThanOrEqual(14.5);
+  }
+
+  await page.setViewportSize({ width: 391, height: 844 });
+  await page.goto('/experiment/', { waitUntil: 'networkidle' });
+  for (const sel of ['a.sc-nb-download', '.myst-fm-downloads-button', '.myst-code-copy-icon']) {
+    const box = await page.locator(sel).first().boundingBox();
+    expect(box, `${sel} bounding box`).not.toBeNull();
+    expect(box!.width, `${sel} width >= 44px`).toBeGreaterThanOrEqual(44);
+    expect(box!.height, `${sel} height >= 44px`).toBeGreaterThanOrEqual(44);
+  }
+
+  await page.goto('/guides/', { waitUntil: 'networkidle' });
+  const outlineSection = page.locator('.myst-outline-section').first();
+  await expect(outlineSection).toHaveAttribute('data-state', 'closed');
+  await expect(outlineSection.locator('.myst-outline-collapsible')).toHaveAttribute('aria-expanded', 'false');
+  const firstHeadingTop = await page.locator('#publish-your-first-page').evaluate(
+    el => el.getBoundingClientRect().top
+  );
+  expect(firstHeadingTop, '## Publish your first page within first screen at 391x844').toBeLessThan(700);
 });

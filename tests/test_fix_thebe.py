@@ -323,6 +323,45 @@ class TestFixThebeStorageResilience(unittest.TestCase):
         self.assertEqual(second_count, 0)
         self.assertEqual(again, patched)
 
+    def test_document_outline_mobile_collapse_and_root_hydration_signal_are_idempotent(self) -> None:
+        bundle = (
+            'function st(){let{theme:t,BASE_URL:n}=ue(),o=(0,ac.useCallback)(()=>{},[]);return o}'
+            'function RY({isMargin:a}){let[m,p]=dt.default.useState(Boolean(a));'
+            '(0,dt.useEffect)(()=>{p(!0)},[a]);'
+            'return(0,ki.jsx)("section",{className:"myst-outline-section"})}'
+        )
+        patched, hyd_count = ft.patch_myst_hydration_and_lang(bundle)
+        self.assertEqual(hyd_count, 2)
+        self.assertIn('window.__SC_MYST_HYDRATED__=!0', patched)
+        self.assertIn('window.dispatchEvent(new CustomEvent("sc:myst-hydrated"))', patched)
+        self.assertIn('(0,dt.useEffect)(()=>{p(Boolean(a))},[a])', patched)
+        self.assertNotIn('p(!0)', patched)
+
+        patched_path = self.tmp_dir / "patched_outline_root.js"
+        patched_path.write_text(patched, encoding="utf-8")
+        node_check = subprocess.run(
+            ["node", "--check", str(patched_path)],
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(node_check.returncode, 0, node_check.stderr)
+
+        again, second_count = ft.patch_myst_hydration_and_lang(patched)
+        self.assertEqual(second_count, 0)
+        self.assertEqual(again, patched)
+
+    def test_process_thebe_does_not_inject_pre_meta_head_script(self) -> None:
+        html_file = self.tmp_dir / "page.html"
+        original_html = (
+            '<!doctype html><html lang="en"><head><meta charset="utf-8">'
+            '<title>Page</title></head><body><main>hi</main></body></html>'
+        )
+        html_file.write_text(original_html, encoding="utf-8")
+        self.assertTrue(ft.process_thebe(str(self.tmp_dir)))
+        result_html = html_file.read_text(encoding="utf-8")
+        self.assertTrue(result_html.startswith('<!doctype html><html lang="en"><head><meta charset="utf-8">'))
+        self.assertEqual(result_html, original_html)
+
 
 if __name__ == "__main__":
     unittest.main()

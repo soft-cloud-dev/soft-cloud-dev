@@ -19,9 +19,13 @@ import json
 import os
 import re
 import shutil
+import subprocess
 import sys
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit
+
+from bs4 import BeautifulSoup
 
 TOOLS_DIR = Path(__file__).resolve().parent
 if str(TOOLS_DIR) not in sys.path:
@@ -60,15 +64,18 @@ LIBRARY_CATEGORY_ORDER = (
     "helpers",
 )
 
+CURATED_GALLERY_CATEGORIES = ("actions", "forms", "layout", "navigation")
+PILL_GALLERY_CATEGORIES = ("feedback", "media", "data-viz", "helpers")
+
 GROUP_GUIDES = ("guides", "authoring-guide", "contributing")
 GROUP_NOTEBOOKS = ("experiment", "webawesome-docs", "identity-geometry")
 GROUP_PROJECTS = (
-    "linux",
+    "projects/linux",
     "projects/freebsd-lab",
     "projects/registries",
     "projects/tokendb",
     "projects/browser-gateway",
-    "freeipa",
+    "projects/freeipa",
 )
 
 GROUP_OVERVIEW_KEY_BY_SLUG = {
@@ -77,7 +84,9 @@ GROUP_OVERVIEW_KEY_BY_SLUG = {
     "contributing": "guide_contributing",
     "experiment": "notebooks_experiment",
     "identity-geometry": "notebooks_identity_geometry",
+    "projects/linux": "project_linux",
     "linux": "project_linux",
+    "projects/freeipa": "project_freeipa",
     "freeipa": "project_freeipa",
 }
 
@@ -88,13 +97,40 @@ GROUP_SOURCE_FILE_BY_SLUG = {
     "experiment": "notebooks/experiment.ipynb",
     "webawesome-docs": "notebooks/webawesome-docs.ipynb",
     "identity-geometry": "notebooks/identity-geometry.ipynb",
+    "architecture": "architecture.md",
+    "ui-library": "ui-library.md",
+    "components": "components/index.md",
+    "practical-patterns": "components/practical-patterns.md",
+    "design-tokens": "components/design-tokens.md",
+    "projects": "projects.md",
+    "projects/linux": "projects/linux.md",
     "linux": "projects/linux.md",
     "projects/freebsd-lab": "projects/freebsd-lab.md",
     "projects/registries": "projects/registries.md",
     "projects/tokendb": "projects/tokendb.md",
     "projects/browser-gateway": "projects/browser-gateway.md",
+    "projects/freeipa": "projects/freeipa.md",
     "freeipa": "projects/freeipa.md",
+    "identity": "identity.md",
+    "identity/marks": "identity/marks.md",
+    "identity/geometry": "identity/geometry.md",
+    "identity/primitives": "identity/primitives.md",
+    "identity/patterns": "identity/patterns.md",
+    "identity/typography": "identity/typography.md",
+    "identity/palettes": "identity/palettes.md",
+    "identity/motion": "identity/motion.md",
+    "identity/specimen": "identity/specimen.md",
+    "identity/applications": "identity/applications.md",
+    "design-system": "design-system.md",
+    "design-system/tokens": "design-system/tokens.md",
+    "design-system/components": "design-system/component-architecture.md",
+    "design-system/layouts": "design-system/layouts.md",
+    "design-system/accessibility": "design-system/accessibility.md",
+    "design-system/integration": "design-system/integration.md",
 }
+
+PINNED_PYTHON_VERSION = "3.12.14"
+PINNED_KERNEL_NAME = "jb2-python"
 
 SNIPPET_SECTION_RE = re.compile(
     r"^##\s+Markdown code snippet\b(.*?)(?=^##\s|\Z)",
@@ -445,6 +481,686 @@ def _extract_component_examples(root: Path, components: list[dict[str, Any]]) ->
     return examples
 
 
+def _resolve_verified_guides_publish_fragment(
+    *,
+    root: Path,
+    locale_code: str,
+    default_locale: str,
+    locale_info: dict[str, Any],
+    output_html_dir: Path | None = None,
+) -> str:
+    """Resolve the verified localized #fragment for the first H2 ('Publish your first page') on /guides/."""
+    prefix = str(locale_info.get("prefix", "")).strip("/")
+    if output_html_dir is not None:
+        base_sub = output_html_dir if locale_code == default_locale else (output_html_dir / prefix)
+        for cand in (base_sub / "guides" / "index.html", base_sub / "guides.html"):
+            if cand.is_file():
+                try:
+                    soup = BeautifulSoup(cand.read_text(encoding="utf-8", errors="ignore"), "html.parser")
+                    article = soup.find("article") or soup
+                    h2_ids = [
+                        str(h.get("id") or "").strip()
+                        for h in article.find_all("h2")
+                        if h.get("id")
+                    ]
+                    if "publish-your-first-page" in h2_ids:
+                        return "publish-your-first-page"
+                    if h2_ids:
+                        return h2_ids[0]
+                except Exception:
+                    pass
+
+    # Fallback: derive MyST html_id from the first H2 heading in localized or English guides.md
+    source_dir = str(locale_info.get("source_dir", f"i18n/{locale_code}")).strip("/")
+    md_path = (root / "guides.md") if locale_code == default_locale else (root / source_dir / "guides.md")
+    if not md_path.is_file():
+        md_path = root / "guides.md"
+    if md_path.is_file():
+        raw = md_path.read_text(encoding="utf-8", errors="ignore")
+        fm = FRONTMATTER_RE.match(raw)
+        body = raw[fm.end():] if fm else raw
+        h2_match = re.search(r"^##\s+(.+?)\s*$", body, re.MULTILINE)
+        if h2_match:
+            clean = re.sub(r"[*_`]", "", h2_match.group(1))
+            clean = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", clean).strip()
+            slugified = re.sub(r"[^a-z0-9]+", "-", clean.lower()).strip("-")
+            if slugified:
+                return slugified
+    return "publish-your-first-page"
+
+
+def _git_short_revision(root: Path) -> str:
+    try:
+        res = subprocess.run(
+            ["git", "rev-parse", "--short", "HEAD"],
+            cwd=str(root),
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        sha = res.stdout.strip()
+        return sha if (res.returncode == 0 and sha) else "unknown"
+    except Exception:
+        return "unknown"
+
+
+def _stage_experiment_notebook(
+    *,
+    root: Path,
+    overview_static_dst: Path,
+    locale_code: str,
+    default_locale: str,
+    locale_info: dict[str, Any],
+    base_url: str,
+) -> str:
+    source_dir = str(locale_info.get("source_dir", f"i18n/{locale_code}")).strip("/")
+    loc_nb = root / source_dir / "notebooks" / "experiment.ipynb"
+    en_nb = root / "notebooks" / "experiment.ipynb"
+    src_nb = en_nb if locale_code == default_locale else (loc_nb if loc_nb.is_file() else en_nb)
+    dst_nb = overview_static_dst / "notebooks" / f"experiment-{locale_code}.ipynb"
+    if src_nb.is_file():
+        dst_nb.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(src_nb, dst_nb)
+    return f"{base_url}/static/overview/notebooks/experiment-{locale_code}.ipynb"
+
+
+def build_shell_data(
+    *,
+    root: Path,
+    base_myst: dict[str, Any],
+    route_manifest: dict[str, Any],
+    locale_code: str,
+    locale_info: dict[str, Any],
+    locales_cfg: dict[str, Any],
+    base_url: str,
+    notebook_asset_href: str,
+    source_revision: str,
+    output_html_dir: Path | None = None,
+) -> dict[str, Any]:
+    """Build window.__SC_SHELL_DATA__ payload shared by Overview and handbook-shell.mjs."""
+    default_locale = str(locales_cfg.get("default_locale", "en"))
+    enabled_locales = get_enabled_locales(locales_cfg)
+    en_ov = dict(enabled_locales[default_locale].get("overview") or {})
+    ov = dict(en_ov)
+    ov.update(locale_info.get("overview") or {})
+    toc_titles = dict(enabled_locales[default_locale].get("site", {}).get("toc_titles") or {})
+    toc_titles.update(locale_info.get("site", {}).get("toc_titles") or {})
+    file_to_toc_title = _collect_toc_file_titles(base_myst.get("project", {}).get("toc", []))
+
+    def s(key: str, default: str) -> str:
+        val = ov.get(key)
+        return str(val) if val not in (None, "") else str(en_ov.get(key) or default)
+
+    def item_href(slug: str) -> str:
+        return _resolve_route_href(
+            route_manifest, slug, locale_code, default_locale, base_url, output_html_dir=output_html_dir
+        )
+
+    def item_en_only(slug: str) -> bool:
+        return _is_english_fallback(
+            route_manifest, slug, locale_code, default_locale, output_html_dir=output_html_dir
+        )
+
+    def item_title(slug: str) -> str:
+        return _resolve_group_item_title(
+            slug=slug,
+            root=root,
+            locale_code=locale_code,
+            default_locale=default_locale,
+            ov=ov,
+            toc_titles=toc_titles,
+            file_to_toc_title=file_to_toc_title,
+        )
+
+    def child_obj(slug: str, title: str | None = None, aliases: list[str] | None = None) -> dict[str, Any]:
+        obj: dict[str, Any] = {
+            "slug": slug,
+            "title": title if title is not None else item_title(slug),
+            "href": item_href(slug),
+            "enOnly": item_en_only(slug),
+        }
+        if aliases:
+            obj["aliases"] = aliases
+        return obj
+
+    github_base = str(
+        base_myst.get("project", {}).get("github", "https://github.com/soft-cloud-dev/soft-cloud-dev")
+    ).rstrip("/")
+
+    strings = {
+        "groupHandbook": s("group_handbook", "Handbook"),
+        "groupProjects": s("group_projects", "Projects"),
+        "groupDesign": s("group_design", "Design"),
+        "searchLabel": s("search_label", "Search the handbook"),
+        "searchClose": s("search_close", "Close search"),
+        "searchInputLabel": s("search_input_label", "Search handbook titles and descriptions"),
+        "searchSuggested": s("search_suggested", "Suggested pages"),
+        "searchNoMatches": s("search_no_matches", "No matches. Try “Python” or “Linux”."),
+        "searchMatchOne": s("search_match_one", "{count} matching page"),
+        "searchMatchMany": s("search_match_many", "{count} matching pages"),
+        "searchGroupPages": s("search_group_pages", "Pages"),
+        "searchGroupSections": s("search_group_sections", "Sections"),
+        "searchGroupNotebooks": s("search_group_notebooks", "Notebooks"),
+        "searchGroupComponents": s("search_group_components", "Components"),
+        "englishOnlyDoc": s("english_only_doc", "English documentation"),
+        "compareVersion": s("compare_version", "Compare version"),
+        "compareLocalNote": s("compare_local_note", "Local comparison only"),
+        "compareMatchTitle": s("compare_match_title", "Python version match"),
+        "compareMatchBody": s("compare_match_body", "Your version is {actual}. This matches the pinned {required} runtime."),
+        "compareMismatchTitle": s("compare_mismatch_title", "Python version mismatch"),
+        "compareMismatchBody": s("compare_mismatch_body", "Your version is {actual}. This notebook requires {required}."),
+        "compareSetupCta": s("compare_setup_cta", "View environment setup →"),
+        "notebookDownload": s("notebook_download", "Download notebook"),
+        "notebookRuntimeLabel": s("notebook_runtime_label", "Pinned runtime"),
+        "notebookRevisionLabel": s("notebook_revision_label", "Source revision"),
+        "notebookReproduceHeading": s("notebook_reproduce_heading", "Reproduce locally"),
+        "notebookNextHeading": s("notebook_next_heading", "Next steps in computational notebooks"),
+        "detailClose": s("detail_close", "Close"),
+        "referencePlatformHeading": s("reference_platform_heading", "Reference Platform"),
+        "recordedOutput": s("recorded_output", "Recorded output"),
+        "themeSwitchDark": s("theme_switch_dark", "Switch to dark mode"),
+        "themeSwitchLight": s("theme_switch_light", "Switch to light mode"),
+        "navLabel": s("nav_label", "Handbook navigation"),
+    }
+
+    sidebar = [
+        {
+            "id": "handbook",
+            "heading": s("group_handbook", "Handbook"),
+            "items": [
+                {
+                    "type": "link",
+                    "slug": "",
+                    "title": s("nav_overview", "Overview"),
+                    "icon": "book",
+                    "href": item_href(""),
+                    "enOnly": False,
+                },
+                {
+                    "type": "link",
+                    "slug": "calendar",
+                    "title": s("nav_calendar", "Calendar"),
+                    "icon": "calendar",
+                    "href": item_href("calendar"),
+                    "enOnly": item_en_only("calendar"),
+                },
+                {
+                    "type": "group",
+                    "id": "guides",
+                    "title": s("group_guides", "Guides"),
+                    "icon": "notes",
+                    "matchPrefixes": ["/guides", "/authoring-guide", "/contributing"],
+                    "children": [
+                        child_obj("guides", s("guide_publish", "Publish your first page")),
+                        child_obj("authoring-guide", s("guide_authoring", "Authoring guide")),
+                        child_obj("contributing", s("guide_contributing", "Contributor guide")),
+                    ],
+                },
+                {
+                    "type": "group",
+                    "id": "notebooks",
+                    "title": s("group_notebooks", "Notebooks"),
+                    "icon": "stack",
+                    "matchPrefixes": ["/notebooks", "/experiment", "/webawesome-docs", "/identity-geometry"],
+                    "children": [
+                        child_obj("notebooks", s("notebooks_all", "All notebooks")),
+                        child_obj("experiment", s("notebooks_experiment", "Python verification")),
+                        child_obj("webawesome-docs"),
+                        child_obj("identity-geometry", s("notebooks_identity_geometry", "Identity geometry")),
+                    ],
+                },
+                {
+                    "type": "group",
+                    "id": "ui-library",
+                    "title": s("group_ui_library", "UI Library"),
+                    "icon": "grid",
+                    "matchPrefixes": ["/ui-library", "/components", "/practical-patterns", "/design-tokens", "/button", "/card"],
+                    "children": [
+                        child_obj("ui-library", s("ui_overview", "UI Library overview")),
+                        child_obj("components", s("ui_catalog", "Component catalog")),
+                        child_obj("practical-patterns", s("ui_patterns", "Practical UI patterns")),
+                        child_obj("design-tokens", s("ui_tokens", "Design tokens")),
+                    ],
+                },
+                {
+                    "type": "link",
+                    "slug": "architecture",
+                    "title": item_title("architecture"),
+                    "icon": "hierarchy",
+                    "href": item_href("architecture"),
+                    "enOnly": item_en_only("architecture"),
+                },
+            ],
+        },
+        {
+            "id": "projects",
+            "heading": s("group_projects", "Projects"),
+            "className": "projects",
+            "items": [
+                {
+                    "type": "link",
+                    "slug": "projects",
+                    "title": s("all_projects", "All projects"),
+                    "icon": "hierarchy",
+                    "href": item_href("projects"),
+                    "enOnly": item_en_only("projects"),
+                },
+                {
+                    "type": "group",
+                    "id": "project-dossiers",
+                    "title": s("project_dossiers", "Project dossiers"),
+                    "icon": "stack",
+                    "matchPrefixes": ["/projects/", "/linux", "/freeipa"],
+                    "children": [
+                        child_obj("projects/linux", s("project_linux", "Node Linux"), aliases=["/linux"]),
+                        child_obj("projects/freebsd-lab"),
+                        child_obj("projects/registries"),
+                        child_obj("projects/tokendb"),
+                        child_obj("projects/browser-gateway"),
+                        child_obj("projects/freeipa", s("project_freeipa", "FreeIPA"), aliases=["/freeipa"]),
+                    ],
+                },
+            ],
+        },
+        {
+            "id": "design",
+            "heading": s("group_design", "Design"),
+            "className": "design",
+            "items": [
+                {
+                    "type": "group",
+                    "id": "identity",
+                    "title": s("design_identity", "Identity"),
+                    "icon": "fingerprint",
+                    "matchPrefixes": ["/identity"],
+                    "children": [
+                        child_obj("identity"),
+                        child_obj("identity/marks"),
+                        child_obj("identity/geometry"),
+                        child_obj("identity/primitives"),
+                        child_obj("identity/patterns"),
+                        child_obj("identity/typography"),
+                        child_obj("identity/palettes"),
+                        child_obj("identity/motion"),
+                        child_obj("identity/specimen"),
+                        child_obj("identity/applications"),
+                    ],
+                },
+                {
+                    "type": "group",
+                    "id": "design-system",
+                    "title": s("design_system", "Design System"),
+                    "icon": "stack",
+                    "matchPrefixes": ["/design-system"],
+                    "children": [
+                        child_obj("design-system"),
+                        child_obj("design-system/tokens"),
+                        child_obj("design-system/components"),
+                        child_obj("design-system/layouts"),
+                        child_obj("design-system/accessibility"),
+                        child_obj("design-system/integration"),
+                    ],
+                },
+            ],
+        },
+    ]
+
+    return {
+        "schemaVersion": "1.0",
+        "locale": locale_code,
+        "baseUrl": base_url,
+        "githubUrl": github_base,
+        "pinnedPython": PINNED_PYTHON_VERSION,
+        "pinnedKernel": PINNED_KERNEL_NAME,
+        "sourceRevision": source_revision,
+        "notebookAssetHref": notebook_asset_href,
+        "strings": strings,
+        "sidebar": sidebar,
+    }
+
+
+def _resolve_html_file_for_href(output_html_dir: Path, href: str, base_url: str) -> Path | None:
+    path = urlsplit(href).path
+    if base_url and path.startswith(base_url):
+        path = path[len(base_url):]
+    clean = path.strip("/")
+    if not clean:
+        cand = output_html_dir / "index.html"
+        return cand if cand.is_file() else None
+    for cand in (output_html_dir / clean / "index.html", output_html_dir / f"{clean}.html"):
+        if cand.is_file():
+            return cand
+    return None
+
+
+def _extract_html_ids_and_headings(html_path: Path) -> tuple[set[str], list[tuple[int, str, str]]]:
+    """Extract all DOM element IDs and clean (level, id, text) tuples for article h2/h3 headings."""
+    raw = html_path.read_text(encoding="utf-8", errors="ignore")
+    soup = BeautifulSoup(raw, "html.parser")
+    all_ids = {str(el.get("id")) for el in soup.find_all(id=True) if el.get("id")}
+    headings: list[tuple[int, str, str]] = []
+    article = soup.find("article") or soup
+    for tag in article.find_all(["h2", "h3"]):
+        hid = str(tag.get("id") or "").strip()
+        if not hid:
+            continue
+        parts: list[str] = []
+        for node in tag.descendants:
+            if getattr(node, "name", None) is None:
+                parent = getattr(node, "parent", None)
+                if parent and (
+                    "headerlink" in (parent.get("class") or [])
+                    or parent.get("aria-hidden") == "true"
+                ):
+                    continue
+                parts.append(str(node))
+        text = re.sub(r"\s+", " ", "".join(parts)).replace("\u00b6", "").strip()
+        if text:
+            headings.append((2 if tag.name == "h2" else 3, hid, text))
+    return all_ids, headings
+
+
+def build_search_index(
+    *,
+    root: Path,
+    base_myst: dict[str, Any],
+    route_manifest: dict[str, Any],
+    locale_code: str,
+    locale_info: dict[str, Any],
+    locales_cfg: dict[str, Any],
+    base_url: str,
+    output_html_dir: Path | None = None,
+) -> dict[str, Any]:
+    """Build grouped search index (pages, sections, notebooks, components) for window.__SC_SEARCH_INDEX__."""
+    default_locale = str(locales_cfg.get("default_locale", "en"))
+    enabled_locales = get_enabled_locales(locales_cfg)
+    ov = dict(enabled_locales[default_locale].get("overview") or {})
+    ov.update(locale_info.get("overview") or {})
+
+    catalog_path = root / "components" / "catalog.json"
+    catalog_data = json.loads(catalog_path.read_text(encoding="utf-8"))
+    raw_components = catalog_data.get("components") or []
+
+    comp_slugs: set[str] = set()
+    components: list[dict[str, Any]] = []
+    for comp in raw_components:
+        cat = str(comp.get("category") or "").strip()
+        slug = str(comp.get("slug") or "").strip()
+        tag = str(comp.get("tag") or "").strip()
+        if not cat or not slug or not tag:
+            continue
+        comp_slugs.add(slug)
+        doc_path = root / "components" / cat / f"{slug}.md"
+        fallback_title = f"{slug.replace('-', ' ').title()} <{tag}>"
+        title, desc = _extract_doc_meta(doc_path, fallback_title)
+        href = _resolve_route_href(
+            route_manifest, slug, locale_code, default_locale, base_url, output_html_dir=output_html_dir
+        )
+        en_only = _is_english_fallback(
+            route_manifest, slug, locale_code, default_locale, output_html_dir=output_html_dir
+        )
+        components.append(
+            {
+                "tag": tag,
+                "slug": slug,
+                "category": cat,
+                "title": title,
+                "description": desc,
+                "href": href,
+                "enOnly": en_only,
+            }
+        )
+
+    notebook_slugs = {"experiment", "webawesome-docs", "identity-geometry", "notebooks"}
+    notebook_aliases_map: dict[str, list[str]] = {
+        "experiment": [
+            "python",
+            "py",
+            "cpython",
+            PINNED_PYTHON_VERSION,
+            "runtime",
+            "verification",
+            "verify your python environment",
+        ],
+        "webawesome-docs": ["webawesome", "ui", "ssr", "components"],
+        "identity-geometry": ["geometry", "rc.4", "marks", "svg"],
+        "notebooks": ["notebooks", "jupyter", "computational"],
+    }
+    if ov.get("feature_title"):
+        notebook_aliases_map["experiment"].append(str(ov["feature_title"]))
+    if ov.get("notebooks_experiment"):
+        notebook_aliases_map["experiment"].append(str(ov["notebooks_experiment"]))
+
+    page_aliases_map: dict[str, list[str]] = {
+        "guides": ["publish", "authoring"],
+        "projects/linux": ["linux", "node linux", "bhyve"],
+        "projects/freeipa": ["freeipa", "identity", "directory"],
+        "architecture": ["spec", "specification"],
+        "components": ["catalog", "web awesome", "ui components"],
+        "ui-library": ["ui", "patterns"],
+        "projects": ["dossiers", "laboratories"],
+    }
+    if ov.get("guide_publish"):
+        page_aliases_map["guides"].append(str(ov["guide_publish"]))
+
+    toc_files = discover_toc_files(base_myst.get("project", {}).get("toc", []))
+    seen_slugs: set[str] = set()
+    pages_by_slug: dict[str, dict[str, Any]] = {}
+    notebooks_by_slug: dict[str, dict[str, Any]] = {}
+
+    for rel_file in toc_files:
+        slug = _effective_slug_for_file(rel_file, route_manifest, root)
+        if not slug or slug == "index-1" or slug in seen_slugs:
+            continue
+        seen_slugs.add(slug)
+        if slug in comp_slugs:
+            continue
+
+        en_path = root / rel_file
+        loc_path = (root / "i18n" / locale_code / rel_file) if locale_code != default_locale else en_path
+        en_title, en_desc = _extract_doc_meta(en_path, slug.replace("-", " ").title())
+        if locale_code != default_locale and loc_path.is_file():
+            title, desc = _extract_doc_meta(loc_path, en_title)
+            if not desc:
+                desc = en_desc
+        else:
+            title, desc = en_title, en_desc
+
+        href = _resolve_route_href(
+            route_manifest, slug, locale_code, default_locale, base_url, output_html_dir=output_html_dir
+        )
+        en_only = _is_english_fallback(
+            route_manifest, slug, locale_code, default_locale, output_html_dir=output_html_dir
+        )
+
+        if slug in notebook_slugs:
+            aliases = list(dict.fromkeys(notebook_aliases_map.get(slug, [])))
+            notebooks_by_slug[slug] = {
+                "slug": slug,
+                "title": title,
+                "description": desc,
+                "href": href,
+                "enOnly": en_only,
+                "aliases": aliases,
+            }
+        else:
+            aliases = list(dict.fromkeys(page_aliases_map.get(slug, [])))
+            entry: dict[str, Any] = {
+                "slug": slug,
+                "title": title,
+                "description": desc,
+                "href": href,
+                "enOnly": en_only,
+            }
+            if aliases:
+                entry["aliases"] = aliases
+            pages_by_slug[slug] = entry
+
+    pages: list[dict[str, Any]] = []
+    for p_slug in PRIORITY_SLUGS:
+        if p_slug in pages_by_slug:
+            pages.append(pages_by_slug.pop(p_slug))
+    for slug in sorted(pages_by_slug.keys(), key=lambda s: pages_by_slug[s]["title"].lower()):
+        pages.append(pages_by_slug[slug])
+
+    notebooks: list[dict[str, Any]] = []
+    for nb_slug in ("experiment", "notebooks", "webawesome-docs", "identity-geometry"):
+        if nb_slug in notebooks_by_slug:
+            notebooks.append(notebooks_by_slug.pop(nb_slug))
+    for slug in sorted(notebooks_by_slug.keys()):
+        notebooks.append(notebooks_by_slug[slug])
+
+    # Extract sections directly from compiled HTML so 100% of #fragment URLs resolve to real DOM IDs
+    sections: list[dict[str, Any]] = []
+    seen_section_hrefs: set[str] = set()
+    overview_href = _resolve_route_href(
+        route_manifest, "", locale_code, default_locale, base_url, output_html_dir=output_html_dir
+    )
+    overview_title = str(ov.get("title") or "Executable Handbook")
+    if output_html_dir is not None:
+        ov_html = _resolve_html_file_for_href(output_html_dir, overview_href, base_url)
+        if ov_html is not None:
+            ov_ids, _ = _extract_html_ids_and_headings(ov_html)
+            static_overview_sections = [
+                ("featureTitle", str(ov.get("feature_title") or "Verify your Python environment")),
+                ("reference-platform", str(ov.get("reference_platform_heading") or "Reference Platform")),
+                ("quickHeading", str(ov.get("quick_heading") or "Quick links")),
+                ("design-foundations-host", str(ov.get("design_foundations") or "Design foundations")),
+                ("libraryHeading", str(ov.get("gallery_heading") or "Web Awesome")),
+            ]
+            for sec_id, sec_title in static_overview_sections:
+                if sec_id not in ov_ids:
+                    continue
+                sec_href = f"{overview_href}#{sec_id}"
+                if sec_href in seen_section_hrefs:
+                    continue
+                seen_section_hrefs.add(sec_href)
+                sections.append(
+                    {
+                        "title": sec_title,
+                        "pageTitle": overview_title,
+                        "parentSlug": "",
+                        "href": sec_href,
+                        "level": 2,
+                        "enOnly": False,
+                    }
+                )
+
+        for parent in (*notebooks, *pages, *components):
+            route_href = str(parent["href"])
+            if not route_href.endswith("/"):
+                route_href += "/"
+            html_file = _resolve_html_file_for_href(output_html_dir, route_href, base_url)
+            if html_file is None:
+                continue
+            dom_ids, headings = _extract_html_ids_and_headings(html_file)
+            for level, hid, htext in headings:
+                if hid not in dom_ids:
+                    continue
+                sec_href = f"{route_href}#{hid}"
+                if sec_href in seen_section_hrefs:
+                    continue
+                seen_section_hrefs.add(sec_href)
+                sections.append(
+                    {
+                        "title": htext,
+                        "pageTitle": parent["title"],
+                        "parentSlug": parent["slug"],
+                        "href": sec_href,
+                        "level": level,
+                        "enOnly": bool(parent.get("enOnly")),
+                    }
+                )
+
+    return {
+        "schemaVersion": "1.0",
+        "locale": locale_code,
+        "baseUrl": base_url,
+        "pages": pages,
+        "sections": sections,
+        "notebooks": notebooks,
+        "components": components,
+    }
+
+
+def sanitize_myst_search_indexes(
+    *,
+    output_html_dir: Path,
+    locales_cfg: dict[str, Any],
+    base_url: str = "",
+) -> int:
+    """Sanitize <dir>/myst.search.json relative to each locale dir, dropping stale /#... and unresolvable fragments."""
+    default_locale = str(locales_cfg.get("default_locale", "en"))
+    enabled_locales = get_enabled_locales(locales_cfg)
+    ids_cache: dict[Path, set[str]] = {}
+    sanitized_count = 0
+
+    def get_ids(html_path: Path) -> set[str]:
+        cached = ids_cache.get(html_path)
+        if cached is not None:
+            return cached
+        raw = html_path.read_text(encoding="utf-8", errors="ignore")
+        soup = BeautifulSoup(raw, "html.parser")
+        ids = {str(el.get("id")) for el in soup.find_all(id=True) if el.get("id")}
+        ids_cache[html_path] = ids
+        return ids
+
+    for code, info in enabled_locales.items():
+        prefix = str(info.get("prefix", "")).strip("/")
+        locale_dir = output_html_dir if code == default_locale else (output_html_dir / prefix)
+        search_path = locale_dir / "myst.search.json"
+        if not search_path.is_file():
+            continue
+        try:
+            payload = json.loads(search_path.read_text(encoding="utf-8"))
+        except Exception:
+            continue
+        records = payload.get("records") if isinstance(payload, dict) else None
+        if not isinstance(records, list):
+            continue
+
+        kept: list[dict[str, Any]] = []
+        for rec in records:
+            if not isinstance(rec, dict):
+                continue
+            raw_url = str(rec.get("url") or "")
+            parsed = urlsplit(raw_url)
+            path = parsed.path
+            frag = parsed.fragment
+            if base_url and path.startswith(base_url):
+                path = path[len(base_url):]
+            if prefix and (path == f"/{prefix}" or path.startswith(f"/{prefix}/")):
+                path = path[len(prefix) + 1 :]
+            clean = path.strip("/")
+
+            target_html: Path | None = None
+            if not clean:
+                cand = locale_dir / "index.html"
+                if cand.is_file():
+                    target_html = cand
+            else:
+                for base_dir in (locale_dir, output_html_dir):
+                    for cand in (base_dir / clean / "index.html", base_dir / f"{clean}.html"):
+                        if cand.is_file():
+                            target_html = cand
+                            break
+                    if target_html is not None:
+                        break
+
+            if target_html is None:
+                continue
+            if frag and frag not in get_ids(target_html):
+                continue
+            kept.append(rec)
+
+        if len(kept) != len(records):
+            payload["records"] = kept
+            atomic_write_text(search_path, json.dumps(payload, ensure_ascii=False, separators=(",", ":")))
+            sanitized_count += 1
+
+    return sanitized_count
+
+
 def _resolve_group_item_title(
     *,
     slug: str,
@@ -601,8 +1317,11 @@ def render_overview_html(
     base_url: str,
     output_html_dir: Path | None = None,
     library_payload: dict[str, Any] | None = None,
+    shell_data: dict[str, Any] | None = None,
+    root: Path | None = None,
 ) -> str:
     """Render the complete HTML document for one localized Overview homepage."""
+    repo_root = root or TOOLS_DIR.parent
     default_locale = str(locales_cfg.get("default_locale", "en"))
     domain = str(locales_cfg.get("canonical_domain", "https://my.softcloud.dev")).rstrip("/")
     enabled_locales = get_enabled_locales(locales_cfg)
@@ -610,6 +1329,21 @@ def render_overview_html(
     prefix = str(locale_info.get("prefix", ""))
     ov = dict(enabled_locales[default_locale].get("overview") or {})
     ov.update(locale_info.get("overview") or {})
+
+    if shell_data is None:
+        nb_href = f"{base_url}/static/overview/notebooks/experiment-{locale_code}.ipynb"
+        shell_data = build_shell_data(
+            root=repo_root,
+            base_myst=base_myst,
+            route_manifest=route_manifest,
+            locale_code=locale_code,
+            locale_info=locale_info,
+            locales_cfg=locales_cfg,
+            base_url=base_url,
+            notebook_asset_href=nb_href,
+            source_revision=_git_short_revision(repo_root),
+            output_html_dir=output_html_dir,
+        )
 
     def t(key: str, default: str = "") -> str:
         return html_lib.escape(str(ov.get(key, default)), quote=True)
@@ -636,43 +1370,84 @@ def render_overview_html(
     def en_attrs(flag: bool) -> str:
         return ' hreflang="en" data-sc-en-only="1"' if flag else ""
 
-    def child_link(slug: str, key: str, default: str) -> str:
-        en_only = is_en_only(slug)
-        badge = f" {en_badge_html}" if en_only else ""
-        return f'<a href="{link(slug)}"{en_attrs(en_only)}>{t(key, default)}{badge}</a>'
-
-    def entry_link(slug: str, icon: str, key: str, default: str, trailing_icon: str = "") -> str:
-        en_only = is_en_only(slug)
-        label_html = (
-            f'<span class="entry-text">{t(key, default)} {en_badge_html}</span>'
-            if en_only
-            else t(key, default)
-        )
-        trail = f'<i class="icon {trailing_icon}" aria-hidden="true"></i>' if trailing_icon else ""
-        return (
-            f'<a class="entry" href="{link(slug)}"{en_attrs(en_only)}>'
-            f'<i class="icon {icon}" aria-hidden="true"></i>{label_html}{trail}</a>'
-        )
-
-    def quick_link(slug: str, icon: str, key: str, default: str) -> str:
+    def quick_link(slug: str, icon: str, key: str, default: str, fragment: str = "") -> str:
         en_only = is_en_only(slug)
         label_html = (
             f'<span class="quick-text">{t(key, default)} {en_badge_html}</span>'
             if en_only
             else t(key, default)
         )
+        href = link(slug)
+        if fragment:
+            href = f"{href}#{html_lib.escape(fragment, quote=True)}"
         return (
-            f'<a href="{link(slug)}"{en_attrs(en_only)}>'
+            f'<a href="{href}"{en_attrs(en_only)}>'
             f'<i class="icon {icon}" aria-hidden="true"></i>{label_html}'
             f'<i class="icon arrow" aria-hidden="true"></i></a>'
         )
 
-    freeipa_en = locale_code != default_locale
-    freeipa_label = (
-        f'<span class="entry-text">{t("project_freeipa", "FreeIPA")} {en_badge_html}</span>'
-        if freeipa_en
-        else t("project_freeipa", "FreeIPA")
-    )
+    def render_sidebar_navs() -> str:
+        heading_ids = {
+            "handbook": "bookHeading",
+            "projects": "projectHeading",
+            "design": "designHeading",
+        }
+        nav_parts: list[str] = []
+        for section in shell_data.get("sidebar", []):
+            sec_id = str(section.get("id") or "")
+            h_id = heading_ids.get(sec_id, f"{sec_id}Heading")
+            cls = str(section.get("className") or "").strip()
+            cls_attr = f' class="{html_lib.escape(cls, quote=True)}"' if cls else ""
+            sec_heading = html_lib.escape(str(section.get("heading") or ""))
+            items_html: list[str] = []
+            for item in section.get("items", []):
+                itype = item.get("type")
+                icon = html_lib.escape(str(item.get("icon") or "doc"), quote=True)
+                title_txt = html_lib.escape(str(item.get("title") or ""))
+                if itype == "link":
+                    slug = str(item.get("slug") or "")
+                    if slug == "":
+                        items_html.append(
+                            f'        <a class="selected entry" href="#main" aria-current="page">'
+                            f'<i class="icon {icon}" aria-hidden="true"></i>{title_txt}</a>'
+                        )
+                    else:
+                        en_only = bool(item.get("enOnly"))
+                        href_val = html_lib.escape(str(item.get("href") or "#"), quote=True)
+                        label_html = (
+                            f'<span class="entry-text">{title_txt} {en_badge_html}</span>'
+                            if en_only
+                            else title_txt
+                        )
+                        items_html.append(
+                            f'        <a class="entry" href="{href_val}"{en_attrs(en_only)}>'
+                            f'<i class="icon {icon}" aria-hidden="true"></i>{label_html}</a>'
+                        )
+                elif itype == "group":
+                    children_html: list[str] = []
+                    for ch in item.get("children", []):
+                        ch_en = bool(ch.get("enOnly"))
+                        ch_href = html_lib.escape(str(ch.get("href") or "#"), quote=True)
+                        ch_title = html_lib.escape(str(ch.get("title") or ""))
+                        ch_badge = f" {en_badge_html}" if ch_en else ""
+                        children_html.append(
+                            f'            <a href="{ch_href}"{en_attrs(ch_en)}>{ch_title}{ch_badge}</a>'
+                        )
+                    items_html.append(
+                        f'        <details>\n'
+                        f'          <summary class="entry"><i class="icon {icon}" aria-hidden="true"></i>{title_txt}<i class="icon down" aria-hidden="true"></i></summary>\n'
+                        f'          <div class="children">\n'
+                        + "\n".join(children_html)
+                        + "\n          </div>\n"
+                        f'        </details>'
+                    )
+            nav_parts.append(
+                f'      <nav{cls_attr} aria-labelledby="{html_lib.escape(h_id, quote=True)}">\n'
+                f'        <h2 id="{html_lib.escape(h_id, quote=True)}">{sec_heading}</h2>\n'
+                + "\n".join(items_html)
+                + "\n      </nav>"
+            )
+        return "\n".join(nav_parts)
 
     self_canonical = canonical_url_for_page(domain, prefix, "")
     alternate_links = []
@@ -717,6 +1492,10 @@ def render_overview_html(
         "searchNoMatches": raw_t("search_no_matches", "No matches. Try “Python” or “Linux”."),
         "searchMatchOne": raw_t("search_match_one", "{count} matching page"),
         "searchMatchMany": raw_t("search_match_many", "{count} matching pages"),
+        "searchGroupPages": raw_t("search_group_pages", "Pages"),
+        "searchGroupSections": raw_t("search_group_sections", "Sections"),
+        "searchGroupNotebooks": raw_t("search_group_notebooks", "Notebooks"),
+        "searchGroupComponents": raw_t("search_group_components", "Components"),
         "themeSwitchDark": raw_t("theme_switch_dark", "Switch to dark mode"),
         "themeSwitchLight": raw_t("theme_switch_light", "Switch to light mode"),
         "audioListen": raw_t("audio_listen", "Listen"),
@@ -734,6 +1513,12 @@ def render_overview_html(
         "compareLocalNote": raw_t("compare_local_note", "Local comparison only"),
         "compareMatch": raw_t("compare_match", "Match"),
         "compareMismatch": raw_t("compare_mismatch", "Mismatch"),
+        "compareMatchTitle": raw_t("compare_match_title", "Python version match"),
+        "compareMatchBody": raw_t("compare_match_body", "Your version is {actual}. This matches the pinned {required} runtime."),
+        "compareMismatchTitle": raw_t("compare_mismatch_title", "Python version mismatch"),
+        "compareMismatchBody": raw_t("compare_mismatch_body", "Your version is {actual}. This notebook requires {required}."),
+        "compareSetupCta": raw_t("compare_setup_cta", "View environment setup →"),
+        "referencePlatformHeading": raw_t("reference_platform_heading", "Reference Platform"),
         "statsGuides": raw_t("stats_guides", "Guides"),
         "statsNotebooks": raw_t("stats_notebooks", "Notebooks"),
         "statsProjects": raw_t("stats_projects", "Projects"),
@@ -757,6 +1542,7 @@ def render_overview_html(
     components_count = len(lib_components) or 90
     lib_version = str(lib.get("version") or "3.16.0")
     lib_categories = lib.get("categories") or [{"id": c, "count": 0} for c in LIBRARY_CATEGORY_ORDER]
+    cat_counts_by_id = {str(c.get("id") or ""): int(c.get("count") or 0) for c in lib_categories}
 
     def stats_tile(group_idx: int, slug: str, icon: str, count: int, key: str, default: str) -> str:
         en_only = is_en_only(slug)
@@ -789,9 +1575,8 @@ def render_overview_html(
         "helpers": '<span class="demo-bytes">2,048 B <b>2 KiB</b></span>',
     }
     cat_buttons = []
-    for cat_entry in lib_categories:
-        cat_id = str(cat_entry.get("id") or "")
-        cat_count = int(cat_entry.get("count") or 0)
+    for cat_id in CURATED_GALLERY_CATEGORIES:
+        cat_count = cat_counts_by_id.get(cat_id, 0)
         cat_key = f"gallery_cat_{cat_id.replace('-', '_')}"
         cat_default = cat_id.replace("-", " ").title()
         mini = miniatures.get(cat_id, "")
@@ -802,14 +1587,35 @@ def render_overview_html(
             f'<small>{cat_count}</small>'
             f'</button>'
         )
+    pill_buttons = []
+    for cat_id in PILL_GALLERY_CATEGORIES:
+        cat_count = cat_counts_by_id.get(cat_id, 0)
+        cat_key = f"gallery_cat_{cat_id.replace('-', '_')}"
+        cat_default = cat_id.replace("-", " ").title()
+        pill_buttons.append(
+            f'<button type="button" class="gallery-pill" data-cat="{html_lib.escape(cat_id, quote=True)}">'
+            f'<span>{t(cat_key, cat_default)}</span> <small>{cat_count}</small>'
+            f'</button>'
+        )
+    all_components_text = html_lib.escape(
+        raw_t("gallery_all_components_count", "All {count} components →").replace("{count}", str(components_count))
+    )
     gallery_html = (
         f'<section class="gallery" id="library" aria-labelledby="libraryHeading">'
         f'<h2 id="libraryHeading">{t("gallery_heading", "Web Awesome")} '
         f'<small>{html_lib.escape(lib_version)}</small>'
-        f'<button type="button" class="catalog-all">{t("gallery_all_components", "All components")}</button>'
+        f'<button type="button" class="catalog-all">{all_components_text}</button>'
         f'</h2>'
         f'<div class="categories">{"".join(cat_buttons)}</div>'
+        f'<div class="gallery-pills">{"".join(pill_buttons)}</div>'
         f'</section>'
+    )
+    guides_publish_frag = _resolve_verified_guides_publish_fragment(
+        root=repo_root,
+        locale_code=locale_code,
+        default_locale=default_locale,
+        locale_info=locale_info,
+        output_html_dir=output_html_dir,
     )
     contours_html = _build_contours_svg()
 
@@ -867,46 +1673,7 @@ def render_overview_html(
         </a>
         <button id="closeNav" class="compact tool" type="button" aria-label="{t("close_nav", "Close navigation")}"><i class="icon close" aria-hidden="true"></i></button>
       </div>
-      <nav aria-labelledby="bookHeading">
-        <h2 id="bookHeading">{t("group_handbook", "Handbook")}</h2>
-        <a class="selected entry" href="#main" aria-current="page"><i class="icon book" aria-hidden="true"></i>{t("nav_overview", "Overview")}</a>
-        {entry_link("calendar", "calendar", "nav_calendar", "Calendar")}
-        <details>
-          <summary class="entry"><i class="icon notes" aria-hidden="true"></i>{t("group_guides", "Guides")}<i class="icon down" aria-hidden="true"></i></summary>
-          <div class="children">
-            {child_link("guides", "guide_publish", "Publish your first page")}
-            {child_link("authoring-guide", "guide_authoring", "Authoring guide")}
-            {child_link("contributing", "guide_contributing", "Contributor guide")}
-          </div>
-        </details>
-        <details>
-          <summary class="entry"><i class="icon stack" aria-hidden="true"></i>{t("group_notebooks", "Notebooks")}<i class="icon down" aria-hidden="true"></i></summary>
-          <div class="children">
-            {child_link("notebooks", "notebooks_all", "All notebooks")}
-            {child_link("experiment", "notebooks_experiment", "Python verification")}
-            {child_link("identity-geometry", "notebooks_identity_geometry", "Identity geometry")}
-          </div>
-        </details>
-        <details>
-          <summary class="entry"><i class="icon grid" aria-hidden="true"></i>{t("group_ui_library", "UI Library")}<i class="icon down" aria-hidden="true"></i></summary>
-          <div class="children">
-            {child_link("ui-library", "ui_overview", "UI Library overview")}
-            {child_link("components", "ui_catalog", "Component catalog")}
-            {child_link("practical-patterns", "ui_patterns", "Practical UI patterns")}
-            {child_link("design-tokens", "ui_tokens", "Design tokens")}
-          </div>
-        </details>
-      </nav>
-      <nav class="projects" aria-labelledby="projectHeading">
-        <h2 id="projectHeading">{t("group_projects", "Projects")}</h2>
-        {entry_link("linux", "stack", "project_linux", "SoftCloud Node Linux", "arrow small")}
-        <a class="entry" href="https://freeipa.softcloud.dev/" target="_blank" rel="noopener"{en_attrs(freeipa_en)}><i class="icon fingerprint" aria-hidden="true"></i>{freeipa_label}<i class="icon out small" aria-hidden="true"></i></a>
-      </nav>
-      <nav aria-labelledby="designHeading" class="design">
-        <h2 id="designHeading">{t("group_design", "Design")}</h2>
-        {entry_link("identity", "fingerprint", "design_identity", "Identity")}
-        {entry_link("design-system", "stack", "design_system", "Design System")}
-      </nav>
+{render_sidebar_navs()}
     </aside>
   </div>
   <dialog id="drawer" closedby="any" aria-label="{t("drawer_label", "Navigation")}"></dialog>
@@ -959,17 +1726,18 @@ def render_overview_html(
         </article>
       </section>
       {stats_html}
-      <nav class="quick" aria-labelledby="quickHeading">
-        <h2 id="quickHeading">{t("quick_heading", "Quick links")}</h2>
-        {quick_link("guides", "doc", "quick_publish", "Publish your first page")}
-        {quick_link("practical-patterns", "stack", "quick_patterns", "Browse UI patterns")}
-        {quick_link("architecture", "hierarchy", "quick_architecture", "Explore the architecture")}
-      </nav>
-      <section class="overview-showcase" aria-label="SoftCloud Reference Platform">
+      <section class="overview-showcase" id="reference-platform" aria-label="{t("reference_platform_heading", "Reference Platform")}">
         <div id="identity-showcase-host" data-mode="homepage">
           <a class="project-directory" href="{link("projects")}">{t("all_projects", "All projects")} <i class="icon arrow" aria-hidden="true"></i></a>
         </div>
       </section>
+      <nav class="quick" aria-labelledby="quickHeading">
+        <h2 id="quickHeading">{t("quick_heading", "Quick links")}</h2>
+        {quick_link("guides", "doc", "quick_publish", "Publish your first page", fragment=guides_publish_frag)}
+        {quick_link("practical-patterns", "stack", "quick_patterns", "Browse UI patterns")}
+        {quick_link("architecture", "hierarchy", "quick_architecture", "Explore the architecture")}
+      </nav>
+      <section class="design-foundations" id="design-foundations-host" aria-label="{t("design_foundations", "Design foundations")}"></section>
       {gallery_html}
       <footer class="overview-meta">
         <span>{t("source_note", "Source-backed documentation.")}</span>
@@ -1003,6 +1771,8 @@ def render_overview_html(
   </script>
   <script src="{base_esc}/static/overview/catalog-{html_lib.escape(locale_code, quote=True)}.js"></script>
   <script src="{base_esc}/static/overview/library-{html_lib.escape(locale_code, quote=True)}.js"></script>
+  <script src="{base_esc}/static/overview/search-{html_lib.escape(locale_code, quote=True)}.js"></script>
+  <script src="{base_esc}/static/overview/shell-{html_lib.escape(locale_code, quote=True)}.js"></script>
   <script src="{base_esc}/static/softcloud-theme.js"></script>
   <script type="module" src="{base_esc}/static/overview/overview.mjs"></script>
 </body>
@@ -1045,6 +1815,7 @@ def render_overview_pages(
         if src.is_file():
             shutil.copy2(src, static_dst / helper)
 
+    source_revision = _git_short_revision(root)
     written: list[Path] = []
     for code, info in enabled_locales.items():
         prefix = str(info.get("prefix", "")).strip("/")
@@ -1075,6 +1846,30 @@ def render_overview_pages(
         library_js = f"window.__SC_OVERVIEW_LIBRARY__ = {_escape_json_for_script(library_payload)};\n"
         atomic_write_text(library_path, library_js)
 
+        notebook_asset_href = _stage_experiment_notebook(
+            root=root,
+            overview_static_dst=overview_static_dst,
+            locale_code=code,
+            default_locale=default_locale,
+            locale_info=info,
+            base_url=base_url,
+        )
+        shell_data = build_shell_data(
+            root=root,
+            base_myst=base_myst,
+            route_manifest=route_manifest,
+            locale_code=code,
+            locale_info=info,
+            locales_cfg=locales_cfg,
+            base_url=base_url,
+            notebook_asset_href=notebook_asset_href,
+            source_revision=source_revision,
+            output_html_dir=output_html_dir,
+        )
+        shell_path = overview_static_dst / f"shell-{code}.js"
+        shell_js = f"window.__SC_SHELL_DATA__ = {_escape_json_for_script(shell_data)};\n"
+        atomic_write_text(shell_path, shell_js)
+
         audio_meta = _resolve_readme_audio(root, code, default_locale, base_url)
         # Ensure resolved narration audio is always present in the assembled artifact
         # even if README.md changed since the last TTS run.
@@ -1100,10 +1895,32 @@ def render_overview_pages(
             base_url=base_url,
             output_html_dir=output_html_dir,
             library_payload=library_payload,
+            shell_data=shell_data,
+            root=root,
         )
         target = (output_html_dir / "index.html") if code == default_locale else (output_html_dir / prefix / "index.html")
         atomic_write_text(target, html_doc)
         written.append(target)
+
+        search_index = build_search_index(
+            root=root,
+            base_myst=base_myst,
+            route_manifest=route_manifest,
+            locale_code=code,
+            locale_info=info,
+            locales_cfg=locales_cfg,
+            base_url=base_url,
+            output_html_dir=output_html_dir,
+        )
+        search_path = overview_static_dst / f"search-{code}.js"
+        search_js = f"window.__SC_SEARCH_INDEX__ = {_escape_json_for_script(search_index)};\n"
+        atomic_write_text(search_path, search_js)
+
+    sanitize_myst_search_indexes(
+        output_html_dir=output_html_dir,
+        locales_cfg=locales_cfg,
+        base_url=base_url,
+    )
 
     return written
 

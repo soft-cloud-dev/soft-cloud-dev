@@ -16,8 +16,34 @@ const CONFORMANCE_GROUPS: Array<{ name: string; routes: string[] }> = [
   { name: 'design system', routes: DESIGN_SYSTEM_ROUTES },
 ];
 
+const stubOfflineAccountApi = (target: import('@playwright/test').Page) =>
+  target.addInitScript(() => {
+    const origFetch = window.fetch.bind(window);
+    window.fetch = (input, init) => {
+      const url = typeof input === 'string' ? input : input instanceof Request ? input.url : String(input);
+      if (url.startsWith('https://api.softcloud.dev/')) {
+        return Promise.resolve(new Response('{"authenticated":false}', {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        }));
+      }
+      return origFetch(input, init);
+    };
+  });
+
+const IDENTITY_LAB_ROUTES = new Set([
+  '/identity/marks/',
+  '/identity/geometry/',
+  '/identity/primitives/',
+  '/identity/patterns/',
+  '/identity/palettes/',
+  '/identity/motion/',
+  '/identity/specimen/',
+]);
+
 for (const group of CONFORMANCE_GROUPS) {
   test(`${group.name} routes render cleanly with Lit SSR`, async ({ page }) => {
+    await stubOfflineAccountApi(page);
     const errors: string[] = [];
     const failedAssets: string[] = [];
     let currentRoute = '';
@@ -29,7 +55,7 @@ for (const group of CONFORMANCE_GROUPS) {
     for (const route of group.routes) {
       currentRoute = route;
       await page.setViewportSize({ width: 1440, height: 900 });
-      const res = await page.goto(route, { waitUntil: 'load' });
+      const res = await page.goto(route, { waitUntil: 'networkidle' });
       expect(res?.ok(), `Route ${route} should return HTTP 200`).toBeTruthy();
       await expect(page.locator('main h1').first()).toBeVisible();
       await page.evaluate(() => document.fonts.ready);
@@ -100,6 +126,20 @@ for (const group of CONFORMANCE_GROUPS) {
         await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1),
         `No horizontal overflow on mobile 390px at ${route}`
       ).toBeTruthy();
+
+      // Wait for async identity-lab JSON fetches and anywidgets before navigating away in WebKit
+      if (IDENTITY_LAB_ROUTES.has(route)) {
+        await expect(page.locator('.sc-id-lab__header').first()).toBeVisible();
+        await expect(page.locator('.sc-id-lab__note', { hasText: 'Loading rc.4' })).toHaveCount(0);
+      }
+      await page.waitForFunction(() =>
+        document.querySelectorAll('main article > div .relative.w-full').length === 0 &&
+        Array.from(document.querySelectorAll('.myst-anywidget')).every((w) => {
+          const inner = w.shadowRoot?.firstElementChild;
+          return Boolean(inner && inner.childElementCount > 0);
+        })
+      );
+      await page.waitForLoadState('networkidle');
     }
 
     expect(errors, 'Zero runtime page errors').toEqual([]);
@@ -125,8 +165,8 @@ test('homepage integrates Overview shell, rc.4 platform showcase, and Design nav
   await expect(platform.locator('.sc-show-card')).toHaveCount(4);
 
   const designNav = page.locator('#sidebar nav.design');
-  await expect(designNav.getByRole('link', { name: 'Identity', exact: true })).toHaveAttribute('href', '/identity/');
-  await expect(designNav.getByRole('link', { name: 'Design System', exact: true })).toHaveAttribute('href', '/design-system/');
+  await expect(designNav.locator('a[href="/identity/"]')).toBeAttached();
+  await expect(designNav.locator('a[href="/design-system/"]')).toBeAttached();
 
   const assetPaths = [
     '/static/identity/rc.4/manifest.json',
@@ -152,6 +192,8 @@ const PROJECT_GROUPS: Array<{ name: string; pages: ReadonlyArray<readonly [strin
     name: 'project pages (overview and infrastructure)',
     pages: [
       ['/projects/', 'projects-desktop.png'],
+      ['/projects/linux/', 'projects-linux-desktop.png'],
+      ['/projects/freeipa/', 'projects-freeipa-desktop.png'],
       ['/linux/', 'linux-desktop.png'],
       ['/freeipa/', 'freeipa-desktop.png'],
       ['/projects/freebsd-lab/', 'freebsd-lab-desktop.png'],
@@ -169,6 +211,7 @@ const PROJECT_GROUPS: Array<{ name: string; pages: ReadonlyArray<readonly [strin
 
 for (const group of PROJECT_GROUPS) {
   test(`${group.name} display approved capability marks and associated patterns cleanly`, async ({ page }, testInfo) => {
+    await stubOfflineAccountApi(page);
     const errors: string[] = [];
     let currentRoute = '';
     page.on('pageerror', (e) => errors.push(`${currentRoute}: ${e.message}`));
@@ -176,7 +219,7 @@ for (const group of PROJECT_GROUPS) {
 
     for (const [route, shot] of group.pages) {
       currentRoute = route;
-      const res = await page.goto(route, { waitUntil: 'load' });
+      const res = await page.goto(route, { waitUntil: 'networkidle' });
       expect(res?.ok(), `Route ${route}`).toBeTruthy();
       const showcase = page.locator('.sc-show-root').first();
       await expect(showcase).toBeVisible({ timeout: 10000 });
@@ -195,6 +238,7 @@ for (const group of PROJECT_GROUPS) {
 }
 
 test('interactive Geometric Identity Laboratory supports all 7 exploration modes and canonical vs experimental separation', async ({ page }) => {
+  await stubOfflineAccountApi(page);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
 
@@ -241,6 +285,7 @@ test('interactive Geometric Identity Laboratory supports all 7 exploration modes
 });
 
 test('webawesome-docs renders SSR components unified with rc.4 identity marks, palette swatches, and quiet-zone isolation', async ({ page }, testInfo) => {
+  await stubOfflineAccountApi(page);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.setViewportSize({ width: 1440, height: 900 });

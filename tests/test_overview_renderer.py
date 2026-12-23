@@ -134,13 +134,49 @@ class TestOverviewRenderer(unittest.TestCase):
                         self.assertIsNotNone(comp_badge)
                         self.assertEqual(comp_badge.get_text(strip=True), "EN")
 
+                    # Verify 7-section main#main hierarchy order
+                    main_el = soup.select_one("main#main")
+                    self.assertIsNotNone(main_el)
+                    main_sections = [
+                        " ".join(ch.get("class") or [])
+                        for ch in main_el.find_all(recursive=False)
+                        if ch.name in ("div", "section", "nav")
+                    ]
+                    self.assertGreaterEqual(len(main_sections), 7)
+                    for exp_cls, got_cls in zip(
+                        (
+                            "intro",
+                            "feature",
+                            "stats",
+                            "overview-showcase",
+                            "quick",
+                            "design-foundations",
+                            "gallery",
+                        ),
+                        main_sections[:7],
+                    ):
+                        self.assertIn(exp_cls, got_cls)
+                    self.assertIsNotNone(soup.select_one("section.overview-showcase#reference-platform"))
+                    self.assertIsNotNone(soup.select_one("section.design-foundations#design-foundations-host"))
+
                     gallery = soup.select_one("section.gallery#library")
                     self.assertIsNotNone(gallery)
-                    self.assertIsNotNone(gallery.select_one("button.catalog-all"))
-                    cat_cards = gallery.select("button[data-cat]")
-                    self.assertEqual(len(cat_cards), 8)
+                    all_btn = gallery.select_one("button.catalog-all")
+                    self.assertIsNotNone(all_btn)
+                    self.assertIn("90", all_btn.get_text(" ", strip=True))
+                    cat_cards = gallery.select(".categories button[data-cat]")
+                    self.assertEqual(
+                        [c.get("data-cat") for c in cat_cards],
+                        ["actions", "forms", "layout", "navigation"],
+                    )
                     for card in cat_cards:
                         self.assertIsNotNone(card.select_one(".miniature"))
+                    cat_pills = gallery.select(".gallery-pills button.gallery-pill[data-cat]")
+                    self.assertEqual(
+                        [p.get("data-cat") for p in cat_pills],
+                        ["feedback", "media", "data-viz", "helpers"],
+                    )
+                    self.assertEqual(len(gallery.select("button[data-cat]")), 8)
 
                     footer = soup.select_one("footer.overview-meta")
                     self.assertIsNotNone(footer)
@@ -215,12 +251,56 @@ class TestOverviewRenderer(unittest.TestCase):
                             else:
                                 self.assertTrue(item["href"].startswith(f"{base_url}/{code}/"))
 
-                    # Quick links should point to locale-prefixed routes when translated
+                    # Verify search-<locale>.js payload
+                    search_js_path = out_dir / "static" / "overview" / f"search-{code}.js"
+                    self.assertTrue(search_js_path.is_file())
+                    search_js = search_js_path.read_text(encoding="utf-8")
+                    search_prefix = "window.__SC_SEARCH_INDEX__ = "
+                    self.assertTrue(search_js.startswith(search_prefix))
+                    self.assertNotIn("/#verify-your-python-environment", search_js)
+                    search_idx = json.loads(search_js[len(search_prefix):-2])
+                    self.assertEqual(search_idx["locale"], code)
+                    self.assertEqual(search_idx["baseUrl"], base_url)
+                    self.assertGreater(len(search_idx["pages"]), 5)
+                    self.assertGreater(len(search_idx["sections"]), 3)
+                    self.assertEqual(len(search_idx["components"]), 90)
+                    self.assertTrue(any(n["slug"] == "notebooks" for n in search_idx["notebooks"]))
+
+                    # Verify shell-<locale>.js and staged experiment-<locale>.ipynb
+                    shell_js_path = out_dir / "static" / "overview" / f"shell-{code}.js"
+                    self.assertTrue(shell_js_path.is_file())
+                    shell_js = shell_js_path.read_text(encoding="utf-8")
+                    shell_prefix = "window.__SC_SHELL_DATA__ = "
+                    self.assertTrue(shell_js.startswith(shell_prefix))
+                    shell_data = json.loads(shell_js[len(shell_prefix):-2])
+                    self.assertEqual(shell_data["pinnedPython"], "3.12.14")
+                    self.assertEqual(
+                        shell_data["notebookAssetHref"],
+                        f"{base_url}/static/overview/notebooks/experiment-{code}.ipynb",
+                    )
+                    self.assertTrue((out_dir / "static" / "overview" / "notebooks" / f"experiment-{code}.ipynb").is_file())
+                    sidebar_sections = shell_data["sidebar"]
+                    self.assertEqual([sec["id"] for sec in sidebar_sections], ["handbook", "projects", "design"])
+                    proj_dossiers = next(
+                        it for it in sidebar_sections[1]["items"] if it.get("id") == "project-dossiers"
+                    )
+                    self.assertEqual(len(proj_dossiers["children"]), 6)
+                    self.assertEqual(proj_dossiers["children"][0]["slug"], "projects/linux")
+                    self.assertEqual(proj_dossiers["children"][0]["href"], f"{base_url}{expected_prefix}/projects/linux/")
+                    self.assertIn("Node Linux" if code == "en" else "", proj_dossiers["children"][0]["title"] if code == "en" else "")
+
+                    # Quick links should point to locale-prefixed routes when translated, with verified #fragment on publish CTA
                     quick_guides = soup.select_one("nav.quick a").get("href")
-                    self.assertEqual(quick_guides, f"{base_url}{expected_prefix}/guides/")
+                    self.assertTrue(
+                        quick_guides.startswith(f"{base_url}{expected_prefix}/guides/#"),
+                        f"Expected Quick Links publish CTA with verified fragment, got {quick_guides!r}",
+                    )
 
                     if code == "en":
                         self.assertEqual(len(soup.select("[data-sc-en-only]")), 0)
+                        linux_link = soup.select_one(f'#sidebar a[href="{base_url}/projects/linux/"]')
+                        self.assertIsNotNone(linux_link)
+                        self.assertEqual(linux_link.get_text(" ", strip=True), "Node Linux")
                     else:
                         en_links = soup.select("a[data-sc-en-only='1']")
                         self.assertGreaterEqual(len(en_links), 6)
@@ -229,13 +309,108 @@ class TestOverviewRenderer(unittest.TestCase):
                             badge = el_a.select_one(".lang-tag")
                             self.assertIsNotNone(badge)
                             self.assertEqual(badge.get_text(strip=True), "EN")
-                        self.assertIsNone(soup.select_one(f'a[href="{base_url}{expected_prefix}/guides/"] .lang-tag'))
-                        self.assertIsNone(soup.select_one(f'a[href="{base_url}{expected_prefix}/linux/"] .lang-tag'))
+                        self.assertIsNone(soup.select_one(f'a[href^="{base_url}{expected_prefix}/guides/"] .lang-tag'))
+                        self.assertIsNone(soup.select_one(f'a[href="{base_url}{expected_prefix}/projects/linux/"] .lang-tag'))
 
                     # Authoritative Edit This Page link
                     edit_href = soup.select_one('a[title="Edit This Page"]').get("href")
                     expected_edit_suffix = "/README.md" if code == "en" else f"/i18n/{code}/README.md"
                     self.assertTrue(edit_href.endswith(expected_edit_suffix))
+
+    def test_sanitize_myst_search_indexes_drops_broken_fragments_and_preserves_valid(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="test_sanitize_search_") as td:
+            out_dir = Path(td)
+            (out_dir / "index.html").write_text(
+                '<html><body><h2 id="featureTitle">Verify</h2></body></html>', encoding="utf-8"
+            )
+            (out_dir / "guides").mkdir()
+            (out_dir / "guides" / "index.html").write_text(
+                '<html><body><h2 id="publish-your-first-page">Publish</h2></body></html>',
+                encoding="utf-8",
+            )
+            (out_dir / "myst.search.json").write_text(
+                json.dumps(
+                    {
+                        "records": [
+                            {"url": "/#verify-your-python-environment", "title": "Stale"},
+                            {"url": "/guides/#publish-your-first-page", "title": "Publish"},
+                            {"url": "/guides/#missing-heading", "title": "Missing"},
+                            {"url": "/nonexistent/", "title": "Ghost"},
+                        ]
+                    }
+                ),
+                encoding="utf-8",
+            )
+
+            pl_dir = out_dir / "pl"
+            (pl_dir / "guides").mkdir(parents=True)
+            (pl_dir / "index.html").write_text(
+                '<html><body><h2 id="featureTitle">Zweryfikuj</h2></body></html>', encoding="utf-8"
+            )
+            (pl_dir / "guides" / "index.html").write_text(
+                '<html><body><h2 id="publish-your-first-page">Opublikuj</h2></body></html>',
+                encoding="utf-8",
+            )
+            (pl_dir / "myst.search.json").write_text(
+                json.dumps(
+                    {
+                        "records": [
+                            {"url": "/#przegl-daj-wzorce-ui", "title": "Stale PL"},
+                            {"url": "/#verify-your-python-environment", "title": "Stale EN"},
+                            {"url": "/guides/#publish-your-first-page", "title": "Opublikuj"},
+                        ]
+                    }
+                ),
+                encoding="utf-8",
+            )
+
+            changed = rop.sanitize_myst_search_indexes(
+                output_html_dir=out_dir,
+                locales_cfg=self.locales_cfg,
+                base_url="",
+            )
+            self.assertEqual(changed, 2)
+
+            en_kept = json.loads((out_dir / "myst.search.json").read_text(encoding="utf-8"))["records"]
+            self.assertEqual([r["url"] for r in en_kept], ["/guides/#publish-your-first-page"])
+
+            pl_kept = json.loads((pl_dir / "myst.search.json").read_text(encoding="utf-8"))["records"]
+            self.assertEqual([r["url"] for r in pl_kept], ["/guides/#publish-your-first-page"])
+
+    def test_build_search_index_with_compiled_html_includes_experiment_and_sections(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="test_search_compiled_") as td:
+            out_dir = Path(td)
+            for rel, body in (
+                ("experiment/index.html", '<article><h2 id="reproduce-locally">Reproduce locally</h2></article>'),
+                ("webawesome-docs/index.html", '<article><h2 id="ssr-basics">SSR basics</h2></article>'),
+                ("identity-geometry/index.html", '<article><h2 id="geometry-proof">Geometry proof</h2></article>'),
+                ("guides/index.html", '<article><h2 id="publish-your-first-page">Publish your first page</h2></article>'),
+                ("projects/linux/index.html", '<article><h2 id="start-here">Start here</h2></article>'),
+            ):
+                p = out_dir / rel
+                p.parent.mkdir(parents=True, exist_ok=True)
+                p.write_text(f"<html><body>{body}</body></html>", encoding="utf-8")
+
+            manifest = bl.build_route_manifest(
+                ROOT, self.locales_cfg, self.base_myst, output_html_dir=out_dir
+            )
+            rop.render_overview_pages(
+                root=ROOT,
+                output_html_dir=out_dir,
+                route_manifest=manifest,
+                locales_cfg=self.locales_cfg,
+                base_myst=self.base_myst,
+            )
+            search_js = (out_dir / "static" / "overview" / "search-en.js").read_text(encoding="utf-8")
+            idx = json.loads(search_js[len("window.__SC_SEARCH_INDEX__ = "):-2])
+            exp_nb = next((n for n in idx["notebooks"] if n["slug"] == "experiment"), None)
+            self.assertIsNotNone(exp_nb)
+            self.assertEqual(exp_nb["href"], "/experiment/")
+            self.assertIn("python", exp_nb["aliases"])
+            section_hrefs = {s["href"] for s in idx["sections"]}
+            self.assertIn("/experiment/#reproduce-locally", section_hrefs)
+            self.assertIn("/guides/#publish-your-first-page", section_hrefs)
+            self.assertIn("/projects/linux/#start-here", section_hrefs)
 
 
 if __name__ == "__main__":

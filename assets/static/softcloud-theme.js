@@ -79,7 +79,7 @@
       const hasLegacyDark = root.classList.contains('wa-theme-dark');
       const hasLegacyLight = root.classList.contains('wa-theme-light');
       const hasColorScheme = root.style && root.style.colorScheme === targetTheme;
-      const hasMetaScheme = Boolean(metaEl && metaEl.content === targetMetaContent);
+      const hasMetaScheme = !metaEl || metaEl.content === targetMetaContent;
 
       if (
         currentTheme === targetTheme &&
@@ -101,15 +101,8 @@
       if (root.style && root.style.colorScheme !== targetTheme) {
         root.style.colorScheme = targetTheme;
       }
-      if (document.head) {
-        const activeMeta = metaEl || document.createElement('meta');
-        if (!metaEl) {
-          activeMeta.name = 'color-scheme';
-          document.head.appendChild(activeMeta);
-        }
-        if (activeMeta.content !== targetMetaContent) {
-          activeMeta.content = targetMetaContent;
-        }
+      if (metaEl && metaEl.content !== targetMetaContent) {
+        metaEl.content = targetMetaContent;
       }
       if (!hasTargetTheme) {
         root.classList.add(targetTheme);

@@ -1,6 +1,19 @@
 import { test, expect, type Page } from '@playwright/test';
 
 async function expectNoErrors(page: Page, fn: () => Promise<void>) {
+  await page.addInitScript(() => {
+    const origFetch = window.fetch.bind(window);
+    window.fetch = (input, init) => {
+      const url = typeof input === 'string' ? input : input instanceof Request ? input.url : String(input);
+      if (url.startsWith('https://api.softcloud.dev/')) {
+        return Promise.resolve(new Response('{"authenticated":false}', {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        }));
+      }
+      return origFetch(input, init);
+    };
+  });
   const pageErrors: string[] = [];
   const consoleErrors: string[] = [];
   const onPageError = (err: Error) => pageErrors.push(err.message);
@@ -71,16 +84,18 @@ test.describe('Breadcrumb navigation', () => {
       ]);
     });
 
-    // 2. /linux/ (folder links to /projects)
-    await expectNoErrors(page, async () => {
-      await page.goto('/linux/', { waitUntil: 'networkidle' });
-      const trail = await readBreadcrumbItems(page);
-      expect(trail.items).toEqual([
-        { tag: 'a', text: 'SoftCloud Hub', href: '/', ariaCurrent: null, liText: 'SoftCloud Hub' },
-        { tag: 'a', text: 'Systems & Laboratories', href: '/projects', ariaCurrent: null, liText: 'Systems & Laboratories' },
-        { tag: 'a', text: 'Node Linux', href: '/linux', ariaCurrent: 'page', liText: 'Node Linux' },
-      ]);
-    });
+    // 2. /projects/linux/ (canonical) and /linux/ (alias) both resolve to /projects/linux
+    for (const linuxRoute of ['/projects/linux/', '/linux/']) {
+      await expectNoErrors(page, async () => {
+        await page.goto(linuxRoute, { waitUntil: 'networkidle' });
+        const trail = await readBreadcrumbItems(page);
+        expect(trail.items).toEqual([
+          { tag: 'a', text: 'SoftCloud Hub', href: '/', ariaCurrent: null, liText: 'SoftCloud Hub' },
+          { tag: 'a', text: 'Systems & Laboratories', href: '/projects', ariaCurrent: null, liText: 'Systems & Laboratories' },
+          { tag: 'a', text: 'Node Linux', href: '/projects/linux', ariaCurrent: 'page', liText: 'Node Linux' },
+        ]);
+      });
+    }
 
     // 3. /projects/ (collapses folder landing page cleanly)
     await expectNoErrors(page, async () => {
@@ -122,12 +137,12 @@ test.describe('Breadcrumb navigation', () => {
   test('renders localized breadcrumbs in pl, de, es, and fr', async ({ page }) => {
     const cases = [
       {
-        url: '/pl/linux/',
+        url: '/pl/projects/linux/',
         label: 'Nawigacja okruszkowa',
         items: [
           { text: 'SoftCloud Hub', href: '/pl/' },
           { text: 'Systemy i laboratoria', href: '/pl/projects' },
-          { text: 'Węzeł Linux', href: '/pl/linux' },
+          { text: 'Węzeł Linux', href: '/pl/projects/linux' },
         ],
       },
       {
@@ -200,14 +215,14 @@ test.describe('Breadcrumb navigation', () => {
       await page.goto('/', { waitUntil: 'networkidle' });
       await expect(page.locator('#softcloud-breadcrumbs-root')).toHaveCount(0);
 
-      // Navigate from Overview homepage to /guides/ via Quick Links
+      // Navigate from Overview homepage to /guides/#publish-your-first-page via Quick Links
       await page.locator('nav.quick a').first().click();
-      await expect(page).toHaveURL(/\/guides\/?$/);
+      await expect(page).toHaveURL(/\/guides\/#publish-your-first-page$/);
       await expect(page.locator('nav.sc-breadcrumbs')).toBeVisible();
       await expect(page.locator('nav.sc-breadcrumbs [aria-current="page"]')).toHaveText('Guides');
 
-      // Navigate via sidebar TOC (SPA transition from /guides -> /architecture)
-      await page.locator('nav.myst-primary-sidebar-toc a[href="/architecture"]').click();
+      // Navigate via canonical sidebar (SPA transition from /guides -> /architecture)
+      await page.locator('#sc-canonical-sidebar a[href="/architecture/"]').click();
       await expect(page).toHaveURL(/\/architecture\/?$/);
       await expect(page.locator('nav.sc-breadcrumbs [aria-current="page"]')).toHaveText('Architecture & Specification');
 

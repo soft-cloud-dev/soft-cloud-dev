@@ -206,148 +206,49 @@ window.addEventListener('pageshow', () => {
 });
 
 // ---------------------------------------------------------------------------
-// 4. Search Dialog (<dialog id="finder" closedby="any">)
+// 4. Shared Search Dialog (<dialog id="finder" closedby="any">)
 // ---------------------------------------------------------------------------
 const finder = byId('finder');
-const query = byId('query');
-const results = byId('results');
-const matches = byId('matches');
-
 const normalized = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
-
-const SEARCH_ALTERNATIVES = ['Python', 'Linux', 'FreeBSD', 'Guides'];
-
-function formatNoMatchesMessage(rawQuery) {
-  const baseMsg = strings.searchNoMatches || 'No matches. Try “Python” or “Linux”.';
-  const picks = SEARCH_ALTERNATIVES.filter((term) => {
-    const nt = normalized(term);
-    return !rawQuery.includes(nt) && !nt.includes(rawQuery);
-  });
-  const first = picks[0] || 'Linux';
-  const second = picks[1] || 'Guides';
-  return baseMsg.replace(/Python|Linux/g, term => term === 'Python' ? first : second);
-}
-
-function appendResultRow(row) {
-  const [pathSlug, name, desc, explicitHref] = row;
-  const docLang = (document.documentElement.lang || 'en').slice(0, 2).toLowerCase();
-  const localePrefix = `${baseUrl}/${docLang}/`;
-  const resolvedHref = explicitHref || `${baseUrl}/${pathSlug}/`;
-  const link = document.createElement('a');
-  const slugEl = document.createElement('small');
-  link.href = resolvedHref;
-  link.textContent = name;
-  if (docLang !== 'en' && !resolvedHref.startsWith(localePrefix) && resolvedHref !== `${baseUrl}/${docLang}`) {
-    link.setAttribute('hreflang', 'en');
-    link.setAttribute('data-sc-en-only', '1');
-    const badge = document.createElement('span');
-    badge.className = 'lang-tag';
-    badge.textContent = 'EN';
-    badge.title = strings.englishOnlyDoc || 'English documentation';
-    link.append(' ', badge);
-  }
-  const routeText = explicitHref ? explicitHref.replace(/\/$/, '') : `/${pathSlug}`;
-  const shortDesc = desc ? String(desc).split('—')[0].trim() : '';
-  slugEl.textContent = pathSlug === 'experiment' && shortDesc ? `${routeText} · ${shortDesc}` : routeText;
-  link.append(slugEl);
-  results.append(link);
-}
-
-function findPages() {
-  if (!query || !results || !matches) return;
-  const q0 = normalized(query.value);
-  const q = q0 === 'python' || q0 === 'py' ? 'experiment' : q0;
-  const terms = q ? q.split(/\s+/) : [];
-  const items = q
-    ? catalog
-        .filter((row) => terms.every((t) => normalized(row.join(' ')).includes(t)))
-        .sort((a, b) => {
-          const score = (row) =>
-            normalized(row[1]).startsWith(q) ? 0 : normalized(`${row[0]} ${row[1]}`).includes(q) ? 1 : 2;
-          return score(a) - score(b);
-        })
-    : catalog.slice(0, 8);
-
-  if (!q) {
-    matches.textContent = strings.searchSuggested || 'Suggested pages';
-  } else if (items.length === 0) {
-    matches.textContent = formatNoMatchesMessage(q0);
-  } else if (items.length === 1) {
-    matches.textContent = (strings.searchMatchOne || '{count} matching page').replace('{count}', '1');
-  } else {
-    matches.textContent = (strings.searchMatchMany || '{count} matching pages').replace('{count}', String(items.length));
-  }
-
-  results.replaceChildren();
-  if (q && items.length === 0) {
-    const notebooksRow = catalog.find((r) => r[0] === 'notebooks');
-    if (notebooksRow) appendResultRow(notebooksRow);
-  } else {
-    for (const row of items) {
-      appendResultRow(row);
-    }
-  }
-  results.scrollTop = 0;
-}
-
-function openFinder() {
-  if (!finder || !query) return;
-  mobileNav(false);
-  if (!finder.open) {
-    query.value = '';
-    findPages();
-    finder.showModal();
-  }
-  query.focus();
-  query.select();
-}
 
 const kbdEl = document.querySelector('#openSearch kbd');
 if (kbdEl && /Mac|iPhone|iPad/.test(navigator.platform || '')) {
   kbdEl.textContent = '⌘';
 }
 
-safeBind('openSearch', openFinder);
-safeBind('closeSearch', () => finder && finder.close());
-if (finder) {
-  installLightDismissFallback(finder);
-}
-if (query) {
-  query.addEventListener('input', findPages);
-}
-const searchForm = document.querySelector('.searchForm');
-if (searchForm && results) {
-  searchForm.addEventListener('submit', (event) => {
-    event.preventDefault();
-    results.firstElementChild?.click();
+const searchModalPromise = import(`${baseUrl}/widgets/search-modal.mjs`)
+  .then((mod) => {
+    mod.initSearchModal({
+      baseUrl,
+      fallbackCatalog: catalog,
+      strings,
+      onBeforeOpen: () => {
+        mobileNav(false);
+        collapsePopups();
+      },
+    });
+    return mod;
+  })
+  .catch((err) => {
+    console.warn('Failed to load search-modal widget:', err);
+    return null;
   });
-}
+
+safeBind('openSearch', async () => {
+  const mod = await searchModalPromise;
+  mod?.openFinder({
+    baseUrl,
+    fallbackCatalog: catalog,
+    strings,
+    onBeforeOpen: () => {
+      mobileNav(false);
+      collapsePopups();
+    },
+  });
+});
 
 document.addEventListener('keydown', (event) => {
-  if (
-    ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') ||
-    (event.key === '/' &&
-      finder &&
-      !finder.open &&
-      !event.metaKey &&
-      !event.ctrlKey &&
-      !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName || ''))
-  ) {
-    event.preventDefault();
-    openFinder();
-    return;
-  }
-  if (finder && finder.open) {
-    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-      event.preventDefault();
-      const links = [query, ...results.children].filter(Boolean);
-      const i = links.indexOf(document.activeElement);
-      const next = links[(i + links.length + (event.key === 'ArrowDown' ? 1 : -1)) % links.length];
-      if (next) next.focus();
-    }
-    return;
-  }
-  if (event.key === 'Escape') {
+  if (event.key === 'Escape' && !(finder && finder.open)) {
     const opener = popups.find((x) => x.getAttribute('aria-expanded') === 'true');
     if (opener) {
       collapsePopups();
@@ -528,17 +429,24 @@ if (showcaseHost) {
         });
         // Rewrite root-relative links when hosted under a non-empty BASE_URL.
         if (baseUrl) {
+          const foundationsHost = byId('design-foundations-host');
           const rewrite = () => {
-            for (const a of showcaseHost.querySelectorAll('a[href^="/"]')) {
-              const href = a.getAttribute('href') || '';
-              if (!href.startsWith('//') && !href.startsWith(`${baseUrl}/`) && href !== baseUrl) {
-                a.setAttribute('href', `${baseUrl}${href}`);
+            for (const container of [showcaseHost, foundationsHost]) {
+              if (!container) continue;
+              for (const a of container.querySelectorAll('a[href^="/"]')) {
+                const href = a.getAttribute('href') || '';
+                if (!href.startsWith('//') && !href.startsWith(`${baseUrl}/`) && href !== baseUrl) {
+                  a.setAttribute('href', `${baseUrl}${href}`);
+                }
               }
             }
           };
           rewrite();
           const obs = new MutationObserver(rewrite);
           obs.observe(showcaseHost, { childList: true, subtree: true });
+          if (foundationsHost) {
+            obs.observe(foundationsHost, { childList: true, subtree: true });
+          }
         }
       }
     })
@@ -619,30 +527,20 @@ if (detailDialog && detailTitle && detailBody) {
     return input;
   }
 
-  function openCompareModal() {
-    const pinnedVersion = (document.querySelector('.notebook .result samp')?.textContent || '').trim() || '3.12.14';
-    openDetail(strings.compareVersion || 'Compare version');
-
-    const note = document.createElement('p');
-    note.textContent = `${strings.compareLocalNote || 'Local comparison only'} \u00b7 Python ${pinnedVersion}`;
-
-    const input = createSearchInput(`Python ${pinnedVersion}`);
-    const out = document.createElement('output');
-
-    input.addEventListener('input', () => {
-      const value = input.value.trim().replace(/^python\s+/i, '');
-      if (!value) {
-        out.textContent = '';
-      } else if (value === pinnedVersion) {
-        out.textContent = `\u2713 ${strings.compareMatch || 'Match'}`;
-      } else {
-        out.textContent = `${strings.compareMismatch || 'Mismatch'} \u00b7 ${pinnedVersion}`;
-      }
+  safeBind('compare', async () => {
+    const mod = await searchModalPromise;
+    const pinnedVersion =
+      (document.querySelector('.notebook .result samp')?.textContent || '').trim() || '3.12.14';
+    mod?.openCompareModal({
+      pinnedVersion,
+      baseUrl,
+      strings,
+      onBeforeOpen: () => {
+        mobileNav(false);
+        collapsePopups();
+      },
     });
-
-    detailBody.append(note, input, out);
-    input.focus();
-  }
+  });
 
   function openGroupModal(groupKey, title, viewAllHref, viewAllEnOnly) {
     openDetail(title);
@@ -763,8 +661,6 @@ if (detailDialog && detailTitle && detailBody) {
     filterInput.focus();
   }
 
-  safeBind('compare', openCompareModal);
-
   const GROUP_KEYS = ['guides', 'notebooks', 'projects'];
   const GROUP_FALLBACK_TITLES = [
     strings.statsGuides || 'Guides',
@@ -792,10 +688,14 @@ if (detailDialog && detailTitle && detailBody) {
     });
   }
 
-  for (const catBtn of document.querySelectorAll('.categories button[data-cat]')) {
+  for (const catBtn of document.querySelectorAll('.gallery button[data-cat]')) {
     catBtn.addEventListener('click', () => {
       const catId = catBtn.dataset.cat || '';
-      const label = catBtn.querySelector(':scope > span')?.textContent?.trim() || catId;
+      const label =
+        catBtn.dataset.catLabel ||
+        catBtn.querySelector(':scope > span')?.textContent?.trim() ||
+        catBtn.textContent?.trim() ||
+        catId;
       openLibraryModal(catId, label);
     });
   }

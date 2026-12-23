@@ -254,6 +254,57 @@ def materialize_explicit_slug_routes(
     return materialized
 
 
+def materialize_canonical_project_routes(
+    output_html_dir: Path,
+    locales_cfg: dict[str, Any],
+    outer_base_url: str = "",
+) -> list[str]:
+    """Materialize canonical /projects/linux/ and /projects/freeipa/ routes (across all locales)
+    from /linux/ and /freeipa/, updating both SSR DOM and Remix/React Router context payloads
+    while keeping /linux/ and /freeipa/ live on disk as backwards-compatible aliases."""
+    default_locale = str(locales_cfg.get("default_locale", "en"))
+    enabled_locales = get_enabled_locales(locales_cfg)
+    clean_outer = outer_base_url.strip().rstrip("/")
+    materialized: list[str] = []
+
+    for code, info in enabled_locales.items():
+        prefix = str(info.get("prefix", "")).strip("/")
+        sub_dir = output_html_dir if code == default_locale else (output_html_dir / prefix)
+        if not sub_dir.is_dir():
+            continue
+        loc_base = compute_locale_base_url(outer_base_url, prefix)
+        base_candidates = tuple(dict.fromkeys((loc_base, clean_outer, "")))
+
+        for src_slug, dst_slug in (("linux", "projects/linux"), ("freeipa", "projects/freeipa")):
+            src_html = sub_dir / src_slug / "index.html"
+            dst_html = sub_dir / dst_slug / "index.html"
+            if src_html.is_file() and not dst_html.is_file():
+                html_text = src_html.read_text(encoding="utf-8")
+                for base_prefix in base_candidates:
+                    src_route = f"{base_prefix}/{src_slug}"
+                    dst_route = f"{base_prefix}/{dst_slug}"
+                    html_text = html_text.replace(f'"url":"{src_route}"', f'"url":"{dst_route}"')
+                    html_text = html_text.replace(f'href="{src_route}"', f'href="{dst_route}"')
+                    html_text = html_text.replace(f'href="{src_route}/"', f'href="{dst_route}/"')
+                    html_text = html_text.replace(f'data-route="{src_route}"', f'data-route="{dst_route}"')
+                html_text = html_text.replace(f'"slug":"{src_slug}"', f'"slug":"{dst_slug}"')
+                html_text = html_text.replace(f'data-page-slug="{src_slug}"', f'data-page-slug="{dst_slug}"')
+                dst_html.parent.mkdir(parents=True, exist_ok=True)
+                atomic_write_text(dst_html, html_text)
+                rel_disp = f"{prefix}/{dst_slug}" if prefix else dst_slug
+                materialized.append(rel_disp)
+
+            src_json = sub_dir / f"{src_slug}.json"
+            dst_json = sub_dir / f"{dst_slug}.json"
+            if src_json.is_file() and not dst_json.is_file():
+                json_text = src_json.read_text(encoding="utf-8")
+                json_text = json_text.replace(f'"slug":"{src_slug}"', f'"slug":"{dst_slug}"')
+                dst_json.parent.mkdir(parents=True, exist_ok=True)
+                atomic_write_text(dst_json, json_text)
+
+    return materialized
+
+
 def strip_voice_player_widget(text: str) -> str:
     """Strip MyST {anywidget} blocks referencing voice-player.mjs so un-narrated pages render no audio controls."""
     pattern = re.compile(
@@ -1204,13 +1255,30 @@ def inject_language_switcher_into_html(
         f'const baseUrl = {json.dumps(clean_base)};\n'
         f'window.__SC_ROUTE_MANIFEST__ = manifest;\n'
         f'window.__SC_ROOT_BASE_URL__ = baseUrl;\n'
-        f'const hostEl = ensureLanguageSwitcherHost(document);\n'
-        f'if (hostEl) {{\n'
-        f'  mountLanguageSwitcher(hostEl, {{ routeManifest: manifest, baseUrl }});\n'
+        f'const run = () => {{\n'
+        f'  const hostEl = ensureLanguageSwitcherHost(document);\n'
+        f'  if (hostEl) {{\n'
+        f'    mountLanguageSwitcher(hostEl, {{ routeManifest: manifest, baseUrl }});\n'
+        f'  }}\n'
+        f'  installNavigationSync({{ routeManifest: manifest, baseUrl }});\n'
+        f'  initNavDrawer();\n'
+        f'  initDocumentOutline();\n'
+        f'}};\n'
+        f'const needsMystHydration = !document.documentElement.hasAttribute("data-sc-overview-shell") && Boolean(window.__remixContext || window.__remixManifest || document.querySelector(\'.myst-top-nav-bar, #myst-primary-sidebar, script[src*="entry.client"]\'));\n'
+        f'if (!needsMystHydration || window.__SC_MYST_HYDRATED__) {{\n'
+        f'  run();\n'
+        f'}} else {{\n'
+        f'  let done = false;\n'
+        f'  const finish = () => {{\n'
+        f'    if (done) return;\n'
+        f'    done = true;\n'
+        f'    window.removeEventListener("sc:myst-hydrated", finish);\n'
+        f'    clearTimeout(timer);\n'
+        f'    run();\n'
+        f'  }};\n'
+        f'  const timer = setTimeout(finish, 5000);\n'
+        f'  window.addEventListener("sc:myst-hydrated", finish, {{ once: true }});\n'
         f'}}\n'
-        f'installNavigationSync({{ routeManifest: manifest, baseUrl }});\n'
-        f'initNavDrawer();\n'
-        f'initDocumentOutline();\n'
         f'</script>\n'
     )
 
@@ -1376,8 +1444,25 @@ def inject_breadcrumbs_into_html(
         f'<script type="module" data-softcloud-breadcrumbs="1">\n'
         f'import {{ initSiteBreadcrumbs, installBreadcrumbsSync }} from "{widget_src}";\n'
         f'const baseUrl = {json.dumps(clean_base)};\n'
-        f'initSiteBreadcrumbs({{ baseUrl }});\n'
-        f'installBreadcrumbsSync({{ baseUrl }});\n'
+        f'const run = () => {{\n'
+        f'  initSiteBreadcrumbs({{ baseUrl }});\n'
+        f'  installBreadcrumbsSync({{ baseUrl }});\n'
+        f'}};\n'
+        f'const needsMystHydration = !document.documentElement.hasAttribute("data-sc-overview-shell") && Boolean(window.__remixContext || window.__remixManifest || document.querySelector(\'.myst-top-nav-bar, #myst-primary-sidebar, script[src*="entry.client"]\'));\n'
+        f'if (!needsMystHydration || window.__SC_MYST_HYDRATED__) {{\n'
+        f'  run();\n'
+        f'}} else {{\n'
+        f'  let done = false;\n'
+        f'  const finish = () => {{\n'
+        f'    if (done) return;\n'
+        f'    done = true;\n'
+        f'    window.removeEventListener("sc:myst-hydrated", finish);\n'
+        f'    clearTimeout(timer);\n'
+        f'    run();\n'
+        f'  }};\n'
+        f'  const timer = setTimeout(finish, 5000);\n'
+        f'  window.addEventListener("sc:myst-hydrated", finish, {{ once: true }});\n'
+        f'}}\n'
         f'</script>\n'
     )
 
@@ -1446,6 +1531,54 @@ def inject_breadcrumbs_into_html(
     return count
 
 
+def inject_handbook_shell_into_html(
+    html_dir: Path,
+    locales_cfg: dict[str, Any],
+    outer_base_url: str = "",
+) -> int:
+    """Inject shell-<locale>.js, search-<locale>.js, and widgets/handbook-shell.mjs on all MyST subpages."""
+    clean_base = outer_base_url.rstrip("/")
+    base_esc = html_lib.escape(clean_base, quote=True)
+    default_locale = str(locales_cfg.get("default_locale", "en"))
+    enabled_locales = get_enabled_locales(locales_cfg)
+
+    existing_shell_re = re.compile(
+        r'(?:<script\b[^>]*\bsrc=["\'][^"\']*?/static/overview/(?:shell|search)-[a-zA-Z0-9_-]+\.js["\'][^>]*></script>\s*)*'
+        r'<script\b[^>]*\bdata-softcloud-handbook-shell=["\']1["\'][^>]*></script>\s*',
+        re.DOTALL | re.IGNORECASE,
+    )
+
+    count = 0
+    for html_file in sorted(html_dir.rglob("*.html")):
+        if html_file.name.startswith("404") or "_locales" in html_file.parts:
+            continue
+        text = html_file.read_text(encoding="utf-8")
+        if 'data-sc-overview-shell="1"' in text:
+            continue
+        rel = html_file.relative_to(html_dir).as_posix()
+        loc_code, _slug = infer_locale_and_slug(rel, enabled_locales, default_locale)
+        loc_esc = html_lib.escape(loc_code, quote=True)
+        shell_snippet = (
+            f'<script src="{base_esc}/static/overview/shell-{loc_esc}.js"></script>\n'
+            f'<script src="{base_esc}/static/overview/search-{loc_esc}.js"></script>\n'
+            f'<script type="module" data-softcloud-handbook-shell="1" src="{base_esc}/widgets/handbook-shell.mjs"></script>\n'
+        )
+        updated = text
+        if 'data-softcloud-handbook-shell="1"' in updated:
+            updated = existing_shell_re.sub(lambda _: shell_snippet, updated, count=1)
+        else:
+            bc_marker = '<script type="module" data-softcloud-breadcrumbs="1">'
+            if bc_marker in updated:
+                updated = updated.replace(bc_marker, f"{shell_snippet}{bc_marker}", 1)
+            elif "</body>" in updated:
+                updated = updated.replace("</body>", f"{shell_snippet}</body>", 1)
+
+        if updated != text:
+            atomic_write_text(html_file, updated)
+            count += 1
+    return count
+
+
 def inject_account_menu_into_html(
     html_dir: Path,
     outer_base_url: str = "",
@@ -1498,6 +1631,54 @@ def inject_account_menu_into_html(
                 updated = updated.replace(bc_marker, f"{script_snippet}{bc_marker}", 1)
             else:
                 updated = updated.replace("</body>", f"{script_snippet}</body>", 1)
+
+        if updated != text:
+            atomic_write_text(html_file, updated)
+            count += 1
+    return count
+
+
+def inject_handbook_shell_into_html(
+    html_dir: Path,
+    locales_cfg: dict[str, Any],
+    outer_base_url: str = "",
+) -> int:
+    """Inject shell-<locale>.js, search-<locale>.js, and widgets/handbook-shell.mjs on all MyST subpages."""
+    clean_base = outer_base_url.rstrip("/")
+    base_esc = html_lib.escape(clean_base, quote=True)
+    default_locale = str(locales_cfg.get("default_locale", "en"))
+    enabled_locales = get_enabled_locales(locales_cfg)
+
+    existing_shell_re = re.compile(
+        r'(?:<script\b[^>]*\bsrc=["\'][^"\']*?/static/overview/(?:shell|search)-[a-zA-Z0-9_-]+\.js["\'][^>]*></script>\s*)*'
+        r'<script\b[^>]*\bdata-softcloud-handbook-shell=["\']1["\'][^>]*></script>\s*',
+        re.DOTALL | re.IGNORECASE,
+    )
+
+    count = 0
+    for html_file in sorted(html_dir.rglob("*.html")):
+        if html_file.name.startswith("404") or "_locales" in html_file.parts:
+            continue
+        text = html_file.read_text(encoding="utf-8")
+        if 'data-sc-overview-shell="1"' in text:
+            continue
+        rel = html_file.relative_to(html_dir).as_posix()
+        loc_code, _slug = infer_locale_and_slug(rel, enabled_locales, default_locale)
+        loc_esc = html_lib.escape(loc_code, quote=True)
+        shell_snippet = (
+            f'<script src="{base_esc}/static/overview/shell-{loc_esc}.js"></script>\n'
+            f'<script src="{base_esc}/static/overview/search-{loc_esc}.js"></script>\n'
+            f'<script type="module" data-softcloud-handbook-shell="1" src="{base_esc}/widgets/handbook-shell.mjs"></script>\n'
+        )
+        updated = text
+        if 'data-softcloud-handbook-shell="1"' in updated:
+            updated = existing_shell_re.sub(lambda _: shell_snippet, updated, count=1)
+        else:
+            bc_marker = '<script type="module" data-softcloud-breadcrumbs="1">'
+            if bc_marker in updated:
+                updated = updated.replace(bc_marker, f"{shell_snippet}{bc_marker}", 1)
+            elif "</body>" in updated:
+                updated = updated.replace("</body>", f"{shell_snippet}</body>", 1)
 
         if updated != text:
             atomic_write_text(html_file, updated)
@@ -1558,6 +1739,13 @@ def assemble_combined_html(
     if materialized_slugs:
         print(f"[OK] Materialized explicit slug routes in {output_html_dir}: {materialized_slugs}")
 
+    # 4.1b Materialize canonical /projects/linux/ and /projects/freeipa/ routes across all locales
+    canonical_project_routes = materialize_canonical_project_routes(
+        output_html_dir, locales_cfg, outer_base_url=outer_base_url
+    )
+    if canonical_project_routes:
+        print(f"[OK] Materialized canonical project routes in {output_html_dir}: {canonical_project_routes}")
+
     # 4.2 Sanitize any leaked _build/locales/<locale>/workspace/ GitHub URLs in HTML and JSON artifacts
     rewritten_urls = rewrite_staged_source_urls_in_dir(output_html_dir, locales_cfg)
     if rewritten_urls:
@@ -1599,6 +1787,12 @@ def assemble_combined_html(
         output_html_dir, outer_base_url=outer_base_url
     )
     print(f"[OK] Injected account menu into {acc_count} HTML files in {output_html_dir}")
+
+    # 9. Inject unified handbook shell & shared search index on all MyST book-theme HTML files
+    shell_count = inject_handbook_shell_into_html(
+        output_html_dir, locales_cfg, outer_base_url=outer_base_url
+    )
+    print(f"[OK] Injected handbook shell into {shell_count} HTML files in {output_html_dir}")
 
     return route_manifest
 

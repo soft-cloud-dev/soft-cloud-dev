@@ -1,10 +1,24 @@
 import { test, expect } from "@playwright/test";
 import { spawn } from "node:child_process";
+import net from "node:net";
 
 let mockUrl = "";
 let mockProc: ReturnType<typeof spawn> | null = null;
 
-async function waitForServer(url: string, timeoutMs = 10_000) {
+async function getFreePort(): Promise<number> {
+  return new Promise((resolve, reject) => {
+    const srv = net.createServer();
+    srv.unref();
+    srv.on("error", reject);
+    srv.listen(0, "127.0.0.1", () => {
+      const addr = srv.address();
+      const port = typeof addr === "object" && addr ? addr.port : 0;
+      srv.close((err) => (err ? reject(err) : resolve(port)));
+    });
+  });
+}
+
+async function waitForServer(url: string, timeoutMs = 20_000) {
   const start = Date.now();
   while (Date.now() - start < timeoutMs) {
     try {
@@ -18,8 +32,8 @@ async function waitForServer(url: string, timeoutMs = 10_000) {
   throw new Error(`Mock server did not start at ${url}`);
 }
 
-test.beforeAll(async ({}, workerInfo) => {
-  const port = 4185 + workerInfo.workerIndex;
+test.beforeAll(async () => {
+  const port = await getFreePort();
   mockUrl = `http://127.0.0.1:${port}`;
   mockProc = spawn(process.execPath, ["scripts/mock-account-server.mjs"], {
     env: {
@@ -86,8 +100,11 @@ for (const prefix of ["", "/pl", "/de", "/es", "/fr"]) {
     expect(await gate.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
     const button = gate.getByRole("button");
     expect(await button.evaluate(el => el.getBoundingClientRect().height)).toBeGreaterThanOrEqual(44);
-    await page.locator(".myst-top-nav-menu-button").click();
-    await expect(page.locator(".myst-primary-sidebar-footer .sc-acc-trigger__label")).toBeVisible();
+    const calTrigger = page.locator("nav.myst-top-nav-bar #softcloud-account-menu-root #sc-account-trigger");
+    await expect(calTrigger).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await expect(calTrigger.locator(".sc-acc-trigger__label")).toBeVisible();
   });
 }
 
@@ -147,7 +164,7 @@ test("Calendar gate, CRUD sync across reload, views, XSS safety, and offline que
 
   // Verify calendar.css actually applies (including inside MyST's open Shadow DOM)
   const layoutStyles = await page.evaluate(() => {
-    const mount = document.getElementById("sc-cal-mount");
+    const mount = document.getElementById("sc-cal-mount") || document.querySelector(".myst-anywidget");
     const rootNode = mount?.shadowRoot || document;
     const grid = rootNode.querySelector(".sc-cal-month-grid");
     const statusBar = rootNode.querySelector(".sc-cal-status-bar");
@@ -172,7 +189,7 @@ test("Calendar gate, CRUD sync across reload, views, XSS safety, and offline que
   await expect
     .poll(async () =>
       page.evaluate(() => {
-        const mount = document.getElementById("sc-cal-mount");
+        const mount = document.getElementById("sc-cal-mount") || document.querySelector(".myst-anywidget");
         const rootNode = mount?.shadowRoot || document;
         const calRoot = rootNode.querySelector(".sc-cal");
         return calRoot ? getComputedStyle(calRoot).getPropertyValue("--sc-cal-bg").trim() : "";
@@ -186,7 +203,7 @@ test("Calendar gate, CRUD sync across reload, views, XSS safety, and offline que
   await expect
     .poll(async () =>
       page.evaluate(() => {
-        const mount = document.getElementById("sc-cal-mount");
+        const mount = document.getElementById("sc-cal-mount") || document.querySelector(".myst-anywidget");
         const rootNode = mount?.shadowRoot || document;
         const calRoot = rootNode.querySelector(".sc-cal");
         return calRoot ? getComputedStyle(calRoot).getPropertyValue("--sc-cal-bg").trim() : "";
@@ -239,20 +256,27 @@ test("Calendar gate, CRUD sync across reload, views, XSS safety, and offline que
   await expect(page.locator(".sc-cal-event-card__title", { hasText: "Offline Queued Event" })).toBeVisible();
 });
 
-test("MyST sidebar footer replaces Made with MyST with sc-account and opens menu upward", async ({ page }) => {
-  await page.goto("/calendar/");
+test("MyST top-right header mounts sc-account after theme toggle, hides Made with MyST, and opens menu downward", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/calendar/", { waitUntil: "load" });
   const madeWithMyst = page.locator("a.myst-made-with-myst");
   await expect(madeWithMyst).toBeHidden();
 
-  const footer = page.locator(".myst-primary-sidebar-footer");
-  const host = footer.locator("#softcloud-account-menu-root.sc-acc-host--sidebar-footer");
+  const topBar = page.locator("nav.myst-top-nav-bar");
+  const host = topBar.locator("#softcloud-account-menu-root");
   await expect(host).toBeAttached();
-
-  const footerOpacity = await footer.evaluate((el) => getComputedStyle(el).opacity);
-  expect(footerOpacity).toBe("1");
+  await expect(topBar.locator(".myst-primary-sidebar-footer #softcloud-account-menu-root")).toHaveCount(0);
 
   const trigger = host.locator("#sc-account-trigger");
   await expect(trigger).toBeVisible();
+
+  const themeBox = await topBar.locator(".myst-theme-button").boundingBox();
+  const initialTriggerBox = await trigger.boundingBox();
+  expect(themeBox && initialTriggerBox).toBeTruthy();
+  if (themeBox && initialTriggerBox) {
+    expect(initialTriggerBox.x).toBeGreaterThanOrEqual(themeBox.x + themeBox.width - 2);
+  }
+
   await trigger.click();
 
   await page.locator("#sc-auth-username").fill("alice");
@@ -266,13 +290,21 @@ test("MyST sidebar footer replaces Made with MyST with sc-account and opens menu
 
   const triggerBox = await trigger.boundingBox();
   const menuBox = await menu.boundingBox();
-  const sidebarBox = await page.locator(".myst-primary-sidebar-pointer").boundingBox();
-  expect(triggerBox && menuBox && sidebarBox).toBeTruthy();
-  if (triggerBox && menuBox && sidebarBox) {
-    expect(menuBox.y + menuBox.height).toBeLessThanOrEqual(triggerBox.y);
-    expect(menuBox.x).toBeGreaterThanOrEqual(sidebarBox.x);
-    expect(menuBox.x + menuBox.width).toBeLessThanOrEqual(sidebarBox.x + sidebarBox.width + 1);
+  expect(triggerBox && menuBox).toBeTruthy();
+  if (triggerBox && menuBox) {
+    expect(menuBox.y).toBeGreaterThanOrEqual(triggerBox.y + triggerBox.height - 1);
+    expect(menuBox.x).toBeGreaterThanOrEqual(0);
+    expect(menuBox.x + menuBox.width).toBeLessThanOrEqual(1280 + 1);
+    expect(menuBox.y + menuBox.height).toBeLessThanOrEqual(900);
   }
+
+  await page.keyboard.press("Escape");
+  await expect(menu).toBeHidden();
+
+  // Fits cleanly inside 320px top bar on MyST subpage without horizontal overflow
+  await page.setViewportSize({ width: 320, height: 844 });
+  await expect(trigger).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
 });
 
 test("Calendar conflict resolution banner offers Keep my version and Use server version", async ({ page }) => {
