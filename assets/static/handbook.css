@@ -1584,8 +1584,20 @@ body {
   }
 }
 
-@media (min-width: 1280px) {
+/* Use Overview's desktop breakpoint even where MyST would use a drawer. */
+@media (min-width: 1011px) {
   .myst-top-nav { padding-left: 0; }
+  body:has(#myst-primary-sidebar[data-sc-hide-toc="false"]) .myst-top-nav-menu-button { display: none; }
+  #myst-primary-sidebar[data-sc-hide-toc="false"] {
+    display: block;
+    height: auto;
+    width: var(--sc-rail-width);
+    max-width: none;
+    overflow: hidden;
+  }
+  #myst-primary-sidebar[data-sc-hide-toc="false"] .myst-primary-sidebar-pointer {
+    display: flex;
+  }
   .myst-top-nav-bar { align-self: stretch; }
   .myst-top-nav-bar > div:first-child {
     align-self: stretch;
@@ -1609,7 +1621,7 @@ body {
     /* MyST writes an inline height based on its original 60px header. */
     height: 100% !important;
     width: var(--sc-rail-width);
-    padding-left: 0.75rem;
+    padding-left: 0;
     background-color: var(--myst-color-bg-secondary);
     border-right: 1px solid var(--myst-color-border);
   }
@@ -1620,8 +1632,39 @@ body {
   .myst-primary-sidebar-footer:not(:has(.sc-acc-host)) {
     display: none !important;
   }
-  .myst-top-nav-bar .myst-search-bar { width: clamp(220px, 36vw - 220px, 430px); }
+  .myst-top-nav-bar .myst-search-bar { width: clamp(300px, 30vw, 430px); }
+}
 
+/* In the intermediate layout, put Contents in the article flow before the text. */
+@media (1011px <= width < 1280px) {
+  main.article-grid:not(:has(.sc-handbook)) {
+    margin-left: var(--sc-rail-width);
+    width: calc(100% - var(--sc-rail-width));
+    display: block;
+  }
+  main:not(:has(.sc-handbook)) article.article-grid {
+    grid-template-columns:
+      [screen-start screen-inset-start] minmax(2.25rem, 1fr)
+      [page-start page-inset-start body-outset-start body-start gutter-left-start body-inset-start middle-start]
+      minmax(0, 48rem)
+      [middle-end body-inset-end body-end gutter-right-end body-outset-end page-inset-end page-end]
+      minmax(2.25rem, 1fr) [screen-inset-end screen-end] !important;
+  }
+  main article > div:has(> .myst-outline-section) {
+    grid-column: body !important;
+    grid-row: auto !important;
+    position: static !important;
+    height: auto;
+    margin: 0.25rem 0;
+    min-width: 0;
+  }
+  main article nav.myst-outline {
+    top: auto !important;
+    margin: 0 !important;
+  }
+}
+
+@media (min-width: 1280px) {
   /* Desktop Content Gutter (>= 40px from sidebar right border) while keeping sticky right outline */
   main.article-grid:not(:has(.sc-handbook)),
   main:not(:has(.sc-handbook)) article.article-grid {
@@ -1727,11 +1770,11 @@ body {
 #sc-canonical-sidebar .entry {
   display: flex;
   align-items: center;
-  min-height: 44px;
-  font-size: 0.96875rem;
+  min-height: clamp(46px, 3.57vw, 53px);
+  font-size: clamp(16px, 1.18vw, 17.6px);
   letter-spacing: -0.015em;
   gap: 0.9rem;
-  margin-left: 0.35rem;
+  margin-left: clamp(11px, 1.08vw, 16px);
   padding: 0.35rem 0.9rem;
   color: var(--myst-color-text);
   text-decoration: none;
@@ -1775,8 +1818,68 @@ body {
   height: 1.15em;
 }
 
-#sc-canonical-sidebar summary {
+/* Keep article disclosure cards and their generated arrows out of navigation. */
+#sc-canonical-sidebar details,
+#sc-canonical-sidebar details[open] {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+#sc-canonical-sidebar details > summary.entry {
   list-style: none;
+  margin-block: 0;
+  margin-right: 0;
+  border: 0;
+}
+#sc-canonical-sidebar details > summary.entry::after {
+  content: none;
+  display: none;
+}
+#sc-canonical-sidebar details[open] > summary.entry {
+  color: var(--myst-color-active);
+  background: var(--myst-color-active-bg);
+}
+#sc-canonical-sidebar details > .children { margin: 0; }
+
+.myst-top-nav-bar .myst-search-text-placeholder {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.myst-top-nav-bar .sc-lang-current { display: none; }
+@media (min-width: 380px) {
+  .myst-top-nav-bar .sc-lang-trigger {
+    width: auto;
+    padding-inline: 0.25rem;
+    gap: 0.35rem;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+  }
+  .myst-top-nav-bar .sc-lang-current {
+    display: inline;
+    font: 650 0.875rem var(--sc-id-font-sans);
+  }
+}
+@media (width < 1011px) {
+  #myst-primary-sidebar[data-sc-drawer-open="true"] {
+    width: min(320px, 90vw);
+    max-width: 100%;
+  }
+  #myst-primary-sidebar .myst-primary-sidebar-pointer,
+  #myst-primary-sidebar .myst-primary-sidebar-header {
+    background-color: var(--myst-color-bg-secondary);
+  }
+  #myst-primary-sidebar .myst-primary-sidebar-header {
+    border: 0;
+    padding: 1rem 0.75rem 1rem 1.5rem;
+  }
+  .myst-primary-sidebar-header .myst-home-link-logo img { width: 149px; height: auto; }
+  .myst-primary-sidebar-header .myst-home-link-logo + .myst-primary-sidebar-title { display: none; }
+  #myst-primary-sidebar .myst-primary-sidebar-nav { padding-top: 0.75rem; }
 }
 
 #sc-canonical-sidebar summary::-webkit-details-marker {
@@ -2428,7 +2531,7 @@ main article .myst-code button[aria-label*="Copy"]:focus-visible {
 }
 
 /* The desktop outline has its own scroll area below a stationary Contents toggle. */
-@media (min-width: 1024px) {
+@media (min-width: 1280px) {
   main article > .lg\:sticky:has(> .myst-outline-section) {
     top: var(--sc-toolbar-height) !important;
   }

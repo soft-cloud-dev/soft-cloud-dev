@@ -554,7 +554,7 @@ test('book-theme subpage mobile and tablet navigation drawer works on /guides/ a
 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/guides/', { waitUntil: 'load' });
-  for (const vp of [{ width: 390, height: 844 }, { width: 768, height: 1024 }, { width: 1024, height: 768 }]) {
+  for (const vp of [{ width: 390, height: 844 }, { width: 768, height: 1024 }, { width: 1010, height: 768 }]) {
     await page.setViewportSize(vp);
     await page.evaluate(() => new Promise<void>(r => requestAnimationFrame(() => requestAnimationFrame(() => r()))));
     const menuButton = page.locator('button.myst-top-nav-menu-button');
@@ -1409,4 +1409,47 @@ test('mobile ergonomics: 13-14px code on /, >= 44x44px targets on /experiment/, 
     el => el.getBoundingClientRect().top
   );
   expect(firstHeadingTop, '## Publish your first page within first screen at 391x844').toBeLessThan(700);
+});
+
+test('Design System keeps the active third-level link visible in the rail and drawer', async ({ page }) => {
+  await stubOfflineAccountApi(page);
+  const errors: string[] = [];
+  page.on('pageerror', e => errors.push(e.message));
+  page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
+  const selected = page.locator('#sc-canonical-sidebar a[aria-current="page"]');
+  const menu = page.locator('.myst-top-nav-menu-button');
+  const group = page.locator('#sc-canonical-sidebar details[data-group-id="design-system"]');
+  const crumbs = page.locator('.sc-breadcrumbs');
+  for (const width of [1440, 1280, 1279, 1024, 1011, 390]) {
+    await page.setViewportSize({ width, height: 768 });
+    await page.goto('/design-system/components/');
+    await expect(crumbs.locator('a[href="/design-system"]')).toHaveText('Design System');
+    if (width < 1011) {
+      await menu.click();
+      await expect(page.locator('.myst-drawer-close-button')).toBeFocused();
+    } else {
+      await expect(menu).toBeHidden();
+      const title = await page.locator('main h1').boundingBox();
+      const rail = await page.locator('.myst-primary-sidebar-pointer').boundingBox();
+      expect(title!.x).toBeGreaterThanOrEqual(rail!.x + rail!.width + 24);
+    }
+    if (width >= 1024 && width < 1280) {
+      await expect(page.locator('.myst-outline-collapsible')).toHaveAttribute('aria-expanded', 'false');
+      const outline = await page.locator('nav.myst-outline').boundingBox();
+      const firstBlock = await page.locator('#component-tiers').boundingBox();
+      expect(outline!.y + outline!.height).toBeLessThan(firstBlock!.y);
+    }
+    await expect(selected).toHaveText('Components');
+    await expect(selected).toBeInViewport({ ratio: 0.99 });
+    await expect(group.locator('summary .down')).toBeVisible();
+    expect(await group.locator('summary').evaluate(el => getComputedStyle(el, '::after').content)).toBe('none');
+    await expect(group).toHaveCSS('padding-left', '0px');
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
+    if (width < 1011) {
+      await page.keyboard.press('Escape');
+      await expect(menu).toBeFocused();
+    }
+  }
+  expect(errors).toEqual([]);
 });

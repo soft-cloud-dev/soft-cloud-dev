@@ -296,17 +296,17 @@ test('localized drawer labels resolve for all 5 supported locales with fallback'
   assert.equal(getNavDrawerLocale(unknownDoc), 'en');
 });
 
-test('isHideTocDrawer and isDrawerViewport honor 1024px vs 1280px breakpoints', () => {
+test('isHideTocDrawer and isDrawerViewport honor the hidden-TOC and Overview rail breakpoints', () => {
   const { sidebar: homeSidebar, win: homeWin } = createHarness({ width: 1024, hideToc: true });
   assert.equal(isHideTocDrawer(homeSidebar), true);
   assert.equal(isDrawerViewport(homeSidebar, homeWin), false);
   homeWin.innerWidth = 980;
   assert.equal(isDrawerViewport(homeSidebar, homeWin), true);
 
-  const { sidebar: guideSidebar, win: guideWin } = createHarness({ width: 1180, hideToc: false });
+  const { sidebar: guideSidebar, win: guideWin } = createHarness({ width: 1010, hideToc: false });
   assert.equal(isHideTocDrawer(guideSidebar), false);
   assert.equal(isDrawerViewport(guideSidebar, guideWin), true);
-  guideWin.innerWidth = 1280;
+  guideWin.innerWidth = 1011;
   assert.equal(isDrawerViewport(guideSidebar, guideWin), false);
 });
 

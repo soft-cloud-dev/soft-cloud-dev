@@ -51,7 +51,9 @@ export function initDocumentOutline() {
   if (window.__SC_DOC_OUTLINE_INITIALIZED__) return;
   window.__SC_DOC_OUTLINE_INITIALIZED__ = true;
 
-  const desktop = matchMedia("(min-width: 1024px)");
+  const desktop = matchMedia("(min-width: 1280px)");
+  const inline = matchMedia("(min-width: 1024px) and (max-width: 1279px)");
+  let initializedToggle;
   let nav, article, current, focused, focusY, frame;
   let entries = [];
   let dirty = true;
@@ -63,6 +65,13 @@ export function initDocumentOutline() {
     article = nav?.closest("article");
     entries = [];
     if (!nav || !article) return;
+    // MyST still defaults to a margin outline at 1024px. Synchronize once
+    // per layout change, leaving subsequent manual toggles alone.
+    const toggle = nav.querySelector(".myst-outline-collapsible");
+    if (toggle && toggle !== initializedToggle) {
+      initializedToggle = toggle;
+      if (inline.matches && toggle.getAttribute("aria-expanded") === "true") toggle.click();
+    }
     for (const link of nav.querySelectorAll('li a[href^="#"]')) {
       const id = link.hash.slice(1);
       let heading = document.getElementById(id);
@@ -130,6 +139,13 @@ export function initDocumentOutline() {
   window.addEventListener("scroll", schedule, { passive: true });
   window.addEventListener("resize", schedule);
   window.addEventListener("pageshow", schedule);
+  inline.addEventListener?.("change", () => {
+    const toggle = nav?.querySelector(".myst-outline-collapsible");
+    if (toggle && desktop.matches && toggle.getAttribute("aria-expanded") === "false") toggle.click();
+    initializedToggle = undefined;
+    dirty = true;
+    schedule();
+  });
   desktop.addEventListener?.("change", () => {
     dirty = true;
     schedule();

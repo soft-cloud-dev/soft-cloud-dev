@@ -472,6 +472,20 @@ export async function initHandbookShell(options = {}) {
 
   let isSyncing = false;
   let lastPath = '';
+  let observedNav;
+  // Reveal the active page inside the rail only. scrollIntoView can move the article.
+  function revealSelection() {
+    const nav = observedNav;
+    const link = nav?.querySelector('#sc-canonical-sidebar a[aria-current="page"]');
+    if (!link || !nav.clientHeight || !link.getClientRects().length) return;
+    const bounds = nav.getBoundingClientRect();
+    const row = link.getBoundingClientRect();
+    if (row.top < bounds.top || row.bottom > bounds.bottom) {
+      nav.scrollTop += row.top - bounds.top - (nav.clientHeight - row.height) / 2;
+    }
+  }
+  // The drawer can be hidden when the route changes. Recheck when it gains height.
+  const railResize = typeof ResizeObserver === 'function' ? new ResizeObserver(revealSelection) : null;
 
   function syncShell() {
     if (isSyncing || !isHydrationReady(doc)) return;
@@ -491,6 +505,19 @@ export async function initHandbookShell(options = {}) {
       }
 
       updateSidebarState(doc, shellData, searchData, baseUrl, locale, strings, routeChanged);
+      if (sidebarNav !== observedNav) {
+        railResize?.disconnect();
+        observedNav = sidebarNav;
+        if (sidebarNav) railResize?.observe(sidebarNav);
+      }
+      if (routeChanged) window.requestAnimationFrame(revealSelection);
+
+      const search = doc.querySelector('.myst-search-bar');
+      if (search && strings.searchLabel) {
+        search.setAttribute('aria-label', strings.searchLabel);
+        const placeholder = search.querySelector('.myst-search-text-placeholder');
+        if (placeholder) placeholder.textContent = strings.searchLabel;
+      }
       syncExperimentControls(doc, shellData, baseUrl, locale, strings);
     } finally {
       isSyncing = false;

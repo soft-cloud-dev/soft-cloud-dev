@@ -1177,6 +1177,12 @@ export function mountLanguageSwitcher(hostEl, options = {}) {
     </svg>
   `.trim();
 
+  const codeLabel = doc.createElement("span");
+  codeLabel.className = "sc-lang-current";
+  codeLabel.setAttribute("aria-hidden", "true");
+  codeLabel.textContent = currentLocaleCode.toUpperCase();
+  triggerBtn.appendChild(codeLabel);
+
   const panel = doc.createElement("div");
   panel.id = panelId;
   panel.className = "sc-lang-panel sc-lang-TriggerAnchored";

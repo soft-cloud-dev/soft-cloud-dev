@@ -94,7 +94,7 @@ export function isHideTocDrawer(sidebar) {
 
 export function isDrawerViewport(sidebar, win = typeof window !== "undefined" ? window : null) {
   if (!win) return true;
-  const minDesktopPx = isHideTocDrawer(sidebar) ? 1024 : 1280;
+  const minDesktopPx = isHideTocDrawer(sidebar) ? 1024 : 1011;
   if (typeof win.matchMedia === "function") {
     return !win.matchMedia(`(min-width: ${minDesktopPx}px)`).matches;
   }
@@ -237,6 +237,12 @@ export function installNavDrawerController(options = {}) {
     if (sidebar && isDrawerOpen(doc)) {
       setAttrIfChanged(sidebar, "aria-label", getNavDrawerLabel("drawer", doc));
       const titleEl = sidebar.querySelector?.(".myst-primary-sidebar-title");
+      const brand = doc.querySelector?.(".myst-home-link-logo");
+      if (brand && titleEl && !titleEl.parentElement.querySelector(".myst-home-link-logo")) {
+        const logo = brand.cloneNode(true);
+        logo.setAttribute("aria-hidden", "true");
+        titleEl.before(logo);
+      }
       const titleLabel = getNavDrawerLabel("title", doc);
       if (titleEl && titleEl.textContent !== titleLabel) {
         titleEl.textContent = titleLabel;
@@ -574,9 +580,9 @@ export function installNavDrawerController(options = {}) {
   win.addEventListener("resize", onBreakpointOrResize);
 
   const mqLg = typeof win.matchMedia === "function" ? win.matchMedia("(min-width: 1024px)") : null;
-  const mqXl = typeof win.matchMedia === "function" ? win.matchMedia("(min-width: 1280px)") : null;
+  const mqRail = typeof win.matchMedia === "function" ? win.matchMedia("(min-width: 1011px)") : null;
   mqLg?.addEventListener?.("change", onBreakpointOrResize);
-  mqXl?.addEventListener?.("change", onBreakpointOrResize);
+  mqRail?.addEventListener?.("change", onBreakpointOrResize);
 
   let origPushState = null;
   let origReplaceState = null;
@@ -641,7 +647,7 @@ export function installNavDrawerController(options = {}) {
     win.removeEventListener("hashchange", onRouteChange);
     win.removeEventListener("resize", onBreakpointOrResize);
     mqLg?.removeEventListener?.("change", onBreakpointOrResize);
-    mqXl?.removeEventListener?.("change", onBreakpointOrResize);
+    mqRail?.removeEventListener?.("change", onBreakpointOrResize);
     observer?.disconnect?.();
     if (win.__SC_NAV_DRAWER_CLEANUP__ === cleanup) {
       delete win.__SC_NAV_DRAWER_CLEANUP__;

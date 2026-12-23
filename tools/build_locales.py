@@ -1027,6 +1027,13 @@ def _build_breadcrumbs_index(
 
         home_idx = add_node(home_label, home_href)
 
+        # Match the Overview navigation even if the H1 or TOC title is longer.
+        labels = info.get("overview", {})
+        design_groups = {
+            "design-system.md": labels.get("design_system", "Design System"),
+            "identity.md": labels.get("design_identity", "Identity"),
+        }
+
         def walk_toc(
             entries: list[dict[str, Any]],
             ancestors: list[tuple[str, str | None, str | None]],
@@ -1064,7 +1071,14 @@ def _build_breadcrumbs_index(
                     folder_title = str(entry.get("title") or "").strip()
                     next_ancestors = list(ancestors)
                     if folder_title:
-                        landing_file = _find_folder_landing_file(
+                        design_landing = next(
+                            (child["file"] for child in children if isinstance(child, dict)
+                             and child.get("file") in design_groups), None
+                        )
+                        if design_landing:
+                            next_ancestors = [(labels.get("group_design", "Design"), None, None)]
+                            folder_title = design_groups[design_landing]
+                        landing_file = design_landing or _find_folder_landing_file(
                             entry, source_root, root, staged_files
                         )
                         landing_href: str | None = None

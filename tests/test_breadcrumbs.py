@@ -80,6 +80,15 @@ class TestBreadcrumbNavigation(unittest.TestCase):
             ],
         )
 
+        for slug, expected in (
+            ("design-system", ["Design", "Design System"]),
+            ("design-system/components", ["Design", "Design System", "Components"]),
+        ):
+            trail = bl._resolve_trail_from_manifest(manifest, "en", slug)
+            self.assertIsNotNone(trail)
+            self.assertEqual([item["label"] for item in trail[2][1:]], expected)
+            self.assertEqual(trail[2][2]["href"], "/design-system")
+
         # Alias resolution for index-1 -> components
         comp_alias = bl._resolve_trail_from_manifest(manifest, "en", "index-1")
         self.assertEqual(comp_alias, comp_index)
