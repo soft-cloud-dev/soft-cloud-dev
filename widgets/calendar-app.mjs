@@ -62,6 +62,13 @@ const CAL_COPY = {
     exportedToast: "Exported {count} event(s) to .ics.",
     categories: { work: "Work", ops: "Ops", meeting: "Meeting", personal: "Personal" },
     timezoneAria: "Display time zone",
+    detailsTitle: "Event details",
+    closeDetails: "Close event details",
+    whenLabel: "When",
+    exportEvent: "Export .ics",
+    versionLabel: "Sync version",
+    updatedLabel: "Updated",
+    uidLabel: "UID",
   },
   pl: {
     gateEyebrow: "Wymagane konto FreeIPA",
@@ -116,6 +123,13 @@ const CAL_COPY = {
     exportedToast: "Wyeksportowano wydarzeń: {count}.",
     categories: { work: "Praca", ops: "Operacje", meeting: "Spotkanie", personal: "Prywatne" },
     timezoneAria: "Strefa czasowa",
+    detailsTitle: "Szczegóły wydarzenia",
+    closeDetails: "Zamknij szczegóły wydarzenia",
+    whenLabel: "Kiedy",
+    exportEvent: "Eksportuj .ics",
+    versionLabel: "Wersja synchr.",
+    updatedLabel: "Zaktualizowano",
+    uidLabel: "UID",
   },
   de: {
     gateEyebrow: "FreeIPA-Konto erforderlich",
@@ -170,6 +184,13 @@ const CAL_COPY = {
     exportedToast: "{count} Termin(e) exportiert.",
     categories: { work: "Arbeit", ops: "Ops", meeting: "Meeting", personal: "Privat" },
     timezoneAria: "Zeitzone",
+    detailsTitle: "Termindetails",
+    closeDetails: "Termindetails schließen",
+    whenLabel: "Wann",
+    exportEvent: ".ics exportieren",
+    versionLabel: "Sync-Version",
+    updatedLabel: "Aktualisiert",
+    uidLabel: "UID",
   },
   es: {
     gateEyebrow: "Cuenta FreeIPA requerida",
@@ -224,6 +245,13 @@ const CAL_COPY = {
     exportedToast: "Exportados {count} evento(s).",
     categories: { work: "Trabajo", ops: "Ops", meeting: "Reunión", personal: "Personal" },
     timezoneAria: "Zona horaria",
+    detailsTitle: "Detalles del evento",
+    closeDetails: "Cerrar detalles del evento",
+    whenLabel: "Cuándo",
+    exportEvent: "Exportar .ics",
+    versionLabel: "Versión sincr.",
+    updatedLabel: "Actualizado",
+    uidLabel: "UID",
   },
   fr: {
     gateEyebrow: "Compte FreeIPA requis",
@@ -278,6 +306,13 @@ const CAL_COPY = {
     exportedToast: "{count} événement(s) exporté(s).",
     categories: { work: "Travail", ops: "Ops", meeting: "Réunion", personal: "Personnel" },
     timezoneAria: "Fuseau horaire",
+    detailsTitle: "Détails de l’événement",
+    closeDetails: "Fermer les détails de l’événement",
+    whenLabel: "Quand",
+    exportEvent: "Exporter .ics",
+    versionLabel: "Version sync",
+    updatedLabel: "Mis à jour",
+    uidLabel: "UID",
   },
 };
 
@@ -473,6 +508,14 @@ function render({ model, el }) {
   let toastMessage = "";
   let toastTimer = null;
   let editorDialog = null;
+  let selectedEventId = null;
+  let deleteArmedEventId = null;
+
+  function selectEvent(evt) {
+    selectedEventId = evt ? evt.id : null;
+    deleteArmedEventId = null;
+    paint();
+  }
 
   const fileInput = document.createElement("input");
   fileInput.type = "file";
@@ -741,6 +784,10 @@ function render({ model, el }) {
           return;
         }
         await store.deleteEvent(event.id);
+        if (selectedEventId === event.id) {
+          selectedEventId = null;
+          deleteArmedEventId = null;
+        }
         dialog.close();
       });
       foot.appendChild(delBtn);
@@ -859,10 +906,140 @@ function render({ model, el }) {
     return `${fShort.format(new Date(Date.UTC(first.year, first.month - 1, first.day, 12)))} – ${fEnd.format(new Date(Date.UTC(last.year, last.month - 1, last.day, 12)))}`;
   }
 
+  function formatEventWhenSummary(evt, locale, copy) {
+    if (evt.allDay) {
+      const s = String(evt.start || "").slice(0, 10);
+      const rawEnd = String(evt.end || s).slice(0, 10);
+      const endIncl = rawEnd > s ? addDaysToKey(rawEnd, -1) : s;
+      const startLabel = formatFullDateHeading(s, locale);
+      if (endIncl === s) return `${startLabel} · ${copy.allDay}`;
+      return `${startLabel} – ${formatFullDateHeading(endIncl, locale)} · ${copy.allDay}`;
+    }
+    const startDate = eventBoundaryToZonedInput(evt.start, false, displayTimeZone).date;
+    const endDate = eventBoundaryToZonedInput(evt.end, false, displayTimeZone).date;
+    const startTime = formatTimeLabel(evt.start, displayTimeZone, locale);
+    const endTime = formatTimeLabel(evt.end, displayTimeZone, locale);
+    if (startDate === endDate) {
+      return `${formatFullDateHeading(startDate, locale)} · ${startTime} – ${endTime}`;
+    }
+    return `${formatFullDateHeading(startDate, locale)} ${startTime} – ${formatFullDateHeading(endDate, locale)} ${endTime}`;
+  }
+
+  function renderDetailsPanel(evt, copy, locale) {
+    const panel = document.createElement("aside");
+    panel.className = "sc-cal-details";
+    panel.setAttribute("role", "complementary");
+    panel.setAttribute("aria-label", copy.detailsTitle);
+
+    const head = document.createElement("div");
+    head.className = "sc-cal-details__head";
+    const badge = document.createElement("span");
+    badge.className = `sc-cal-badge sc-cal-pill--${evt.category || "work"}`;
+    badge.textContent = copy.categories[evt.category] || evt.category || "Work";
+    const closeBtn = document.createElement("button");
+    closeBtn.type = "button";
+    closeBtn.className = "sc-cal-btn sc-cal-details__close";
+    closeBtn.textContent = "×";
+    closeBtn.setAttribute("aria-label", copy.closeDetails);
+    closeBtn.addEventListener("click", () => selectEvent(null));
+    head.append(badge, closeBtn);
+
+    const title = document.createElement("h3");
+    title.className = "sc-cal-details__title";
+    title.textContent = evt.title;
+
+    const dl = document.createElement("dl");
+    dl.className = "sc-cal-details__meta";
+
+    const addRow = (label, value, extraClass = "") => {
+      const wrap = document.createElement("div");
+      wrap.className = "sc-cal-details__row";
+      const dt = document.createElement("dt");
+      dt.textContent = label;
+      const dd = document.createElement("dd");
+      if (extraClass) dd.className = extraClass;
+      dd.textContent = value;
+      wrap.append(dt, dd);
+      dl.appendChild(wrap);
+    };
+
+    addRow(copy.whenLabel, formatEventWhenSummary(evt, locale, copy));
+    const tzValue =
+      evt.timeZone && evt.timeZone !== displayTimeZone
+        ? `${displayTimeZone} (event: ${evt.timeZone})`
+        : evt.timeZone || displayTimeZone;
+    addRow(copy.timeZoneLabel, tzValue);
+
+    if (evt.location) {
+      addRow(copy.locationLabel, evt.location);
+    }
+    if (evt.description) {
+      addRow(copy.descLabel, evt.description, "sc-cal-details__desc");
+    }
+
+    const actions = document.createElement("div");
+    actions.className = "sc-cal-details__actions";
+    const editBtn = document.createElement("button");
+    editBtn.type = "button";
+    editBtn.className = "sc-cal-btn sc-cal-btn--primary";
+    editBtn.textContent = copy.edit;
+    editBtn.addEventListener("click", () => openEditor({ event: evt }));
+
+    const exportBtn = document.createElement("button");
+    exportBtn.type = "button";
+    exportBtn.className = "sc-cal-btn";
+    exportBtn.textContent = copy.exportEvent;
+    exportBtn.addEventListener("click", () => {
+      const ics = serializeEventsToIcs([evt], { calendarName: evt.title || "SoftCloud Event" });
+      const slug = String(evt.title || evt.id || "event")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-|-$/g, "")
+        .slice(0, 40) || "event";
+      downloadIcsFile(ics, `${slug}.ics`);
+      setToast(fmt(copy.exportedToast, { count: 1 }));
+    });
+
+    const delBtn = document.createElement("button");
+    delBtn.type = "button";
+    delBtn.className = "sc-cal-btn sc-cal-btn--danger";
+    const isArmed = deleteArmedEventId === evt.id;
+    delBtn.textContent = isArmed ? copy.confirmDelete : copy.delete;
+    delBtn.addEventListener("click", async () => {
+      if (deleteArmedEventId !== evt.id) {
+        deleteArmedEventId = evt.id;
+        paint();
+        return;
+      }
+      await store.deleteEvent(evt.id);
+      selectedEventId = null;
+      deleteArmedEventId = null;
+      paint();
+    });
+    actions.append(editBtn, exportBtn, delBtn);
+
+    const footer = document.createElement("div");
+    footer.className = "sc-cal-details__footer";
+    const parts = [];
+    if (evt.version != null) parts.push(`${copy.versionLabel}: v${evt.version}`);
+    if (evt.updatedAt) {
+      parts.push(`${copy.updatedLabel}: ${formatTimeLabel(evt.updatedAt, displayTimeZone, locale)}`);
+    }
+    if (evt.uid) parts.push(`${copy.uidLabel}: ${evt.uid}`);
+    footer.textContent = parts.join(" · ");
+
+    panel.append(head, title, dl, actions, footer);
+    return panel;
+  }
+
   function makeEventPill(evt, copy) {
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = `sc-cal-pill sc-cal-pill--${evt.category || "work"}`;
+    if (selectedEventId === evt.id) {
+      btn.classList.add("sc-cal-pill--selected");
+      btn.setAttribute("aria-pressed", "true");
+    }
     if (!evt.allDay) {
       const t = document.createElement("span");
       t.className = "sc-cal-pill__time";
@@ -876,7 +1053,7 @@ function render({ model, el }) {
     btn.setAttribute("aria-label", `${evt.title} (${evt.allDay ? copy.allDay : formatTimeLabel(evt.start, displayTimeZone, getLocale())})`);
     btn.addEventListener("click", (e) => {
       e.stopPropagation();
-      openEditor({ event: evt });
+      selectEvent(evt);
     });
     return btn;
   }
@@ -1192,6 +1369,10 @@ function render({ model, el }) {
             const card = document.createElement("button");
             card.type = "button";
             card.className = `sc-cal-week-card sc-cal-pill--${evt.category || "work"}`;
+            if (selectedEventId === evt.id) {
+              card.classList.add("sc-cal-pill--selected");
+              card.setAttribute("aria-pressed", "true");
+            }
             const t = document.createElement("span");
             t.className = "sc-cal-week-card__time";
             t.textContent = evt.allDay
@@ -1201,7 +1382,7 @@ function render({ model, el }) {
             ttl.className = "sc-cal-week-card__title";
             ttl.textContent = evt.title;
             card.append(t, ttl);
-            card.addEventListener("click", () => openEditor({ event: evt }));
+            card.addEventListener("click", () => selectEvent(evt));
             body.appendChild(card);
           }
         }
@@ -1223,6 +1404,8 @@ function render({ model, el }) {
         for (const evt of dayEvents) {
           const card = document.createElement("article");
           card.className = "sc-cal-event-card";
+          if (selectedEventId === evt.id) card.classList.add("sc-cal-event-card--selected");
+          card.addEventListener("click", () => selectEvent(evt));
           const main = document.createElement("div");
           main.className = "sc-cal-event-card__main";
           const badge = document.createElement("span");
@@ -1248,7 +1431,10 @@ function render({ model, el }) {
           editBtn.type = "button";
           editBtn.className = "sc-cal-btn";
           editBtn.textContent = copy.edit;
-          editBtn.addEventListener("click", () => openEditor({ event: evt }));
+          editBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            openEditor({ event: evt });
+          });
           card.append(main, editBtn);
           dayView.appendChild(card);
         }
@@ -1264,6 +1450,17 @@ function render({ model, el }) {
     toast.textContent = toastMessage;
     container.appendChild(toast);
 
+    const selectedEvent = selectedEventId
+      ? snap.events.find((e) => e.id === selectedEventId) || null
+      : null;
+    if (selectedEventId && !selectedEvent) {
+      selectedEventId = null;
+      deleteArmedEventId = null;
+    }
+    if (selectedEvent) {
+      container.appendChild(renderDetailsPanel(selectedEvent, copy, locale));
+    }
+
     root.replaceChildren(container, ...keepNodes);
   }
 
@@ -1276,6 +1473,11 @@ function render({ model, el }) {
   const onVisibility = () => {
     if (document.visibilityState === "visible") {
       void store?.syncNow();
+    }
+  };
+  const onKeyDown = (e) => {
+    if (e.key === "Escape" && selectedEventId && !editorDialog) {
+      selectEvent(null);
     }
   };
 
@@ -1346,6 +1548,7 @@ function render({ model, el }) {
 
     window.addEventListener("online", onOnline);
     document.addEventListener("visibilitychange", onVisibility);
+    document.addEventListener("keydown", onKeyDown);
 
     const intervalMs = authClient.getConfig().syncIntervalMs || 60_000;
     syncTimer = setInterval(() => {
@@ -1374,6 +1577,7 @@ function render({ model, el }) {
     clearTimeout(toastTimer);
     window.removeEventListener("online", onOnline);
     document.removeEventListener("visibilitychange", onVisibility);
+    document.removeEventListener("keydown", onKeyDown);
   };
 }
 

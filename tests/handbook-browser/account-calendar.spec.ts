@@ -167,6 +167,15 @@ test("Calendar gate, CRUD sync across reload, views, XSS safety, and offline que
   // Switch between Week and Day views
   await page.getByRole("tab", { name: "Week" }).click();
   await expect(page.locator(".sc-cal-week-grid")).toBeVisible();
+  await expect(page.locator(".sc-cal-week-col")).toHaveCount(7);
+  await page.locator(".sc-cal-week-card", { hasText: title }).click();
+  const detailsPanel = page.locator(".sc-cal-details");
+  await expect(detailsPanel).toBeVisible();
+  await expect(detailsPanel.locator(".sc-cal-details__title")).toHaveText(title);
+  await expect(detailsPanel).toContainText("Lab 2");
+  await detailsPanel.getByRole("button", { name: "Close event details" }).click();
+  await expect(detailsPanel).toBeHidden();
+
   await page.getByRole("tab", { name: "Day" }).click();
   await expect(page.locator(".sc-cal-day-view")).toBeVisible();
   await expect(page.locator(".sc-cal-event-card__title", { hasText: title })).toBeVisible();
@@ -241,6 +250,10 @@ test("Calendar conflict resolution banner offers Keep my version and Use server 
   });
 
   await page.locator(".sc-cal-pill", { hasText: "FreeIPA Replica Check" }).click();
+  const details = page.locator(".sc-cal-details");
+  await expect(details).toBeVisible();
+  await expect(details.locator(".sc-cal-details__title")).toHaveText("FreeIPA Replica Check");
+  await details.getByRole("button", { name: "Edit" }).click();
   await page.locator("#sc-cal-f-title").fill("Local Replica Check Edit");
   await page.getByRole("button", { name: "Save event" }).click();
 
@@ -248,4 +261,9 @@ test("Calendar conflict resolution banner offers Keep my version and Use server 
   await page.getByRole("button", { name: "Use server version" }).click();
   await expect(page.locator(".sc-cal-banner")).toBeHidden();
   await expect(page.locator(".sc-cal-pill", { hasText: "Server Updated Replica Check" })).toBeVisible();
+  await expect(details.locator(".sc-cal-details__title")).toHaveText("Server Updated Replica Check");
+
+  // Escape closes the event details panel
+  await page.keyboard.press("Escape");
+  await expect(details).toBeHidden();
 });
