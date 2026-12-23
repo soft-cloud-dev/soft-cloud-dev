@@ -49,6 +49,59 @@ PRIORITY_SLUGS = (
     "architecture",
 )
 
+LIBRARY_CATEGORY_ORDER = (
+    "actions",
+    "forms",
+    "layout",
+    "navigation",
+    "feedback",
+    "media",
+    "data-viz",
+    "helpers",
+)
+
+GROUP_GUIDES = ("guides", "authoring-guide", "contributing")
+GROUP_NOTEBOOKS = ("experiment", "webawesome-docs", "identity-geometry")
+GROUP_PROJECTS = (
+    "linux",
+    "projects/freebsd-lab",
+    "projects/registries",
+    "projects/tokendb",
+    "projects/browser-gateway",
+    "freeipa",
+)
+
+GROUP_OVERVIEW_KEY_BY_SLUG = {
+    "guides": "guide_publish",
+    "authoring-guide": "guide_authoring",
+    "contributing": "guide_contributing",
+    "experiment": "notebooks_experiment",
+    "identity-geometry": "notebooks_identity_geometry",
+    "linux": "project_linux",
+    "freeipa": "project_freeipa",
+}
+
+GROUP_SOURCE_FILE_BY_SLUG = {
+    "guides": "guides.md",
+    "authoring-guide": "components/authoring-guide.md",
+    "contributing": "contributing.md",
+    "experiment": "notebooks/experiment.ipynb",
+    "webawesome-docs": "notebooks/webawesome-docs.ipynb",
+    "identity-geometry": "notebooks/identity-geometry.ipynb",
+    "linux": "projects/linux.md",
+    "projects/freebsd-lab": "projects/freebsd-lab.md",
+    "projects/registries": "projects/registries.md",
+    "projects/tokendb": "projects/tokendb.md",
+    "projects/browser-gateway": "projects/browser-gateway.md",
+    "freeipa": "projects/freeipa.md",
+}
+
+SNIPPET_SECTION_RE = re.compile(
+    r"^##\s+Markdown code snippet\b(.*?)(?=^##\s|\Z)",
+    re.MULTILINE | re.DOTALL,
+)
+HTML_FENCE_RE = re.compile(r"```html\s*\r?\n(.*?)\r?\n```", re.DOTALL)
+
 FRONTMATTER_RE = re.compile(r"\A---\r?\n(.*?)\r?\n---(?:\r?\n|\Z)", re.DOTALL)
 H1_RE = re.compile(r"^#\s+(.+?)\s*$", re.MULTILINE)
 
@@ -331,6 +384,212 @@ def _escape_json_for_script(data: Any) -> str:
     )
 
 
+def _build_contours_svg() -> str:
+    paths: list[str] = []
+    for i in range(55):
+        y = 100 + i * 4.2
+        d = (
+            f"M0 {y + 76:g} "
+            f"C190 {y + 90 - i * 3:g} 198 {y - 138 + i * 6:g} 369 {y + 14:g} "
+            f"S660 {y + 266 - i * 8:g} 820 {y - 60 + i * 2:g} "
+            f"T1080 {y + 66:g}"
+        )
+        paths.append(f'<path d="{d}"/>')
+    return (
+        '<div class="contours" aria-hidden="true">'
+        '<svg viewBox="0 0 1000 480" preserveAspectRatio="none" fill="none" stroke="currentColor" stroke-width=".92">'
+        + "".join(paths)
+        + "</svg></div>"
+    )
+
+
+def _collect_toc_file_titles(toc: list[dict[str, Any]], out: dict[str, str] | None = None) -> dict[str, str]:
+    if out is None:
+        out = {}
+    for item in toc:
+        if not isinstance(item, dict):
+            continue
+        f = item.get("file")
+        t = item.get("title")
+        if isinstance(f, str) and f.strip() and isinstance(t, str) and t.strip():
+            out[f.strip()] = t.strip()
+        children = item.get("children")
+        if isinstance(children, list):
+            _collect_toc_file_titles(children, out)
+    return out
+
+
+def _extract_component_examples(root: Path, components: list[dict[str, Any]]) -> dict[str, str]:
+    examples: dict[str, str] = {}
+    for comp in components:
+        category = str(comp.get("category") or "").strip()
+        slug = str(comp.get("slug") or "").strip()
+        if not category or not slug:
+            continue
+        doc_path = root / "components" / category / f"{slug}.md"
+        if not doc_path.is_file():
+            continue
+        try:
+            raw = doc_path.read_text(encoding="utf-8")
+        except Exception:
+            continue
+        sec_match = SNIPPET_SECTION_RE.search(raw)
+        if not sec_match:
+            continue
+        code_match = HTML_FENCE_RE.search(sec_match.group(1))
+        if not code_match:
+            continue
+        snippet = code_match.group(1).strip()
+        if snippet:
+            examples[slug] = snippet
+    return examples
+
+
+def _resolve_group_item_title(
+    *,
+    slug: str,
+    root: Path,
+    locale_code: str,
+    default_locale: str,
+    ov: dict[str, Any],
+    toc_titles: dict[str, Any],
+    file_to_toc_title: dict[str, str],
+) -> str:
+    # 1. Known locales.<code>.overview label
+    ov_key = GROUP_OVERVIEW_KEY_BY_SLUG.get(slug)
+    if ov_key and ov.get(ov_key):
+        return str(ov[ov_key])
+
+    # 2. Localized myst.yml TOC title via locales.<code>.site.toc_titles
+    rel_file = GROUP_SOURCE_FILE_BY_SLUG.get(slug, f"{slug}.md")
+    base_toc_title = file_to_toc_title.get(rel_file)
+    if base_toc_title:
+        if locale_code != default_locale and toc_titles.get(base_toc_title):
+            return str(toc_titles[base_toc_title])
+        if toc_titles.get(base_toc_title):
+            return str(toc_titles[base_toc_title])
+        return base_toc_title
+
+    # 3. _extract_doc_meta(localized_or_en_doc, fallback_title)
+    fallback = Path(slug).name.replace("-", " ").title()
+    en_doc = root / rel_file
+    en_title, _ = _extract_doc_meta(en_doc, fallback)
+    if locale_code != default_locale:
+        loc_doc = root / "i18n" / locale_code / rel_file
+        if loc_doc.is_file():
+            loc_title, _ = _extract_doc_meta(loc_doc, en_title)
+            return loc_title
+    return en_title
+
+
+def build_library_payload(
+    *,
+    root: Path,
+    base_myst: dict[str, Any],
+    route_manifest: dict[str, Any],
+    locale_code: str,
+    locale_info: dict[str, Any],
+    locales_cfg: dict[str, Any],
+    base_url: str,
+    output_html_dir: Path | None = None,
+) -> dict[str, Any]:
+    """Build deterministic Web Awesome library & handbook group inventory for a locale."""
+    default_locale = str(locales_cfg.get("default_locale", "en"))
+    enabled_locales = get_enabled_locales(locales_cfg)
+    ov = dict(enabled_locales[default_locale].get("overview") or {})
+    ov.update(locale_info.get("overview") or {})
+    toc_titles = dict(enabled_locales[default_locale].get("site", {}).get("toc_titles") or {})
+    toc_titles.update(locale_info.get("site", {}).get("toc_titles") or {})
+    file_to_toc_title = _collect_toc_file_titles(base_myst.get("project", {}).get("toc", []))
+
+    catalog_path = root / "components" / "catalog.json"
+    catalog_data = json.loads(catalog_path.read_text(encoding="utf-8"))
+    pinned_version = str(catalog_data.get("pinned_version") or "3.16.0")
+    raw_components = catalog_data.get("components") or []
+
+    counts: dict[str, int] = {cat: 0 for cat in LIBRARY_CATEGORY_ORDER}
+    components: list[dict[str, Any]] = []
+    for comp in raw_components:
+        cat = str(comp.get("category") or "").strip()
+        slug = str(comp.get("slug") or "").strip()
+        tag = str(comp.get("tag") or "").strip()
+        if not cat or not slug or not tag:
+            continue
+        counts[cat] = counts.get(cat, 0) + 1
+        href = _resolve_route_href(
+            route_manifest,
+            slug,
+            locale_code,
+            default_locale,
+            base_url,
+            output_html_dir=output_html_dir,
+        )
+        en_only = _is_english_fallback(
+            route_manifest,
+            slug,
+            locale_code,
+            default_locale,
+            output_html_dir=output_html_dir,
+        )
+        components.append(
+            {
+                "category": cat,
+                "slug": slug,
+                "tag": tag,
+                "href": href,
+                "enOnly": en_only,
+            }
+        )
+
+    categories = [{"id": cat, "count": counts.get(cat, 0)} for cat in LIBRARY_CATEGORY_ORDER]
+    examples = _extract_component_examples(root, raw_components)
+
+    def build_group(slugs: tuple[str, ...]) -> list[dict[str, Any]]:
+        rows: list[dict[str, Any]] = []
+        for s in slugs:
+            rows.append(
+                {
+                    "title": _resolve_group_item_title(
+                        slug=s,
+                        root=root,
+                        locale_code=locale_code,
+                        default_locale=default_locale,
+                        ov=ov,
+                        toc_titles=toc_titles,
+                        file_to_toc_title=file_to_toc_title,
+                    ),
+                    "href": _resolve_route_href(
+                        route_manifest,
+                        s,
+                        locale_code,
+                        default_locale,
+                        base_url,
+                        output_html_dir=output_html_dir,
+                    ),
+                    "enOnly": _is_english_fallback(
+                        route_manifest,
+                        s,
+                        locale_code,
+                        default_locale,
+                        output_html_dir=output_html_dir,
+                    ),
+                }
+            )
+        return rows
+
+    return {
+        "version": pinned_version,
+        "categories": categories,
+        "components": components,
+        "examples": examples,
+        "groups": {
+            "guides": build_group(GROUP_GUIDES),
+            "notebooks": build_group(GROUP_NOTEBOOKS),
+            "projects": build_group(GROUP_PROJECTS),
+        },
+    }
+
+
 def render_overview_html(
     *,
     locale_code: str,
@@ -341,6 +600,7 @@ def render_overview_html(
     audio_meta: dict[str, Any],
     base_url: str,
     output_html_dir: Path | None = None,
+    library_payload: dict[str, Any] | None = None,
 ) -> str:
     """Render the complete HTML document for one localized Overview homepage."""
     default_locale = str(locales_cfg.get("default_locale", "en"))
@@ -470,7 +730,88 @@ def render_overview_html(
         "copied": raw_t("copied", "Copied"),
         "copyFallback": raw_t("copy_fallback", "Copy failed"),
         "englishOnlyDoc": raw_t("english_only_doc", "English documentation"),
+        "compareVersion": raw_t("compare_version", "Compare version"),
+        "compareLocalNote": raw_t("compare_local_note", "Local comparison only"),
+        "compareMatch": raw_t("compare_match", "Match"),
+        "compareMismatch": raw_t("compare_mismatch", "Mismatch"),
+        "statsGuides": raw_t("stats_guides", "Guides"),
+        "statsNotebooks": raw_t("stats_notebooks", "Notebooks"),
+        "statsProjects": raw_t("stats_projects", "Projects"),
+        "statsUiComponents": raw_t("stats_ui_components", "UI components"),
+        "designFoundations": raw_t("design_foundations", "Design foundations"),
+        "galleryHeading": raw_t("gallery_heading", "Web Awesome"),
+        "galleryAllComponents": raw_t("gallery_all_components", "All components"),
+        "detailFilter": raw_t("detail_filter", "Filter"),
+        "detailNoMatches": raw_t("detail_no_matches", "No matching components"),
+        "detailReset": raw_t("detail_reset", "Reset"),
+        "detailViewAll": raw_t("detail_view_all", "View all"),
+        "copyHtml": raw_t("copy_html", "Copy HTML"),
     }
+
+    lib = library_payload or {}
+    lib_groups = lib.get("groups") or {}
+    guides_count = len(lib_groups.get("guides") or GROUP_GUIDES)
+    notebooks_count = len(lib_groups.get("notebooks") or GROUP_NOTEBOOKS)
+    projects_count = len(lib_groups.get("projects") or GROUP_PROJECTS)
+    lib_components = lib.get("components") or []
+    components_count = len(lib_components) or 90
+    lib_version = str(lib.get("version") or "3.16.0")
+    lib_categories = lib.get("categories") or [{"id": c, "count": 0} for c in LIBRARY_CATEGORY_ORDER]
+
+    def stats_tile(group_idx: int, slug: str, icon: str, count: int, key: str, default: str) -> str:
+        en_only = is_en_only(slug)
+        badge = f" {en_badge_html}" if en_only else ""
+        return (
+            f'<a href="{link(slug)}" data-group="{group_idx}"{en_attrs(en_only)}>'
+            f'<i class="icon {icon}" aria-hidden="true"></i>'
+            f'<span><strong>{count}</strong>{t(key, default)}{badge}</span>'
+            f'</a>'
+        )
+
+    stats_html = (
+        f'<nav class="stats" aria-label="{t("stats_aria", "Handbook summary")}">'
+        + stats_tile(0, "guides", "notes", guides_count, "stats_guides", "Guides")
+        + stats_tile(1, "notebooks", "stack", notebooks_count, "stats_notebooks", "Notebooks")
+        + stats_tile(2, "projects", "hierarchy", projects_count, "stats_projects", "Projects")
+        + stats_tile(3, "components", "grid", components_count, "stats_ui_components", "UI components")
+        + "</nav>"
+    )
+
+    chart_bars = "".join(f'<i style="height:{h}%"></i>' for h in (22, 45, 31, 62, 54, 94, 77, 100))
+    miniatures = {
+        "actions": '<b class="demo-action"><i class="icon check" aria-hidden="true"></i> OK</b><i class="icon copy" aria-hidden="true"></i>',
+        "forms": '<span class="demo-switch"></span><span class="demo-switch off"></span>',
+        "layout": '<span class="demo-window"><i></i><i></i><i></i></span>',
+        "navigation": '<span class="demo-tabs"><b>MyST</b><span>HTML</span><span>CSS</span></span>',
+        "feedback": '<span class="demo-progress"></span>64%',
+        "media": '<span class="demo-avatar">SC</span><span class="demo-avatar alt">WA</span>',
+        "data-viz": f'<span class="demo-chart">{chart_bars}</span>',
+        "helpers": '<span class="demo-bytes">2,048 B <b>2 KiB</b></span>',
+    }
+    cat_buttons = []
+    for cat_entry in lib_categories:
+        cat_id = str(cat_entry.get("id") or "")
+        cat_count = int(cat_entry.get("count") or 0)
+        cat_key = f"gallery_cat_{cat_id.replace('-', '_')}"
+        cat_default = cat_id.replace("-", " ").title()
+        mini = miniatures.get(cat_id, "")
+        cat_buttons.append(
+            f'<button type="button" data-cat="{html_lib.escape(cat_id, quote=True)}">'
+            f'<div class="miniature" aria-hidden="true">{mini}</div>'
+            f'<span>{t(cat_key, cat_default)}</span>'
+            f'<small>{cat_count}</small>'
+            f'</button>'
+        )
+    gallery_html = (
+        f'<section class="gallery" id="library" aria-labelledby="libraryHeading">'
+        f'<h2 id="libraryHeading">{t("gallery_heading", "Web Awesome")} '
+        f'<small>{html_lib.escape(lib_version)}</small>'
+        f'<button type="button" class="catalog-all">{t("gallery_all_components", "All components")}</button>'
+        f'</h2>'
+        f'<div class="categories">{"".join(cat_buttons)}</div>'
+        f'</section>'
+    )
+    contours_html = _build_contours_svg()
 
     audio_src = html_lib.escape(str(audio_meta.get("src", "")), quote=True)
     audio_dur = str(audio_meta.get("durationSeconds", 0))
@@ -596,6 +937,7 @@ def render_overview_html(
         </div>
       </div>
       <section class="feature" aria-labelledby="featureTitle">
+        {contours_html}
         <div class="story">
           <p class="eyebrow">{t("feature_eyebrow", "Featured notebook")}</p>
           <h2 id="featureTitle">{t("feature_title", "Verify your Python environment")}</h2>
@@ -613,9 +955,10 @@ def render_overview_html(
           <pre><code id="snippet"><span class="line"><b>import</b> sys
 </span><span class="line"><em>print</em>(sys.version.split()[<u>0</u>])
 </span><span class="line"><b>assert</b> sys.version_info[:<u>3</u>] == <span class="tuple">(<u>3</u>, <u>12</u>, <u>14</u>)</span></span></code></pre>
-          <div class="result">{t("recorded_output", "Recorded output")}<samp>3.12.14</samp></div>
+          <div class="result">{t("recorded_output", "Recorded output")}<samp>3.12.14</samp><button id="compare" type="button">{t("compare_version", "Compare version")}</button></div>
         </article>
       </section>
+      {stats_html}
       <nav class="quick" aria-labelledby="quickHeading">
         <h2 id="quickHeading">{t("quick_heading", "Quick links")}</h2>
         {quick_link("guides", "doc", "quick_publish", "Publish your first page")}
@@ -627,8 +970,10 @@ def render_overview_html(
           <a class="project-directory" href="{link("projects")}">{t("all_projects", "All projects")} <i class="icon arrow" aria-hidden="true"></i></a>
         </div>
       </section>
+      {gallery_html}
       <footer class="overview-meta">
         <span>{t("source_note", "Source-backed documentation.")}</span>
+        <a class="source-link" href="{html_lib.escape(github_base, quote=True)}" target="_blank" rel="noopener"><i class="icon hierarchy" aria-hidden="true"></i>{t("source_link", "Source")}</a>
         <a href="{html_lib.escape(edit_url, quote=True)}" title="Edit This Page" target="_blank" rel="noopener">{t("edit_page", "Edit This Page")}</a>
       </footer>
     </main>
@@ -643,6 +988,13 @@ def render_overview_html(
     <p id="matches" role="status"></p>
     <div id="results"></div>
   </dialog>
+  <dialog id="detail" closedby="any" aria-labelledby="detailTitle">
+    <form method="dialog">
+      <h2 id="detailTitle"></h2>
+      <button type="submit" class="tool" aria-label="{t("detail_close", "Close")}"><i class="icon close" aria-hidden="true"></i></button>
+    </form>
+    <div id="detailBody"></div>
+  </dialog>
   <script id="softcloud-i18n-manifest" type="application/json">{manifest_json}</script>
   <script>
     window.__SC_ROOT_BASE_URL__ = {json.dumps(base_url)};
@@ -650,6 +1002,7 @@ def render_overview_html(
     window.__SC_OVERVIEW_AUDIO__ = {audio_json};
   </script>
   <script src="{base_esc}/static/overview/catalog-{html_lib.escape(locale_code, quote=True)}.js"></script>
+  <script src="{base_esc}/static/overview/library-{html_lib.escape(locale_code, quote=True)}.js"></script>
   <script src="{base_esc}/static/softcloud-theme.js"></script>
   <script type="module" src="{base_esc}/static/overview/overview.mjs"></script>
 </body>
@@ -708,6 +1061,20 @@ def render_overview_pages(
         catalog_js = f"window.__SC_OVERVIEW_CATALOG__ = {json.dumps(catalog, ensure_ascii=False, separators=(',', ':'))};\n"
         atomic_write_text(catalog_path, catalog_js)
 
+        library_payload = build_library_payload(
+            root=root,
+            base_myst=base_myst,
+            route_manifest=route_manifest,
+            locale_code=code,
+            locale_info=info,
+            locales_cfg=locales_cfg,
+            base_url=base_url,
+            output_html_dir=output_html_dir,
+        )
+        library_path = overview_static_dst / f"library-{code}.js"
+        library_js = f"window.__SC_OVERVIEW_LIBRARY__ = {_escape_json_for_script(library_payload)};\n"
+        atomic_write_text(library_path, library_js)
+
         audio_meta = _resolve_readme_audio(root, code, default_locale, base_url)
         # Ensure resolved narration audio is always present in the assembled artifact
         # even if README.md changed since the last TTS run.
@@ -732,6 +1099,7 @@ def render_overview_pages(
             audio_meta=audio_meta,
             base_url=base_url,
             output_html_dir=output_html_dir,
+            library_payload=library_payload,
         )
         target = (output_html_dir / "index.html") if code == default_locale else (output_html_dir / prefix / "index.html")
         atomic_write_text(target, html_doc)

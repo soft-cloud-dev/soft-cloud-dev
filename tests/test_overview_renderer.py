@@ -48,6 +48,7 @@ class TestOverviewRenderer(unittest.TestCase):
 
         svg_icons = sorted((ov_dir / "icons").glob("*.svg"))
         self.assertEqual(len(svg_icons), 24)
+        self.assertTrue((ov_dir / "icons" / "calendar.svg").is_file())
         for icon in svg_icons:
             ET.fromstring(icon.read_text(encoding="utf-8"))
 
@@ -101,8 +102,54 @@ class TestOverviewRenderer(unittest.TestCase):
                     self.assertTrue(directory[0].get_text(strip=True))
                     self.assertIsNotNone(soup.select_one("dialog#drawer[closedby='any']"))
                     self.assertIsNotNone(soup.select_one("dialog#finder[closedby='any']"))
+                    detail_dialog = soup.select_one("dialog#detail[closedby='any']")
+                    self.assertIsNotNone(detail_dialog)
+                    self.assertIsNotNone(detail_dialog.select_one("button.tool"))
                     self.assertIsNotNone(soup.select_one("[data-sc-lang-switcher='1']"))
+                    self.assertIsNotNone(soup.select_one("#softcloud-account-menu-root"))
+                    self.assertIsNotNone(soup.select_one(".listenBox"))
+                    self.assertIsNotNone(soup.select_one("#copy"))
                     self.assertIsNotNone(soup.select_one("script#softcloud-i18n-manifest"))
+
+                    # Verify prototype v3 DOM integrations
+                    feature = soup.select_one("section.feature")
+                    self.assertIsNotNone(feature)
+                    contours_svg = feature.select_one(".contours svg")
+                    self.assertIsNotNone(contours_svg)
+                    self.assertEqual(len(contours_svg.find_all("path")), 55)
+                    self.assertIsNotNone(soup.select_one(".notebook .result button#compare"))
+
+                    stats_nav = soup.select_one("nav.stats")
+                    self.assertIsNotNone(stats_nav)
+                    stat_tiles = stats_nav.select("a[data-group]")
+                    self.assertEqual([t.get("data-group") for t in stat_tiles], ["0", "1", "2", "3"])
+                    self.assertEqual(
+                        [t.select_one("strong").get_text(strip=True) for t in stat_tiles],
+                        ["3", "3", "6", "90"],
+                    )
+                    if code != "en":
+                        comp_tile = stat_tiles[3]
+                        self.assertIsNone(comp_tile.select_one(":scope > .lang-tag"))
+                        comp_badge = comp_tile.select_one(":scope > span > .lang-tag")
+                        self.assertIsNotNone(comp_badge)
+                        self.assertEqual(comp_badge.get_text(strip=True), "EN")
+
+                    gallery = soup.select_one("section.gallery#library")
+                    self.assertIsNotNone(gallery)
+                    self.assertIsNotNone(gallery.select_one("button.catalog-all"))
+                    cat_cards = gallery.select("button[data-cat]")
+                    self.assertEqual(len(cat_cards), 8)
+                    for card in cat_cards:
+                        self.assertIsNotNone(card.select_one(".miniature"))
+
+                    footer = soup.select_one("footer.overview-meta")
+                    self.assertIsNotNone(footer)
+                    footer_links = footer.find_all("a")
+                    source_link = footer.select_one("a.source-link")
+                    edit_link = footer.select_one('a[title="Edit This Page"]')
+                    self.assertIsNotNone(source_link)
+                    self.assertIsNotNone(edit_link)
+                    self.assertLess(footer_links.index(source_link), footer_links.index(edit_link))
                     self.assertEqual(
                         soup.select_one("link[rel='stylesheet']").get("href"),
                         f"{base_url}/static/overview/overview.css",
@@ -130,6 +177,43 @@ class TestOverviewRenderer(unittest.TestCase):
                     self.assertEqual([r[0] for r in rows[:8]], list(rop.PRIORITY_SLUGS))
                     for row in rows[:8]:
                         self.assertTrue(row[3].startswith(f"{base_url}/"), f"Bad href {row[3]} for {base_url}")
+
+                    # Verify library-<locale>.js payload and script-safe escaping
+                    lib_js = (out_dir / "static" / "overview" / f"library-{code}.js").read_text(encoding="utf-8")
+                    lib_prefix = "window.__SC_OVERVIEW_LIBRARY__ = "
+                    self.assertTrue(lib_js.startswith(lib_prefix))
+                    self.assertTrue(lib_js.endswith(";\n"))
+                    self.assertIn(r"<\/script>", lib_js)
+                    self.assertNotIn("</script>", lib_js)
+                    lib = json.loads(lib_js[len(lib_prefix):-2])
+                    self.assertEqual(lib["version"], "3.16.0")
+                    self.assertEqual(
+                        [c["id"] for c in lib["categories"]],
+                        list(rop.LIBRARY_CATEGORY_ORDER),
+                    )
+                    self.assertEqual(sum(c["count"] for c in lib["categories"]), 90)
+                    self.assertEqual(len(lib["components"]), 90)
+                    for comp in lib["components"]:
+                        self.assertTrue(comp["href"].startswith(f"{base_url}/"))
+                        self.assertIsInstance(comp["enOnly"], bool)
+                    self.assertIn("button", lib["examples"])
+                    self.assertIn("</script>", lib["examples"].get("markdown", ""))
+
+                    groups = lib["groups"]
+                    self.assertEqual(len(groups["guides"]), 3)
+                    self.assertEqual(len(groups["notebooks"]), 3)
+                    self.assertEqual(len(groups["projects"]), 6)
+                    for gname in ("guides", "notebooks", "projects"):
+                        for item in groups[gname]:
+                            self.assertTrue(item["title"])
+                            self.assertTrue(item["href"].startswith(f"{base_url}/"))
+                            self.assertIsInstance(item["enOnly"], bool)
+                            if code == "en":
+                                self.assertFalse(item["enOnly"])
+                            elif item["enOnly"]:
+                                self.assertFalse(item["href"].startswith(f"{base_url}/{code}/"))
+                            else:
+                                self.assertTrue(item["href"].startswith(f"{base_url}/{code}/"))
 
                     # Quick links should point to locale-prefixed routes when translated
                     quick_guides = soup.select_one("nav.quick a").get("href")

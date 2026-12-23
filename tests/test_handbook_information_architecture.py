@@ -107,8 +107,27 @@ class HandbookInformationArchitectureTests(unittest.TestCase):
             self.assertIn(name, css)
 
         overview_css = (ROOT / "assets" / "static" / "overview" / "overview.css").read_text(encoding="utf-8")
-        for name in ("#sidebar", ".toolbar", ".feature", ".quick", ".overview-showcase"):
+        ov_rules = tinycss2.parse_stylesheet(overview_css, skip_comments=True, skip_whitespace=True)
+        self.assertFalse([rule for rule in ov_rules if rule.type == "error"])
+        ov_selectors = {
+            selector.strip()
+            for rule in ov_rules if rule.type == "qualified-rule"
+            for selector in tinycss2.serialize(rule.prelude).split(",")
+        }
+        for name in (
+            "#sidebar", ".toolbar", ".feature", ".quick", ".overview-showcase",
+            ".stats", ".gallery", "#detail", ".contours", "#compare",
+        ):
             self.assertIn(name, overview_css)
+        for required_sel in (".stats", ".gallery", "#detail", ".contours", "#compare", "#compare:hover", "#compare:focus-visible"):
+            self.assertIn(required_sel, ov_selectors)
+        compare_hover_rule = next(
+            rule for rule in ov_rules
+            if rule.type == "qualified-rule"
+            and "#compare:hover" in tinycss2.serialize(rule.prelude)
+            and "#compare:focus-visible" in tinycss2.serialize(rule.prelude)
+        )
+        self.assertIn("#ffa3af", tinycss2.serialize(compare_hover_rule.content).lower())
         self.assertNotIn("data:", overview_css)
 
         for page in HANDBOOK_PAGES:

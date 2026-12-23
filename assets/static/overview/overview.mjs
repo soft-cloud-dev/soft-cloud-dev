@@ -371,7 +371,8 @@ function legacyCopyText(text) {
   field.value = text;
   field.setAttribute('readonly', '');
   field.style.cssText = 'position:fixed;inset-block-start:0;opacity:0';
-  document.body.append(field);
+  const mountTarget = previousFocus?.closest?.('dialog[open]') || document.body;
+  mountTarget.append(field);
   field.select();
   try {
     return document.execCommand('copy');
@@ -380,6 +381,19 @@ function legacyCopyText(text) {
   } finally {
     field.remove();
     previousFocus?.focus?.({ preventScroll: true });
+  }
+}
+
+async function writeClipboardText(text) {
+  if (!text) return false;
+  try {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+    return legacyCopyText(text);
+  } catch {
+    return legacyCopyText(text);
   }
 }
 
@@ -414,17 +428,7 @@ async function performCopy(button, target) {
   if (!button || !target) return;
   const text = (target.innerText || target.textContent || '').replace(/\n{2,}/g, '\n').trim();
   if (!text) return;
-  let copied = false;
-  try {
-    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-      await navigator.clipboard.writeText(text);
-      copied = true;
-    } else {
-      copied = legacyCopyText(text);
-    }
-  } catch {
-    copied = legacyCopyText(text);
-  }
+  const copied = await writeClipboardText(text);
   reportCopy(copied);
 }
 
@@ -558,4 +562,247 @@ if (accountHost) {
     .catch((err) => {
       console.warn('Failed to mount account-menu widget:', err);
     });
+}
+
+// ---------------------------------------------------------------------------
+// 9. Detail Modal (<dialog id="detail">): Compare, Group Inspector & Library
+// ---------------------------------------------------------------------------
+const detailDialog = byId('detail');
+const detailTitle = byId('detailTitle');
+const detailBody = byId('detailBody');
+const libraryData = (window.__SC_OVERVIEW_LIBRARY__ && typeof window.__SC_OVERVIEW_LIBRARY__ === 'object')
+  ? window.__SC_OVERVIEW_LIBRARY__
+  : {};
+const libraryComponents = Array.isArray(libraryData.components) ? libraryData.components : [];
+const libraryExamples = (libraryData.examples && typeof libraryData.examples === 'object')
+  ? libraryData.examples
+  : {};
+const libraryGroups = (libraryData.groups && typeof libraryData.groups === 'object')
+  ? libraryData.groups
+  : {};
+const copyHtmlTimers = new WeakMap();
+
+if (detailDialog && detailTitle && detailBody) {
+  installLightDismissFallback(detailDialog);
+  detailDialog.addEventListener('close', () => {
+    detailDialog.returnValue = '';
+  });
+
+  function openDetail(title) {
+    mobileNav(false);
+    collapsePopups();
+    detailBody.replaceChildren();
+    detailTitle.textContent = title;
+    if (!detailDialog.open) {
+      detailDialog.showModal();
+    }
+    detailDialog.scrollTop = 0;
+  }
+
+  function appendEnBadge(linkEl) {
+    linkEl.setAttribute('hreflang', 'en');
+    linkEl.setAttribute('data-sc-en-only', '1');
+    const badge = document.createElement('span');
+    badge.className = 'lang-tag';
+    badge.textContent = 'EN';
+    badge.title = strings.englishOnlyDoc || 'English documentation';
+    linkEl.append(' ', badge);
+  }
+
+  function createSearchInput(label) {
+    const input = document.createElement('input');
+    input.type = 'search';
+    input.placeholder = label;
+    input.setAttribute('aria-label', label);
+    input.autocomplete = 'off';
+    input.setAttribute('autofocus', '');
+    return input;
+  }
+
+  function openCompareModal() {
+    const pinnedVersion = (document.querySelector('.notebook .result samp')?.textContent || '').trim() || '3.12.14';
+    openDetail(strings.compareVersion || 'Compare version');
+
+    const note = document.createElement('p');
+    note.textContent = `${strings.compareLocalNote || 'Local comparison only'} \u00b7 Python ${pinnedVersion}`;
+
+    const input = createSearchInput(`Python ${pinnedVersion}`);
+    const out = document.createElement('output');
+
+    input.addEventListener('input', () => {
+      const value = input.value.trim().replace(/^python\s+/i, '');
+      if (!value) {
+        out.textContent = '';
+      } else if (value === pinnedVersion) {
+        out.textContent = `\u2713 ${strings.compareMatch || 'Match'}`;
+      } else {
+        out.textContent = `${strings.compareMismatch || 'Mismatch'} \u00b7 ${pinnedVersion}`;
+      }
+    });
+
+    detailBody.append(note, input, out);
+    input.focus();
+  }
+
+  function openGroupModal(groupKey, title, viewAllHref, viewAllEnOnly) {
+    openDetail(title);
+    const items = Array.isArray(libraryGroups[groupKey]) ? libraryGroups[groupKey] : [];
+    for (const item of items) {
+      const row = document.createElement('div');
+      row.className = 'component';
+      const link = document.createElement('a');
+      link.href = item.href || '#';
+      link.textContent = item.title || '';
+      if (item.enOnly) {
+        appendEnBadge(link);
+      }
+      row.append(link);
+      detailBody.append(row);
+    }
+    if (viewAllHref) {
+      const visit = document.createElement('a');
+      visit.className = 'visit';
+      visit.href = viewAllHref;
+      visit.textContent = strings.detailViewAll || 'View all';
+      if (viewAllEnOnly) {
+        appendEnBadge(visit);
+      }
+      detailBody.append(visit);
+    }
+  }
+
+  function openLibraryModal(category, title) {
+    openDetail(title);
+    const filterInput = createSearchInput(strings.detailFilter || 'Filter');
+    const list = document.createElement('div');
+    detailBody.append(filterInput, list);
+
+    function renderComponents() {
+      const q = normalized(filterInput.value);
+      const filtered = libraryComponents.filter((comp) => {
+        if (category && comp.category !== category) return false;
+        if (!q) return true;
+        return normalized(comp.tag).includes(q) || normalized(comp.slug).includes(q);
+      });
+
+      list.replaceChildren();
+      if (filtered.length === 0) {
+        const empty = document.createElement('p');
+        empty.textContent = `${strings.detailNoMatches || 'No matching components'} `;
+        const resetBtn = document.createElement('button');
+        resetBtn.type = 'button';
+        resetBtn.className = 'copy-html';
+        resetBtn.textContent = strings.detailReset || 'Reset';
+        resetBtn.addEventListener('click', () => {
+          filterInput.value = '';
+          renderComponents();
+          filterInput.focus();
+        });
+        empty.append(resetBtn);
+        list.append(empty);
+        return;
+      }
+
+      for (const comp of filtered) {
+        const row = document.createElement('div');
+        row.className = 'component';
+
+        const link = document.createElement('a');
+        link.href = comp.href || `${baseUrl}/components/${comp.category}/${comp.slug}/`;
+        link.target = '_blank';
+        link.rel = 'noopener';
+        link.textContent = comp.tag || comp.slug || '';
+        if (comp.enOnly) {
+          appendEnBadge(link);
+        }
+        const extIcon = document.createElement('i');
+        extIcon.className = 'icon external';
+        extIcon.setAttribute('aria-hidden', 'true');
+        link.append(extIcon);
+        row.append(link);
+
+        const snippet = comp.slug ? libraryExamples[comp.slug] : '';
+        if (snippet) {
+          const details = document.createElement('details');
+          const summary = document.createElement('summary');
+          summary.textContent = 'HTML';
+          const pre = document.createElement('pre');
+          const code = document.createElement('code');
+          code.textContent = snippet;
+          pre.append(code);
+
+          const copyBtn = document.createElement('button');
+          copyBtn.type = 'button';
+          copyBtn.className = 'copy-html';
+          const defaultCopyLabel = strings.copyHtml || 'Copy HTML';
+          copyBtn.textContent = defaultCopyLabel;
+          copyBtn.addEventListener('click', async () => {
+            const ok = await writeClipboardText(snippet);
+            clearTimeout(copyHtmlTimers.get(copyBtn));
+            copyBtn.textContent = ok
+              ? (strings.copied || 'Copied')
+              : (strings.copyFallback || 'Copy failed');
+            copyHtmlTimers.set(
+              copyBtn,
+              setTimeout(() => {
+                copyBtn.textContent = defaultCopyLabel;
+              }, 1600)
+            );
+          });
+
+          details.append(summary, pre, copyBtn);
+          row.append(details);
+        }
+
+        list.append(row);
+      }
+    }
+
+    filterInput.addEventListener('input', renderComponents);
+    renderComponents();
+    filterInput.focus();
+  }
+
+  safeBind('compare', openCompareModal);
+
+  const GROUP_KEYS = ['guides', 'notebooks', 'projects'];
+  const GROUP_FALLBACK_TITLES = [
+    strings.statsGuides || 'Guides',
+    strings.statsNotebooks || 'Notebooks',
+    strings.statsProjects || 'Projects',
+  ];
+
+  for (const tile of document.querySelectorAll('.stats a[data-group]')) {
+    tile.addEventListener('click', (event) => {
+      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+        return;
+      }
+      event.preventDefault();
+      const idx = Number(tile.dataset.group);
+      if (idx === 3) {
+        openLibraryModal('', strings.galleryHeading || 'Web Awesome');
+      } else if (idx >= 0 && idx <= 2) {
+        openGroupModal(
+          GROUP_KEYS[idx],
+          GROUP_FALLBACK_TITLES[idx],
+          tile.getAttribute('href'),
+          tile.hasAttribute('data-sc-en-only')
+        );
+      }
+    });
+  }
+
+  for (const catBtn of document.querySelectorAll('.categories button[data-cat]')) {
+    catBtn.addEventListener('click', () => {
+      const catId = catBtn.dataset.cat || '';
+      const label = catBtn.querySelector(':scope > span')?.textContent?.trim() || catId;
+      openLibraryModal(catId, label);
+    });
+  }
+
+  for (const allBtn of document.querySelectorAll('.catalog-all')) {
+    allBtn.addEventListener('click', () => {
+      openLibraryModal('', strings.galleryHeading || 'Web Awesome');
+    });
+  }
 }

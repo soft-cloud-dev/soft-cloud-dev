@@ -6,6 +6,8 @@
  * Uses pure DOM constructors (no HTML string injection, no external network requests).
  */
 
+const SVG_NS = 'http://www.w3.org/2000/svg';
+
 function el(tag, attrs = {}, children = []) {
   const node = document.createElement(tag);
   for (const [k, v] of Object.entries(attrs)) {
@@ -19,6 +21,102 @@ function el(tag, attrs = {}, children = []) {
     node.append(typeof ch === 'string' ? document.createTextNode(ch) : ch);
   }
   return node;
+}
+
+function svgEl(tag, attrs = {}, children = []) {
+  const node = document.createElementNS(SVG_NS, tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v === undefined || v === null) continue;
+    node.setAttribute(k, String(v));
+  }
+  for (const ch of children) {
+    if (ch === null || ch === undefined) continue;
+    node.append(typeof ch === 'string' ? document.createTextNode(ch) : ch);
+  }
+  return node;
+}
+
+function buildPillarDiagram(index) {
+  const box = (x, y, width, height, rx = 4) =>
+    svgEl('rect', { x, y, width, height, rx });
+  const dot = (cx, cy, r = 3) =>
+    svgEl('circle', { cx, cy, r, fill: 'currentColor', stroke: 'none' });
+  const path = (d, extra = {}) =>
+    svgEl('path', { ...extra, d });
+
+  let content = [];
+  if (index === 0) {
+    content = [0, 1, 2].map((i) =>
+      svgEl('g', { transform: `translate(0 ${50 - i * 24})` }, [
+        path('M14 39L78 11 142 39V50L78 79 14 50Z', { class: 'fill' }),
+        path('M14 39L78 68 142 39M78 68V79M25 35L78 13 130 35M32 40L78 60 124 40'),
+        dot(26, 50, 1.8),
+        dot(33, 53, 1.8),
+      ])
+    );
+  } else if (index === 1) {
+    content = [
+      ...[15, 31, 45, 54].map((rx) => svgEl('ellipse', { cx: 76, cy: 68, rx, ry: 54 })),
+      ...[18, 35, 48].map((ry) => svgEl('ellipse', { cx: 76, cy: 68, rx: 54, ry })),
+      path('M76 14V122M22 68H130M25 86L61 43 102 66 137 30'),
+      dot(25, 86),
+      dot(61, 43),
+      dot(102, 66),
+      dot(137, 30),
+    ];
+  } else if (index === 2) {
+    content = [
+      box(32, 16, 92, 25),
+      path('M78 41V53M26 66V53H130V66M78 53V66M26 89V104M78 89V104M130 89V104'),
+      ...[0, 1, 2].flatMap((k) => [
+        box(5 + k * 52, 66, 42, 23),
+        box(15 + k * 52, 104, 22, 12),
+        path(`M${15 + k * 52} 77h22`),
+      ]),
+      svgEl(
+        'text',
+        {
+          x: 78,
+          y: 33,
+          fill: 'currentColor',
+          stroke: 'none',
+          'font-family': 'monospace',
+          'font-size': 12,
+          'text-anchor': 'middle',
+        },
+        ['softcloud.dev']
+      ),
+    ];
+  } else if (index === 3) {
+    content = [
+      path('M16 68H45M111 68H140M14 36H28L49 54M107 82L128 100H142'),
+      dot(16, 68),
+      dot(140, 68),
+      dot(14, 36),
+      dot(142, 100),
+      ...[1, 0.82, 0.65].map((k) =>
+        svgEl('g', { transform: `translate(78 68) scale(${k})` }, [
+          path('M0 -55L45 -37V-3Q45 33 0 56Q-45 33 -45 -3V-37Z'),
+        ])
+      ),
+      path('M64 68L75 79 94 55'),
+    ];
+  }
+
+  return el('div', { className: 'diagram', 'aria-hidden': 'true' }, [
+    svgEl(
+      'svg',
+      {
+        viewBox: '0 0 156 136',
+        fill: 'none',
+        stroke: 'currentColor',
+        'stroke-width': 1.5,
+        'stroke-linejoin': 'round',
+        'stroke-linecap': 'round',
+      },
+      content
+    ),
+  ]);
 }
 
 function assetBase() {
@@ -80,6 +178,7 @@ const COPY = {
       ],
     ],
     layersLabel: 'Reference Platform foundation:',
+    designFoundations: 'Design foundations',
     layers: [
       ['asterisk', 'Visual Identity rc.4', '/identity'],
       ['cross', 'Identity Lab', '/identity/specimen'],
@@ -140,6 +239,7 @@ const COPY = {
       ['cross', 'Bezpieczeństwo i dostęp', '/projects/browser-gateway', 'Izolowana brama MCP Firefox ESR z łańcuchem Ed25519, FreeIPA i networks.solutions.', [['Browser Gateway', '/projects/browser-gateway'], ['FreeIPA', '/pl/freeipa']]],
     ],
     layersLabel: 'Fundamenty platformy:',
+    designFoundations: 'Podstawy projektowania',
     layers: [
       ['asterisk', 'Identyfikacja wizualna rc.4', '/identity'],
       ['cross', 'Laboratorium geometrii', '/identity/specimen'],
@@ -172,6 +272,7 @@ const COPY = {
       ['cross', 'Sicherheit & Zugang', '/projects/browser-gateway', 'Isoliertes Firefox-ESR-MCP-Gateway mit Ed25519-Audit, FreeIPA und networks.solutions.', [['Browser Gateway', '/projects/browser-gateway'], ['FreeIPA', '/de/freeipa']]],
     ],
     layersLabel: 'Plattform-Fundament:',
+    designFoundations: 'Gestaltungsgrundlagen',
     layers: [
       ['asterisk', 'Visuelle Identität rc.4', '/identity'],
       ['cross', 'Geometrisches Labor', '/identity/specimen'],
@@ -204,6 +305,7 @@ const COPY = {
       ['cross', 'Seguridad y acceso', '/projects/browser-gateway', 'Pasarela MCP aislada Firefox ESR con cadena Ed25519, FreeIPA y networks.solutions.', [['Browser Gateway', '/projects/browser-gateway'], ['FreeIPA', '/es/freeipa']]],
     ],
     layersLabel: 'Base de la plataforma:',
+    designFoundations: 'Fundamentos de diseño',
     layers: [
       ['asterisk', 'Identidad visual rc.4', '/identity'],
       ['cross', 'Laboratorio geométrico', '/identity/specimen'],
@@ -236,6 +338,7 @@ const COPY = {
       ['cross', 'Sécurité et accès', '/projects/browser-gateway', 'Passerelle MCP Firefox ESR isolée avec chaîne Ed25519, FreeIPA et networks.solutions.', [['Browser Gateway', '/projects/browser-gateway'], ['FreeIPA', '/fr/freeipa']]],
     ],
     layersLabel: 'Socle de la plateforme :',
+    designFoundations: 'Bases du design',
     layers: [
       ['asterisk', 'Identité visuelle rc.4', '/identity'],
       ['cross', 'Laboratoire géométrique', '/identity/specimen'],
@@ -496,6 +599,7 @@ const SHOWCASE_CSS = `
 @container showcase (min-width:36rem){.sc-show-grid{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:1.5rem}}
 @container showcase (min-width:72rem){.sc-show-grid{grid-template-columns:repeat(4,minmax(0,1fr));column-gap:1.5rem}}
 .sc-show-card{background:none;border:0;border-top:1px solid var(--s-border);border-radius:0;padding:1rem 0;gap:.5rem}
+.sc-show-card:has(a.sc-show-card-link){cursor:pointer}
 .sc-show-card a{font-size:max(16px,1.05rem)}
 .sc-show-card p,.sc-show-panel p{font-size:max(16px,1rem);line-height:1.5}
 .sc-show-sublinks{font-size:max(14px,.88rem);gap:0 .9rem}
@@ -563,22 +667,29 @@ export default {
         const grid = el(
           'div',
           { className: 'sc-show-grid' },
-          t.cards.map(([mark, title, href, desc, sublinks]) =>
-            el('div', { className: 'sc-show-card' }, [
+          t.cards.map(([mark, title, href, desc, sublinks], idx) => {
+            const card = el('div', { className: 'sc-show-card' }, [
               el('div', { className: 'sc-show-card-head' }, [
                 el('img', { src: markUrl(mark, dark), alt: '', width: 24, height: 24 }),
-                buildLink(title, href),
+                buildLink(title, href, { className: 'sc-show-card-link' }),
               ]),
               el('p', { textContent: desc }),
               renderLinkRow(sublinks),
-            ])
-          )
+              buildPillarDiagram(idx),
+            ]);
+            card.addEventListener('click', (ev) => {
+              const targetEl = ev.target instanceof Element ? ev.target : ev.target?.parentElement;
+              if (targetEl?.closest('a') || window.getSelection?.()?.toString()) return;
+              card.querySelector('a.sc-show-card-link')?.click();
+            });
+            return card;
+          })
         );
         const layersStrip = el(
           'div',
           { className: 'sc-show-layers' },
           [
-            el('strong', { textContent: t.layersLabel }),
+            el('strong', { textContent: t.designFoundations || t.layersLabel }),
             ...t.layers.map(([mark, label, href]) =>
               buildLink(
                 label,
