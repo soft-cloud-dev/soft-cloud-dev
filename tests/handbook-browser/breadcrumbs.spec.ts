@@ -3,11 +3,18 @@ import { test, expect, type Page } from '@playwright/test';
 async function expectNoErrors(page: Page, fn: () => Promise<void>) {
   const pageErrors: string[] = [];
   const consoleErrors: string[] = [];
-  page.on('pageerror', err => pageErrors.push(err.message));
-  page.on('console', msg => {
+  const onPageError = (err: Error) => pageErrors.push(err.message);
+  const onConsole = (msg: import('@playwright/test').ConsoleMessage) => {
     if (msg.type() === 'error') consoleErrors.push(msg.text());
-  });
-  await fn();
+  };
+  page.on('pageerror', onPageError);
+  page.on('console', onConsole);
+  try {
+    await fn();
+  } finally {
+    page.off('pageerror', onPageError);
+    page.off('console', onConsole);
+  }
   expect(pageErrors, 'Uncaught page errors').toEqual([]);
   expect(consoleErrors, 'Console errors (including React hydration mismatches)').toEqual([]);
 }
@@ -39,7 +46,7 @@ test.describe('Breadcrumb navigation', () => {
   test('omitted on all five locale homepages', async ({ page }) => {
     for (const prefix of ['', '/pl', '/de', '/es', '/fr']) {
       await expectNoErrors(page, async () => {
-        const res = await page.goto(prefix + '/', { waitUntil: 'load' });
+        const res = await page.goto(prefix + '/', { waitUntil: 'networkidle' });
         expect(res?.ok()).toBeTruthy();
         await expect(page.locator('#softcloud-breadcrumbs-root')).toHaveCount(0);
         await expect(page.locator('nav.sc-breadcrumbs')).toHaveCount(0);
@@ -52,7 +59,7 @@ test.describe('Breadcrumb navigation', () => {
 
     // 1. /guides/
     await expectNoErrors(page, async () => {
-      await page.goto('/guides/', { waitUntil: 'load' });
+      await page.goto('/guides/', { waitUntil: 'networkidle' });
       const trail = await readBreadcrumbItems(page);
       expect(trail.ariaLabel).toBe('Breadcrumbs');
       expect(trail.hasOl).toBe(true);
@@ -66,7 +73,7 @@ test.describe('Breadcrumb navigation', () => {
 
     // 2. /linux/ (folder links to /projects)
     await expectNoErrors(page, async () => {
-      await page.goto('/linux/', { waitUntil: 'load' });
+      await page.goto('/linux/', { waitUntil: 'networkidle' });
       const trail = await readBreadcrumbItems(page);
       expect(trail.items).toEqual([
         { tag: 'a', text: 'SoftCloud Hub', href: '/', ariaCurrent: null, liText: 'SoftCloud Hub' },
@@ -77,7 +84,7 @@ test.describe('Breadcrumb navigation', () => {
 
     // 3. /projects/ (collapses folder landing page cleanly)
     await expectNoErrors(page, async () => {
-      await page.goto('/projects/', { waitUntil: 'load' });
+      await page.goto('/projects/', { waitUntil: 'networkidle' });
       const trail = await readBreadcrumbItems(page);
       expect(trail.items).toEqual([
         { tag: 'a', text: 'SoftCloud Hub', href: '/', ariaCurrent: null, liText: 'SoftCloud Hub' },
@@ -87,7 +94,7 @@ test.describe('Breadcrumb navigation', () => {
 
     // 4. /breadcrumb/ (deep component page: links Web Awesome Components -> /components, Navigation is label)
     await expectNoErrors(page, async () => {
-      await page.goto('/breadcrumb/', { waitUntil: 'load' });
+      await page.goto('/breadcrumb/', { waitUntil: 'networkidle' });
       const trail = await readBreadcrumbItems(page);
       expect(trail.items).toEqual([
         { tag: 'a', text: 'SoftCloud Hub', href: '/', ariaCurrent: null, liText: 'SoftCloud Hub' },
@@ -154,7 +161,7 @@ test.describe('Breadcrumb navigation', () => {
 
     for (const c of cases) {
       await expectNoErrors(page, async () => {
-        await page.goto(c.url, { waitUntil: 'load' });
+        await page.goto(c.url, { waitUntil: 'networkidle' });
         const trail = await readBreadcrumbItems(page);
         expect(trail.ariaLabel).toBe(c.label);
         expect(trail.items.map(i => ({ text: i.text, href: i.href }))).toEqual(c.items);
@@ -170,11 +177,10 @@ test.describe('Breadcrumb navigation', () => {
       await page.goto('/', { waitUntil: 'domcontentloaded' });
       await expect(page.locator('#softcloud-breadcrumbs-root')).toHaveCount(0);
 
-      await page.goto('/breadcrumb/', { waitUntil: 'domcontentloaded' });
+      await page.goto('/breadcrumb/', { waitUntil: 'load' });
       const nav = page.locator('nav.sc-breadcrumbs');
       await expect(nav).toBeVisible();
-      const listStyle = await nav.locator('ol.sc-breadcrumbs__list').evaluate(el => getComputedStyle(el).listStyleType);
-      expect(listStyle).toBe('none');
+      await expect(nav.locator('ol.sc-breadcrumbs__list')).toHaveCSS('list-style-type', 'none');
 
       const trail = await readBreadcrumbItems(page);
       expect(trail.items).toHaveLength(5);
@@ -191,7 +197,7 @@ test.describe('Breadcrumb navigation', () => {
   test('synchronizes across MyST SPA navigation without hydration or console errors', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await expectNoErrors(page, async () => {
-      await page.goto('/', { waitUntil: 'load' });
+      await page.goto('/', { waitUntil: 'networkidle' });
       await expect(page.locator('#softcloud-breadcrumbs-root')).toHaveCount(0);
 
       // Navigate from Overview homepage to /guides/ via Quick Links
