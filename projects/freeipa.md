@@ -18,6 +18,7 @@ This page is a **discovery entry point**, not a duplicate of the laboratory's te
 ## Start here
 
 - [Open FreeIPA documentation](https://freeipa.softcloud.dev/)
+- [Open your synced Personal Calendar](../calendar.md)
 - [Return to all projects](../projects.md)
 
 The destination is an independent site; availability is checked separately from the handbook build.

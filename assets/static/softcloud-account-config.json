@@ -1,0 +1,7 @@
+{
+  "apiBaseUrl": "https://api.softcloud.dev",
+  "realm": "softcloud.dev",
+  "authMode": "bff-credentials",
+  "freeipaPortalUrl": "https://ipa.softcloud.dev/ipa/ui",
+  "syncIntervalMs": 60000
+}

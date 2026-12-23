@@ -20,6 +20,8 @@ project:
       title: SoftCloud Hub
     - file: video-player.md
       title: Video
+    - file: calendar.md
+      title: Calendar
     - title: Systems & Laboratories
       children:
         - file: projects.md

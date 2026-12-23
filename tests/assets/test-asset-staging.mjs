@@ -21,7 +21,7 @@ test('Stages Web Awesome dist-cdn, Font Awesome, and SoftCloud assets', () => {
 
   const { destRoot, stagedCount, chunkStats } = stageAssets(tmpStageDir);
   assert.equal(destRoot, tmpStageDir);
-  assert.equal(stagedCount, 10);
+  assert.equal(stagedCount, 13);
   assert.equal(chunkStats.initialCount, 396);
   assert.equal(chunkStats.finalCount, 135);
   assert.equal(chunkStats.eliminatedCount, 261);
@@ -56,6 +56,9 @@ test('Stages Web Awesome dist-cdn, Font Awesome, and SoftCloud assets', () => {
     'vendor/fontawesome/svgs/brands/github.svg',
     'vendor/fontawesome/svgs/regular/circle-check.svg',
     'static/softcloud.css',
+    'static/account.css',
+    'static/calendar.css',
+    'static/softcloud-account-config.json',
     'static/softcloud-theme.js',
     'static/softcloud-theme-init.js',
     'static/softcloud-webawesome.mjs',

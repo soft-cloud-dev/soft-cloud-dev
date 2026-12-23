@@ -1,0 +1,166 @@
+import { test, expect } from "@playwright/test";
+import { spawn } from "node:child_process";
+
+const MOCK_PORT = 4185;
+const MOCK_URL = `http://127.0.0.1:${MOCK_PORT}`;
+
+let mockProc: ReturnType<typeof spawn> | null = null;
+
+async function waitForServer(url: string, timeoutMs = 5_000) {
+  const start = Date.now();
+  while (Date.now() - start < timeoutMs) {
+    try {
+      const resp = await fetch(`${url}/v1/auth/session`);
+      if (resp.ok) return;
+    } catch {
+      // Retry
+    }
+    await new Promise((r) => setTimeout(r, 100));
+  }
+  throw new Error(`Mock server did not start at ${url}`);
+}
+
+test.beforeAll(async () => {
+  mockProc = spawn(process.execPath, ["scripts/mock-account-server.mjs"], {
+    env: {
+      ...process.env,
+      PORT: String(MOCK_PORT),
+      ALLOWED_ORIGIN: "http://127.0.0.1:4174",
+    },
+    stdio: "ignore",
+  });
+  await waitForServer(MOCK_URL);
+});
+
+test.afterAll(() => {
+  mockProc?.kill();
+  mockProc = null;
+});
+
+test.beforeEach(async ({ page }) => {
+  await fetch(`${MOCK_URL}/__test__/reset`, { method: "POST" });
+  await page.addInitScript((apiBaseUrl) => {
+    (window as unknown as Record<string, unknown>).__SC_ACCOUNT_CONFIG__ = {
+      apiBaseUrl,
+      realm: "softcloud.dev",
+      authMode: "bff-credentials",
+      freeipaPortalUrl: "https://ipa.softcloud.dev/ipa/ui",
+      syncIntervalMs: 60000,
+    };
+  }, MOCK_URL);
+});
+
+test("FreeIPA sign-in modal, validation, session persistence, and sign-out", async ({ page }) => {
+  await page.goto("/");
+  const trigger = page.locator("#sc-account-trigger");
+  await expect(trigger).toBeVisible();
+  await expect(trigger).toContainText("Sign in");
+
+  await trigger.click();
+  const dialog = page.locator("#sc-auth-dialog");
+  await expect(dialog).toBeVisible();
+
+  // Verify autofill semantics & show password toggle
+  await expect(page.locator("#sc-auth-username")).toHaveAttribute("autocomplete", "username");
+  await expect(page.locator("#sc-auth-password")).toHaveAttribute("autocomplete", "current-password");
+  await page.locator(".sc-auth-pw-toggle").click();
+  await expect(page.locator("#sc-auth-password")).toHaveAttribute("type", "text");
+  await page.locator(".sc-auth-pw-toggle").click();
+  await expect(page.locator("#sc-auth-password")).toHaveAttribute("type", "password");
+
+  // Invalid credentials error
+  await page.locator("#sc-auth-username").fill("alice");
+  await page.locator("#sc-auth-password").fill("wrong-password");
+  await page.locator(".sc-auth-submit").click();
+  await expect(page.locator(".sc-auth-alert")).toBeVisible();
+
+  // Successful login
+  await page.locator("#sc-auth-password").fill("softcloud-dev-pass");
+  await page.locator(".sc-auth-submit").click();
+  await expect(dialog).toBeHidden();
+  await expect(trigger).toContainText("alice");
+
+  // Open account dropdown & verify Calendar link
+  await trigger.click();
+  await expect(page.locator("#sc-account-dropdown")).toBeVisible();
+  await expect(page.locator('#sc-account-dropdown a[href$="/calendar/"]')).toBeVisible();
+
+  // Sign out
+  await page.getByRole("menuitem", { name: "Sign out" }).click();
+  await expect(trigger).toContainText("Sign in");
+});
+
+test("Calendar gate, CRUD sync across reload, views, XSS safety, and offline queue", async ({ page, context }) => {
+  await page.goto("/calendar/");
+  await expect(page.locator(".sc-cal-gate")).toBeVisible();
+
+  // Sign in from calendar gate button
+  await page.locator(".sc-cal-gate").getByRole("button", { name: "Sign in with FreeIPA" }).click();
+  await page.locator("#sc-auth-username").fill("alice@softcloud.dev");
+  await page.locator("#sc-auth-password").fill("softcloud-dev-pass");
+  await page.locator(".sc-auth-submit").click();
+
+  await expect(page.locator(".sc-cal-gate")).toBeHidden();
+  await expect(page.locator(".sc-cal-sync-pill")).toContainText("Synced");
+  await expect(page.locator(".sc-cal-pill", { hasText: "FreeIPA Replica Check" })).toBeVisible();
+
+  // Create a new event with HTML-like title to confirm XSS-safe text rendering
+  const title = "Sync Test <img src=x onerror=window.__xss=1>";
+  await page.locator(".sc-cal-toolbar").getByRole("button", { name: "+ New event" }).click();
+  await page.locator("#sc-cal-f-title").fill(title);
+  await page.locator("#sc-cal-f-loc").fill("Lab 2");
+  await page.getByRole("button", { name: "Save event" }).click();
+
+  await expect(page.locator(".sc-cal-pill", { hasText: title })).toBeVisible();
+  const xssHit = await page.evaluate(() => Boolean((window as unknown as Record<string, unknown>).__xss));
+  expect(xssHit).toBe(false);
+
+  // Switch between Week and Day views
+  await page.getByRole("tab", { name: "Week" }).click();
+  await expect(page.locator(".sc-cal-week-grid")).toBeVisible();
+  await page.getByRole("tab", { name: "Day" }).click();
+  await expect(page.locator(".sc-cal-day-view")).toBeVisible();
+  await expect(page.locator(".sc-cal-event-card__title", { hasText: title })).toBeVisible();
+
+  // Reload persists synced event from server
+  await page.reload();
+  await expect(page.locator(".sc-cal-sync-pill")).toContainText("Synced");
+  await expect(page.locator(".sc-cal-event-card__title", { hasText: title })).toBeVisible();
+
+  // Offline queue & reconnect sync
+  await context.setOffline(true);
+  await page.locator(".sc-cal-toolbar").getByRole("button", { name: "+ New event" }).click();
+  await page.locator("#sc-cal-f-title").fill("Offline Queued Event");
+  await page.getByRole("button", { name: "Save event" }).click();
+  await expect(page.locator(".sc-cal-sync-pill")).toContainText("Offline (1 pending)");
+
+  await context.setOffline(false);
+  await page.evaluate(() => window.dispatchEvent(new Event("online")));
+  await expect(page.locator(".sc-cal-sync-pill")).toContainText("Synced");
+  await expect(page.locator(".sc-cal-event-card__title", { hasText: "Offline Queued Event" })).toBeVisible();
+});
+
+test("Calendar conflict resolution banner offers Keep my version and Use server version", async ({ page }) => {
+  await page.goto("/calendar/");
+  await page.locator(".sc-cal-gate").getByRole("button", { name: "Sign in with FreeIPA" }).click();
+  await page.locator("#sc-auth-username").fill("alice");
+  await page.locator("#sc-auth-password").fill("softcloud-dev-pass");
+  await page.locator(".sc-auth-submit").click();
+  await expect(page.locator(".sc-cal-pill", { hasText: "FreeIPA Replica Check" })).toBeVisible();
+
+  // Simulate another device updating evt_seed_1 on the server while our tab holds v1
+  await fetch(`${MOCK_URL}/__test__/inject-server-update`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ eventId: "evt_seed_1", title: "Server Updated Replica Check" }),
+  });
+
+  await page.locator(".sc-cal-pill", { hasText: "FreeIPA Replica Check" }).click();
+  await page.locator("#sc-cal-f-title").fill("Local Replica Check Edit");
+  await page.getByRole("button", { name: "Save event" }).click();
+
+  await expect(page.locator(".sc-cal-banner", { hasText: "Sync conflict" })).toBeVisible();
+  await page.getByRole("button", { name: "Use server version" }).click();
+  await expect(page.locator(".sc-cal-banner")).toBeHidden();
+  await expect(page.locator(".sc-cal-pill", { hasText: "Server Updated Replica Check" })).toBeVisible();
+});

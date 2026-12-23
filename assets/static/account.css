@@ -1,0 +1,553 @@
+/* SoftCloud FreeIPA Account Menu & Sign-In Dialog Stylesheet
+ * Self-hosted styles, full light/dark theme parity, accessible deferred validation.
+ */
+
+:root {
+  --sc-acc-bg: #ffffff;
+  --sc-acc-surface: #f8f9fb;
+  --sc-acc-surface-hover: #eef1f6;
+  --sc-acc-text: #090a0d;
+  --sc-acc-muted: #4b5563;
+  --sc-acc-border: #cbd2dc;
+  --sc-acc-subtle: #e2e6ec;
+  --sc-acc-accent: #c20015;
+  --sc-acc-accent-hover: #a10012;
+  --sc-acc-accent-text: #ffffff;
+  --sc-acc-focus: #2a5db4;
+  --sc-acc-error-bg: #fef2f2;
+  --sc-acc-error-fg: #b91c1c;
+  --sc-acc-error-border: #dc2626;
+  --sc-acc-ok-border: #188038;
+  --sc-acc-shadow: 0 18px 48px rgba(9, 10, 13, 0.18);
+  --sc-acc-radius: 10px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]):not(.light) {
+    --sc-acc-bg: #121b29;
+    --sc-acc-surface: #182334;
+    --sc-acc-surface-hover: #213047;
+    --sc-acc-text: #f7f9ff;
+    --sc-acc-muted: #b8c5d9;
+    --sc-acc-border: #435269;
+    --sc-acc-subtle: #2c3b52;
+    --sc-acc-accent: #e0334a;
+    --sc-acc-accent-hover: #ff566c;
+    --sc-acc-accent-text: #ffffff;
+    --sc-acc-focus: #91cdff;
+    --sc-acc-error-bg: #3b1720;
+    --sc-acc-error-fg: #ffb3be;
+    --sc-acc-error-border: #ff7889;
+    --sc-acc-ok-border: #4ade80;
+    --sc-acc-shadow: 0 20px 56px rgba(0, 0, 0, 0.52);
+  }
+}
+
+:root[data-theme="dark"],
+:root.dark,
+:root.wa-dark {
+  --sc-acc-bg: #121b29;
+  --sc-acc-surface: #182334;
+  --sc-acc-surface-hover: #213047;
+  --sc-acc-text: #f7f9ff;
+  --sc-acc-muted: #b8c5d9;
+  --sc-acc-border: #435269;
+  --sc-acc-subtle: #2c3b52;
+  --sc-acc-accent: #e0334a;
+  --sc-acc-accent-hover: #ff566c;
+  --sc-acc-accent-text: #ffffff;
+  --sc-acc-focus: #91cdff;
+  --sc-acc-error-bg: #3b1720;
+  --sc-acc-error-fg: #ffb3be;
+  --sc-acc-error-border: #ff7889;
+  --sc-acc-ok-border: #4ade80;
+  --sc-acc-shadow: 0 20px 56px rgba(0, 0, 0, 0.52);
+}
+
+.sc-acc-host {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  z-index: 40;
+}
+
+.sc-acc-host-floating {
+  position: fixed;
+  top: 0.75rem;
+  right: 6.75rem;
+  z-index: 60;
+}
+
+.sc-acc-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 36px;
+  padding: 0.35rem 0.72rem;
+  border-radius: 8px;
+  border: 1px solid var(--sc-acc-border);
+  background: var(--sc-acc-surface);
+  color: var(--sc-acc-text);
+  font: 600 0.875rem/1.2 Inter, system-ui, -apple-system, sans-serif;
+  cursor: pointer;
+  white-space: nowrap;
+  touch-action: manipulation;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.sc-acc-trigger:hover {
+  background: var(--sc-acc-surface-hover);
+  border-color: var(--sc-acc-muted);
+  color: var(--sc-acc-text);
+}
+
+.sc-acc-trigger:focus-visible {
+  outline: 3px solid var(--sc-acc-focus);
+  outline-offset: 2px;
+}
+
+.sc-acc-trigger--signed-out {
+  background: var(--sc-acc-surface);
+}
+
+.sc-acc-trigger svg {
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+}
+
+.sc-acc-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.55rem;
+  height: 1.55rem;
+  border-radius: 999px;
+  background: var(--sc-acc-accent);
+  color: var(--sc-acc-accent-text);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  flex: none;
+}
+
+.sc-acc-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  min-width: 248px;
+  padding: 0.45rem;
+  border-radius: var(--sc-acc-radius);
+  border: 1px solid var(--sc-acc-border);
+  background: var(--sc-acc-bg);
+  color: var(--sc-acc-text);
+  box-shadow: var(--sc-acc-shadow);
+  z-index: 90;
+  font-family: Inter, system-ui, -apple-system, sans-serif;
+}
+
+.sc-acc-menu[hidden] {
+  display: none !important;
+}
+
+.sc-acc-menu__header {
+  padding: 0.55rem 0.65rem 0.65rem;
+  margin-bottom: 0.35rem;
+  border-bottom: 1px solid var(--sc-acc-subtle);
+}
+
+.sc-acc-menu__name {
+  display: block;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--sc-acc-text);
+  line-height: 1.25;
+}
+
+.sc-acc-menu__principal {
+  display: block;
+  margin-top: 0.15rem;
+  font-size: 0.78rem;
+  color: var(--sc-acc-muted);
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  overflow-wrap: anywhere;
+}
+
+.sc-acc-menu__item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.55rem 0.65rem;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--sc-acc-text);
+  font: 500 0.88rem/1.3 Inter, system-ui, -apple-system, sans-serif;
+  text-decoration: none;
+  text-align: left;
+  cursor: pointer;
+  justify-content: flex-start;
+}
+
+.sc-acc-menu__item:hover,
+.sc-acc-menu__item:focus-visible {
+  background: var(--sc-acc-surface-hover);
+  color: var(--sc-acc-text);
+  outline: none;
+}
+
+.sc-acc-menu__item:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--sc-acc-focus);
+}
+
+.sc-acc-menu__item svg {
+  width: 1rem;
+  height: 1rem;
+  color: var(--sc-acc-muted);
+  flex: none;
+}
+
+.sc-acc-menu__item--danger {
+  color: var(--sc-acc-error-fg);
+}
+
+.sc-acc-menu__item--danger svg {
+  color: currentColor;
+}
+
+.sc-acc-menu__divider {
+  height: 1px;
+  margin: 0.35rem 0;
+  background: var(--sc-acc-subtle);
+}
+
+/* Native <dialog> modal for FreeIPA Sign In */
+.sc-auth-dialog {
+  width: min(440px, calc(100vw - 1.5rem));
+  max-height: calc(100dvh - 2rem);
+  padding: 0;
+  border: 1px solid var(--sc-acc-border);
+  border-radius: 14px;
+  background: var(--sc-acc-bg);
+  color: var(--sc-acc-text);
+  box-shadow: var(--sc-acc-shadow);
+  font-family: Inter, system-ui, -apple-system, sans-serif;
+  overflow: auto;
+  margin: auto;
+}
+
+.sc-auth-dialog:modal {
+  overscroll-behavior: contain;
+}
+
+.sc-auth-dialog::backdrop {
+  background: rgba(8, 13, 24, 0.56);
+  backdrop-filter: blur(2px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+.sc-auth-dialog__inner {
+  padding: 1.4rem 1.45rem 1.5rem;
+}
+
+.sc-auth-dialog__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1.1rem;
+}
+
+.sc-auth-dialog__eyebrow {
+  margin: 0 0 0.25rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--sc-acc-accent);
+}
+
+.sc-auth-dialog__title {
+  margin: 0;
+  font-size: 1.32rem;
+  font-weight: 750;
+  line-height: 1.22;
+  color: var(--sc-acc-text);
+}
+
+.sc-auth-dialog__subtitle {
+  margin: 0.35rem 0 0;
+  font-size: 0.87rem;
+  color: var(--sc-acc-muted);
+  line-height: 1.4;
+}
+
+.sc-auth-dialog__close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  border: 0;
+  background: transparent;
+  color: var(--sc-acc-muted);
+  cursor: pointer;
+  flex: none;
+}
+
+.sc-auth-dialog__close:hover {
+  background: var(--sc-acc-surface-hover);
+  color: var(--sc-acc-text);
+}
+
+.sc-auth-dialog__close:focus-visible {
+  outline: 3px solid var(--sc-acc-focus);
+  outline-offset: 2px;
+}
+
+.sc-auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.95rem;
+}
+
+.sc-auth-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.sc-auth-field label {
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--sc-acc-text);
+}
+
+.sc-auth-hint {
+  font-size: 0.78rem;
+  color: var(--sc-acc-muted);
+}
+
+.sc-auth-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.sc-auth-field input {
+  width: 100%;
+  min-height: 42px;
+  padding: 0.55rem 0.75rem;
+  border-radius: 8px;
+  border: 1px solid var(--sc-acc-border);
+  background: var(--sc-acc-surface);
+  color: var(--sc-acc-text);
+  font: 400 0.95rem/1.4 Inter, system-ui, -apple-system, sans-serif;
+}
+
+.sc-auth-field input:focus-visible {
+  outline: 3px solid var(--sc-acc-focus);
+  outline-offset: 1px;
+  border-color: var(--sc-acc-focus);
+}
+
+.sc-auth-field input:is(:user-invalid, .user-invalid-fallback) {
+  border-color: var(--sc-acc-error-border);
+  background: var(--sc-acc-error-bg);
+}
+
+.sc-auth-field input:is(:user-valid, .user-valid-fallback) {
+  border-color: var(--sc-acc-ok-border);
+}
+
+.sc-auth-field-error {
+  display: none;
+  font-size: 0.8rem;
+  color: var(--sc-acc-error-fg);
+}
+
+.sc-auth-field:has(input:is(:user-invalid, .user-invalid-fallback)) .sc-auth-field-error {
+  display: block;
+}
+
+.sc-auth-pw-toggle {
+  position: absolute;
+  right: 0.35rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+  padding: 0 0.5rem;
+  border-radius: 6px;
+  border: 0;
+  background: transparent;
+  color: var(--sc-acc-muted);
+  font: 600 0.76rem/1 Inter, system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.sc-auth-pw-toggle:hover {
+  background: var(--sc-acc-surface-hover);
+  color: var(--sc-acc-text);
+}
+
+.sc-auth-pw-toggle:focus-visible {
+  outline: 2px solid var(--sc-acc-focus);
+  outline-offset: 1px;
+}
+
+.sc-auth-input-wrap input[type="password"],
+.sc-auth-input-wrap input[data-pw="1"] {
+  padding-right: 4rem;
+}
+
+.sc-auth-otp-details summary {
+  font-size: 0.83rem;
+  font-weight: 600;
+  color: var(--sc-acc-muted);
+  cursor: pointer;
+  user-select: none;
+  padding: 0.15rem 0;
+}
+
+.sc-auth-otp-details[open] summary {
+  margin-bottom: 0.45rem;
+}
+
+.sc-auth-alert {
+  padding: 0.7rem 0.85rem;
+  border-radius: 8px;
+  border: 1px solid var(--sc-acc-error-border);
+  background: var(--sc-acc-error-bg);
+  color: var(--sc-acc-error-fg);
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+
+.sc-auth-alert[hidden] {
+  display: none !important;
+}
+
+.sc-auth-alert a {
+  color: inherit;
+  text-decoration: underline;
+  font-weight: 600;
+}
+
+.sc-auth-submit {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.65rem 1rem;
+  border: 0;
+  border-radius: 8px;
+  background: var(--sc-acc-accent);
+  color: var(--sc-acc-accent-text);
+  font: 700 0.94rem/1.2 Inter, system-ui, -apple-system, sans-serif;
+  cursor: pointer;
+}
+
+.sc-auth-submit:hover:not(:disabled) {
+  background: var(--sc-acc-accent-hover);
+}
+
+.sc-auth-submit:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.sc-auth-submit:focus-visible {
+  outline: 3px solid var(--sc-acc-focus);
+  outline-offset: 2px;
+}
+
+.sc-auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  color: var(--sc-acc-muted);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.sc-auth-divider::before,
+.sc-auth-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--sc-acc-subtle);
+}
+
+.sc-auth-oidc-btn {
+  width: 100%;
+  min-height: 42px;
+  padding: 0.55rem 0.9rem;
+  border: 1px solid var(--sc-acc-border);
+  border-radius: 8px;
+  background: var(--sc-acc-surface);
+  color: var(--sc-acc-text);
+  font: 600 0.9rem/1.2 Inter, system-ui, -apple-system, sans-serif;
+  cursor: pointer;
+}
+
+.sc-auth-oidc-btn:hover {
+  background: var(--sc-acc-surface-hover);
+  border-color: var(--sc-acc-muted);
+}
+
+.sc-auth-foot {
+  margin-top: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.8rem;
+  color: var(--sc-acc-muted);
+}
+
+.sc-auth-foot a {
+  color: var(--sc-acc-focus);
+  text-decoration: underline;
+}
+
+.sc-acc-visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+/* Overview toolbar integration adjustments */
+header.toolbar .sc-acc-host.popup {
+  padding: 0 0 0 0.25rem;
+}
+header.toolbar .sc-acc-host.popup::before,
+header.toolbar .sc-acc-host.popup::after {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .sc-acc-trigger__label {
+    display: none;
+  }
+  .sc-acc-trigger {
+    padding: 0.35rem 0.5rem;
+    min-width: 38px;
+    justify-content: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sc-acc-trigger {
+    transition: none;
+  }
+}

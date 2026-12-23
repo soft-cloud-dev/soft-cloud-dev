@@ -16,6 +16,7 @@ from __future__ import annotations
 import argparse
 import html as html_lib
 import json
+import os
 import re
 import shutil
 import sys
@@ -485,6 +486,18 @@ def render_overview_html(
     strings_json = _escape_json_for_script(runtime_strings)
     audio_json = _escape_json_for_script(audio_meta)
     page_desc = html_lib.escape(raw_t("summary", "Engineering guides and notebooks you can reproduce from source."), quote=True)
+    api_base_override = os.environ.get("SOFTCLOUD_API_BASE_URL", "").strip()
+    auth_mode_override = os.environ.get("SOFTCLOUD_AUTH_MODE", "").strip()
+    account_meta_lines = []
+    if api_base_override:
+        account_meta_lines.append(
+            f'  <meta name="sc-api-base" content="{html_lib.escape(api_base_override, quote=True)}" />'
+        )
+    if auth_mode_override:
+        account_meta_lines.append(
+            f'  <meta name="sc-auth-mode" content="{html_lib.escape(auth_mode_override, quote=True)}" />'
+        )
+    account_meta_html = ("\n" + "\n".join(account_meta_lines)) if account_meta_lines else ""
 
     return f"""<!doctype html>
 <html lang="{html_lib.escape(html_lang, quote=True)}" data-theme="light" data-sc-overview-shell="1">
@@ -492,12 +505,13 @@ def render_overview_html(
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="color-scheme" content="light dark" />
-  <meta name="sc-locale" content="{html_lib.escape(locale_code, quote=True)}" />
+  <meta name="sc-locale" content="{html_lib.escape(locale_code, quote=True)}" />{account_meta_html}
   <meta name="description" content="{page_desc}" />
   <title>{t("page_title", "Executable Handbook — SoftCloud")}</title>
   <link rel="icon" href="{base_esc}/images/favicon.ico" />
   <script src="{base_esc}/static/softcloud-theme-init.js"></script>
   <link rel="stylesheet" href="{base_esc}/static/overview/overview.css" />
+  <link rel="stylesheet" href="{base_esc}/static/account.css" />
   <link rel="canonical" href="{html_lib.escape(self_canonical, quote=True)}" />
 {chr(10).join(alternate_links)}
 </head>
@@ -515,6 +529,7 @@ def render_overview_html(
       <nav aria-labelledby="bookHeading">
         <h2 id="bookHeading">{t("group_handbook", "Handbook")}</h2>
         <a class="selected entry" href="#main" aria-current="page"><i class="icon book" aria-hidden="true"></i>{t("nav_overview", "Overview")}</a>
+        {entry_link("calendar", "notes", "nav_calendar", "Calendar")}
         <details>
           <summary class="entry"><i class="icon notes" aria-hidden="true"></i>{t("group_guides", "Guides")}<i class="icon down" aria-hidden="true"></i></summary>
           <div class="children">
@@ -566,6 +581,7 @@ def render_overview_html(
         </div>
       </div>
       <button id="theme" type="button" aria-label="{t("theme_switch_dark", "Switch to dark mode")}"><i class="icon moon light-only" aria-hidden="true"></i><i class="icon sun dark-only" aria-hidden="true"></i></button>
+      <div class="popup sc-acc-host" id="softcloud-account-menu-root" data-sc-account-menu="1" data-sc-base-url="{base_esc}"></div>
     </header>
     <main id="main">
       <div class="intro">
@@ -671,7 +687,7 @@ def render_overview_pages(
     # Ensure shared theme scripts exist even if stage-webawesome-assets hasn't run yet.
     static_dst = output_html_dir / "static"
     static_dst.mkdir(parents=True, exist_ok=True)
-    for helper in ("softcloud-theme-init.js", "softcloud-theme.js"):
+    for helper in ("softcloud-theme-init.js", "softcloud-theme.js", "account.css", "calendar.css", "softcloud-account-config.json"):
         src = root / "assets" / "static" / helper
         if src.is_file():
             shutil.copy2(src, static_dst / helper)

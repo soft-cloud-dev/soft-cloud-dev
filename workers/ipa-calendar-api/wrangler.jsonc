@@ -1,0 +1,35 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "softcloud-ipa-calendar-api",
+  "main": "src/index.mjs",
+  "compatibility_date": "2026-12-23",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": {
+    "enabled": true,
+    "logs": {
+      "enabled": true,
+      "head_sampling_rate": 1
+    },
+    "traces": {
+      "enabled": true,
+      "head_sampling_rate": 0.1
+    }
+  },
+  "workers_dev": true,
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "softcloud-ipa-calendar",
+      "database_id": "a10ace83-20aa-45c1-85be-cb7ee38f87b3",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "vars": {
+    "IPA_BASE_URL": "https://ipa.softcloud.dev",
+    "IPA_REALM": "softcloud.dev",
+    "IPA_PORTAL_URL": "https://ipa.softcloud.dev/ipa/ui",
+    "ALLOWED_ORIGINS": "https://my.softcloud.dev",
+    "COOKIE_DOMAIN": ".softcloud.dev",
+    "SESSION_TTL_SECONDS": "86400"
+  }
+}

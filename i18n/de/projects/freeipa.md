@@ -18,6 +18,7 @@ Diese Seite ist ein **Entdeckungs-Einstiegspunkt** und keine Kopie der technisch
 ## Start hier
 
 - [FreeIPA-Dokumentation öffnen](https://freeipa.softcloud.dev/)
+- [Synchronisierten persönlichen Kalender öffnen](../calendar.md)
 - [Zurück zu allen Projekten](../projects.md)
 
 Das Ziel ist eine eigenständige Website; die Verfügbarkeit wird unabhängig vom Handbuch-Build überprüft.

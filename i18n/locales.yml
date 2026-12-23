@@ -23,6 +23,7 @@ localization:
     mode: "all_except"
     opt_out:
       - "video-player.md"
+      - "calendar.md"
 
 locales:
   en:
@@ -50,6 +51,7 @@ locales:
       toc_titles:
         "SoftCloud Hub": "SoftCloud Hub"
         "Video": "Video"
+        "Calendar": "Calendar"
         "Systems & Laboratories": "Systems & Laboratories"
         "Projects": "Projects"
         "Node Linux": "Node Linux"
@@ -143,6 +145,8 @@ locales:
       theme_switch_light: "Switch to light mode"
       group_handbook: "Handbook"
       nav_overview: "Overview"
+      nav_calendar: "Calendar"
+      account_sign_in: "Sign in"
       group_guides: "Guides"
       guide_publish: "Publish your first page"
       guide_authoring: "Authoring guide"
@@ -221,6 +225,7 @@ locales:
       toc_titles:
         "SoftCloud Hub": "SoftCloud Hub"
         "Video": "Wideo"
+        "Calendar": "Kalendarz"
         "Systems & Laboratories": "Systemy i laboratoria"
         "Projects": "Projekty"
         "Node Linux": "Węzeł Linux"
@@ -314,6 +319,8 @@ locales:
       theme_switch_light: "Przełącz na tryb jasny"
       group_handbook: "Podręcznik"
       nav_overview: "Przegląd"
+      nav_calendar: "Kalendarz"
+      account_sign_in: "Zaloguj się"
       group_guides: "Poradniki"
       guide_publish: "Opublikuj pierwszą stronę"
       guide_authoring: "Przewodnik tworzenia UI"
@@ -392,6 +399,7 @@ locales:
       toc_titles:
         "SoftCloud Hub": "SoftCloud Hub"
         "Video": "Video"
+        "Calendar": "Kalender"
         "Systems & Laboratories": "Systeme und Labore"
         "Projects": "Projekte"
         "Node Linux": "Linux-Knoten"
@@ -485,6 +493,8 @@ locales:
       theme_switch_light: "In den hellen Modus wechseln"
       group_handbook: "Handbuch"
       nav_overview: "Übersicht"
+      nav_calendar: "Kalender"
+      account_sign_in: "Anmelden"
       group_guides: "Anleitungen"
       guide_publish: "Erste Seite veröffentlichen"
       guide_authoring: "UI-Autorenleitfaden"
@@ -563,6 +573,7 @@ locales:
       toc_titles:
         "SoftCloud Hub": "SoftCloud Hub"
         "Video": "Vídeo"
+        "Calendar": "Calendario"
         "Systems & Laboratories": "Sistemas y laboratorios"
         "Projects": "Proyectos"
         "Node Linux": "Nodo Linux"
@@ -656,6 +667,8 @@ locales:
       theme_switch_light: "Cambiar a modo claro"
       group_handbook: "Manual"
       nav_overview: "Resumen"
+      nav_calendar: "Calendario"
+      account_sign_in: "Iniciar sesión"
       group_guides: "Guías"
       guide_publish: "Publica tu primera página"
       guide_authoring: "Guía de autoría UI"
@@ -734,6 +747,7 @@ locales:
       toc_titles:
         "SoftCloud Hub": "SoftCloud Hub"
         "Video": "Vidéo"
+        "Calendar": "Calendrier"
         "Systems & Laboratories": "Systèmes et laboratoires"
         "Projects": "Projets"
         "Node Linux": "Nœud Linux"
@@ -827,6 +841,8 @@ locales:
       theme_switch_light: "Passer en mode clair"
       group_handbook: "Manuel"
       nav_overview: "Aperçu"
+      nav_calendar: "Calendrier"
+      account_sign_in: "Connexion"
       group_guides: "Guides"
       guide_publish: "Publier votre première page"
       guide_authoring: "Guide de rédaction UI"

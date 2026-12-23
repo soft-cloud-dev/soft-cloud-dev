@@ -1440,6 +1440,65 @@ def inject_breadcrumbs_into_html(
     return count
 
 
+def inject_account_menu_into_html(
+    html_dir: Path,
+    outer_base_url: str = "",
+) -> int:
+    """Inject global FreeIPA Account Menu stylesheet, host element, and module initializer."""
+    clean_base = outer_base_url.rstrip("/")
+    widget_src = f"{clean_base}/widgets/account-menu.mjs"
+    css_href = f"{clean_base}/static/account.css"
+    cal_css_href = f"{clean_base}/static/calendar.css"
+    api_base_override = os.environ.get("SOFTCLOUD_API_BASE_URL", "").strip()
+    auth_mode_override = os.environ.get("SOFTCLOUD_AUTH_MODE", "").strip()
+
+    meta_tags = ""
+    if api_base_override:
+        meta_tags += f'<meta name="sc-api-base" content="{html_lib.escape(api_base_override, quote=True)}" />\n'
+    if auth_mode_override:
+        meta_tags += f'<meta name="sc-auth-mode" content="{html_lib.escape(auth_mode_override, quote=True)}" />\n'
+
+    script_snippet = (
+        f'<script type="module" data-softcloud-account-menu="1">\n'
+        f'import {{ initSiteAccountMenu }} from "{widget_src}";\n'
+        f'initSiteAccountMenu({{ baseUrl: {json.dumps(clean_base)} }});\n'
+        f'</script>\n'
+    )
+
+    count = 0
+    for html_file in sorted(html_dir.rglob("*.html")):
+        if html_file.name.startswith("404") or "_locales" in html_file.parts:
+            continue
+        text = html_file.read_text(encoding="utf-8")
+        if 'data-sc-overview-shell="1"' in text:
+            continue
+        updated = text
+        is_calendar_page = html_file.parent.name == "calendar" or html_file.stem == "calendar"
+
+        if "</head>" in updated:
+            head_inject = ""
+            if api_base_override and 'name="sc-api-base"' not in updated:
+                head_inject += meta_tags
+            if "static/account.css" not in updated:
+                head_inject += f'<link rel="stylesheet" href="{html_lib.escape(css_href, quote=True)}" />\n'
+            if is_calendar_page and "static/calendar.css" not in updated:
+                head_inject += f'<link rel="stylesheet" href="{html_lib.escape(cal_css_href, quote=True)}" />\n'
+            if head_inject:
+                updated = updated.replace("</head>", f"{head_inject}</head>", 1)
+
+        if 'data-softcloud-account-menu="1"' not in updated and "</body>" in updated:
+            bc_marker = '<script type="module" data-softcloud-breadcrumbs="1">'
+            if bc_marker in updated:
+                updated = updated.replace(bc_marker, f"{script_snippet}{bc_marker}", 1)
+            else:
+                updated = updated.replace("</body>", f"{script_snippet}</body>", 1)
+
+        if updated != text:
+            atomic_write_text(html_file, updated)
+            count += 1
+    return count
+
+
 def assemble_combined_html(
     root: Path,
     locale_html_dirs: dict[str, Path],
@@ -1528,6 +1587,12 @@ def assemble_combined_html(
         output_html_dir, route_manifest, locales_cfg, outer_base_url=outer_base_url
     )
     print(f"[OK] Injected breadcrumb navigation into {bc_count} HTML files in {output_html_dir}")
+
+    # 8. Inject global FreeIPA account menu on all MyST book-theme HTML files
+    acc_count = inject_account_menu_into_html(
+        output_html_dir, outer_base_url=outer_base_url
+    )
+    print(f"[OK] Injected account menu into {acc_count} HTML files in {output_html_dir}")
 
     return route_manifest
 

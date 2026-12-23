@@ -18,6 +18,7 @@ Ta strona jest **punktem wejścia i odkrywania**, a nie duplikatem dokumentacji 
 ## Zacznij tutaj
 
 - [Otwórz dokumentację FreeIPA](https://freeipa.softcloud.dev/)
+- [Otwórz zsynchronizowany kalendarz osobisty](../calendar.md)
 - [Wróć do wszystkich projektów](../projects.md)
 
 Docelowa witryna jest niezależna; jej dostępność jest sprawdzana niezależnie od budowania podręcznika.

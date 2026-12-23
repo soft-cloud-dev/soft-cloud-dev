@@ -49,6 +49,9 @@ function collapsePopups() {
   const langMenu = byId('languages');
   if (langBtn) langBtn.setAttribute('aria-expanded', 'false');
   if (langMenu) langMenu.hidden = true;
+  if (window.SoftCloudAccount && typeof window.SoftCloudAccount.collapseMenu === 'function') {
+    window.SoftCloudAccount.collapseMenu();
+  }
 }
 
 function mobileNav(show) {
@@ -537,5 +540,22 @@ if (showcaseHost) {
     })
     .catch((err) => {
       console.warn('Failed to mount identity-showcase widget:', err);
+    });
+}
+
+// ---------------------------------------------------------------------------
+// 8. Mount FreeIPA Account Menu in Overview Toolbar
+// ---------------------------------------------------------------------------
+const accountHost = byId('softcloud-account-menu-root');
+if (accountHost) {
+  const accountWidgetUrl = `${baseUrl}/widgets/account-menu.mjs`;
+  import(accountWidgetUrl)
+    .then((mod) => {
+      if (mod && typeof mod.mountAccountMenu === 'function') {
+        mod.mountAccountMenu(accountHost, { baseUrl });
+      }
+    })
+    .catch((err) => {
+      console.warn('Failed to mount account-menu widget:', err);
     });
 }

@@ -11,8 +11,9 @@
     "test:ssr": "node --test tests/ssr/test-lit-renderer.mjs tests/ssr/test-dsd-structure.mjs tests/ssr/test-nested-components.mjs",
     "test:assets": "node --test tests/assets/test-asset-staging.mjs tests/assets/test-base-paths.mjs",
     "test:catalog": "node --test tests/catalog/test-*.mjs",
+    "test:account": "node --test tests/account/test-*.mjs",
     "test:browser": "playwright test",
-    "test": "node --test tests/myst/test-*.mjs tests/transform/test-*.mjs tests/ssr/test-*.mjs tests/security/test-*.mjs tests/assets/test-*.mjs tests/catalog/test-*.mjs",
+    "test": "node --test tests/myst/test-*.mjs tests/transform/test-*.mjs tests/ssr/test-*.mjs tests/security/test-*.mjs tests/assets/test-*.mjs tests/catalog/test-*.mjs tests/account/test-*.mjs",
     "test:all": "node tests/run-all.mjs",
     "test:ci": "bash scripts/ci-test-driver.sh",
     "verify": "node scripts/ci-test-driver.mjs"
