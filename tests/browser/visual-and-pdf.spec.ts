@@ -90,7 +90,9 @@ test.describe('Visual & Print/PDF Completeness (SC-WA-RENDER-001, WA-009, WA-010
     // 1. Check under mobile viewport
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/');
-    await page.waitForTimeout(500);
+    await page.evaluate(() =>
+      document.fonts.ready.then(() => new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r()))))
+    );
 
     const table = page.locator('table').first();
     await expect(table).toBeVisible();

@@ -136,6 +136,7 @@ const server = http.createServer((req, res) => {
   res.writeHead(200, {
     'Content-Type': contentType,
     'Accept-Ranges': 'bytes',
+    'Cache-Control': 'public, max-age=3600',
     'Content-Length': stat.size,
   });
   fs.createReadStream(null, { fd }).pipe(res);

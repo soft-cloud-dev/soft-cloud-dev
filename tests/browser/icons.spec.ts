@@ -31,9 +31,13 @@ test.describe('Font Awesome & Web Awesome Icon Integration (WA-001, WA-ICON-001,
 
     await page.goto('/');
 
-    // Wait for custom elements to define and load icons
+    // Wait for custom elements to define and all local Font Awesome SVGs to render
     await page.waitForFunction(() => customElements.get('wa-icon') !== undefined, null, { timeout: 10000 });
-    await page.waitForTimeout(500);
+    await expect.poll(() => localSvgRequests.length, { timeout: 10000 }).toBeGreaterThanOrEqual(4);
+    await expect.poll(() =>
+      page.locator('wa-icon').evaluateAll((els) => els.length >= 4 && els.every((el) => !!el.shadowRoot?.querySelector('svg'))),
+      { timeout: 10000 }
+    ).toBe(true);
 
     // Assert zero external icon requests were made
     expect(externalIconRequests).toEqual([]);

@@ -25,7 +25,7 @@ function contrastRatio(fg: [number, number, number], bg: [number, number, number
 test.describe('Design Tokens & Style Preview scoped theme and iPad layout', () => {
   test('scoped light and dark preview cards retain local colors across site theme toggles', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
-    const response = await page.goto('/design-tokens-preview/', { waitUntil: 'networkidle' });
+    const response = await page.goto('/design-tokens-preview/', { waitUntil: 'load' });
     expect(response?.ok()).toBeTruthy();
 
     await page.waitForFunction(() => typeof window.SoftCloudTheme === 'object' && document.readyState === 'complete');
@@ -69,11 +69,13 @@ test.describe('Design Tokens & Style Preview scoped theme and iPad layout', () =
       });
 
     await page.evaluate(() => window.SoftCloudTheme?.setTheme('light'));
-    await page.waitForTimeout(100);
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+    await page.evaluate(() => new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r()))));
     const inLightSite = await snapshot();
 
     await page.evaluate(() => window.SoftCloudTheme?.setTheme('dark'));
-    await page.waitForTimeout(100);
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await page.evaluate(() => new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r()))));
     const inDarkSite = await snapshot();
 
     expect(inLightSite).toHaveLength(2);
@@ -98,14 +100,15 @@ test.describe('Design Tokens & Style Preview scoped theme and iPad layout', () =
   for (const width of [768, 820]) {
     test(`at iPad portrait width (${width}px), previews stay side by side with Success below description in both site themes`, async ({ page }) => {
       await page.setViewportSize({ width, height: 1024 });
-      const response = await page.goto('/design-tokens-preview/', { waitUntil: 'networkidle' });
+      const response = await page.goto('/design-tokens-preview/', { waitUntil: 'load' });
       expect(response?.ok()).toBeTruthy();
 
       await page.waitForFunction(() => typeof window.SoftCloudTheme === 'object' && document.readyState === 'complete');
 
       for (const siteTheme of ['light', 'dark'] as const) {
         await page.evaluate((mode) => window.SoftCloudTheme?.setTheme(mode), siteTheme);
-        await page.waitForTimeout(100);
+        await expect(page.locator('html')).toHaveAttribute('data-theme', siteTheme);
+        await page.evaluate(() => new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r()))));
 
         const layout = await page.evaluate(() => {
           const canvas = document.createElement('canvas');

@@ -1,18 +1,5 @@
 import { test, expect } from '@playwright/test';
 
-const IDENTITY_ROUTES = [
-  '/identity/',
-  '/identity/marks/',
-  '/identity/geometry/',
-  '/identity/primitives/',
-  '/identity/patterns/',
-  '/identity/typography/',
-  '/identity/palettes/',
-  '/identity/motion/',
-  '/identity/specimen/',
-  '/identity/applications/',
-];
-
 const DESIGN_SYSTEM_ROUTES = [
   '/design-system/',
   '/design-system/tokens/',
@@ -22,95 +9,107 @@ const DESIGN_SYSTEM_ROUTES = [
   '/design-system/integration/',
 ];
 
-test('all /identity/*, /design-system/*, and /identity-geometry/ routes render cleanly with Lit SSR', async ({ page }) => {
-  const errors: string[] = [];
-  const failedAssets: string[] = [];
-  page.on('pageerror', (e) => errors.push(e.message));
-  page.on('response', (res) => {
-    if (res.status() >= 400) failedAssets.push(`${res.status()} ${res.url()}`);
-  });
+const CONFORMANCE_GROUPS: Array<{ name: string; routes: string[] }> = [
+  { name: 'identity core', routes: ['/identity/', '/identity/marks/', '/identity/geometry/', '/identity/primitives/'] },
+  { name: 'identity visual', routes: ['/identity/patterns/', '/identity/typography/', '/identity/palettes/', '/identity/motion/'] },
+  { name: 'identity interactive & geometry', routes: ['/identity/specimen/', '/identity/applications/', '/identity-geometry/'] },
+  { name: 'design system', routes: DESIGN_SYSTEM_ROUTES },
+];
 
-  for (const route of [...IDENTITY_ROUTES, ...DESIGN_SYSTEM_ROUTES, '/identity-geometry/']) {
-    await page.setViewportSize({ width: 1440, height: 900 });
-    const res = await page.goto(route, { waitUntil: 'networkidle' });
-    expect(res?.ok(), `Route ${route} should return HTTP 200`).toBeTruthy();
-    await expect(page.locator('main h1').first()).toBeVisible();
-    expect(
-      await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1),
-      `No horizontal overflow on desktop at ${route}`
-    ).toBeTruthy();
+for (const group of CONFORMANCE_GROUPS) {
+  test(`${group.name} routes render cleanly with Lit SSR`, async ({ page }) => {
+    const errors: string[] = [];
+    const failedAssets: string[] = [];
+    let currentRoute = '';
+    page.on('pageerror', (e) => errors.push(`${currentRoute}: ${e.message}`));
+    page.on('response', (res) => {
+      if (res.status() >= 400) failedAssets.push(`${currentRoute}: ${res.status()} ${res.url()}`);
+    });
 
-    if (route !== '/identity-geometry/') {
-      const callout = page.locator('wa-callout[did-ssr]').first();
-      await expect(callout, `Lit SSR wa-callout missing on ${route}`).toBeVisible();
-      const borderWidth = await callout.evaluate((el) => parseFloat(getComputedStyle(el).borderTopWidth));
-      expect(borderWidth, `wa-callout border must not be reset to 0 on ${route}`).toBeGreaterThanOrEqual(1);
-    }
+    for (const route of group.routes) {
+      currentRoute = route;
+      await page.setViewportSize({ width: 1440, height: 900 });
+      const res = await page.goto(route, { waitUntil: 'load' });
+      expect(res?.ok(), `Route ${route} should return HTTP 200`).toBeTruthy();
+      await expect(page.locator('main h1').first()).toBeVisible();
+      await page.evaluate(() => document.fonts.ready);
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1),
+        `No horizontal overflow on desktop at ${route}`
+      ).toBeTruthy();
 
-    const h1Font = await page.locator('main h1').first().evaluate((el) => getComputedStyle(el).fontFamily);
-    expect(h1Font, `h1 font must stay Inter on ${route}`).toMatch(/\bInter\b/i);
+      if (route !== '/identity-geometry/') {
+        const callout = page.locator('wa-callout[did-ssr]').first();
+        await expect(callout, `Lit SSR wa-callout missing on ${route}`).toBeVisible();
+        const borderWidth = await callout.evaluate((el) => parseFloat(getComputedStyle(el).borderTopWidth));
+        expect(borderWidth, `wa-callout border must not be reset to 0 on ${route}`).toBeGreaterThanOrEqual(1);
+      }
 
-    if (route === '/identity/marks/') {
-      await expect(page.locator('.sc-id-mark-grid .sc-id-mark-card')).toHaveCount(6);
-    }
+      const h1Font = await page.locator('main h1').first().evaluate((el) => getComputedStyle(el).fontFamily);
+      expect(h1Font, `h1 font must stay Inter on ${route}`).toMatch(/\bInter\b/i);
 
-    if (route === '/identity/applications/') {
-      const studyChecks = await page.evaluate(() => {
-        const parse = (c: string): [number, number, number] => {
-          const m = c.match(/\d+(\.\d+)?/g) || ['0', '0', '0'];
-          return [Number(m[0]), Number(m[1]), Number(m[2])];
-        };
-        const lum = (rgb: [number, number, number]) => {
-          const f = (v: number) => {
-            const s = v / 255;
-            return s <= 0.04045 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+      if (route === '/identity/marks/') {
+        await expect(page.locator('.sc-id-mark-grid .sc-id-mark-card')).toHaveCount(6);
+      }
+
+      if (route === '/identity/applications/') {
+        const studyChecks = await page.evaluate(() => {
+          const parse = (c: string): [number, number, number] => {
+            const m = c.match(/\d+(\.\d+)?/g) || ['0', '0', '0'];
+            return [Number(m[0]), Number(m[1]), Number(m[2])];
           };
-          return 0.2126 * f(rgb[0]) + 0.7152 * f(rgb[1]) + 0.0722 * f(rgb[2]);
-        };
-        const cr = (fg: string, bg: string) => {
-          let l1 = lum(parse(fg));
-          let l2 = lum(parse(bg));
-          if (l1 < l2) [l1, l2] = [l2, l1];
-          return (l1 + 0.05) / (l2 + 0.05);
-        };
-        const checkPanel = (sel: string) => {
-          const surf = document.querySelector(`${sel} .sc-id-surface`)!;
-          const h3 = surf.querySelector('h3')!;
-          const p = surf.querySelector('p')!;
-          const bg = getComputedStyle(surf).backgroundColor;
+          const lum = (rgb: [number, number, number]) => {
+            const f = (v: number) => {
+              const s = v / 255;
+              return s <= 0.04045 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+            };
+            return 0.2126 * f(rgb[0]) + 0.7152 * f(rgb[1]) + 0.0722 * f(rgb[2]);
+          };
+          const cr = (fg: string, bg: string) => {
+            let l1 = lum(parse(fg));
+            let l2 = lum(parse(bg));
+            if (l1 < l2) [l1, l2] = [l2, l1];
+            return (l1 + 0.05) / (l2 + 0.05);
+          };
+          const checkPanel = (sel: string) => {
+            const surf = document.querySelector(`${sel} .sc-id-surface`)!;
+            const h3 = surf.querySelector('h3')!;
+            const p = surf.querySelector('p')!;
+            const bg = getComputedStyle(surf).backgroundColor;
+            return {
+              bg,
+              h3Cr: cr(getComputedStyle(h3).color, bg),
+              pCr: cr(getComputedStyle(p).color, bg),
+            };
+          };
           return {
-            bg,
-            h3Cr: cr(getComputedStyle(h3).color, bg),
-            pCr: cr(getComputedStyle(p).color, bg),
+            dark: checkPanel('.sc-id-access-panel--dark'),
+            light: checkPanel('.sc-id-access-panel--light'),
           };
-        };
-        return {
-          dark: checkPanel('.sc-id-access-panel--dark'),
-          light: checkPanel('.sc-id-access-panel--light'),
-        };
-      });
-      expect(studyChecks.dark.bg).toBe('rgb(11, 15, 25)');
-      expect(studyChecks.dark.h3Cr).toBeGreaterThanOrEqual(4.5);
-      expect(studyChecks.dark.pCr).toBeGreaterThanOrEqual(4.5);
-      expect(studyChecks.light.bg).toBe('rgb(255, 255, 255)');
-      expect(studyChecks.light.h3Cr).toBeGreaterThanOrEqual(4.5);
-      expect(studyChecks.light.pCr).toBeGreaterThanOrEqual(4.5);
+        });
+        expect(studyChecks.dark.bg).toBe('rgb(11, 15, 25)');
+        expect(studyChecks.dark.h3Cr).toBeGreaterThanOrEqual(4.5);
+        expect(studyChecks.dark.pCr).toBeGreaterThanOrEqual(4.5);
+        expect(studyChecks.light.bg).toBe('rgb(255, 255, 255)');
+        expect(studyChecks.light.h3Cr).toBeGreaterThanOrEqual(4.5);
+        expect(studyChecks.light.pCr).toBeGreaterThanOrEqual(4.5);
+      }
+
+      await page.setViewportSize({ width: 390, height: 844 });
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1),
+        `No horizontal overflow on mobile 390px at ${route}`
+      ).toBeTruthy();
     }
 
-    await page.setViewportSize({ width: 390, height: 844 });
-    expect(
-      await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1),
-      `No horizontal overflow on mobile 390px at ${route}`
-    ).toBeTruthy();
-  }
+    expect(errors, 'Zero runtime page errors').toEqual([]);
+    expect(failedAssets, 'Zero broken local assets').toEqual([]);
+  });
+}
 
-  expect(errors, 'Zero runtime page errors').toEqual([]);
-  expect(failedAssets, 'Zero broken local assets').toEqual([]);
-});
-
-test('homepage integrates Overview shell, rc.4 platform showcase, and Design navigation links', async ({ page, request }) => {
+test('homepage integrates Overview shell, rc.4 platform showcase, and Design navigation links', async ({ page, request }, testInfo) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  const res = await page.goto('/', { waitUntil: 'networkidle' });
+  const res = await page.goto('/', { waitUntil: 'load' });
   expect(res?.ok()).toBeTruthy();
 
   await expect(page.locator('html')).toHaveAttribute('data-sc-overview-shell', '1');
@@ -118,17 +117,18 @@ test('homepage integrates Overview shell, rc.4 platform showcase, and Design nav
   await expect(platform).toBeVisible({ timeout: 10000 });
   const bgImg = platform.locator('.sc-show-bg');
   await expect(bgImg).toHaveAttribute('src', /asterisk\/pattern\/architecture\.svg/);
-  const loadedPlatformImgs = await platform.locator('img').evaluateAll((imgs) =>
-    imgs.filter((img) => (img as HTMLImageElement).complete && (img as HTMLImageElement).naturalWidth > 0).length
-  );
-  expect(loadedPlatformImgs).toBeGreaterThanOrEqual(9);
+  await expect.poll(() =>
+    platform.locator('img').evaluateAll((imgs) =>
+      imgs.filter((img) => (img as HTMLImageElement).complete && (img as HTMLImageElement).naturalWidth > 0).length
+    )
+  ).toBeGreaterThanOrEqual(9);
   await expect(platform.locator('.sc-show-card')).toHaveCount(4);
 
   const designNav = page.locator('#sidebar nav.design');
   await expect(designNav.getByRole('link', { name: 'Identity', exact: true })).toHaveAttribute('href', '/identity/');
   await expect(designNav.getByRole('link', { name: 'Design System', exact: true })).toHaveAttribute('href', '/design-system/');
 
-  for (const assetPath of [
+  const assetPaths = [
     '/static/identity/rc.4/manifest.json',
     '/static/identity/rc.4/checksums.sha256',
     '/static/identity/rc.4/svg/pinwheel.svg',
@@ -136,47 +136,70 @@ test('homepage integrates Overview shell, rc.4 platform showcase, and Design nav
     '/static/identity/rc.4/graphics/dark/pinwheel/pattern/lattice.svg',
     '/static/identity/rc.4/graphics/light/asterisk/pattern/architecture.svg',
     '/static/identity/rc.4/docs/grammar-specimen.html',
-  ]) {
-    const assetResp = await request.get(assetPath);
-    expect(assetResp.ok(), `Staged asset ${assetPath} must be served`).toBeTruthy();
-  }
-  await page.screenshot({ path: '_build/screenshots/homepage-desktop.png', fullPage: true });
+  ];
+  await Promise.all(
+    assetPaths.map(async (assetPath) => {
+      const assetResp = await request.get(assetPath);
+      expect(assetResp.ok(), `Staged asset ${assetPath} must be served`).toBeTruthy();
+    })
+  );
+  await page.evaluate(() => document.fonts.ready);
+  await page.screenshot({ path: testInfo.outputPath('homepage-desktop.png'), fullPage: true });
 });
 
-test('project pages display approved capability marks and associated patterns cleanly', async ({ page }) => {
-  const errors: string[] = [];
-  page.on('pageerror', (e) => errors.push(e.message));
-  await page.setViewportSize({ width: 1440, height: 900 });
+const PROJECT_GROUPS: Array<{ name: string; pages: ReadonlyArray<readonly [string, string]> }> = [
+  {
+    name: 'project pages (overview and infrastructure)',
+    pages: [
+      ['/projects/', 'projects-desktop.png'],
+      ['/linux/', 'linux-desktop.png'],
+      ['/freeipa/', 'freeipa-desktop.png'],
+      ['/projects/freebsd-lab/', 'freebsd-lab-desktop.png'],
+    ],
+  },
+  {
+    name: 'project pages (services and gateways)',
+    pages: [
+      ['/projects/registries/', 'registries-desktop.png'],
+      ['/projects/tokendb/', 'tokendb-desktop.png'],
+      ['/projects/browser-gateway/', 'browser-gateway-desktop.png'],
+    ],
+  },
+];
 
-  for (const [route, shot] of [
-    ['/projects/', '_build/screenshots/projects-desktop.png'],
-    ['/linux/', '_build/screenshots/linux-desktop.png'],
-    ['/freeipa/', '_build/screenshots/freeipa-desktop.png'],
-    ['/projects/freebsd-lab/', '_build/screenshots/freebsd-lab-desktop.png'],
-    ['/projects/registries/', '_build/screenshots/registries-desktop.png'],
-    ['/projects/tokendb/', '_build/screenshots/tokendb-desktop.png'],
-    ['/projects/browser-gateway/', '_build/screenshots/browser-gateway-desktop.png'],
-  ] as const) {
-    const res = await page.goto(route, { waitUntil: 'networkidle' });
-    expect(res?.ok(), `Route ${route}`).toBeTruthy();
-    const showcase = page.locator('.sc-show-root').first();
-    await expect(showcase).toBeVisible({ timeout: 10000 });
-    const loadedMarks = await showcase.locator('img').evaluateAll((imgs) =>
-      imgs.filter((img) => (img as HTMLImageElement).complete && (img as HTMLImageElement).naturalWidth > 0).length
-    );
-    expect(loadedMarks, `Visible capability marks and patterns on ${route}`).toBeGreaterThanOrEqual(2);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBeTruthy();
-    await page.screenshot({ path: shot, fullPage: true });
-  }
-  expect(errors).toEqual([]);
-});
+for (const group of PROJECT_GROUPS) {
+  test(`${group.name} display approved capability marks and associated patterns cleanly`, async ({ page }, testInfo) => {
+    const errors: string[] = [];
+    let currentRoute = '';
+    page.on('pageerror', (e) => errors.push(`${currentRoute}: ${e.message}`));
+    await page.setViewportSize({ width: 1440, height: 900 });
+
+    for (const [route, shot] of group.pages) {
+      currentRoute = route;
+      const res = await page.goto(route, { waitUntil: 'load' });
+      expect(res?.ok(), `Route ${route}`).toBeTruthy();
+      const showcase = page.locator('.sc-show-root').first();
+      await expect(showcase).toBeVisible({ timeout: 10000 });
+      await expect.poll(() =>
+        showcase.locator('img').evaluateAll((imgs) =>
+          imgs.filter((img) => (img as HTMLImageElement).complete && (img as HTMLImageElement).naturalWidth > 0).length
+        ),
+        { message: `Visible capability marks and patterns on ${route}` }
+      ).toBeGreaterThanOrEqual(2);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBeTruthy();
+      await page.evaluate(() => document.fonts.ready);
+      await page.screenshot({ path: testInfo.outputPath(shot), fullPage: true });
+    }
+    expect(errors).toEqual([]);
+  });
+}
 
 test('interactive Geometric Identity Laboratory supports all 7 exploration modes and canonical vs experimental separation', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
 
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('/identity/specimen/', { waitUntil: 'networkidle' });
+  await page.goto('/identity/specimen/', { waitUntil: 'load' });
 
   const lab = page.locator('.sc-id-lab').first();
   await expect(lab).toBeVisible({ timeout: 10000 });
@@ -217,13 +240,13 @@ test('interactive Geometric Identity Laboratory supports all 7 exploration modes
   expect(errors).toEqual([]);
 });
 
-test('webawesome-docs renders SSR components unified with rc.4 identity marks, palette swatches, and quiet-zone isolation', async ({ page }) => {
+test('webawesome-docs renders SSR components unified with rc.4 identity marks, palette swatches, and quiet-zone isolation', async ({ page }, testInfo) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.setViewportSize({ width: 1440, height: 900 });
 
   for (const route of ['/webawesome-docs/', '/pl/webawesome-docs/']) {
-    const res = await page.goto(route, { waitUntil: 'networkidle' });
+    const res = await page.goto(route, { waitUntil: 'load' });
     expect(res?.ok(), `Route ${route}`).toBeTruthy();
 
     await expect(page.locator('#interface-parity-python-api-vs-myst-directives')).toBeVisible();
@@ -238,14 +261,17 @@ test('webawesome-docs renders SSR components unified with rc.4 identity marks, p
     await expect(page.locator('wa-button[did-ssr]').first()).toBeVisible();
     await expect(page.locator('wa-card[did-ssr]').first()).toBeVisible();
 
-    const loadedVisibleImages = await page.locator('.sc-id-mark-grid img, .sc-id-access-panel img:visible').evaluateAll((imgs) =>
-      imgs.every((img) => (img as HTMLImageElement).complete && (img as HTMLImageElement).naturalWidth > 0)
-    );
-    expect(loadedVisibleImages, `Loaded identity images on ${route}`).toBeTruthy();
+    await expect.poll(() =>
+      page.locator('.sc-id-mark-grid img, .sc-id-access-panel img:visible').evaluateAll((imgs) =>
+        imgs.every((img) => (img as HTMLImageElement).complete && (img as HTMLImageElement).naturalWidth > 0)
+      ),
+      { message: `Loaded identity images on ${route}` }
+    ).toBe(true);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBeTruthy();
 
     if (route === '/webawesome-docs/') {
-      await page.screenshot({ path: '_build/screenshots/webawesome-docs-desktop.png', fullPage: true });
+      await page.evaluate(() => document.fonts.ready);
+      await page.screenshot({ path: testInfo.outputPath('webawesome-docs-desktop.png'), fullPage: true });
     }
   }
   expect(errors).toEqual([]);

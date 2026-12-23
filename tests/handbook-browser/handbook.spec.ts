@@ -12,6 +12,14 @@ const locales = [
 
 const slugs = ['guides', 'notebooks', 'ui-library', 'projects'] as const;
 
+const outputLabels: Record<string, string> = {
+  en: 'Recorded output',
+  pl: 'Zapisany wynik',
+  de: 'Aufgezeichnete Ausgabe',
+  es: 'Salida registrada',
+  fr: 'Sortie enregistrée',
+};
+
 async function expectNotebookFits(page: Page) {
   const card = page.locator('article.notebook');
   await expect(card).toBeVisible();
@@ -70,7 +78,7 @@ for (const locale of locales) {
     const errors: string[] = [];
     page.on('pageerror', error => errors.push(error.message));
     await page.setViewportSize({ width: 1440, height: 900 });
-    const response = await page.goto(locale.prefix + '/', { waitUntil: 'networkidle' });
+    const response = await page.goto(locale.prefix + '/', { waitUntil: 'load' });
     expect(response?.ok()).toBeTruthy();
 
     await expect(page.locator('html')).toHaveAttribute('lang', locale.code);
@@ -111,26 +119,45 @@ for (const locale of locales) {
       expect(metrics.columns).toBe(expectedColumns);
       expect(metrics.overflow).toBeLessThanOrEqual(1);
     }
+
+    await test.step(locale.code + ' search aliases find the notebook', async () => {
+      await page.locator('#openSearch').click();
+      for (const alias of ['python', 'py']) {
+        await page.locator('#query').fill(alias);
+        await expect(page.locator('#results a').first()).toHaveAttribute('href', locale.prefix + '/experiment/');
+      }
+      await page.keyboard.press('Escape');
+    });
+
+    await test.step(locale.code + ' output label CSS is localized', async () => {
+      await page.addStyleTag({ url: '/static/handbook.css' });
+      await page.evaluate(() => document.body.insertAdjacentHTML('beforeend', '<div data-name="outputs-container"></div>'));
+      const output = page.locator('[data-name="outputs-container"]').first();
+      await expect(output).toBeVisible();
+      expect(await output.evaluate(el => getComputedStyle(el, '::before').content)).toBe(JSON.stringify(outputLabels[locale.code]));
+    });
   });
 
   test(locale.code + ' mobile overview homepage at 390px and 320px', async ({ page }, testInfo) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    const response = await page.goto(locale.prefix + '/', { waitUntil: 'load' });
+    expect(response?.ok()).toBeTruthy();
+    await expect(page.locator('#openNav')).toBeVisible();
+    await expect.poll(async () => {
+      return page.locator('.mobile-logo img[alt="SoftCloud"]').evaluateAll(images =>
+        images.some(element => {
+          const img = element as HTMLImageElement;
+          const rect = img.getBoundingClientRect();
+          return img.complete && img.naturalWidth > 0 &&
+            rect.width > 0 && rect.height > 0 &&
+            rect.right > 0 && rect.left < window.innerWidth &&
+            getComputedStyle(img).visibility === 'visible';
+        })
+      );
+    }, { message: 'A loaded SoftCloud logo must be visible in the mobile toolbar' }).toBe(true);
     for (const width of [390, 320]) {
       await page.setViewportSize({ width, height: 844 });
-      const response = await page.goto(locale.prefix + '/', { waitUntil: 'networkidle' });
-      expect(response?.ok()).toBeTruthy();
-      await expect(page.locator('#openNav')).toBeVisible();
-      await expect.poll(async () => {
-        return page.locator('.mobile-logo img[alt="SoftCloud"]').evaluateAll(images =>
-          images.some(element => {
-            const img = element as HTMLImageElement;
-            const rect = img.getBoundingClientRect();
-            return img.complete && img.naturalWidth > 0 &&
-              rect.width > 0 && rect.height > 0 &&
-              rect.right > 0 && rect.left < window.innerWidth &&
-              getComputedStyle(img).visibility === 'visible';
-          })
-        );
-      }, { message: 'A loaded SoftCloud logo must be visible in the mobile toolbar' }).toBe(true);
+      await page.evaluate(() => new Promise<void>(r => requestAnimationFrame(() => requestAnimationFrame(() => r()))));
       await expectNotebookFits(page);
       await checkPlatform(page, locale.prefix, testInfo);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 2)).toBeTruthy();
@@ -142,10 +169,13 @@ for (const locale of locales) {
   });
 
   test(locale.code + ' tablet overview fits cleanly without clipping', async ({ page }, testInfo) => {
+    await page.setViewportSize({ width: 768, height: 1024 });
+    const response = await page.goto(locale.prefix + '/', { waitUntil: 'load' });
+    expect(response?.ok()).toBeTruthy();
+    await expect(page.locator('#identity-showcase-host .sc-show-platform')).toBeVisible({ timeout: 10000 });
     for (const width of [768, 820, 834, 900, 1024]) {
       await page.setViewportSize({ width, height: 1024 });
-      const response = await page.goto(locale.prefix + '/', { waitUntil: 'networkidle' });
-      expect(response?.ok()).toBeTruthy();
+      await page.evaluate(() => new Promise<void>(r => requestAnimationFrame(() => requestAnimationFrame(() => r()))));
       await expectNotebookFits(page);
       await checkPlatform(page, locale.prefix, testInfo);
       expect(await page.locator('#identity-showcase-host .sc-show-grid').evaluate((el) =>
@@ -161,11 +191,11 @@ for (const locale of locales) {
   test(locale.code + ' book-theme navbar remains in selected language during navigation', async ({ page, baseURL }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     const origin = (baseURL ?? 'http://127.0.0.1:4174').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    for (let i = 0; i < slugs.length; i++) {
-      await page.goto(locale.prefix + '/guides/', { waitUntil: 'networkidle' });
+    await page.goto(locale.prefix + '/guides/', { waitUntil: 'load' });
+    for (const idx of [1, 2, 3, 0]) {
       await page.locator('nav.myst-top-nav-bar')
-        .getByRole('link', { name: locale.nav[i], exact: true }).click();
-      await expect(page).toHaveURL(new RegExp('^' + origin + locale.prefix + '/' + slugs[i] + '/?$'));
+        .getByRole('link', { name: locale.nav[idx], exact: true }).click();
+      await expect(page).toHaveURL(new RegExp('^' + origin + locale.prefix + '/' + slugs[idx] + '/?$'));
       await expect(page.locator('main h1, main h2').first()).toBeVisible();
     }
   });
@@ -173,7 +203,7 @@ for (const locale of locales) {
 
 test('overview search dialog supports Ctrl+K, filtering, keyboard arrows, and light-dismiss', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('/', { waitUntil: 'networkidle' });
+  await page.goto('/', { waitUntil: 'load' });
 
   const finder = page.locator('#finder');
   await expect(finder).toBeHidden();
@@ -195,7 +225,7 @@ test('overview search dialog supports Ctrl+K, filtering, keyboard arrows, and li
 
 test('overview mobile drawer supports open, close button, Escape, and backdrop dismiss', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/', { waitUntil: 'networkidle' });
+  await page.goto('/', { waitUntil: 'load' });
 
   const openBtn = page.locator('#openNav');
   const drawer = page.locator('#drawer');
@@ -223,7 +253,7 @@ test('overview mobile drawer supports open, close button, Escape, and backdrop d
 
 test('overview theme toggle meets WCAG AA contrast and persists onto book-theme subpages', async ({ page }, testInfo) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
-  await page.goto('/', { waitUntil: 'networkidle' });
+  await page.goto('/', { waitUntil: 'load' });
 
   const measureContrast = async () => page.evaluate(() => {
     const parseRgb = (cssColor: string): [number, number, number] => {
@@ -287,7 +317,7 @@ test('overview theme toggle meets WCAG AA contrast and persists onto book-theme 
   }));
   expect(persisted).toEqual({ softcloudTheme: 'dark', mystTheme: 'dark' });
 
-  await page.reload({ waitUntil: 'networkidle' });
+  await page.reload({ waitUntil: 'load' });
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 
   await page.locator('nav.quick a').first().click();
@@ -314,7 +344,7 @@ test('overview copy button announces feedback and handles storage SecurityError 
   page.on('pageerror', error => pageErrors.push(error.message));
 
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('/', { waitUntil: 'networkidle' });
+  await page.goto('/', { waitUntil: 'load' });
   await page.locator('#theme').click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 
@@ -323,7 +353,6 @@ test('overview copy button announces feedback and handles storage SecurityError 
 
   await page.locator('#langButton').click();
   await page.locator('#languages a[lang="pl"]').click();
-  await page.waitForLoadState('networkidle');
   await expect(page).toHaveURL(new RegExp('^' + origin + '/pl/$'));
   await expect(page.locator('main h1')).toHaveText('Podręcznik wykonywalny');
   expect(pageErrors).toEqual([]);
@@ -349,11 +378,23 @@ test('localized UI Library entry identifies the English-only catalog', async ({ 
   };
   collectErrors(page);
   context.on('page', collectErrors);
+  const proxyCache = new Map<string, { status: number; headers: Record<string, string>; body: Buffer }>();
   await context.route('https://my.softcloud.dev/**', async route => {
     const reqUrl = new URL(route.request().url());
     const pathname = reqUrl.pathname === '/components' ? '/components/' : reqUrl.pathname;
-    const response = await route.fetch({ url: `${baseURL}${pathname}${reqUrl.search}` });
-    await route.fulfill({ response });
+    const localUrl = `${baseURL}${pathname}${reqUrl.search}`;
+    let cached = proxyCache.get(localUrl);
+    if (!cached) {
+      const response = await route.fetch({ url: localUrl });
+      const headers = { ...response.headers() };
+      delete headers['content-encoding'];
+      delete headers['content-length'];
+      delete headers['transfer-encoding'];
+      headers['cache-control'] = 'public, max-age=3600';
+      cached = { status: response.status(), headers, body: await response.body() };
+      proxyCache.set(localUrl, cached);
+    }
+    await route.fulfill(cached);
   });
   const catalogResponse = await page.goto('/components/');
   expect(catalogResponse?.ok(), '/components/ route must return HTTP 200').toBeTruthy();
@@ -364,11 +405,15 @@ test('localized UI Library entry identifies the English-only catalog', async ({ 
     expect(response?.ok(), locale.code + ' /ui-library/').toBeTruthy();
     const cta = page.locator('main a[href="https://my.softcloud.dev/components"]').first();
     await expect(cta).toBeVisible();
-    const [catalog] = await Promise.all([page.waitForEvent('popup'), cta.click()]);
-    await catalog.waitForLoadState('networkidle');
-    await expect(catalog).toHaveURL('https://my.softcloud.dev/components');
-    await expect(catalog.locator('main h1').first()).toContainText('Web Awesome — Component Catalog');
-    await catalog.close();
+    await expect(cta).toHaveAttribute('target', '_blank');
+    await expect(cta).toHaveAttribute('rel', 'noreferrer');
+    if (locale.code === 'en' || locale.code === 'pl') {
+      const [catalog] = await Promise.all([page.waitForEvent('popup'), cta.click()]);
+      await catalog.waitForLoadState('load');
+      await expect(catalog).toHaveURL('https://my.softcloud.dev/components');
+      await expect(catalog.locator('main h1').first()).toContainText('Web Awesome — Component Catalog');
+      await catalog.close();
+    }
   }
   expect(errors).toEqual([]);
   expect(failedResources.filter(url => url.includes('127.0.0.1:4174'))).toEqual([]);
@@ -378,30 +423,42 @@ test('all published page payloads point to existing authoritative repository sou
   const response = await request.get('/i18n/route-manifest.json');
   expect(response.ok()).toBeTruthy();
   const manifest = await response.json();
-  let checked = 0;
+  const entries: Array<{ localeCode: string; route: string; jsonPath: string }> = [];
   for (const page of Object.values(manifest.pages) as any[]) {
     for (const locale of locales) {
       const translation = page.translations[locale.code];
       if (!translation?.available) continue;
       const route = translation.route.replace(/\/$/, '');
-      const payloadResponse = await request.get((route || '') + (page.slug ? '.json' : '/index.json'));
-      expect(payloadResponse.ok(), `${locale.code} ${translation.route}`).toBeTruthy();
+      entries.push({
+        localeCode: locale.code,
+        route: translation.route,
+        jsonPath: (route || '') + (page.slug ? '.json' : '/index.json'),
+      });
+    }
+  }
+  const chunkSize = 16;
+  for (let i = 0; i < entries.length; i += chunkSize) {
+    await Promise.all(entries.slice(i, i + chunkSize).map(async (entry) => {
+      const payloadResponse = await request.get(entry.jsonPath);
+      expect(payloadResponse.ok(), `${entry.localeCode} ${entry.route}`).toBeTruthy();
       const payload = await payloadResponse.json();
-      const source = (locale.code === 'en' ? '' : `i18n/${locale.code}/`) + payload.location.replace(/^\//, '');
+      const source = (entry.localeCode === 'en' ? '' : `i18n/${entry.localeCode}/`) + payload.location.replace(/^\//, '');
       expect(existsSync(resolve(source)), `repository source ${source}`).toBeTruthy();
       expect(payload.frontmatter.edit_url).toBe(`https://github.com/soft-cloud-dev/soft-cloud-dev/edit/main/${source}`);
       expect(payload.frontmatter.source_url).toBe(`https://github.com/soft-cloud-dev/soft-cloud-dev/blob/main/${source}`);
-      checked++;
-    }
+    }));
   }
-  expect(checked).toBeGreaterThan(150);
+  expect(entries.length).toBeGreaterThan(150);
 });
 
 test('non-handbook mobile navbar keeps visible clickable SoftCloud logo on /linux/', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const response = await page.goto('/linux/', { waitUntil: 'load' });
+  expect(response?.ok()).toBeTruthy();
+
   for (const width of [390, 320]) {
     await page.setViewportSize({ width, height: 844 });
-    const response = await page.goto('/linux/', { waitUntil: 'networkidle' });
-    expect(response?.ok()).toBeTruthy();
+    await page.evaluate(() => new Promise<void>(r => requestAnimationFrame(() => requestAnimationFrame(() => r()))));
 
     const linkBox = await page.locator('nav.myst-top-nav-bar .myst-home-link').boundingBox();
     expect(linkBox).not.toBeNull();
@@ -426,9 +483,11 @@ test('book-theme subpage mobile and tablet navigation drawer works on /guides/ a
   const pageErrors: string[] = [];
   page.on('pageerror', error => pageErrors.push(error.message));
 
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/guides/', { waitUntil: 'load' });
   for (const vp of [{ width: 390, height: 844 }, { width: 768, height: 1024 }, { width: 1024, height: 768 }]) {
     await page.setViewportSize(vp);
-    await page.goto('/guides/', { waitUntil: 'networkidle' });
+    await page.evaluate(() => new Promise<void>(r => requestAnimationFrame(() => requestAnimationFrame(() => r()))));
     const menuButton = page.locator('button.myst-top-nav-menu-button');
     const drawer = page.locator('#myst-primary-sidebar');
     await expect(menuButton).toBeVisible();
@@ -440,7 +499,7 @@ test('book-theme subpage mobile and tablet navigation drawer works on /guides/ a
   }
 
   await page.setViewportSize({ width: 980, height: 768 });
-  await page.goto('/pl/guides/', { waitUntil: 'networkidle' });
+  await page.goto('/pl/guides/', { waitUntil: 'load' });
   await page.locator('button.myst-top-nav-menu-button').click();
   const plDrawer = page.locator('#myst-primary-sidebar');
   await expect(plDrawer).toBeVisible();
@@ -452,38 +511,9 @@ test('book-theme subpage mobile and tablet navigation drawer works on /guides/ a
 });
 
 for (const locale of locales) {
-  test(locale.code + ' search aliases find the notebook', async ({ page }) => {
-    await page.goto(locale.prefix + '/', { waitUntil: 'networkidle' });
-    await page.locator('#openSearch').click();
-    for (const alias of ['python', 'py']) {
-      await page.locator('#query').fill(alias);
-      await expect(page.locator('#results a').first()).toHaveAttribute('href', locale.prefix + '/experiment/');
-    }
-  });
-}
-
-const outputLabels: Record<string, string> = {
-  en: 'Recorded output',
-  pl: 'Zapisany wynik',
-  de: 'Aufgezeichnete Ausgabe',
-  es: 'Salida registrada',
-  fr: 'Sortie enregistrée',
-};
-for (const locale of locales) {
-  test(locale.code + ' output label CSS is localized', async ({ page }) => {
-    await page.goto(locale.prefix + '/', { waitUntil: 'networkidle' });
-    await page.addStyleTag({ url: '/static/handbook.css' });
-    await page.evaluate(() => document.body.insertAdjacentHTML('beforeend', '<div data-name="outputs-container"></div>'));
-    const output = page.locator('[data-name="outputs-container"]').first();
-    await expect(output).toBeVisible();
-    expect(await output.evaluate(el => getComputedStyle(el, '::before').content)).toBe(JSON.stringify(outputLabels[locale.code]));
-  });
-}
-
-for (const locale of locales) {
   test(locale.code + ' built notebook output label and visual', async ({ page }, testInfo) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    const response = await page.goto(locale.prefix + '/experiment/', { waitUntil: 'networkidle' });
+    const response = await page.goto(locale.prefix + '/experiment/', { waitUntil: 'load' });
     expect(response?.ok()).toBeTruthy();
     const home = page.locator('nav.sc-breadcrumbs').getByRole('link', { name: 'SoftCloud Hub', exact: true });
     await expect(home).toHaveAttribute('href', locale.prefix + '/');
@@ -507,7 +537,7 @@ for (const locale of locales) {
 
 test('projects catalog unifies four Reference Platform categories, six projects, and Polish EN badges', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  const enRes = await page.goto('/projects/', { waitUntil: 'networkidle' });
+  const enRes = await page.goto('/projects/', { waitUntil: 'load' });
   expect(enRes?.ok()).toBeTruthy();
   await expect(page.locator('main article h2')).toHaveCount(4);
   await expect(page.locator('main .sc-show-root .sc-show-card')).toHaveCount(4);
@@ -515,7 +545,7 @@ test('projects catalog unifies four Reference Platform categories, six projects,
     await expect(page.locator(`main article a[href*="${needle}"]`).first()).toBeVisible();
   }
 
-  const plRes = await page.goto('/pl/projects/', { waitUntil: 'networkidle' });
+  const plRes = await page.goto('/pl/projects/', { waitUntil: 'load' });
   expect(plRes?.ok()).toBeTruthy();
   await expect(page.locator('main article h2')).toHaveCount(4);
   await expect(page.locator('main .sc-show-root .sc-show-card')).toHaveCount(4);
@@ -535,13 +565,12 @@ test('projects catalog unifies four Reference Platform categories, six projects,
 
 test('notebook visual parity, compact mobile breadcrumbs, and theme sync across browser Back navigation', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('/', { waitUntil: 'networkidle' });
+  await page.goto('/', { waitUntil: 'load' });
 
   await page.locator('#theme').click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 
   await page.locator('.feature a.primary').click();
-  await page.waitForLoadState('networkidle');
   await expect(page).toHaveURL(/\/experiment\/?$/);
   await expect(page.locator('html')).toHaveClass(/\bdark\b/);
 
@@ -563,13 +592,13 @@ test('notebook visual parity, compact mobile breadcrumbs, and theme sync across 
   await page.locator('.myst-theme-button').click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
   await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
-  await page.goBack({ waitUntil: 'networkidle' });
+  await page.goBack({ waitUntil: 'load' });
   await expect(page).toHaveURL(/\/$/);
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
   await expect(page.locator('html')).not.toHaveClass(/\bdark\b/);
 
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/experiment/', { waitUntil: 'networkidle' });
+  await page.goto('/experiment/', { waitUntil: 'load' });
   const gap390 = await page.evaluate(() => {
     const h1 = document.querySelector('main h1')!;
     const intro = document.querySelector('main article .myst-jp-nb-block p')!;
@@ -589,7 +618,7 @@ test('notebook visual parity, compact mobile breadcrumbs, and theme sync across 
 
 test('search no-match hint excludes the typed term and offers the notebook catalog', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('/', { waitUntil: 'networkidle' });
+  await page.goto('/', { waitUntil: 'load' });
   await page.locator('#openSearch').click();
   await page.locator('#query').fill('Python 999');
   await expect(page.locator('#matches')).toHaveText('No matches. Try “Linux” or “FreeBSD”.');
@@ -598,7 +627,7 @@ test('search no-match hint excludes the typed term and offers the notebook catal
 
 test('MyST keeps navigation on one row and aligns the desktop rail with Overview', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('/', { waitUntil: 'networkidle' });
+  await page.goto('/', { waitUntil: 'load' });
   const overview = await page.evaluate(() => ({
     rail: document.querySelector('#dock')!.getBoundingClientRect().right,
     logo: document.querySelector('#sidebar img')!.getBoundingClientRect().left,

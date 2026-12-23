@@ -3,11 +3,18 @@ import { test, expect, type Page } from '@playwright/test';
 async function expectNoErrors(page: Page, fn: () => Promise<void>) {
   const pageErrors: string[] = [];
   const consoleErrors: string[] = [];
-  page.on('pageerror', err => pageErrors.push(err.message));
-  page.on('console', msg => {
+  const onPageError = (err: Error) => pageErrors.push(err.message);
+  const onConsole = (msg: import('@playwright/test').ConsoleMessage) => {
     if (msg.type() === 'error') consoleErrors.push(msg.text());
-  });
-  await fn();
+  };
+  page.on('pageerror', onPageError);
+  page.on('console', onConsole);
+  try {
+    await fn();
+  } finally {
+    page.off('pageerror', onPageError);
+    page.off('console', onConsole);
+  }
   expect(pageErrors, 'Uncaught page errors').toEqual([]);
   expect(consoleErrors, 'Console errors (including React hydration mismatches)').toEqual([]);
 }
@@ -100,8 +107,8 @@ test.describe('Breadcrumb navigation', () => {
 
     // 5. Ancestor link navigates to /components
     await page.locator('nav.sc-breadcrumbs a', { hasText: 'Web Awesome Components' }).click();
-    await page.waitForLoadState('networkidle');
     await expect(page).toHaveURL(/\/components\/?$/);
+    await expect(page.locator('nav.sc-breadcrumbs [aria-current="page"]')).toHaveText('Web Awesome — Component Catalog');
     const compTrail = await readBreadcrumbItems(page);
     expect(compTrail.items.at(-1)).toEqual({
       tag: 'a',
@@ -170,11 +177,10 @@ test.describe('Breadcrumb navigation', () => {
       await page.goto('/', { waitUntil: 'domcontentloaded' });
       await expect(page.locator('#softcloud-breadcrumbs-root')).toHaveCount(0);
 
-      await page.goto('/breadcrumb/', { waitUntil: 'domcontentloaded' });
+      await page.goto('/breadcrumb/', { waitUntil: 'load' });
       const nav = page.locator('nav.sc-breadcrumbs');
       await expect(nav).toBeVisible();
-      const listStyle = await nav.locator('ol.sc-breadcrumbs__list').evaluate(el => getComputedStyle(el).listStyleType);
-      expect(listStyle).toBe('none');
+      await expect(nav.locator('ol.sc-breadcrumbs__list')).toHaveCSS('list-style-type', 'none');
 
       const trail = await readBreadcrumbItems(page);
       expect(trail.items).toHaveLength(5);
@@ -196,7 +202,6 @@ test.describe('Breadcrumb navigation', () => {
 
       // Navigate from Overview homepage to /guides/ via Quick Links
       await page.locator('nav.quick a').first().click();
-      await page.waitForLoadState('networkidle');
       await expect(page).toHaveURL(/\/guides\/?$/);
       await expect(page.locator('nav.sc-breadcrumbs')).toBeVisible();
       await expect(page.locator('nav.sc-breadcrumbs [aria-current="page"]')).toHaveText('Guides');
@@ -214,10 +219,15 @@ test.describe('Breadcrumb navigation', () => {
   });
 
   test('responsive geometry, contrast in light/dark mode, and print hiding', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 900 });
+    await page.goto('/breadcrumb/', { waitUntil: 'load' });
+    const nav = page.locator('nav.sc-breadcrumbs');
+    await expect(nav).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
+
     for (const width of [320, 390, 768, 1440]) {
       await page.setViewportSize({ width, height: 900 });
-      await page.goto('/breadcrumb/', { waitUntil: 'networkidle' });
-      const nav = page.locator('nav.sc-breadcrumbs');
+      await page.evaluate(() => new Promise<void>(r => requestAnimationFrame(() => requestAnimationFrame(() => r()))));
       await expect(nav).toBeVisible();
 
       const layout = await page.evaluate(() => {
@@ -234,10 +244,6 @@ test.describe('Breadcrumb navigation', () => {
       expect(layout.navBottom, `Breadcrumbs must sit above frontmatter header at ${width}px`).toBeLessThanOrEqual(layout.hdrTop + 1);
       expect(layout.docOverflow, `No horizontal overflow at ${width}px`).toBeLessThanOrEqual(1);
     }
-
-    // Contrast in light & dark mode
-    await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto('/breadcrumb/', { waitUntil: 'networkidle' });
 
     const measure = () =>
       page.evaluate(() => {

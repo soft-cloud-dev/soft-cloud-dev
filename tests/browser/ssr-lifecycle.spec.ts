@@ -4,7 +4,7 @@ test.describe('SSR Lifecycle & Dynamic Transform Boundary (WA-007, WA-008)', () 
   test('nested dynamic components retain slots and interactions after repeated transforms', async ({ page }) => {
     const errors: string[] = [];
     page.on('pageerror', error => errors.push(error.message));
-    await page.goto('/', { waitUntil: 'networkidle' });
+    await page.goto('/', { waitUntil: 'load' });
     await page.waitForFunction(() => ['wa-card', 'wa-callout', 'wa-button'].every(tag => customElements.get(tag)));
     expect(errors, 'initial fixture hydration').toEqual([]);
     await page.evaluate(() => {

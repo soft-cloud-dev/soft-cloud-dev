@@ -3,9 +3,9 @@ import { defineConfig } from '@playwright/test';
 export default defineConfig({
   testDir: './tests/handbook-browser',
   timeout: 30_000,
-  fullyParallel: false,
+  fullyParallel: true,
   retries: process.env.CI ? 2 : 0,
-  workers: 1,
+  workers: undefined,
   use: {
     baseURL: 'http://127.0.0.1:4174',
     trace: 'retain-on-failure',
