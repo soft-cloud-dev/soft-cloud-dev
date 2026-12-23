@@ -1,12 +1,10 @@
 import { test, expect } from "@playwright/test";
 import { spawn } from "node:child_process";
 
-const MOCK_PORT = 4185;
-const MOCK_URL = `http://127.0.0.1:${MOCK_PORT}`;
-
+let mockUrl = "";
 let mockProc: ReturnType<typeof spawn> | null = null;
 
-async function waitForServer(url: string, timeoutMs = 5_000) {
+async function waitForServer(url: string, timeoutMs = 10_000) {
   const start = Date.now();
   while (Date.now() - start < timeoutMs) {
     try {
@@ -20,16 +18,18 @@ async function waitForServer(url: string, timeoutMs = 5_000) {
   throw new Error(`Mock server did not start at ${url}`);
 }
 
-test.beforeAll(async () => {
+test.beforeAll(async ({}, workerInfo) => {
+  const port = 4185 + workerInfo.workerIndex;
+  mockUrl = `http://127.0.0.1:${port}`;
   mockProc = spawn(process.execPath, ["scripts/mock-account-server.mjs"], {
     env: {
       ...process.env,
-      PORT: String(MOCK_PORT),
+      PORT: String(port),
       ALLOWED_ORIGIN: "http://127.0.0.1:4174",
     },
     stdio: "ignore",
   });
-  await waitForServer(MOCK_URL);
+  await waitForServer(mockUrl);
 });
 
 test.afterAll(() => {
@@ -38,7 +38,7 @@ test.afterAll(() => {
 });
 
 test.beforeEach(async ({ page }) => {
-  await fetch(`${MOCK_URL}/__test__/reset`, { method: "POST" });
+  await fetch(`${mockUrl}/__test__/reset`, { method: "POST" });
   await page.addInitScript((apiBaseUrl) => {
     (window as unknown as Record<string, unknown>).__SC_ACCOUNT_CONFIG__ = {
       apiBaseUrl,
@@ -47,7 +47,7 @@ test.beforeEach(async ({ page }) => {
       freeipaPortalUrl: "https://ipa.softcloud.dev/ipa/ui",
       syncIntervalMs: 60000,
     };
-  }, MOCK_URL);
+  }, mockUrl);
 });
 
 test("FreeIPA sign-in modal, validation, session persistence, and sign-out", async ({ page }) => {
@@ -149,7 +149,7 @@ test("Calendar conflict resolution banner offers Keep my version and Use server 
   await expect(page.locator(".sc-cal-pill", { hasText: "FreeIPA Replica Check" })).toBeVisible();
 
   // Simulate another device updating evt_seed_1 on the server while our tab holds v1
-  await fetch(`${MOCK_URL}/__test__/inject-server-update`, {
+  await fetch(`${mockUrl}/__test__/inject-server-update`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ eventId: "evt_seed_1", title: "Server Updated Replica Check" }),

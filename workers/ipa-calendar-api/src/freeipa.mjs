@@ -15,13 +15,15 @@ export class FreeIpaAuthError extends Error {
    * @param {string} code
    * @param {string} message
    * @param {string|null} [resetUrl]
+   * @param {Record<string, unknown>|null} [meta]
    */
-  constructor(status, code, message, resetUrl = null) {
+  constructor(status, code, message, resetUrl = null, meta = null) {
     super(message);
     this.name = "FreeIpaAuthError";
     this.status = status;
     this.code = code;
     this.resetUrl = resetUrl;
+    this.meta = meta;
   }
 }
 
@@ -64,22 +66,91 @@ function firstAttr(value) {
 }
 
 /**
- * Extract the `ipa_session` cookie value from a Fetch Response.
+ * Collect all Set-Cookie header values across Fetch implementations
+ * (standard getSetCookie(), Workers legacy getAll(), and get("set-cookie")).
  * @param {Headers} headers
- * @returns {string|null}
+ * @returns {string[]}
  */
-function extractIpaSessionCookie(headers) {
-  const list =
-    typeof headers.getSetCookie === "function"
-      ? headers.getSetCookie()
-      : headers.get("set-cookie")
-        ? [headers.get("set-cookie")]
-        : [];
+function collectSetCookieHeaders(headers) {
+  const out = [];
+  if (typeof headers.getSetCookie === "function") {
+    try {
+      const vals = headers.getSetCookie();
+      if (Array.isArray(vals)) {
+        for (const v of vals) {
+          if (v) out.push(String(v));
+        }
+      }
+    } catch {
+      // Fall through to getAll / get
+    }
+  }
+  if (out.length === 0 && typeof headers.getAll === "function") {
+    try {
+      const vals = headers.getAll("set-cookie");
+      if (Array.isArray(vals)) {
+        for (const v of vals) {
+          if (v) out.push(String(v));
+        }
+      }
+    } catch {
+      // Fall through to get
+    }
+  }
+  if (out.length === 0) {
+    const single = headers.get("set-cookie");
+    if (single) out.push(String(single));
+  }
+  return out;
+}
+
+/**
+ * Extract the FreeIPA session cookie `{ name, value }` pair from a Fetch Response.
+ * Matches `ipa_session`, `__Host-ipa_session`, and `__Secure-ipa_session`.
+ * @param {Headers} headers
+ * @returns {{ name: string, value: string } | null}
+ */
+export function extractIpaSessionCookie(headers) {
+  const list = collectSetCookieHeaders(headers);
   for (const raw of list) {
-    const match = /(?:^|,\s*)ipa_session=([^;,\s]+)/i.exec(String(raw));
-    if (match && match[1]) return match[1];
+    const match = /(?:^|[,;\s])((?:__(?:Host|Secure)-)?ipa_session)=("?)([^;,\s"]+)\2/i.exec(raw);
+    if (match && match[1] && match[3]) {
+      return { name: match[1], value: match[3] };
+    }
   }
   return null;
+}
+
+/**
+ * Build safe non-secret diagnostic metadata for structured error logs.
+ * Never includes cookie values, passwords, or OTP tokens.
+ * @param {Response} resp
+ */
+function buildResponseDiagnostics(resp) {
+  const cookies = collectSetCookieHeaders(resp.headers);
+  const cookieNames = [];
+  for (const raw of cookies) {
+    for (const part of raw.split(/,(?=[^;=\s]+=)/)) {
+      const eq = part.indexOf("=");
+      if (eq > 0) cookieNames.push(part.slice(0, eq).trim());
+    }
+  }
+  const headerNames = [];
+  try {
+    for (const key of resp.headers.keys()) {
+      headerNames.push(key);
+    }
+  } catch {
+    // Ignore
+  }
+  return {
+    upstreamStatus: resp.status,
+    contentType: resp.headers.get("content-type") || null,
+    location: resp.headers.get("location") || null,
+    headerNames,
+    setCookieCount: cookies.length,
+    cookieNames,
+  };
 }
 
 /**
@@ -151,7 +222,7 @@ export async function authenticateWithFreeIpa({
         effectivePortal
       );
     }
-    if (reason === "locked") {
+    if (reason === "locked" || reason === "user-locked") {
       throw new FreeIpaAuthError(
         423,
         "PASSWORD_EXPIRED",
@@ -163,7 +234,9 @@ export async function authenticateWithFreeIpa({
       throw new FreeIpaAuthError(
         503,
         "UPSTREAM_UNAVAILABLE",
-        "FreeIPA authentication service returned an unexpected error."
+        "FreeIPA authentication service returned an unexpected error.",
+        null,
+        buildResponseDiagnostics(loginResp)
       );
     }
     throw new FreeIpaAuthError(
@@ -173,7 +246,7 @@ export async function authenticateWithFreeIpa({
     );
   }
 
-  const ipaSession = extractIpaSessionCookie(loginResp.headers);
+  const ipaSessionCookie = extractIpaSessionCookie(loginResp.headers);
   const fallbackProfile = {
     uid,
     principal,
@@ -183,11 +256,13 @@ export async function authenticateWithFreeIpa({
     timezone: "UTC",
   };
 
-  if (!ipaSession) {
+  if (!ipaSessionCookie) {
     throw new FreeIpaAuthError(
       502,
       "UPSTREAM_UNAVAILABLE",
-      "FreeIPA did not issue a session cookie."
+      "FreeIPA did not issue a session cookie.",
+      null,
+      buildResponseDiagnostics(loginResp)
     );
   }
 
@@ -195,7 +270,7 @@ export async function authenticateWithFreeIpa({
     const rpcResp = await fetchImpl(`${baseUrl}/ipa/session/json`, {
       method: "POST",
       headers: {
-        Cookie: `ipa_session=${ipaSession}`,
+        Cookie: `${ipaSessionCookie.name}=${ipaSessionCookie.value}`,
         Referer: `${baseUrl}/ipa`,
         "Content-Type": "application/json",
         Accept: "application/json",

@@ -426,6 +426,7 @@ export function createWorkerHandler(deps = {}) {
               uid: normalizedUser.uid,
               code: err.code,
               status: err.status,
+              ...(err.meta ? { diagnostics: err.meta } : {}),
             });
             const payload = { code: err.code, message: err.message };
             if (err.resetUrl) payload.resetUrl = err.resetUrl;

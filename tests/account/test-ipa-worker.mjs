@@ -1,7 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createWorkerHandler } from "../../workers/ipa-calendar-api/src/index.mjs";
-import { authenticateWithFreeIpa, FreeIpaAuthError, normalizeUid } from "../../workers/ipa-calendar-api/src/freeipa.mjs";
+import {
+  authenticateWithFreeIpa,
+  extractIpaSessionCookie,
+  FreeIpaAuthError,
+  normalizeUid,
+} from "../../workers/ipa-calendar-api/src/freeipa.mjs";
 
 /**
  * Minimal in-memory Cloudflare D1 mock supporting the SQL statements executed by
@@ -518,6 +523,39 @@ test("Worker login stores hashed session in D1, enforces CORS/CSRF, and syncs is
   );
   assert.equal((await afterLogoutResp.json()).authenticated, false);
   await ctx.flush();
+});
+
+test("extractIpaSessionCookie falls back when getSetCookie is empty and supports __Host- prefix", () => {
+  const fakeHeaders = {
+    getSetCookie: () => [],
+    get: (name) =>
+      name.toLowerCase() === "set-cookie"
+        ? "other=1; Path=/, __Host-ipa_session=MagBearerToken=abc+123=; Path=/; HttpOnly; Secure"
+        : null,
+  };
+  assert.deepEqual(extractIpaSessionCookie(fakeHeaders), {
+    name: "__Host-ipa_session",
+    value: "MagBearerToken=abc+123=",
+  });
+});
+
+test("authenticateWithFreeIpa maps X-IPA-Rejection-Reason: user-locked to 423", async () => {
+  await assert.rejects(
+    () =>
+      authenticateWithFreeIpa({
+        ipaBaseUrl: "https://ipa.softcloud.dev",
+        realm: "softcloud.dev",
+        portalUrl: "https://ipa.softcloud.dev/ipa/ui",
+        username: "lukasz",
+        password: "pw",
+        fetchImpl: async () =>
+          new Response("Locked", {
+            status: 401,
+            headers: { "X-IPA-Rejection-Reason": "user-locked" },
+          }),
+      }),
+    (err) => err instanceof FreeIpaAuthError && err.status === 423 && err.code === "PASSWORD_EXPIRED"
+  );
 });
 
 test("Worker rate-limits repeated failed logins per IP and uid", async () => {

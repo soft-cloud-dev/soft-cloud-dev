@@ -25,7 +25,7 @@
     }
   ],
   "vars": {
-    "IPA_BASE_URL": "https://ipa.softcloud.dev",
+    "IPA_BASE_URL": "https://api.softcloud.dev/_ipa",
     "IPA_REALM": "softcloud.dev",
     "IPA_PORTAL_URL": "https://ipa.softcloud.dev/ipa/ui",
     "ALLOWED_ORIGINS": "https://my.softcloud.dev",

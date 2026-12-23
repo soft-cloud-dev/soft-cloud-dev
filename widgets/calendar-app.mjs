@@ -4,31 +4,9 @@
  * Provides Month / Week / Day views, timezone-safe event CRUD (with DST gap/overlap
  * advisories), offline IndexedDB caching + delta sync, conflict resolution, and
  * RFC 5545 .ics import/export. All user/synced strings are rendered via textContent.
+ * Note: Sibling modules are dynamically imported from `${baseUrl}/widgets/*.mjs`
+ * inside `render()` because MyST copies `{anywidget}` entry modules into `/build/`.
  */
-
-import { getSharedAuthClient } from "./auth-client.mjs";
-import { createCalendarStore } from "./calendar-store.mjs";
-import {
-  addDaysToKey,
-  addMonthsToKey,
-  buildMonthGrid,
-  buildWeekDays,
-  detectDstTransition,
-  eventBoundaryToZonedInput,
-  eventOccursOnDay,
-  formatDateKey,
-  formatFullDateHeading,
-  formatMonthHeading,
-  formatTimeLabel,
-  getLocalTimeZone,
-  getTodayKey,
-  getWeekdayLabels,
-  listTimeZones,
-  parseDateParts,
-  zonedDateTimeToIso,
-} from "./calendar-time.mjs";
-import { downloadIcsFile, parseIcsToEvents, serializeEventsToIcs } from "./ics-codec.mjs";
-import { initSiteAccountMenu } from "./account-menu.mjs";
 
 const CAL_COPY = {
   en: {
@@ -360,8 +338,32 @@ function render({ model, el }) {
     // Ignore storage error
   }
 
-  let displayTimeZone = getLocalTimeZone();
-  let anchorDateKey = getTodayKey(displayTimeZone);
+  let getSharedAuthClient;
+  let createCalendarStore;
+  let addDaysToKey;
+  let addMonthsToKey;
+  let buildMonthGrid;
+  let buildWeekDays;
+  let detectDstTransition;
+  let eventBoundaryToZonedInput;
+  let eventOccursOnDay;
+  let formatFullDateHeading;
+  let formatMonthHeading;
+  let formatTimeLabel;
+  let getLocalTimeZone;
+  let getTodayKey;
+  let getWeekdayLabels;
+  let listTimeZones;
+  let parseDateParts;
+  let zonedDateTimeToIso;
+  let downloadIcsFile;
+  let parseIcsToEvents;
+  let serializeEventsToIcs;
+  let initSiteAccountMenu;
+
+  let displayTimeZone = "UTC";
+  let anchorDateKey = new Date().toISOString().slice(0, 10);
+  let disposed = false;
   let authClient = null;
   let store = null;
   let syncTimer = null;
@@ -1175,11 +1177,47 @@ function render({ model, el }) {
   };
 
   (async () => {
+    const [authMod, storeMod, timeMod, icsMod, menuMod] = await Promise.all([
+      import(`${baseUrl}/widgets/auth-client.mjs`),
+      import(`${baseUrl}/widgets/calendar-store.mjs`),
+      import(`${baseUrl}/widgets/calendar-time.mjs`),
+      import(`${baseUrl}/widgets/ics-codec.mjs`),
+      import(`${baseUrl}/widgets/account-menu.mjs`),
+    ]);
+    if (disposed) return;
+
+    ({ getSharedAuthClient } = authMod);
+    ({ createCalendarStore } = storeMod);
+    ({
+      addDaysToKey,
+      addMonthsToKey,
+      buildMonthGrid,
+      buildWeekDays,
+      detectDstTransition,
+      eventBoundaryToZonedInput,
+      eventOccursOnDay,
+      formatFullDateHeading,
+      formatMonthHeading,
+      formatTimeLabel,
+      getLocalTimeZone,
+      getTodayKey,
+      getWeekdayLabels,
+      listTimeZones,
+      parseDateParts,
+      zonedDateTimeToIso,
+    } = timeMod);
+    ({ downloadIcsFile, parseIcsToEvents, serializeEventsToIcs } = icsMod);
+    ({ initSiteAccountMenu } = menuMod);
+
+    displayTimeZone = getLocalTimeZone();
+    anchorDateKey = getTodayKey(displayTimeZone);
+
     // Ensure global account menu & modal exist even if opened standalone.
     if (!window.SoftCloudAccount) {
       await initSiteAccountMenu({ baseUrl });
     }
     authClient = await getSharedAuthClient({ baseUrl });
+    if (disposed) return;
     store = createCalendarStore({ authClient });
 
     const handleAuthChange = async (state, meta = {}) => {
@@ -1223,6 +1261,7 @@ function render({ model, el }) {
   })();
 
   return () => {
+    disposed = true;
     unsubAuth();
     unsubStore();
     store?.destroy();
