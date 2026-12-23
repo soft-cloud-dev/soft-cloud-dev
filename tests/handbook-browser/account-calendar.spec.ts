@@ -189,6 +189,42 @@ test("Calendar gate, CRUD sync across reload, views, XSS safety, and offline que
   await expect(page.locator(".sc-cal-event-card__title", { hasText: "Offline Queued Event" })).toBeVisible();
 });
 
+test("MyST sidebar footer replaces Made with MyST with sc-account and opens menu upward", async ({ page }) => {
+  await page.goto("/calendar/");
+  const madeWithMyst = page.locator("a.myst-made-with-myst");
+  await expect(madeWithMyst).toBeHidden();
+
+  const footer = page.locator(".myst-primary-sidebar-footer");
+  const host = footer.locator("#softcloud-account-menu-root.sc-acc-host--sidebar-footer");
+  await expect(host).toBeAttached();
+
+  const footerOpacity = await footer.evaluate((el) => getComputedStyle(el).opacity);
+  expect(footerOpacity).toBe("1");
+
+  const trigger = host.locator("#sc-account-trigger");
+  await expect(trigger).toBeVisible();
+  await trigger.click();
+
+  await page.locator("#sc-auth-username").fill("alice");
+  await page.locator("#sc-auth-password").fill("softcloud-dev-pass");
+  await page.locator(".sc-auth-submit").click();
+  await expect(trigger).toContainText("alice");
+
+  await trigger.click();
+  const menu = host.locator("#sc-account-dropdown");
+  await expect(menu).toBeVisible();
+
+  const triggerBox = await trigger.boundingBox();
+  const menuBox = await menu.boundingBox();
+  const sidebarBox = await page.locator(".myst-primary-sidebar-pointer").boundingBox();
+  expect(triggerBox && menuBox && sidebarBox).toBeTruthy();
+  if (triggerBox && menuBox && sidebarBox) {
+    expect(menuBox.y + menuBox.height).toBeLessThanOrEqual(triggerBox.y);
+    expect(menuBox.x).toBeGreaterThanOrEqual(sidebarBox.x);
+    expect(menuBox.x + menuBox.width).toBeLessThanOrEqual(sidebarBox.x + sidebarBox.width + 1);
+  }
+});
+
 test("Calendar conflict resolution banner offers Keep my version and Use server version", async ({ page }) => {
   await page.goto("/calendar/");
   await page.locator(".sc-cal-gate").getByRole("button", { name: "Sign in with FreeIPA" }).click();

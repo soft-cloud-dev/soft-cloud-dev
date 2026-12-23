@@ -64,6 +64,17 @@
   --sc-acc-shadow: 0 20px 56px rgba(0, 0, 0, 0.52);
 }
 
+.sc-acc-host,
+.sc-acc-host *,
+.sc-acc-host *::before,
+.sc-acc-host *::after,
+.sc-auth-dialog,
+.sc-auth-dialog *,
+.sc-auth-dialog *::before,
+.sc-auth-dialog *::after {
+  box-sizing: border-box;
+}
+
 .sc-acc-host {
   position: relative;
   display: inline-flex;
@@ -77,6 +88,50 @@
   top: 0.75rem;
   right: 6.75rem;
   z-index: 60;
+}
+
+/* Replace MyST "Made with MyST" sidebar footer link with sc-account */
+.myst-primary-sidebar-footer .myst-made-with-myst,
+.myst-made-with-myst {
+  display: none !important;
+}
+
+.myst-primary-sidebar-footer.sc-acc-footer-replaced,
+.myst-primary-sidebar-footer:has(.sc-acc-host--sidebar-footer) {
+  position: relative;
+  opacity: 1 !important;
+  transform: none !important;
+  transition: none !important;
+  padding: 0.75rem 0.5rem 0.9rem !important;
+  overflow: visible;
+  z-index: 30;
+}
+
+.sc-acc-host--sidebar-footer {
+  display: flex;
+  width: 100%;
+  justify-content: stretch;
+}
+
+.sc-acc-host--sidebar-footer .sc-acc-trigger {
+  width: 100%;
+  justify-content: flex-start;
+  padding: 0.48rem 0.75rem;
+  min-height: 40px;
+}
+
+.sc-acc-host--sidebar-footer .sc-acc-trigger--signed-out {
+  justify-content: center;
+}
+
+.sc-acc-host--sidebar-footer .sc-acc-menu {
+  top: auto;
+  bottom: calc(100% + 8px);
+  left: 0;
+  right: 0;
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
 }
 
 .sc-acc-trigger {

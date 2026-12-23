@@ -659,13 +659,20 @@ function ensureAuthDialog(authClient, doc = document) {
 }
 
 /**
- * Find or create a stable host element in the MyST book-theme header or Overview toolbar.
+ * Find or create a stable host element in the MyST sidebar footer (replacing
+ * "Made with MyST"), the Overview toolbar, or a top-bar fallback.
  * @param {Document} doc
  * @param {string} baseUrl
  */
 export function ensureAccountMenuHost(doc = document, baseUrl = "") {
   const existing = doc.getElementById("softcloud-account-menu-root");
-  if (existing) return existing;
+  if (existing) {
+    if (existing.closest?.(".myst-primary-sidebar-footer")) {
+      existing.classList.add("sc-acc-host--sidebar-footer");
+      existing.closest(".myst-primary-sidebar-footer").classList.add("sc-acc-footer-replaced");
+    }
+    return existing;
+  }
 
   const host = doc.createElement("div");
   host.id = "softcloud-account-menu-root";
@@ -673,6 +680,13 @@ export function ensureAccountMenuHost(doc = document, baseUrl = "") {
   host.dataset.scBaseUrl = baseUrl;
   host.className = "sc-acc-host";
 
+  const sidebarFooter = doc.querySelector(".myst-primary-sidebar-footer");
+  if (sidebarFooter) {
+    host.classList.add("sc-acc-host--sidebar-footer");
+    sidebarFooter.classList.add("sc-acc-footer-replaced");
+    sidebarFooter.appendChild(host);
+    return host;
+  }
   const langRoot = doc.getElementById("softcloud-lang-switcher-root");
   if (langRoot?.parentElement) {
     langRoot.parentElement.insertBefore(host, langRoot.nextSibling);
@@ -712,6 +726,11 @@ export async function mountAccountMenu(hostEl, opts = {}) {
   hostEl.classList.add("sc-acc-host");
   if (hostEl.closest("header.toolbar")) {
     hostEl.classList.add("popup");
+  }
+  const inSidebarFooter = hostEl.closest(".myst-primary-sidebar-footer");
+  if (inSidebarFooter) {
+    hostEl.classList.add("sc-acc-host--sidebar-footer");
+    inSidebarFooter.classList.add("sc-acc-footer-replaced");
   }
 
   let menuOpen = false;
