@@ -655,6 +655,7 @@ const SWITCHER_STYLES = `
   }
 
   .sc-lang-trigger {
+    position: relative;
     anchor-name: --sc-lang-trigger;
     appearance: none;
     border: 1px solid var(--myst-color-border, #ced4dd);
@@ -675,6 +676,12 @@ const SWITCHER_STYLES = `
     box-sizing: border-box;
     transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
     user-select: none;
+  }
+
+  .sc-lang-trigger::after {
+    content: "";
+    position: absolute;
+    inset: -5px;
   }
 
   html.dark .sc-lang-trigger,
@@ -990,31 +997,18 @@ const SWITCHER_STYLES = `
       word-break: break-word !important;
       overflow-wrap: anywhere !important;
     }
-    th,
-    td,
-    article h1,
-    article h2,
-    article h3,
-    article h4,
-    article code:not(pre code),
-    main code:not(pre code) {
-      word-break: break-word !important;
-      overflow-wrap: anywhere !important;
-    }
-    article,
-    main,
     article h1,
     article h2,
     article h3,
     article h4 {
+      overflow-wrap: anywhere !important;
       max-width: 100%;
       overflow-x: clip;
     }
-    th code,
-    td code {
-      white-space: pre-wrap !important;
-      word-break: break-all !important;
-      overflow-wrap: anywhere !important;
+    article,
+    main {
+      max-width: 100%;
+      overflow-x: clip;
     }
   }
 
@@ -1329,7 +1323,12 @@ export function mountLanguageSwitcher(hostEl, options = {}) {
 
   panel.appendChild(noticeBox);
   wrapper.append(triggerBtn, panel);
-  hostEl.append(styleEl, wrapper);
+  if (typeof hostEl.replaceChildren === "function") {
+    hostEl.replaceChildren(styleEl, wrapper);
+  } else {
+    hostEl.textContent = "";
+    hostEl.append(styleEl, wrapper);
+  }
   hostEl.setAttribute("data-sc-mounted", "true");
 
   let isOpen = false;

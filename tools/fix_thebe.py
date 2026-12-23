@@ -147,6 +147,42 @@ def patch_myst_hydration_and_lang(js_code: str) -> tuple[str, int]:
         )
         count += n
 
+    if 'id:"softcloud-account-menu-root"' not in js_code:
+        theme_pat = re.compile(
+            r'\(0,([A-Za-z_$][\w$]*)\.jsx\)\(([A-Za-z_$][\w$]*),\{className:(["`])w-8 h-8 ml-3\3\}\)'
+        )
+        js_code, n = theme_pat.subn(
+            lambda m: (
+                m.group(0)
+                + f',(0,{m.group(1)}.jsx)("div",{{id:"softcloud-account-menu-root",className:"sc-acc-host",'
+                f'"data-sc-account-menu":"1",'
+                f'"data-sc-base-url":(typeof document!="undefined"&&'
+                f'document.getElementById("softcloud-account-menu-root")?.getAttribute("data-sc-base-url"))||'
+                f'(typeof window!="undefined"&&window.__SC_ROOT_BASE_URL__)||"",'
+                f'"data-auth-state":(typeof document!="undefined"&&'
+                f'document.getElementById("softcloud-account-menu-root")?.getAttribute("data-auth-state"))||"unresolved"}})'
+            ),
+            js_code,
+        )
+        count += n
+
+    if 'id:"sc-canonical-sidebar"' not in js_code:
+        sidebar_nav_pat = re.compile(
+            r'(className:(["`])myst-primary-sidebar-nav[^"`]*\2,children:\[.{0,900}?'
+            r'\(0,([A-Za-z_$][\w$]*)\.jsx\)\([A-Za-z_$][\w$]*,\{headings:[A-Za-z_$][\w$]*\}\)\}\))\]\}\)'
+        )
+        js_code, n = sidebar_nav_pat.subn(
+            lambda m: (
+                f'{m.group(1)},((typeof document!="undefined"&&(window.__SC_HAS_SSR_SIDEBAR__??'
+                f'(window.__SC_HAS_SSR_SIDEBAR__=Boolean(document.getElementById("sc-canonical-sidebar")))))?'
+                f'(0,{m.group(3)}.jsx)("aside",{{id:"sc-canonical-sidebar",className:"sc-canonical-sidebar",'
+                f'"aria-label":(typeof document!="undefined"&&'
+                f'document.getElementById("sc-canonical-sidebar")?.getAttribute("aria-label"))||"Handbook navigation"}}):null)]}})'
+            ),
+            js_code,
+        )
+        count += n
+
     if 'id:"softcloud-breadcrumbs-root"' not in js_code:
         bc_pat = re.compile(
             r'children:\[(!([A-Za-z_$][\w$]*)&&\(0,([A-Za-z_$][\w$]*)\.jsx\)\(([A-Za-z_$][\w$]*),'
@@ -167,15 +203,118 @@ def patch_myst_hydration_and_lang(js_code: str) -> tuple[str, int]:
         )
         count += n
 
+    is_root_router_bundle = bool(
+        re.search(r'let\{theme:[^}]+,BASE_URL:[A-Za-z_$][\w$]*\}=', js_code)
+    )
+    if is_root_router_bundle and '__scUseNavigate' not in js_code:
+        chunk_import_pat = re.compile(
+            r'import\{([^{}]*\bf as [A-Za-z_$][\w$]*,[^{}]*\bl as [A-Za-z_$][\w$]*[^{}]*)\}'
+            r'from(["`])([^"`]*/build/_shared/chunk-[^"`]+\.js)\2;'
+        )
+        js_code, n = chunk_import_pat.subn(
+            lambda m: f'import{{c as __scUseNavigate,{m.group(1)}}}from{m.group(2)}{m.group(3)}{m.group(2)};',
+            js_code,
+            count=1,
+        )
+        count += n
+
     if '__SC_MYST_HYDRATED__' not in js_code:
         root_pat = re.compile(
-            r'(let\{theme:[^}]+,BASE_URL:[A-Za-z_$][\w$]*\}=[A-Za-z_$][\w$]*\(\),'
+            r'(let\{theme:[^}]+,BASE_URL:([A-Za-z_$][\w$]*)\}=[A-Za-z_$][\w$]*\(\),'
             r'[A-Za-z_$][\w$]*=\(0,([A-Za-z_$][\w$]*)\.useCallback\)\([^;]+?;)'
         )
         js_code, n = root_pat.subn(
             lambda m: (
-                f'{m.group(1)}(0,{m.group(2)}.useEffect)(()=>{{if(typeof window!=="undefined")'
+                f'{m.group(1)}(0,{m.group(3)}.useEffect)(()=>{{if(typeof window!=="undefined")'
                 f'{{window.__SC_MYST_HYDRATED__=!0;window.dispatchEvent(new CustomEvent("sc:myst-hydrated"))}}}},[]);'
+            ),
+            js_code,
+        )
+        count += n
+
+    if is_root_router_bundle and '__scMystNavigate' not in js_code:
+        nav_root_pat = re.compile(
+            r'(let\{theme:[^}]+,BASE_URL:([A-Za-z_$][\w$]*)\}=[A-Za-z_$][\w$]*\(\),'
+            r'[A-Za-z_$][\w$]*=\(0,([A-Za-z_$][\w$]*)\.useCallback\)\([^;]+?;)'
+        )
+        js_code, n = nav_root_pat.subn(
+            lambda m: (
+                f'{m.group(1)}let __scNav=(typeof __scUseNavigate==="function"?__scUseNavigate():null);'
+                f'(0,{m.group(3)}.useEffect)(()=>{{if(typeof window==="undefined")return;'
+                f'const baseRoot=(typeof window.__SC_ROOT_BASE_URL__==="string"?window.__SC_ROOT_BASE_URL__:"").replace(/\\/+$/,"");'
+                f'const activeBase=String({m.group(2)}||"").replace(/\\/+$/,"");'
+                f'const runNav=(target)=>{{if(typeof __scNav==="function")return __scNav(target);'
+                f'if(typeof window.__scRouterNavigate==="function")return window.__scRouterNavigate(target);'
+                f'window.location.assign(target);}};'
+                f'window.__scMystNavigate=(to)=>{{'
+                f'let u;try{{u=new URL(String(to||""),window.location.href);}}catch{{return;}}'
+                f'if(u.origin!==window.location.origin){{window.location.assign(u.href);return;}}'
+                f'const cleanPath=(u.pathname.replace(/\\/+$/,"")||"/");'
+                f'const curPath=(window.location.pathname.replace(/\\/+$/,"")||"/");'
+                f'const rel=(baseRoot&&cleanPath.startsWith(baseRoot+"/")?cleanPath.slice(baseRoot.length):(cleanPath===baseRoot?"/":cleanPath));'
+                f'if(rel==="/"||/^\\/(?:pl|de|es|fr)$/.test(rel)){{window.location.assign(u.href);return;}}'
+                f'if(activeBase&&activeBase!==baseRoot){{if(cleanPath!==activeBase&&!cleanPath.startsWith(activeBase+"/")){{window.location.assign(u.href);return;}}}}'
+                f'else if(/^\\/(?:pl|de|es|fr)(?:\\/|$)/.test(rel)){{window.location.assign(u.href);return;}}'
+                f'if(cleanPath===curPath&&u.search===window.location.search){{if(u.hash&&u.hash!==window.location.hash){{window.location.hash=u.hash;}}return;}}'
+                f'const target=u.pathname+u.search+u.hash;'
+                f'const reduced=Boolean(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);'
+                f'if(typeof document==="undefined"||typeof document.startViewTransition!=="function"||reduced||window.__scVtInFlight){{runNav(target);return;}}'
+                f'window.__scVtInFlight=!0;let done;const p=new Promise(res=>{{done=res;}});'
+                f'const tm=setTimeout(()=>{{window.__scVtInFlight=!1;window.__scVtFinish=null;done();}},1500);'
+                f'const cleanupVt=()=>{{clearTimeout(tm);window.__scVtInFlight=!1;window.__scVtFinish=null;}};'
+                f'window.__scVtFinish=()=>{{cleanupVt();done();}};'
+                f'try{{const vt=document.startViewTransition(()=>{{runNav(target);return p;}});'
+                f'if(vt){{'
+                f'vt.ready&&typeof vt.ready.catch==="function"&&vt.ready.catch(()=>{{}});'
+                f'vt.updateCallbackDone&&typeof vt.updateCallbackDone.catch==="function"&&vt.updateCallbackDone.catch(()=>{{}});'
+                f'vt.finished&&typeof vt.finished.then==="function"&&vt.finished.then(cleanupVt,cleanupVt);'
+                f'}}}}'
+                f'catch(err){{cleanupVt();runNav(target);}}'
+                f'}};return()=>{{delete window.__scMystNavigate;}};}}'
+                f',[__scNav,{m.group(2)}]);'
+            ),
+            js_code,
+        )
+        count += n
+
+    if '__scVtFinish' not in js_code and '.state.location' in js_code:
+        hi_pat = re.compile(
+            r'let\[([A-Za-z_$][\w$]*),([A-Za-z_$][\w$]*)\]=([A-Za-z_$][\w$]*)\.useState\(([A-Za-z_$][\w$]*)\.state\.location\);'
+            r'return \3\.useLayoutEffect\(\(\)=>\4\.subscribe\(([A-Za-z_$][\w$]*)=>\{\5\.location!==\1&&\2\(\5\.location\)\}\),\[\1\]\),'
+        )
+        js_code, n = hi_pat.subn(
+            lambda m: (
+                f'{m.group(0)}{m.group(3)}.useEffect(()=>{{typeof window!="undefined"&&'
+                f'(window.__scRouterNavigate=n=>{m.group(4)}.navigate(n));'
+                f'if({m.group(4)}.state.navigation.state==="idle"&&typeof window!="undefined"&&'
+                f'typeof window.__scVtFinish=="function"){{let fn=window.__scVtFinish;window.__scVtFinish=null;'
+                f'requestAnimationFrame(()=>fn())}}}},[{m.group(1)}]),'
+            ),
+            js_code,
+        )
+        count += n
+
+    if '__scStaticJsonFetch' not in js_code and 'searchParams.set("_data"' in js_code:
+        xr_pat = re.compile(
+            r'(async function ([A-Za-z_$][\w$]*)\(([A-Za-z_$][\w$]*),([A-Za-z_$][\w$]*),([A-Za-z_$][\w$]*)=0\)\{'
+            r'let ([A-Za-z_$][\w$]*)=new URL\(\3\.url\);)\6\.searchParams\.set\("_data",\4\);'
+        )
+        js_code, n = xr_pat.subn(
+            lambda m: (
+                f'{m.group(1)}{m.group(6)}.searchParams.set("_data",{m.group(4)});'
+                f'if(typeof window!=="undefined"&&window.__remixContext?.state?.loaderData?.root?.MODE==="static"&&'
+                f'{m.group(3)}.method==="GET"){{const __scStaticJsonFetch=!0;'
+                f'const ld=window.__remixContext?.state?.loaderData||{{}};const rootLd=ld.root||{{}};'
+                f'if({m.group(4)}==="root")return new Response(JSON.stringify(rootLd),{{status:200,headers:{{"Content-Type":"application/json"}}}});'
+                f'const cleanP={m.group(6)}.pathname.replace(/\\/+$/,"")||"/index";'
+                f'let jr=await fetch(`${{cleanP}}.json`,{{signal:{m.group(3)}.signal}});'
+                f'if(!jr.ok&&cleanP.split("/").length>2){{'
+                f'const activeBase=String(rootLd.BASE_URL||"").replace(/\\/+$/,"");'
+                f'const flatSlug=cleanP.split("/").pop();const altP=(activeBase?activeBase:"")+"/"+flatSlug;'
+                f'if(altP!==cleanP){{const jr2=await fetch(`${{altP}}.json`,{{signal:{m.group(3)}.signal}});if(jr2.ok)jr=jr2;}}}}'
+                f'if(!jr.ok)return jr;const page=await jr.json();const prevRoute=ld["routes/$"]||{{}};'
+                f'return new Response(JSON.stringify({{config:prevRoute.config||rootLd.config,project:prevRoute.project||rootLd.project,page}}),'
+                f'{{status:200,headers:{{"Content-Type":"application/json"}}}});}}'
             ),
             js_code,
         )
@@ -190,6 +329,44 @@ def patch_myst_hydration_and_lang(js_code: str) -> tuple[str, int]:
             js_code,
         )
         count += n
+
+        occlusion_pat = re.compile(
+            r'\(0,([A-Za-z_$][\w$]*)\.useEffect\)\(\(\)=>\{([A-Za-z_$][\w$]*)&&([A-Za-z_$][\w$]*)\(!([A-Za-z_$][\w$]*)\)\},\[\4,\2\]\)'
+        )
+        js_code, n = occlusion_pat.subn(
+            lambda m: f'(0,{m.group(1)}.useEffect)(()=>{{}},[{m.group(4)},{m.group(2)}])',
+            js_code,
+        )
+        count += n
+
+        for tok in ('"transition-opacity duration-700",', "`transition-opacity duration-700`,"):
+            anchor = f'"myst-outline not-prose overflow-y-auto",{tok}'
+            if anchor in js_code:
+                js_code = js_code.replace(anchor, '"myst-outline not-prose overflow-y-auto",')
+                count += 1
+
+        if 'data-sc-outline-ssr' not in js_code:
+            outline_ssr_pat = re.compile(
+                r'\(0,([A-Za-z_$][\w$]*)\.jsx\)\((["`])nav\2,\{suppressHydrationWarning:!0,children:([A-Za-z_$][\w$]*)\}\)'
+            )
+            js_code, n = outline_ssr_pat.subn(
+                lambda m: (
+                    f'(typeof document!="undefined"&&'
+                    f'document.querySelector(\'[data-sc-outline-ssr="1"]\')?'
+                    f'(0,{m.group(1)}.jsx)("div",{{"data-state":"closed",className:"myst-outline-section","data-sc-outline-ssr":"1"}}):'
+                    f'{m.group(0)})'
+                ),
+                js_code,
+            )
+            count += n
+        else:
+            for old_cond in (
+                '!window.__SC_MYST_HYDRATED__&&document.querySelector(\'[data-sc-outline-ssr="1"]\')',
+                '!__scScanned&&document.querySelector(\'[data-sc-outline-ssr="1"]\')',
+            ):
+                if old_cond in js_code:
+                    js_code = js_code.replace(old_cond, 'document.querySelector(\'[data-sc-outline-ssr="1"]\')')
+                    count += 1
 
     js_code, wa_count = patch_myst_webawesome_hydration(js_code)
     js_code, nav_count = patch_myst_nav_drawer(js_code)
@@ -324,20 +501,30 @@ def patch_myst_nav_drawer(js_code: str) -> tuple[str, int]:
 def patch_myst_webawesome_hydration(js_code: str) -> tuple[str, int]:
     """Align React's placeholder expectations with the server-rendered Web Awesome hosts."""
     count = 0
+    dc_target_prev = (
+        'function Dc(l,t){return l==="textarea"||l==="noscript"||'
+        '(t&&(t.id==="softcloud-lang-switcher-root"||t.id==="softcloud-breadcrumbs-root"||'
+        '(typeof t.className=="string"&&t.className.includes("sc-wa-host"))))'
+    )
     dc_target = 'function Dc(l,t){return l==="textarea"||l==="noscript"||(t&&t.id==="softcloud-lang-switcher-root")'
     dc_target_orig = 'function Dc(l,t){return l==="textarea"||l==="noscript"'
     dc_repl = (
         'function Dc(l,t){return l==="textarea"||l==="noscript"||'
         '(t&&(t.id==="softcloud-lang-switcher-root"||t.id==="softcloud-breadcrumbs-root"||'
+        't.id==="softcloud-account-menu-root"||t.id==="sc-canonical-sidebar"||'
+        't["data-sc-outline-ssr"]==="1"||'
         '(typeof t.className=="string"&&t.className.includes("sc-wa-host"))))'
     )
-    if dc_target in js_code and 'sc-wa-host' not in js_code:
+    if dc_target_prev in js_code and '.id==="sc-canonical-sidebar"' not in js_code:
+        js_code = js_code.replace(dc_target_prev, dc_repl)
+        count += 1
+    elif dc_target in js_code and '.id==="sc-canonical-sidebar"' not in js_code:
         js_code = js_code.replace(dc_target, dc_repl)
         count += 1
     elif dc_target_orig in js_code and 't.id==="softcloud-lang-switcher-root"' not in js_code:
         js_code = js_code.replace(dc_target_orig, dc_repl)
         count += 1
-    elif 'sc-wa-host' not in js_code:
+    elif '.id==="sc-canonical-sidebar"' not in js_code:
         ud_pat = re.compile(
             r'function ([A-Za-z_$][\w$]*)\(([A-Za-z_$][\w$]*),([A-Za-z_$][\w$]*)\)'
             r'\{return \2===(["`])textarea\4\|\|\2===\4noscript\4(?!\|\|\()'
@@ -348,6 +535,9 @@ def patch_myst_webawesome_hydration(js_code: str) -> tuple[str, int]:
                 f'{m.group(2)}==={m.group(4)}textarea{m.group(4)}||{m.group(2)}==={m.group(4)}noscript{m.group(4)}||'
                 f'({m.group(3)}&&({m.group(3)}.id==="softcloud-lang-switcher-root"||'
                 f'{m.group(3)}.id==="softcloud-breadcrumbs-root"||'
+                f'{m.group(3)}.id==="softcloud-account-menu-root"||'
+                f'{m.group(3)}.id==="sc-canonical-sidebar"||'
+                f'{m.group(3)}["data-sc-outline-ssr"]==="1"||'
                 f'(typeof {m.group(3)}.className=="string"&&{m.group(3)}.className.includes("sc-wa-host"))))'
             ),
             js_code,
@@ -593,9 +783,10 @@ def process_thebe(html_dir: str) -> bool:
 
                     orig_content = content
                     content = re.sub(
-                        r'(id="softcloud-lang-switcher-root"[^>]*></div>)\s+(<button)',
+                        r'(id="softcloud-lang-switcher-root"[^>]*>(?:.*?</div>)?</div>)\s+(<button)',
                         r"\1\2",
                         content,
+                        flags=re.DOTALL,
                     )
                     content, _ = patch_html_storage_resilience(content)
 

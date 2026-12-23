@@ -187,10 +187,12 @@ export function createCalendarStore({
   win = typeof window !== "undefined" ? window : null,
 } = {}) {
   let principal = null;
+  let principalSeq = 0;
   let bucket = defaultAccountBucket();
   let syncStatus = "idle"; // "idle" | "syncing" | "synced" | "offline" | "error"
   let syncError = null;
   let inflightSync = null;
+  let pendingFollowUpSync = false;
   const listeners = new Set();
 
   let channel = null;
@@ -263,15 +265,21 @@ export function createCalendarStore({
   async function setActivePrincipal(nextPrincipal, profileTimezone = null) {
     const cleanNext = nextPrincipal ? String(nextPrincipal).trim() : null;
     if (cleanNext === principal) return getSnapshot();
+    const seq = ++principalSeq;
     principal = cleanNext;
     syncError = null;
+    pendingFollowUpSync = false;
     if (!principal) {
       bucket = defaultAccountBucket();
       syncStatus = "idle";
       emit();
       return getSnapshot();
     }
-    bucket = await storage.read(principal);
+    const loaded = await storage.read(cleanNext);
+    if (principal !== cleanNext || principalSeq !== seq) {
+      return getSnapshot();
+    }
+    bucket = loaded;
     if (profileTimezone && !bucket.syncToken) {
       bucket.calendarTimezone = profileTimezone;
     }
@@ -285,12 +293,24 @@ export function createCalendarStore({
       await storage.remove(targetPrincipal);
     }
     if (!targetPrincipal || targetPrincipal === principal) {
+      principalSeq += 1;
       principal = null;
       bucket = defaultAccountBucket();
       syncStatus = "idle";
       syncError = null;
+      pendingFollowUpSync = false;
       emit();
     }
+  }
+
+  function countConflicts() {
+    return Object.keys(bucket.conflicts).length;
+  }
+
+  function isAuthVerified() {
+    if (!authClient || typeof authClient.getState !== "function") return true;
+    const st = authClient.getState();
+    return Boolean(st?.authenticated);
   }
 
   function compactOutbox(newMutation) {
@@ -313,7 +333,7 @@ export function createCalendarStore({
   }
 
   async function upsertEvent(draft, { autoSync = true } = {}) {
-    if (!principal) {
+    if (!principal || !isAuthVerified()) {
       throw new Error("Sign in with your FreeIPA account to modify calendar events.");
     }
     const existing = draft.id ? bucket.events[draft.id] : null;
@@ -329,6 +349,9 @@ export function createCalendarStore({
       event,
       queuedAt: new Date().toISOString(),
     });
+    if (inflightSync && autoSync && win?.navigator?.onLine !== false) {
+      pendingFollowUpSync = true;
+    }
     await persist();
     if (syncStatus !== "syncing") {
       syncStatus = win?.navigator?.onLine === false ? "offline" : "idle";
@@ -341,7 +364,7 @@ export function createCalendarStore({
   }
 
   async function deleteEvent(eventId, { autoSync = true } = {}) {
-    if (!principal) {
+    if (!principal || !isAuthVerified()) {
       throw new Error("Sign in with your FreeIPA account to delete calendar events.");
     }
     const existing = bucket.events[eventId];
@@ -355,6 +378,9 @@ export function createCalendarStore({
       baseVersion,
       queuedAt: new Date().toISOString(),
     });
+    if (inflightSync && autoSync && win?.navigator?.onLine !== false) {
+      pendingFollowUpSync = true;
+    }
     await persist();
     if (syncStatus !== "syncing") {
       syncStatus = win?.navigator?.onLine === false ? "offline" : "idle";
@@ -366,7 +392,7 @@ export function createCalendarStore({
   }
 
   async function importEvents(drafts, { autoSync = true } = {}) {
-    if (!principal) {
+    if (!principal || !isAuthVerified()) {
       throw new Error("Sign in with your FreeIPA account to import events.");
     }
     const imported = [];
@@ -383,7 +409,13 @@ export function createCalendarStore({
       });
       imported.push(normalized);
     }
+    if (imported.length > 0 && inflightSync && autoSync && win?.navigator?.onLine !== false) {
+      pendingFollowUpSync = true;
+    }
     await persist();
+    if (imported.length > 0 && syncStatus !== "syncing") {
+      syncStatus = win?.navigator?.onLine === false ? "offline" : "idle";
+    }
     emit();
     if (autoSync && imported.length > 0 && win?.navigator?.onLine !== false) {
       void syncNow();
@@ -392,6 +424,9 @@ export function createCalendarStore({
   }
 
   async function resolveConflict(eventId, strategy) {
+    if (!principal || !isAuthVerified()) {
+      throw new Error("Sign in with your FreeIPA account to resolve calendar conflicts.");
+    }
     const conflict = bucket.conflicts[eventId];
     if (!conflict) return;
     if (strategy === "accept-server") {
@@ -402,6 +437,15 @@ export function createCalendarStore({
       }
       bucket.outbox = bucket.outbox.filter((m) => m.eventId !== eventId);
       delete bucket.conflicts[eventId];
+      if (syncStatus !== "syncing") {
+        if (win?.navigator?.onLine === false || bucket.outbox.length > 0) {
+          syncStatus = win?.navigator?.onLine === false ? "offline" : "idle";
+        } else if (countConflicts() === 0) {
+          syncStatus = bucket.lastSyncedAt ? "synced" : "idle";
+        } else {
+          syncStatus = "idle";
+        }
+      }
       await persist();
       emit();
       return;
@@ -430,10 +474,16 @@ export function createCalendarStore({
       }
       delete bucket.conflicts[eventId];
       await persist();
-      emit();
-      if (win?.navigator?.onLine !== false) {
-        await syncNow();
+      if (win?.navigator?.onLine === false) {
+        syncStatus = "offline";
+        emit();
+        return;
       }
+      if (syncStatus !== "syncing") {
+        syncStatus = "idle";
+      }
+      emit();
+      await syncNow();
     }
   }
 
@@ -454,8 +504,16 @@ export function createCalendarStore({
   }
 
   async function syncNow() {
-    if (!principal || !authClient) return getSnapshot();
-    if (inflightSync) return inflightSync;
+    if (!principal || !authClient || !isAuthVerified()) return getSnapshot();
+    if (inflightSync) {
+      pendingFollowUpSync = true;
+      await inflightSync;
+      if (inflightSync) return inflightSync;
+      if (pendingFollowUpSync && principal && isAuthVerified() && win?.navigator?.onLine !== false) {
+        return syncNow();
+      }
+      return getSnapshot();
+    }
     if (win?.navigator?.onLine === false) {
       syncStatus = "offline";
       syncError = null;
@@ -463,7 +521,9 @@ export function createCalendarStore({
       return getSnapshot();
     }
 
+    pendingFollowUpSync = false;
     const activePrincipal = principal;
+    const activeSeq = principalSeq;
     inflightSync = (async () => {
       syncStatus = "syncing";
       syncError = null;
@@ -488,7 +548,7 @@ export function createCalendarStore({
             },
           });
 
-          if (principal !== activePrincipal) return getSnapshot();
+          if (principal !== activePrincipal || principalSeq !== activeSeq) return getSnapshot();
           if (resp.status === 401) {
             authClient.notifySessionExpired();
             return getSnapshot();
@@ -503,7 +563,15 @@ export function createCalendarStore({
           const appliedIds = new Set();
           for (const app of data.applied || []) {
             appliedIds.add(app.clientMutationId);
-            if (bucket.events[app.eventId] && typeof app.version === "number") {
+            const queuedNewer = bucket.outbox.find(
+              (m) => m.eventId === app.eventId && m.clientMutationId !== app.clientMutationId
+            );
+            if (queuedNewer && typeof app.version === "number") {
+              queuedNewer.baseVersion = app.version;
+              if (queuedNewer.event) {
+                queuedNewer.event = { ...queuedNewer.event, version: app.version };
+              }
+            } else if (bucket.events[app.eventId] && typeof app.version === "number") {
               bucket.events[app.eventId] = {
                 ...bucket.events[app.eventId],
                 version: app.version,
@@ -531,7 +599,15 @@ export function createCalendarStore({
           if (data.calendar?.name) bucket.calendarName = String(data.calendar.name);
           if (data.calendar?.timezone) bucket.calendarTimezone = String(data.calendar.timezone);
           if (data.calendar?.icsFeedUrl) bucket.icsFeedUrl = String(data.calendar.icsFeedUrl);
-          syncStatus = "synced";
+          if (bucket.outbox.length === 0 && countConflicts() === 0 && !pendingFollowUpSync) {
+            syncStatus = "synced";
+          } else if (win?.navigator?.onLine === false) {
+            syncStatus = "offline";
+          } else if (pendingFollowUpSync) {
+            syncStatus = "syncing";
+          } else {
+            syncStatus = "idle";
+          }
           syncError = null;
           await persist();
           emit();
@@ -544,7 +620,7 @@ export function createCalendarStore({
         const path = `/v1/calendar/events${query.toString() ? `?${query.toString()}` : ""}`;
         const { resp, data } = await authClient.requestJson(path, { method: "GET" });
 
-        if (principal !== activePrincipal) return getSnapshot();
+        if (principal !== activePrincipal || principalSeq !== activeSeq) return getSnapshot();
         if (resp.status === 401) {
           authClient.notifySessionExpired();
           return getSnapshot();
@@ -562,13 +638,21 @@ export function createCalendarStore({
         if (data.calendar?.name) bucket.calendarName = String(data.calendar.name);
         if (data.calendar?.timezone) bucket.calendarTimezone = String(data.calendar.timezone);
         if (data.calendar?.icsFeedUrl) bucket.icsFeedUrl = String(data.calendar.icsFeedUrl);
-        syncStatus = "synced";
+        if (bucket.outbox.length === 0 && countConflicts() === 0 && !pendingFollowUpSync) {
+          syncStatus = "synced";
+        } else if (win?.navigator?.onLine === false) {
+          syncStatus = "offline";
+        } else if (pendingFollowUpSync) {
+          syncStatus = "syncing";
+        } else {
+          syncStatus = "idle";
+        }
         syncError = null;
         await persist();
         emit();
         return getSnapshot();
       } catch (err) {
-        if (principal !== activePrincipal) return getSnapshot();
+        if (principal !== activePrincipal || principalSeq !== activeSeq) return getSnapshot();
         syncStatus = win?.navigator?.onLine === false ? "offline" : "error";
         syncError = err?.message || "Unable to reach calendar sync server.";
         emit();

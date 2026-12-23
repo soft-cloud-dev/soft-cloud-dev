@@ -10,7 +10,92 @@
  * - Synchronizes across Remix SPA transitions (pushState, replaceState, popstate, DOM swaps).
  */
 
-import { initSearchModal, openFinder, openCompareModal, sanitizeSafeHref } from './search-modal.mjs';
+import {
+  initSearchModal,
+  openFinder,
+  openCompareModal,
+  sanitizeSafeHref,
+  resolveMystSpaNavigationTarget,
+  performMystSpaNavigate,
+} from './search-modal.mjs';
+
+const SIDEBAR_EXPANDED_KEY = 'sc-sidebar-expanded-v1';
+const SIDEBAR_SCROLL_KEY = 'sc-sidebar-scroll-v1';
+
+let inMemoryExpandedMap = null;
+let inMemoryScrollTop = null;
+
+function readSessionJson(key, fallback) {
+  try {
+    if (typeof window === 'undefined' || !window.sessionStorage) return fallback;
+    const raw = window.sessionStorage.getItem(key);
+    if (!raw) return fallback;
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' ? parsed : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function writeSessionJson(key, value) {
+  try {
+    if (typeof window === 'undefined' || !window.sessionStorage) return;
+    window.sessionStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // Ignore SecurityError / QuotaExceededError
+  }
+}
+
+function getExpandedStateMap() {
+  const stored = readSessionJson(SIDEBAR_EXPANDED_KEY, null);
+  if (stored && typeof stored === 'object' && !Array.isArray(stored)) {
+    inMemoryExpandedMap = { ...stored };
+    return { ...stored };
+  }
+  return inMemoryExpandedMap ? { ...inMemoryExpandedMap } : {};
+}
+
+function saveExpandedStateMap(map) {
+  inMemoryExpandedMap = { ...map };
+  writeSessionJson(SIDEBAR_EXPANDED_KEY, inMemoryExpandedMap);
+}
+
+function getSavedSidebarScrollTop() {
+  const stored = readSessionJson(SIDEBAR_SCROLL_KEY, null);
+  if (stored && typeof stored.top === 'number' && Number.isFinite(stored.top) && stored.top >= 0) {
+    inMemoryScrollTop = stored.top;
+    return stored.top;
+  }
+  return typeof inMemoryScrollTop === 'number' && inMemoryScrollTop >= 0 ? inMemoryScrollTop : null;
+}
+
+function saveSidebarScrollTop(top) {
+  const cleanTop = Math.max(0, Math.round(Number(top) || 0));
+  inMemoryScrollTop = cleanTop;
+  writeSessionJson(SIDEBAR_SCROLL_KEY, { top: cleanTop });
+}
+
+function getSidebarScrollContainer(sidebar) {
+  if (!sidebar) return null;
+  const nav = sidebar.closest?.('.myst-primary-sidebar-nav');
+  if (nav) return nav;
+  if (
+    sidebar.parentElement &&
+    sidebar.parentElement.scrollHeight > sidebar.parentElement.clientHeight
+  ) {
+    return sidebar.parentElement;
+  }
+  return sidebar;
+}
+
+function setDetailsOpenProgrammatic(details, nextOpen) {
+  if (!details) return;
+  const target = Boolean(nextOpen);
+  if (details.open === target) return;
+  details.__scIgnoreToggleState = target;
+  details.__scIgnoreToggleUntil = Date.now() + 250;
+  details.open = target;
+}
 
 function isMystSubpage(doc = document) {
   if (doc?.documentElement?.hasAttribute?.('data-sc-overview-shell')) return false;
@@ -147,20 +232,164 @@ function buildSidebarLink(doc, item, strings, docLang) {
   return a;
 }
 
-function buildCanonicalSidebar(doc, shellData, locale, strings) {
-  const sections = Array.isArray(shellData.sidebar) ? shellData.sidebar : [];
-  if (sections.length === 0) return null;
+function buildSidebarChildLink(doc, child, strings, locale) {
+  const a = doc.createElement('a');
+  a.href = sanitizeSafeHref(child.href || '/');
+  a.textContent = child.title || '';
+  if (Array.isArray(child.aliases) && child.aliases.length > 0) {
+    a.dataset.scAliases = child.aliases.join(',');
+  }
+  if (child.enOnly && locale !== 'en') {
+    appendEnBadge(doc, a, strings);
+  }
+  return a;
+}
 
-  const aside = doc.createElement('aside');
-  aside.id = 'sc-canonical-sidebar';
-  aside.className = 'sc-canonical-sidebar';
-  aside.setAttribute('aria-label', strings.navLabel || 'Handbook navigation');
-  aside.addEventListener('click', (event) => {
-    const targetEl = event.target instanceof Element ? event.target : event.target?.parentElement;
-    if (targetEl?.closest?.('a[href]') && typeof window !== 'undefined' && typeof window.__scNavDrawerDismiss === 'function') {
-      window.__scNavDrawerDismiss('navigation');
+function setSubgroupExpanded(subEl, nextExpanded) {
+  if (!subEl) return;
+  const expanded = Boolean(nextExpanded);
+  const toggle =
+    subEl.querySelector(':scope > .sc-nav-sub-toggle') || subEl.querySelector('.sc-nav-sub-toggle');
+  const childrenBox =
+    subEl.querySelector(':scope > .sc-nav-sub-children') ||
+    subEl.querySelector(':scope > .children') ||
+    subEl.querySelector('.sc-nav-sub-children');
+  if (toggle) {
+    toggle.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+  }
+  if (childrenBox) {
+    childrenBox.hidden = !expanded;
+  }
+}
+
+function wireSubgroupAriaControls(subEl) {
+  if (!subEl) return;
+  const subgroupId = subEl.dataset.subgroupId || '';
+  const toggle =
+    subEl.querySelector(':scope > .sc-nav-sub-toggle') || subEl.querySelector('.sc-nav-sub-toggle');
+  const childrenBox =
+    subEl.querySelector(':scope > .sc-nav-sub-children') ||
+    subEl.querySelector(':scope > .children') ||
+    subEl.querySelector('.sc-nav-sub-children');
+  if (subgroupId && toggle && childrenBox) {
+    if (!childrenBox.id) {
+      childrenBox.id = `sc-nav-sub-children-${subgroupId}`;
     }
-  });
+    toggle.setAttribute('aria-controls', childrenBox.id);
+  }
+}
+
+function buildSidebarSubgroup(doc, item, strings, locale) {
+  const sub = doc.createElement('div');
+  sub.className = 'sc-nav-sub';
+  if (item.id) {
+    sub.dataset.subgroupId = String(item.id);
+  }
+  if (item.category) {
+    sub.dataset.category = String(item.category);
+  }
+
+  const toggle = doc.createElement('button');
+  toggle.type = 'button';
+  toggle.className = 'entry sc-nav-sub-entry sc-nav-sub-toggle';
+  toggle.setAttribute('aria-expanded', 'false');
+
+  if (item.icon) {
+    const icon = doc.createElement('i');
+    icon.className = `icon ${item.icon}`;
+    icon.setAttribute('aria-hidden', 'true');
+    toggle.appendChild(icon);
+  }
+  if (item.enOnly && locale !== 'en') {
+    const span = doc.createElement('span');
+    span.className = 'entry-text';
+    span.textContent = item.title || '';
+    toggle.appendChild(span);
+    appendEnBadge(doc, toggle, strings, 'entry-text');
+  } else {
+    toggle.appendChild(doc.createTextNode(item.title || ''));
+  }
+  const downIcon = doc.createElement('i');
+  downIcon.className = 'icon down';
+  downIcon.setAttribute('aria-hidden', 'true');
+  toggle.appendChild(downIcon);
+
+  const childrenBox = doc.createElement('div');
+  childrenBox.className = 'children sc-nav-sub-children';
+  childrenBox.hidden = true;
+
+  const children = Array.isArray(item.children) ? item.children : [];
+  for (const child of children) {
+    if (!child || typeof child !== 'object') continue;
+    if (child.type === 'group' || Array.isArray(child.children)) {
+      childrenBox.appendChild(buildSidebarSubgroup(doc, child, strings, locale));
+    } else {
+      childrenBox.appendChild(buildSidebarChildLink(doc, child, strings, locale));
+    }
+  }
+
+  sub.append(toggle, childrenBox);
+  wireSubgroupAriaControls(sub);
+  return sub;
+}
+
+function buildSidebarGroup(doc, item, strings, locale, isNested = false) {
+  if (isNested) {
+    return buildSidebarSubgroup(doc, item, strings, locale);
+  }
+
+  const details = doc.createElement('details');
+  if (item.id) {
+    details.dataset.groupId = String(item.id);
+  }
+  if (item.category) {
+    details.dataset.category = String(item.category);
+  }
+
+  const summary = doc.createElement('summary');
+  summary.className = 'entry';
+  if (item.icon) {
+    const icon = doc.createElement('i');
+    icon.className = `icon ${item.icon}`;
+    icon.setAttribute('aria-hidden', 'true');
+    summary.appendChild(icon);
+  }
+  if (item.enOnly && locale !== 'en') {
+    const span = doc.createElement('span');
+    span.className = 'entry-text';
+    span.textContent = item.title || '';
+    summary.appendChild(span);
+    appendEnBadge(doc, summary, strings, 'entry-text');
+  } else {
+    summary.appendChild(doc.createTextNode(item.title || ''));
+  }
+  const downIcon = doc.createElement('i');
+  downIcon.className = 'icon down';
+  downIcon.setAttribute('aria-hidden', 'true');
+  summary.appendChild(downIcon);
+
+  const childrenBox = doc.createElement('div');
+  childrenBox.className = 'children';
+  const children = Array.isArray(item.children) ? item.children : [];
+  for (const child of children) {
+    if (!child || typeof child !== 'object') continue;
+    if (child.type === 'group' || Array.isArray(child.children)) {
+      childrenBox.appendChild(buildSidebarSubgroup(doc, child, strings, locale));
+    } else {
+      childrenBox.appendChild(buildSidebarChildLink(doc, child, strings, locale));
+    }
+  }
+
+  details.append(summary, childrenBox);
+  return details;
+}
+
+function populateCanonicalSidebar(doc, aside, shellData, locale, strings) {
+  const sections = Array.isArray(shellData.sidebar) ? shellData.sidebar : [];
+  if (sections.length === 0) return false;
+
+  aside.setAttribute('aria-label', strings.navLabel || 'Handbook navigation');
+  const frag = doc.createDocumentFragment();
 
   for (const section of sections) {
     const nav = doc.createElement('nav');
@@ -178,56 +407,265 @@ function buildCanonicalSidebar(doc, shellData, locale, strings) {
     const items = Array.isArray(section.items) ? section.items : [];
     for (const item of items) {
       if (!item || typeof item !== 'object') continue;
-      if (item.type === 'group') {
-        const details = doc.createElement('details');
-        if (item.id) details.dataset.groupId = item.id;
-
-        const summary = doc.createElement('summary');
-        summary.className = 'entry';
-        if (item.icon) {
-          const icon = doc.createElement('i');
-          icon.className = `icon ${item.icon}`;
-          icon.setAttribute('aria-hidden', 'true');
-          summary.appendChild(icon);
-        }
-        summary.appendChild(doc.createTextNode(item.title || ''));
-        const downIcon = doc.createElement('i');
-        downIcon.className = 'icon down';
-        downIcon.setAttribute('aria-hidden', 'true');
-        summary.appendChild(downIcon);
-
-        const childrenBox = doc.createElement('div');
-        childrenBox.className = 'children';
-        const children = Array.isArray(item.children) ? item.children : [];
-        for (const child of children) {
-          const a = doc.createElement('a');
-          a.href = sanitizeSafeHref(child.href || '/');
-          a.textContent = child.title || '';
-          if (Array.isArray(child.aliases) && child.aliases.length > 0) {
-            a.dataset.scAliases = child.aliases.join(',');
-          }
-          if (child.enOnly && locale !== 'en') {
-            appendEnBadge(doc, a, strings);
-          }
-          childrenBox.appendChild(a);
-        }
-
-        details.append(summary, childrenBox);
-        nav.appendChild(details);
+      if (item.type === 'group' || Array.isArray(item.children)) {
+        nav.appendChild(buildSidebarGroup(doc, item, strings, locale, false));
       } else {
         nav.appendChild(buildSidebarLink(doc, item, strings, locale));
       }
     }
 
-    aside.appendChild(nav);
+    frag.appendChild(nav);
   }
 
+  aside.replaceChildren(frag);
+  return true;
+}
+
+function buildCanonicalSidebar(doc, shellData, locale, strings) {
+  const aside = doc.createElement('aside');
+  aside.id = 'sc-canonical-sidebar';
+  aside.className = 'sc-canonical-sidebar';
+  if (!populateCanonicalSidebar(doc, aside, shellData, locale, strings)) {
+    return null;
+  }
   return aside;
 }
 
-function updateSidebarState(doc, shellData, searchData, baseUrl, locale, strings, routeChanged) {
+function collectShellGroupDefinitions(items, out = []) {
+  for (const item of Array.isArray(items) ? items : []) {
+    if (!item || typeof item !== 'object') continue;
+    if (item.type === 'group' || Array.isArray(item.children)) {
+      out.push(item);
+      collectShellGroupDefinitions(item.children, out);
+    }
+  }
+  return out;
+}
+
+function normalizeAdoptedSidebarSubgroups(doc, sidebar) {
+  if (!sidebar) return;
+
+  // Convert any SSR-rendered nested <details class="sc-nav-sub"> inside parent <details>
+  // into <div class="sc-nav-sub"><button class="entry sc-nav-sub-entry sc-nav-sub-toggle">...</button><div class="children sc-nav-sub-children">...</div></div>
+  // so parent <details> never contains multiple <summary> elements.
+  const nestedDetailsList = Array.from(sidebar.querySelectorAll('details details')).reverse();
+  for (const nestedDetails of nestedDetailsList) {
+    const subgroupId = nestedDetails.dataset.subgroupId || nestedDetails.dataset.groupId || '';
+    const category = nestedDetails.dataset.category || '';
+    const isOpen = nestedDetails.hasAttribute('open') || Boolean(nestedDetails.open);
+    const isAncestorActive = nestedDetails.getAttribute('data-sc-ancestor-active') === 'true';
+
+    const sub = doc.createElement('div');
+    sub.className = 'sc-nav-sub';
+    if (subgroupId) {
+      sub.dataset.subgroupId = subgroupId;
+    }
+    if (category) {
+      sub.dataset.category = category;
+    }
+    if (isAncestorActive) {
+      sub.setAttribute('data-sc-ancestor-active', 'true');
+    }
+
+    const toggle = doc.createElement('button');
+    toggle.type = 'button';
+    toggle.className = 'entry sc-nav-sub-entry sc-nav-sub-toggle';
+    toggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+
+    const oldSummary = nestedDetails.querySelector(':scope > summary');
+    if (oldSummary) {
+      while (oldSummary.firstChild) {
+        toggle.appendChild(oldSummary.firstChild);
+      }
+    }
+    if (!toggle.querySelector('.icon.down')) {
+      const downIcon = doc.createElement('i');
+      downIcon.className = 'icon down';
+      downIcon.setAttribute('aria-hidden', 'true');
+      toggle.appendChild(downIcon);
+    }
+
+    let childrenBox = nestedDetails.querySelector(':scope > .children');
+    if (!childrenBox) {
+      childrenBox = doc.createElement('div');
+    }
+    childrenBox.classList.add('children', 'sc-nav-sub-children');
+    childrenBox.hidden = !isOpen;
+
+    sub.append(toggle, childrenBox);
+    wireSubgroupAriaControls(sub);
+    nestedDetails.replaceWith(sub);
+  }
+
+  for (const sub of sidebar.querySelectorAll('.sc-nav-sub')) {
+    if (!sub.dataset.subgroupId && sub.dataset.groupId) {
+      sub.dataset.subgroupId = sub.dataset.groupId;
+    }
+    const toggle =
+      sub.querySelector(':scope > .sc-nav-sub-toggle') || sub.querySelector('.sc-nav-sub-entry');
+    if (toggle) {
+      if (toggle.tagName === 'BUTTON' && !toggle.getAttribute('type')) {
+        toggle.type = 'button';
+      }
+      toggle.classList.add('entry', 'sc-nav-sub-entry', 'sc-nav-sub-toggle');
+      const expanded = toggle.getAttribute('aria-expanded') === 'true';
+      toggle.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+    }
+    const childrenBox =
+      sub.querySelector(':scope > .sc-nav-sub-children') ||
+      sub.querySelector(':scope > .children') ||
+      sub.querySelector('.sc-nav-sub-children');
+    if (childrenBox) {
+      childrenBox.classList.add('children', 'sc-nav-sub-children');
+      const expanded = toggle ? toggle.getAttribute('aria-expanded') === 'true' : !childrenBox.hidden;
+      childrenBox.hidden = !expanded;
+    }
+    wireSubgroupAriaControls(sub);
+  }
+}
+
+function ensureGroupIdsOnAdoptedSidebar(sidebar, shellData, doc = sidebar?.ownerDocument || document) {
+  if (!sidebar) return;
+  normalizeAdoptedSidebarSubgroups(doc, sidebar);
+
+  const topGroupDefs = [];
+  for (const section of Array.isArray(shellData?.sidebar) ? shellData.sidebar : []) {
+    for (const item of Array.isArray(section?.items) ? section.items : []) {
+      if (item && typeof item === 'object' && (item.type === 'group' || Array.isArray(item.children))) {
+        topGroupDefs.push(item);
+      }
+    }
+  }
+
+  const detailsEls = Array.from(sidebar.querySelectorAll('nav > details'));
+  const targetDetails = detailsEls.length > 0 ? detailsEls : Array.from(sidebar.querySelectorAll('details'));
+  for (let i = 0; i < targetDetails.length; i++) {
+    const details = targetDetails[i];
+    const def = topGroupDefs[i];
+    if (!details.dataset.groupId && def?.id) {
+      details.dataset.groupId = String(def.id);
+    }
+    if (!details.dataset.category && def?.category) {
+      details.dataset.category = String(def.category);
+    }
+    if (def && Array.isArray(def.children)) {
+      const subDefs = collectShellGroupDefinitions(def.children, []);
+      const subEls = Array.from(details.querySelectorAll('.sc-nav-sub'));
+      for (let j = 0; j < subEls.length; j++) {
+        const sub = subEls[j];
+        const subDef = subDefs[j];
+        if (!sub.dataset.subgroupId && subDef?.id) {
+          sub.dataset.subgroupId = String(subDef.id);
+        }
+        if (!sub.dataset.category && subDef?.category) {
+          sub.dataset.category = String(subDef.category);
+        }
+        wireSubgroupAriaControls(sub);
+      }
+    }
+  }
+}
+
+function bindCanonicalSidebar(doc, sidebar) {
+  if (!sidebar) return;
+
+  for (const details of sidebar.querySelectorAll('details[data-group-id]')) {
+    if (details.__scToggleBound) continue;
+    details.__scToggleBound = true;
+    details.addEventListener('toggle', () => {
+      if (
+        details.__scIgnoreToggleState === details.open &&
+        typeof details.__scIgnoreToggleUntil === 'number' &&
+        Date.now() <= details.__scIgnoreToggleUntil
+      ) {
+        delete details.__scIgnoreToggleState;
+        delete details.__scIgnoreToggleUntil;
+        return;
+      }
+      delete details.__scIgnoreToggleState;
+      delete details.__scIgnoreToggleUntil;
+      const groupId = details.dataset.groupId;
+      if (!groupId) return;
+      const map = getExpandedStateMap();
+      map[groupId] = Boolean(details.open);
+      saveExpandedStateMap(map);
+    });
+  }
+
+  if (!sidebar.__scSidebarClickBound) {
+    sidebar.__scSidebarClickBound = true;
+    sidebar.addEventListener('click', (event) => {
+      const targetEl = event.target instanceof Element ? event.target : event.target?.parentElement;
+      const toggleBtn = targetEl?.closest?.('button.sc-nav-sub-toggle');
+      if (toggleBtn && sidebar.contains(toggleBtn)) {
+        event.preventDefault();
+        const subEl = toggleBtn.closest('.sc-nav-sub');
+        if (subEl) {
+          const curExpanded = toggleBtn.getAttribute('aria-expanded') === 'true';
+          const nextExpanded = !curExpanded;
+          setSubgroupExpanded(subEl, nextExpanded);
+          const subgroupId = subEl.dataset.subgroupId || subEl.dataset.groupId || '';
+          if (subgroupId) {
+            const map = getExpandedStateMap();
+            map[`sub:${subgroupId}`] = nextExpanded;
+            saveExpandedStateMap(map);
+          }
+        }
+        return;
+      }
+      if (targetEl?.closest?.('a[href]')) {
+        const scroller = getSidebarScrollContainer(sidebar);
+        if (scroller) {
+          saveSidebarScrollTop(scroller.scrollTop);
+        }
+        if (typeof window !== 'undefined' && typeof window.__scNavDrawerDismiss === 'function') {
+          window.__scNavDrawerDismiss('navigation');
+        }
+      }
+    });
+  }
+
+  const scroller = getSidebarScrollContainer(sidebar);
+  if (scroller && !scroller.__scScrollBound) {
+    scroller.__scScrollBound = true;
+    let scrollRaf = 0;
+    scroller.addEventListener(
+      'scroll',
+      () => {
+        if (scroller.__scRestoringScroll) return;
+        if (scrollRaf) return;
+        const schedule = typeof requestAnimationFrame === 'function' ? requestAnimationFrame : (fn) => setTimeout(fn, 16);
+        scrollRaf = schedule(() => {
+          scrollRaf = 0;
+          if (!scroller.__scRestoringScroll) {
+            saveSidebarScrollTop(scroller.scrollTop);
+          }
+        });
+      },
+      { passive: true }
+    );
+  }
+}
+
+function updateSidebarState(
+  doc,
+  shellData,
+  searchData,
+  baseUrl,
+  locale,
+  strings,
+  routeChanged,
+  forceReconcile = false
+) {
   const sidebar = doc.getElementById('sc-canonical-sidebar');
   if (!sidebar) return;
+
+  const isFirstMount = !sidebar.__scStateInitialized;
+  sidebar.__scStateInitialized = true;
+  const shouldSyncExpansion = isFirstMount || routeChanged || forceReconcile;
+
+  const prevSelectedEl = sidebar.querySelector('a.selected[aria-current="page"]');
+  const prevSelectedHref = prevSelectedEl?.getAttribute('href') || '';
 
   const relPath = normalizeRoutePath(window.location?.pathname, baseUrl);
   const noLocalePath = stripLocalePrefix(relPath, locale);
@@ -270,13 +708,14 @@ function updateSidebarState(doc, shellData, searchData, baseUrl, locale, strings
     }
   }
 
-  // Contextual <details open> expansion
   const groupPrefixMap = new Map();
+  const groupDefs = [];
   for (const section of Array.isArray(shellData.sidebar) ? shellData.sidebar : []) {
-    for (const item of Array.isArray(section.items) ? section.items : []) {
-      if (item?.type === 'group' && item.id) {
-        groupPrefixMap.set(item.id, Array.isArray(item.matchPrefixes) ? item.matchPrefixes : []);
-      }
+    collectShellGroupDefinitions(section?.items, groupDefs);
+  }
+  for (const g of groupDefs) {
+    if (g.id) {
+      groupPrefixMap.set(String(g.id), Array.isArray(g.matchPrefixes) ? g.matchPrefixes : []);
     }
   }
 
@@ -291,11 +730,8 @@ function updateSidebarState(doc, shellData, searchData, baseUrl, locale, strings
     Boolean(matchedComponent) ||
     noLocalePath.startsWith('/components/');
 
-  for (const details of sidebar.querySelectorAll('details[data-group-id]')) {
-    const groupId = details.dataset.groupId || '';
-    const prefixes = groupPrefixMap.get(groupId) || [];
-    const containsSelected = Boolean(matchedLink && details.contains(matchedLink));
-    const matchesPrefix = prefixes.some((p) => {
+  const matchesAnyPrefix = (prefixes) =>
+    prefixes.some((p) => {
       const cleanP = normalizeRoutePath(p, '');
       if (cleanP === '/') return false;
       return (
@@ -305,15 +741,37 @@ function updateSidebarState(doc, shellData, searchData, baseUrl, locale, strings
         canonicalNoLocale.startsWith(`${cleanP}/`)
       );
     });
-    const isUiLeaf = groupId === 'ui-library' && isComponentLeaf;
-    const shouldOpen = containsSelected || matchesPrefix || isUiLeaf;
 
-    if (routeChanged || shouldOpen) {
-      details.open = shouldOpen;
-    }
-
-    if (isUiLeaf && !matchedLink) {
-      const childrenBox = details.querySelector('.children');
+  // Insert dynamic /components/* leaf into its proper 3rd-level subgroup when applicable,
+  // falling back to ui-library when no category subgroup exists.
+  if (isComponentLeaf && !matchedLink) {
+    const uiLibraryGroup = sidebar.querySelector('details[data-group-id="ui-library"]');
+    if (uiLibraryGroup) {
+      const compCategory = String(matchedComponent?.category || '').trim().toLowerCase();
+      let targetGroup = uiLibraryGroup;
+      if (compCategory) {
+        for (const sub of uiLibraryGroup.querySelectorAll('.sc-nav-sub[data-subgroup-id], details[data-group-id]')) {
+          const rawSubId = sub.dataset.subgroupId || sub.dataset.groupId || '';
+          const subId = rawSubId.toLowerCase();
+          const subCat = String(sub.dataset.category || '').toLowerCase();
+          const subPrefixes = groupPrefixMap.get(rawSubId) || [];
+          if (
+            subCat === compCategory ||
+            subId === compCategory ||
+            subId === `wa-${compCategory}` ||
+            subId === `ui-library-${compCategory}` ||
+            subId === `components-${compCategory}` ||
+            matchesAnyPrefix(subPrefixes)
+          ) {
+            targetGroup = sub;
+            break;
+          }
+        }
+      }
+      const childrenBox =
+        targetGroup.querySelector(':scope > .sc-nav-sub-children') ||
+        targetGroup.querySelector(':scope > .children') ||
+        targetGroup.querySelector('.children');
       if (childrenBox) {
         const leafTitle =
           matchedComponent?.title ||
@@ -330,6 +788,110 @@ function updateSidebarState(doc, shellData, searchData, baseUrl, locale, strings
         }
         childrenBox.appendChild(leaf);
         matchedLink = leaf;
+      }
+    }
+  }
+
+  const nextSelectedHref = matchedLink?.getAttribute('href') || '';
+  const selectionChanged = Boolean(nextSelectedHref && nextSelectedHref !== prevSelectedHref);
+  const expandedMap = shouldSyncExpansion ? getExpandedStateMap() : null;
+
+  for (const sub of sidebar.querySelectorAll('.sc-nav-sub')) {
+    const subgroupId = sub.dataset.subgroupId || sub.dataset.groupId || '';
+    const prefixes = subgroupId ? groupPrefixMap.get(subgroupId) || [] : [];
+    const containsSelected = Boolean(matchedLink && sub.contains(matchedLink));
+    const matchesPrefix = matchesAnyPrefix(prefixes);
+    const isAncestorActive = containsSelected || matchesPrefix;
+
+    if (isAncestorActive) {
+      sub.setAttribute('data-sc-ancestor-active', 'true');
+    } else {
+      sub.removeAttribute('data-sc-ancestor-active');
+    }
+
+    if (shouldSyncExpansion) {
+      const storageKey = subgroupId ? `sub:${subgroupId}` : '';
+      if (isAncestorActive) {
+        setSubgroupExpanded(sub, true);
+      } else if (
+        storageKey &&
+        expandedMap &&
+        Object.prototype.hasOwnProperty.call(expandedMap, storageKey)
+      ) {
+        setSubgroupExpanded(sub, Boolean(expandedMap[storageKey]));
+      } else if (subgroupId) {
+        setSubgroupExpanded(sub, false);
+      }
+    } else if (selectionChanged && isAncestorActive) {
+      setSubgroupExpanded(sub, true);
+    }
+  }
+
+  for (const details of sidebar.querySelectorAll('details')) {
+    const groupId = details.dataset.groupId || '';
+    const prefixes = groupId ? groupPrefixMap.get(groupId) || [] : [];
+    const containsSelected = Boolean(matchedLink && details.contains(matchedLink));
+    const containsActiveSubgroup = Boolean(
+      details.querySelector('.sc-nav-sub[data-sc-ancestor-active="true"]')
+    );
+    const matchesPrefix = matchesAnyPrefix(prefixes);
+    const isUiLeaf = groupId === 'ui-library' && isComponentLeaf;
+    const isAncestorActive =
+      containsSelected || containsActiveSubgroup || matchesPrefix || isUiLeaf;
+
+    if (isAncestorActive) {
+      details.setAttribute('data-sc-ancestor-active', 'true');
+    } else {
+      details.removeAttribute('data-sc-ancestor-active');
+    }
+
+    if (shouldSyncExpansion) {
+      if (isAncestorActive) {
+        setDetailsOpenProgrammatic(details, true);
+      } else if (groupId && expandedMap && Object.prototype.hasOwnProperty.call(expandedMap, groupId)) {
+        setDetailsOpenProgrammatic(details, Boolean(expandedMap[groupId]));
+      } else if (groupId) {
+        setDetailsOpenProgrammatic(details, false);
+      }
+    } else if (selectionChanged && isAncestorActive) {
+      setDetailsOpenProgrammatic(details, true);
+    }
+  }
+
+  const scroller = getSidebarScrollContainer(sidebar);
+  if (scroller) {
+    const savedTop = getSavedSidebarScrollTop();
+    if (
+      typeof savedTop === 'number' &&
+      savedTop > 0 &&
+      (isFirstMount || (routeChanged && scroller.scrollTop === 0))
+    ) {
+      scroller.__scRestoringScroll = true;
+      scroller.scrollTop = savedTop;
+      const clearFlag = () => {
+        scroller.__scRestoringScroll = false;
+      };
+      if (typeof requestAnimationFrame === 'function') {
+        requestAnimationFrame(clearFlag);
+      } else {
+        setTimeout(clearFlag, 0);
+      }
+    }
+
+    if (
+      shouldSyncExpansion &&
+      matchedLink &&
+      scroller.clientHeight > 0 &&
+      scroller.scrollHeight > scroller.clientHeight
+    ) {
+      const bounds = scroller.getBoundingClientRect();
+      const itemRect = matchedLink.getBoundingClientRect();
+      if (bounds.height > 0 && itemRect.height > 0) {
+        const isOutside = itemRect.top < bounds.top || itemRect.bottom > bounds.bottom;
+        if (isOutside) {
+          matchedLink.scrollIntoView({ block: 'nearest' });
+          saveSidebarScrollTop(scroller.scrollTop);
+        }
       }
     }
   }
@@ -470,8 +1032,33 @@ export async function initHandbookShell(options = {}) {
     );
   }
 
-  let isSyncing = false;
-  let lastPath = '';
+  if (!window.__SC_SPA_NAV_DELEGATE_BOUND__) {
+    window.__SC_SPA_NAV_DELEGATE_BOUND__ = true;
+    doc.addEventListener('click', (event) => {
+      const targetEl = event.target instanceof Element ? event.target : event.target?.parentElement;
+      const link = targetEl?.closest?.('#sc-canonical-sidebar a[href], #softcloud-breadcrumbs-root a[href]');
+      if (!link) return;
+      const latest = getShellContext(doc);
+      const spaTarget = resolveMystSpaNavigationTarget(link, event, {
+        document: doc,
+        window,
+        baseUrl: latest.baseUrl,
+        locale: latest.locale,
+      });
+      if (!spaTarget) return;
+      const sidebar = doc.getElementById('sc-canonical-sidebar');
+      if (sidebar && sidebar.contains(link)) {
+        const scroller = getSidebarScrollContainer(sidebar);
+        if (scroller) saveSidebarScrollTop(scroller.scrollTop);
+        if (typeof window.__scNavDrawerDismiss === 'function') {
+          window.__scNavDrawerDismiss('navigation');
+        }
+      }
+      event.preventDefault();
+      performMystSpaNavigate(spaTarget, { document: doc, window });
+    });
+  }
+
   let observedNav;
   // Reveal the active page inside the rail only. scrollIntoView can move the article.
   function revealSelection() {
@@ -487,9 +1074,43 @@ export async function initHandbookShell(options = {}) {
   // The drawer can be hidden when the route changes. Recheck when it gains height.
   const railResize = typeof ResizeObserver === 'function' ? new ResizeObserver(revealSelection) : null;
 
-  function syncShell() {
-    if (isSyncing || !isHydrationReady(doc)) return;
+  let isSyncing = false;
+  let pendingResync = false;
+  let pendingRouteReconcile = false;
+  let lastPath = '';
+  let scheduled = false;
+
+  const scheduleSync = (fromRouteCommit = false) => {
+    if (fromRouteCommit) {
+      pendingRouteReconcile = true;
+    }
+    if (isSyncing) {
+      pendingResync = true;
+      return;
+    }
+    if (scheduled) return;
+    scheduled = true;
+    const run = () => {
+      scheduled = false;
+      syncShell();
+    };
+    if (typeof queueMicrotask === 'function') {
+      queueMicrotask(run);
+    } else {
+      Promise.resolve().then(run);
+    }
+  };
+
+  function syncShell(forceRouteReconcile = false) {
+    if (!isHydrationReady(doc)) return;
+    if (isSyncing) {
+      pendingResync = true;
+      if (forceRouteReconcile) pendingRouteReconcile = true;
+      return;
+    }
     isSyncing = true;
+    const reconcile = Boolean(forceRouteReconcile || pendingRouteReconcile);
+    pendingRouteReconcile = false;
     try {
       const { shellData, searchData, baseUrl, locale, strings } = getShellContext(doc);
       const curPath = normalizeRoutePath(window.location?.pathname, baseUrl);
@@ -497,20 +1118,31 @@ export async function initHandbookShell(options = {}) {
       lastPath = curPath;
 
       const sidebarNav = doc.querySelector('#myst-primary-sidebar .myst-primary-sidebar-nav');
-      if (sidebarNav && !sidebarNav.querySelector('#sc-canonical-sidebar')) {
-        const canonical = buildCanonicalSidebar(doc, shellData, locale, strings);
-        if (canonical) {
-          sidebarNav.appendChild(canonical);
+      let sidebar = sidebarNav?.querySelector('#sc-canonical-sidebar') || null;
+      if (sidebarNav) {
+        if (!sidebar) {
+          sidebar = buildCanonicalSidebar(doc, shellData, locale, strings);
+          if (sidebar) {
+            sidebarNav.appendChild(sidebar);
+          }
+        } else if (!sidebar.querySelector('nav')) {
+          populateCanonicalSidebar(doc, sidebar, shellData, locale, strings);
         }
       }
+      if (sidebar) {
+        ensureGroupIdsOnAdoptedSidebar(sidebar, shellData, doc);
+        bindCanonicalSidebar(doc, sidebar);
+      }
 
-      updateSidebarState(doc, shellData, searchData, baseUrl, locale, strings, routeChanged);
+      updateSidebarState(doc, shellData, searchData, baseUrl, locale, strings, routeChanged, reconcile);
       if (sidebarNav !== observedNav) {
         railResize?.disconnect();
         observedNav = sidebarNav;
         if (sidebarNav) railResize?.observe(sidebarNav);
       }
-      if (routeChanged) window.requestAnimationFrame(revealSelection);
+      if (routeChanged) {
+        window.requestAnimationFrame?.(revealSelection);
+      }
 
       const search = doc.querySelector('.myst-search-bar');
       if (search && strings.searchLabel) {
@@ -521,6 +1153,10 @@ export async function initHandbookShell(options = {}) {
       syncExperimentControls(doc, shellData, baseUrl, locale, strings);
     } finally {
       isSyncing = false;
+      if (pendingResync) {
+        pendingResync = false;
+        scheduleSync(false);
+      }
     }
   }
 
@@ -528,23 +1164,13 @@ export async function initHandbookShell(options = {}) {
 
   if (!window.__SC_HANDBOOK_SHELL_HOOKED__) {
     window.__SC_HANDBOOK_SHELL_HOOKED__ = true;
-    let scheduled = false;
-    const scheduleSync = () => {
-      if (scheduled) return;
-      scheduled = true;
-      const run = () => {
-        scheduled = false;
-        syncShell();
-      };
-      if (typeof queueMicrotask === 'function') {
-        queueMicrotask(run);
-      } else {
-        Promise.resolve().then(run);
-      }
-    };
+    const scheduleRouteSync = () => scheduleSync(true);
 
-    window.addEventListener('popstate', scheduleSync);
-    window.addEventListener('hashchange', scheduleSync);
+    window.addEventListener('popstate', scheduleRouteSync);
+    window.addEventListener('hashchange', () => scheduleSync(false));
+    window.addEventListener('pageshow', scheduleRouteSync);
+    window.addEventListener('sc:myst-route-rendered', scheduleRouteSync);
+    doc.addEventListener('sc:myst-route-rendered', scheduleRouteSync);
 
     if (window.history) {
       for (const method of ['pushState', 'replaceState']) {
@@ -552,7 +1178,7 @@ export async function initHandbookShell(options = {}) {
         if (typeof orig === 'function') {
           window.history[method] = function (...args) {
             const res = orig.apply(this, args);
-            scheduleSync();
+            scheduleSync(true);
             return res;
           };
         }
@@ -560,11 +1186,16 @@ export async function initHandbookShell(options = {}) {
     }
 
     if (typeof MutationObserver !== 'undefined' && doc.body) {
-      const observer = new MutationObserver(() => {
+      const IGNORED_MUTATION_SELECTOR =
+        '#sc-canonical-sidebar, .sc-nb-actions, .sc-nb-compare, nav.myst-outline, #softcloud-account-menu-root, #softcloud-lang-switcher-root, dialog, [role="dialog"]';
+      const observer = new MutationObserver((records) => {
         if (isSyncing || !isHydrationReady(doc)) return;
         const sidebarNav = doc.querySelector('#myst-primary-sidebar .myst-primary-sidebar-nav');
         const existingSidebar = sidebarNav?.querySelector('#sc-canonical-sidebar');
-        const needsSidebar = Boolean(sidebarNav && (!existingSidebar || !existingSidebar.isConnected));
+        const needsSidebar = Boolean(
+          sidebarNav &&
+            (!existingSidebar || !existingSidebar.isConnected || !existingSidebar.querySelector('nav'))
+        );
 
         const { baseUrl, locale } = getShellContext(doc);
         const relPath = normalizeRoutePath(window.location?.pathname, baseUrl);
@@ -578,8 +1209,27 @@ export async function initHandbookShell(options = {}) {
             (outputs && !outputs.querySelector('.sc-nb-compare')));
         const needsCleanup = !isExperiment && Boolean(doc.querySelector('.sc-nb-actions, .sc-nb-compare'));
 
-        if (needsSidebar || needsExp || needsCleanup || relPath !== lastPath) {
-          scheduleSync();
+        const articleMutated = records.some((record) => {
+          if (record.type !== 'childList') return false;
+          const targetEl =
+            record.target instanceof Element ? record.target : record.target?.parentElement;
+          if (!targetEl || targetEl.closest(IGNORED_MUTATION_SELECTOR)) return false;
+          if (!targetEl.matches('main, article, h1') && !targetEl.closest('main, article')) {
+            return false;
+          }
+          const touchesRelevantNode = (nodes) => {
+            for (const n of nodes) {
+              if (n instanceof Element && !n.matches(IGNORED_MUTATION_SELECTOR) && !n.closest(IGNORED_MUTATION_SELECTOR)) {
+                return true;
+              }
+            }
+            return false;
+          };
+          return touchesRelevantNode(record.addedNodes) || touchesRelevantNode(record.removedNodes);
+        });
+
+        if (needsSidebar || needsExp || needsCleanup || relPath !== lastPath || articleMutated) {
+          scheduleSync(relPath !== lastPath);
         }
       });
       observer.observe(doc.body, { childList: true, subtree: true });

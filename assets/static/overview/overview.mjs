@@ -99,6 +99,18 @@ if (nav) {
 safeBind('openNav', () => mobileNav(true));
 safeBind('closeNav', () => mobileNav(false));
 
+if (sidebar) {
+  sidebar.addEventListener('click', (event) => {
+    const toggleBtn = event.target instanceof Element ? event.target.closest('button.sc-nav-sub-toggle') : null;
+    if (!toggleBtn || !sidebar.contains(toggleBtn)) return;
+    const subgroup = toggleBtn.closest('.sc-nav-sub');
+    const children = subgroup?.querySelector(':scope > .sc-nav-sub-children');
+    const nextExpanded = toggleBtn.getAttribute('aria-expanded') !== 'true';
+    toggleBtn.setAttribute('aria-expanded', String(nextExpanded));
+    if (children) children.hidden = !nextExpanded;
+  });
+}
+
 // ---------------------------------------------------------------------------
 // 2. Language Switcher Popup
 // ---------------------------------------------------------------------------

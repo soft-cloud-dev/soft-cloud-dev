@@ -125,21 +125,67 @@ function enhanceHomeLink(doc, nav) {
   const home = nav.querySelector(".sc-breadcrumbs__item:first-child > a:not([aria-current])");
   if (!home || home.querySelector("wa-icon")) return;
 
+  // Reserve the 28x28px Home icon slot synchronously before async wa-load
+  // so subsequent breadcrumb items never jump left when the SVG resolves.
+  home.classList.add("sc-breadcrumbs__home");
+  if (home.style) {
+    home.style.minWidth = "28px";
+    home.style.minHeight = "28px";
+  }
+
   const icon = doc.createElement("wa-icon");
   icon.setAttribute("aria-hidden", "true");
+  const fallbackIcon = home.querySelector(".sc-breadcrumbs__home-icon");
+  if (icon.style) {
+    icon.style.width = "1.125rem";
+    icon.style.height = "1.125rem";
+    if (fallbackIcon) {
+      icon.style.position = "absolute";
+      icon.style.opacity = "0";
+    }
+  }
   icon.setAttribute("src", new URL("../vendor/fontawesome/svgs/regular/house.svg", import.meta.url).href);
-  icon.addEventListener("wa-load", () => home.classList.add("sc-breadcrumbs__home"));
-  icon.addEventListener("wa-error", () => home.classList.remove("sc-breadcrumbs__home"));
+  icon.addEventListener("wa-load", () => {
+    home.classList.add("sc-breadcrumbs__home");
+    if (fallbackIcon) fallbackIcon.remove();
+    if (icon.style) {
+      icon.style.position = "";
+      icon.style.opacity = "";
+    }
+  });
+  icon.addEventListener("wa-error", () => {
+    if (fallbackIcon) {
+      icon.remove();
+    } else {
+      home.classList.remove("sc-breadcrumbs__home");
+    }
+  });
   home.appendChild(icon);
 
   if (!customElements.get("wa-icon")) {
-    import("../vendor/webawesome/components/icon/icon.js").catch(() => icon.remove());
+    import("../vendor/webawesome/components/icon/icon.js").catch(() => {
+      icon.remove();
+      if (!fallbackIcon) home.classList.remove("sc-breadcrumbs__home");
+    });
   }
+}
+
+function bindExpandButton(nav, btn) {
+  if (!nav || !btn || btn.__scExpandBound || typeof btn.addEventListener !== "function") return;
+  btn.__scExpandBound = true;
+  btn.addEventListener("click", () => {
+    nav.setAttribute("data-sc-expanded", "1");
+    btn.setAttribute("aria-expanded", "true");
+  });
 }
 
 function enhanceCollapsibleNav(doc, nav, itemCount) {
   if (!nav || itemCount < 4) return;
-  if (typeof nav.querySelector === "function" && nav.querySelector(".sc-breadcrumbs__expand")) {
+  const existingBtn =
+    typeof nav.querySelector === "function" ? nav.querySelector(".sc-breadcrumbs__expand") : null;
+  if (existingBtn) {
+    nav.setAttribute("data-sc-collapsible", "1");
+    bindExpandButton(nav, existingBtn);
     return;
   }
   const btn = doc.createElement("button");
@@ -149,10 +195,7 @@ function enhanceCollapsibleNav(doc, nav, itemCount) {
   btn.setAttribute("aria-expanded", "false");
   btn.setAttribute("aria-label", `${nav.getAttribute("aria-label") || "Breadcrumbs"} (…)`);
   btn.textContent = "…";
-  btn.addEventListener("click", () => {
-    nav.setAttribute("data-sc-expanded", "1");
-    btn.setAttribute("aria-expanded", "true");
-  });
+  bindExpandButton(nav, btn);
   nav.setAttribute("data-sc-collapsible", "1");
   nav.appendChild(btn);
 }

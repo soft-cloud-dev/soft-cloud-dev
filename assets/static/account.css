@@ -17,6 +17,9 @@
   --sc-acc-error-bg: #fef2f2;
   --sc-acc-error-fg: #b91c1c;
   --sc-acc-error-border: #dc2626;
+  --sc-acc-warn-bg: #fffbeb;
+  --sc-acc-warn-fg: #92400e;
+  --sc-acc-warn-border: #d97706;
   --sc-acc-ok-border: #188038;
   --sc-acc-shadow: 0 18px 48px rgba(9, 10, 13, 0.18);
   --sc-acc-radius: 10px;
@@ -38,6 +41,9 @@
     --sc-acc-error-bg: #3b1720;
     --sc-acc-error-fg: #ffb3be;
     --sc-acc-error-border: #ff7889;
+    --sc-acc-warn-bg: #2d2009;
+    --sc-acc-warn-fg: #fcd34d;
+    --sc-acc-warn-border: #f59e0b;
     --sc-acc-ok-border: #4ade80;
     --sc-acc-shadow: 0 20px 56px rgba(0, 0, 0, 0.52);
   }
@@ -60,6 +66,9 @@
   --sc-acc-error-bg: #3b1720;
   --sc-acc-error-fg: #ffb3be;
   --sc-acc-error-border: #ff7889;
+  --sc-acc-warn-bg: #2d2009;
+  --sc-acc-warn-fg: #fcd34d;
+  --sc-acc-warn-border: #f59e0b;
   --sc-acc-ok-border: #4ade80;
   --sc-acc-shadow: 0 20px 56px rgba(0, 0, 0, 0.52);
 }
@@ -105,6 +114,7 @@
 }
 
 .sc-acc-trigger {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 0.5em;
@@ -134,6 +144,42 @@
 
 .sc-acc-trigger--signed-out {
   background: var(--sc-acc-surface);
+}
+
+.sc-acc-trigger--unresolved {
+  cursor: progress;
+  pointer-events: none;
+  border-color: var(--sc-acc-subtle);
+  background: var(--sc-acc-surface);
+  justify-content: center;
+}
+
+.sc-acc-skeleton-dot {
+  width: 1.5em;
+  height: 1.5em;
+  border-radius: 999px;
+  background: var(--sc-acc-subtle);
+  flex: none;
+}
+
+.sc-acc-skeleton-bar {
+  width: 3.1em;
+  height: 0.75em;
+  border-radius: 999px;
+  background: var(--sc-acc-subtle);
+  flex: none;
+}
+
+.sc-acc-trigger--verifying {
+  border-style: dashed;
+}
+
+.sc-acc-trigger--stale {
+  border-color: var(--sc-acc-warn-border);
+}
+
+.sc-acc-trigger--error {
+  border-color: var(--sc-acc-error-border);
 }
 
 .sc-acc-trigger svg {
@@ -203,6 +249,18 @@
   color: var(--sc-acc-muted);
   font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   overflow-wrap: anywhere;
+}
+
+.sc-acc-menu__status {
+  display: block;
+  margin-top: 0.35rem;
+  font-size: 0.75em;
+  line-height: 1.3;
+  color: var(--sc-acc-muted);
+}
+
+.sc-acc-menu__status--warn {
+  color: var(--sc-acc-warn-fg);
 }
 
 .sc-acc-menu__item {
@@ -319,6 +377,7 @@
 }
 
 .sc-auth-dialog__close {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -330,6 +389,12 @@
   color: var(--sc-acc-muted);
   cursor: pointer;
   flex: none;
+}
+
+.sc-auth-dialog__close::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
 }
 
 .sc-auth-dialog__close svg {
@@ -478,6 +543,29 @@
   font-weight: 600;
 }
 
+.sc-auth-retry-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 30px;
+  margin-left: 0.35rem;
+  padding: 0.2em 0.6em;
+  border-radius: 6px;
+  border: 1px solid currentColor;
+  background: transparent;
+  color: inherit;
+  font: 600 0.875em/1.2 Inter, system-ui, -apple-system, sans-serif;
+  cursor: pointer;
+}
+
+.sc-auth-retry-btn:hover:not(:disabled) {
+  background: var(--sc-acc-surface-hover);
+}
+
+.sc-auth-retry-btn:focus-visible {
+  outline: 2px solid var(--sc-acc-focus);
+  outline-offset: 2px;
+}
+
 .sc-auth-submit {
   width: 100%;
   min-height: 44px;
@@ -568,11 +656,15 @@
 }
 
 /* Overview toolbar and MyST top-right header integration */
+#softcloud-account-menu-root.sc-acc-host,
 :is(header.toolbar, .myst-top-nav-bar) .sc-acc-host {
   position: relative;
   display: inline-flex;
   align-items: center;
+  justify-content: flex-end;
   flex-shrink: 0;
+  min-width: 96px;
+  min-height: 40px;
   max-width: 11em;
   z-index: 40;
 }
@@ -588,7 +680,9 @@ header.toolbar .sc-acc-host.popup {
 
 :is(header.toolbar, .myst-top-nav-bar) .sc-acc-trigger {
   max-width: 100%;
-  min-width: 0;
+  min-width: 96px;
+  min-height: 40px;
+  justify-content: center;
 }
 
 .myst-top-nav-bar .sc-acc-trigger {
@@ -609,10 +703,16 @@ header.toolbar .sc-acc-host.popup::after {
 }
 
 @media (max-width: 760px) {
+  #softcloud-account-menu-root.sc-acc-host,
+  :is(header.toolbar, .myst-top-nav-bar) .sc-acc-host {
+    min-width: 38px;
+    min-height: 38px;
+  }
   .myst-top-nav-bar .sc-acc-host {
     margin-left: 0;
   }
-  :is(header.toolbar, .myst-top-nav-bar) .sc-acc-trigger__label {
+  :is(header.toolbar, .myst-top-nav-bar) .sc-acc-trigger__label,
+  :is(header.toolbar, .myst-top-nav-bar) .sc-acc-skeleton-bar {
     display: none;
   }
   :is(header.toolbar, .myst-top-nav-bar) .sc-acc-trigger {
@@ -623,10 +723,44 @@ header.toolbar .sc-acc-host.popup::after {
     min-height: 38px;
     justify-content: center;
   }
+  .sc-acc-trigger::after {
+    content: "";
+    position: absolute;
+    inset: -4px;
+  }
+}
+
+@keyframes sc-acc-pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sc-acc-trigger--unresolved .sc-acc-skeleton-dot,
+  .sc-acc-trigger--unresolved .sc-acc-skeleton-bar {
+    animation: sc-acc-pulse 1.5s ease-in-out infinite;
+  }
+}
+
+@media (forced-colors: active) {
+  .sc-acc-skeleton-dot,
+  .sc-acc-skeleton-bar {
+    background: GrayText;
+    forced-color-adjust: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .sc-acc-trigger {
     transition: none;
+  }
+  .sc-acc-trigger--unresolved .sc-acc-skeleton-dot,
+  .sc-acc-trigger--unresolved .sc-acc-skeleton-bar {
+    animation: none;
   }
 }

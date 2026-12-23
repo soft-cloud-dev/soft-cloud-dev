@@ -193,10 +193,11 @@ class TestFixThebeStorageResilience(unittest.TestCase):
             'localStorage.setItem(`myst-dismissed-banner-${n}`,`true`);'
         )
         patched, hyd_count = ft.patch_myst_hydration_and_lang(bundle)
-        self.assertEqual(hyd_count, 5)
+        self.assertEqual(hyd_count, 6)
         self.assertIn('document.documentElement.getAttribute("lang")', patched)
         self.assertIn('document.querySelector(".myst-search-bar .sr-only")', patched)
         self.assertIn('id:"softcloud-lang-switcher-root"', patched)
+        self.assertIn('id:"softcloud-account-menu-root"', patched)
         self.assertIn('sc-wa-host', patched)
         self.assertIn('e.nodeName.startsWith("WA-")', patched)
 
@@ -331,7 +332,7 @@ class TestFixThebeStorageResilience(unittest.TestCase):
             'return(0,ki.jsx)("section",{className:"myst-outline-section"})}'
         )
         patched, hyd_count = ft.patch_myst_hydration_and_lang(bundle)
-        self.assertEqual(hyd_count, 2)
+        self.assertEqual(hyd_count, 3)
         self.assertIn('window.__SC_MYST_HYDRATED__=!0', patched)
         self.assertIn('window.dispatchEvent(new CustomEvent("sc:myst-hydrated"))', patched)
         self.assertIn('(0,dt.useEffect)(()=>{p(Boolean(a))},[a])', patched)
@@ -361,6 +362,65 @@ class TestFixThebeStorageResilience(unittest.TestCase):
         result_html = html_file.read_text(encoding="utf-8")
         self.assertTrue(result_html.startswith('<!doctype html><html lang="en"><head><meta charset="utf-8">'))
         self.assertEqual(result_html, original_html)
+
+    def test_m2_shell_hydration_outline_and_spa_bridge_are_idempotent(self) -> None:
+        bundle = (
+            'import{f as fe,l as ue}from"/build/_shared/chunk-UBXX7P26.js";'
+            'function Dc(l,t){return l==="textarea"||l==="noscript"||(t&&(t.id==="softcloud-lang-switcher-root"||t.id==="softcloud-breadcrumbs-root"||(typeof t.className=="string"&&t.className.includes("sc-wa-host"))))||typeof t.children==="string"}'
+            'function st(){let{theme:a,config:e,CONTENT_CDN_PORT:t,MODE:r,BASE_URL:o}=ue(),i=(0,nt.useCallback)(n=>It(n),[]);return(0,y.jsx)(Re,{head:(0,y.jsxs)(y.Fragment,{children:[(0,y.jsx)("link",{rel:"stylesheet",href:`${o||""}/myst-theme.css`})]})})}'
+            'function TopNav(){return(0,ft.jsxs)("div",{children:[(0,ft.jsx)(c4,{className:"w-8 h-8 ml-3"})]})}'
+            'function MS(){return(0,fr.jsxs)("div",{className:"myst-primary-sidebar-nav flex-grow",children:[o&&(0,fr.jsx)("nav",{children:(0,fr.jsx)(oD,{headings:o})})]})}'
+            'var RY=({isMargin:a})=>{let{activeId:c,headings:u}=zj(o,s),[f,p]=(0,dt.useState)(!1),{occluded:g}=CY();return(0,dt.useEffect)(()=>{p(Boolean(a))},[a]),(0,dt.useEffect)(()=>{a&&p(!g)},[g,a]),u.length<=1||!Wv?(0,$n.jsx)("nav",{suppressHydrationWarning:!0,children:i}):(0,$n.jsx)(Vd,{className:"myst-outline-section",children:(0,$n.jsxs)("nav",{className:(0,qv.default)("myst-outline not-prose overflow-y-auto","transition-opacity duration-700","myst-bg-translucent-strong",n)})})};'
+            'async function xr(e,t,r=0){let n=new URL(e.url);n.searchParams.set("_data",t);return fetch(n.href)}'
+            'function hi(e){let[t,r]=Ne.useState(Ee.state.location);return Ne.useLayoutEffect(()=>Ee.subscribe(n=>{n.location!==t&&r(n.location)}),[t]),Ne.createElement("div",null)}'
+        )
+        patched, hyd_count = ft.patch_myst_hydration_and_lang(bundle)
+        self.assertGreaterEqual(hyd_count, 10)
+        self.assertIn('c as __scUseNavigate', patched)
+        self.assertNotIn('rel:"expect"', patched)
+        self.assertIn('window.__scMystNavigate=', patched)
+        self.assertIn('const target=u.pathname+u.search+u.hash;', patched)
+        self.assertIn('vt.finished&&typeof vt.finished.then==="function"&&vt.finished.then(cleanupVt,cleanupVt)', patched)
+        self.assertIn('typeof document!="undefined"&&document.querySelector(\'[data-sc-outline-ssr="1"]\')', patched)
+        self.assertIn('id:"softcloud-account-menu-root"', patched)
+        self.assertIn('id:"sc-canonical-sidebar"', patched)
+        self.assertIn('t.id==="sc-canonical-sidebar"', patched)
+        self.assertIn('t.id==="softcloud-account-menu-root"', patched)
+        self.assertIn('t["data-sc-outline-ssr"]==="1"', patched)
+        self.assertNotIn('transition-opacity duration-700', patched)
+        self.assertIn('(0,dt.useEffect)(()=>{},[g,a])', patched)
+        self.assertIn('__scStaticJsonFetch', patched)
+        self.assertIn('__scVtFinish', patched)
+
+        non_root_bundle = (
+            'import{f as fe,l as ue}from"/build/_shared/chunk-UBXX7P26.js";'
+            'function foo(){let{theme:t}=ue();return t}'
+        )
+        non_root_patched, non_root_count = ft.patch_myst_hydration_and_lang(non_root_bundle)
+        self.assertEqual(non_root_count, 0)
+        self.assertNotIn('__scUseNavigate', non_root_patched)
+
+        patched_path = self.tmp_dir / "patched_m2_bundle.js"
+        patched_path.write_text(patched, encoding="utf-8")
+        node_check = subprocess.run(["node", "--check", str(patched_path)], capture_output=True, text=True)
+        self.assertEqual(node_check.returncode, 0, node_check.stderr)
+
+        again, second_count = ft.patch_myst_hydration_and_lang(patched)
+        self.assertEqual(second_count, 0)
+        self.assertEqual(again, patched)
+
+    def test_process_thebe_strips_ssr_lang_switcher_trailing_whitespace(self) -> None:
+        html_file = self.tmp_dir / "page.html"
+        html_file.write_text(
+            '<!doctype html><html><body>'
+            '<div id="softcloud-lang-switcher-root" data-sc-lang-switcher="1">'
+            '<div class="sc-lang-switcher"><button class="sc-lang-trigger"></button></div></div>\n  '
+            '<button class="myst-theme-button"></button></body></html>',
+            encoding="utf-8",
+        )
+        self.assertTrue(ft.process_thebe(str(self.tmp_dir)))
+        result = html_file.read_text(encoding="utf-8")
+        self.assertIn('</div></div><button class="myst-theme-button">', result)
 
 
 if __name__ == "__main__":

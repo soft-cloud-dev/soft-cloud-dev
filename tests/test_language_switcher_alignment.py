@@ -40,6 +40,11 @@ class TestLanguageSwitcherAlignment(unittest.TestCase):
         self.assertIn("display: inline-flex;", trigger_css)
         self.assertIn("align-items: center;", trigger_css)
         self.assertIn("justify-content: center;", trigger_css)
+        self.assertIn("position: relative;", trigger_css)
+
+        after_pattern = re.search(r"\.sc-lang-trigger::after\s*\{([^}]+)\}", self.content)
+        self.assertIsNotNone(after_pattern, "Could not find .sc-lang-trigger::after 44px touch target rule")
+        self.assertIn("inset: -5px;", after_pattern.group(1))
 
         # SVG icon styling and trigger button template
         icon_pattern = re.search(r"\.sc-lang-icon\s*\{([^}]+)\}", self.content)

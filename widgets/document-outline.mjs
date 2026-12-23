@@ -36,6 +36,51 @@ function waitForMystHydration(
   });
 }
 
+const IGNORED_REGION_SELECTOR =
+  "#myst-primary-sidebar, #sc-canonical-sidebar, header, .myst-top-nav, .myst-top-nav-bar, #softcloud-account-menu-root, #softcloud-lang-switcher-root, dialog, [role=\"dialog\"], [popover]";
+
+const INTERACTIVE_ARTICLE_SELECTOR =
+  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, [contenteditable=""], [contenteditable="true"], [tabindex]:not([tabindex="-1"])';
+
+function isIgnoredRegionElement(el) {
+  return Boolean(el && typeof el.closest === "function" && el.closest(IGNORED_REGION_SELECTOR));
+}
+
+function findInteractiveArticleTarget(target, article, nav) {
+  const el = target instanceof Element ? target : target?.parentElement;
+  if (!el || !article || !article.contains(el)) return null;
+  if (nav && nav.contains(el)) return null;
+  if (isIgnoredRegionElement(el)) return null;
+  const interactive = el.closest(INTERACTIVE_ARTICLE_SELECTOR);
+  if (!interactive || !article.contains(interactive) || (nav && nav.contains(interactive))) {
+    return null;
+  }
+  return interactive;
+}
+
+function findHeadingById(rawId, article) {
+  if (!rawId || !article) return null;
+  let heading = document.getElementById(rawId);
+  if (!heading && rawId.includes("%")) {
+    try {
+      heading = document.getElementById(decodeURIComponent(rawId));
+    } catch {
+      return null;
+    }
+  }
+  return heading && article.contains(heading) ? heading : null;
+}
+
+function nodeTouchesArticle(node) {
+  if (!(node instanceof Element)) return false;
+  if (isIgnoredRegionElement(node)) return false;
+  return Boolean(
+    node.matches("article, main, nav.myst-outline") ||
+      node.closest("article") ||
+      node.querySelector("article, nav.myst-outline")
+  );
+}
+
 /** Keep MyST's document outline in sync across hydration and article changes. */
 export function initDocumentOutline() {
   if (typeof document === "undefined" || typeof window === "undefined") return;
@@ -54,17 +99,52 @@ export function initDocumentOutline() {
   const desktop = matchMedia("(min-width: 1280px)");
   const inline = matchMedia("(min-width: 1024px) and (max-width: 1279px)");
   let initializedToggle;
-  let nav, article, current, focused, focusY, frame;
+  let nav, article, observedArticle, current, focused, focusY, anchorTarget, anchorY, frame;
   let entries = [];
   let dirty = true;
-  const resize = new ResizeObserver(schedule);
+  let initialHashChecked = false;
+  const resize = new ResizeObserver((observerEntries) => {
+    if (!observedArticle || !observerEntries.some((entry) => entry.target === observedArticle)) return;
+    schedule();
+  });
 
   function collect() {
     dirty = false;
-    nav = document.querySelector("article nav.myst-outline");
-    article = nav?.closest("article");
+    const nextNav = document.querySelector("article nav.myst-outline");
+    const nextArticle = nextNav?.closest("article") || document.querySelector("main article") || null;
+
+    if (observedArticle !== nextArticle) {
+      if (observedArticle) {
+        resize.unobserve(observedArticle);
+      }
+      observedArticle = nextArticle;
+      if (observedArticle) {
+        resize.observe(observedArticle);
+      }
+    }
+
+    nav = nextNav;
+    article = nextNav?.closest("article") || null;
     entries = [];
-    if (!nav || !article) return;
+    if (!nav || !article) {
+      current = null;
+      focused = null;
+      focusY = null;
+      anchorTarget = null;
+      anchorY = null;
+      return;
+    }
+
+    if (current && !nav.contains(current)) current = null;
+    if (focused && !article.contains(focused)) {
+      focused = null;
+      focusY = null;
+    }
+    if (anchorTarget && !article.contains(anchorTarget)) {
+      anchorTarget = null;
+      anchorY = null;
+    }
+
     // MyST still defaults to a margin outline at 1024px. Synchronize once
     // per layout change, leaving subsequent manual toggles alone.
     const toggle = nav.querySelector(".myst-outline-collapsible");
@@ -74,12 +154,20 @@ export function initDocumentOutline() {
     }
     for (const link of nav.querySelectorAll('li a[href^="#"]')) {
       const id = link.hash.slice(1);
-      let heading = document.getElementById(id);
-      if (!heading && id.includes("%")) {
-        try { heading = document.getElementById(decodeURIComponent(id)); }
-        catch { continue; }
+      const heading = findHeadingById(id, article);
+      if (heading) entries.push({ heading, link });
+    }
+
+    if (!initialHashChecked) {
+      initialHashChecked = true;
+      const rawId = (window.location.hash || "").replace(/^#/, "");
+      if (rawId) {
+        const heading = findHeadingById(rawId, article);
+        if (heading) {
+          anchorTarget = heading;
+          anchorY = window.scrollY;
+        }
       }
-      if (heading && article.contains(heading)) entries.push({ heading, link });
     }
   }
 
@@ -89,6 +177,10 @@ export function initDocumentOutline() {
 
   function readingSection() {
     if (!entries.length) return null;
+    if (anchorTarget && article?.contains(anchorTarget)) {
+      const anchorEntry = entries.find(({ heading }) => heading === anchorTarget);
+      if (anchorEntry) return anchorEntry;
+    }
     // Tab can move to a link or a copy button well below the reading line.
     if (focused && article?.contains(focused) && !nav?.contains(focused)) {
       const entry = entries.findLast(({ heading }) =>
@@ -109,6 +201,8 @@ export function initDocumentOutline() {
     // Keep that focus until the reader scrolls away from its landing position.
     if (focused && focusY === null) focusY = scrollY;
     if (focused && Math.abs(scrollY - focusY) > 1) focused = null;
+    if (anchorTarget && anchorY === null) anchorY = scrollY;
+    if (anchorTarget && Math.abs(scrollY - anchorY) > 1) anchorTarget = null;
     const section = readingSection();
     if (!section?.link) return;
     const { link } = section;
@@ -126,16 +220,81 @@ export function initDocumentOutline() {
     const bounds = list.getBoundingClientRect();
     const item = link.getBoundingClientRect();
     if (bounds.height <= 0 || item.height <= 0) return;
-    if (item.top < bounds.top || item.bottom > bounds.bottom + 1) {
-      list.scrollTop += item.top - bounds.top - (bounds.height - item.height) / 2;
+    if (item.top < bounds.top) {
+      list.scrollTop -= bounds.top - item.top;
+    } else if (item.bottom > bounds.bottom) {
+      list.scrollTop += item.bottom - bounds.bottom;
     }
   }
 
-  document.addEventListener("focusin", event => {
-    focused = event.target;
+  function syncFromLocationHash(scrollToTarget = false) {
+    if (dirty) collect();
+    if (!article || !entries.length) {
+      schedule();
+      return;
+    }
+    const rawId = (window.location.hash || "").replace(/^#/, "");
+    if (!rawId) {
+      anchorTarget = null;
+      anchorY = null;
+      dirty = true;
+      schedule();
+      return;
+    }
+    const heading = findHeadingById(rawId, article);
+    if (heading) {
+      if (scrollToTarget) {
+        heading.scrollIntoView({ behavior: "auto", block: "start" });
+      }
+      focused = null;
+      focusY = null;
+      anchorTarget = heading;
+      anchorY = window.scrollY;
+    }
+    schedule();
+  }
+
+  document.addEventListener("focusin", (event) => {
+    if (dirty) collect();
+    const interactive = findInteractiveArticleTarget(event.target, article, nav);
+    if (!interactive) return;
+    anchorTarget = null;
+    anchorY = null;
+    focused = interactive;
     focusY = null;
-    if (!nav?.contains(focused)) schedule();
+    schedule();
   });
+
+  document.addEventListener("click", (event) => {
+    if (event.defaultPrevented || event.button !== 0) return;
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const targetEl = event.target instanceof Element ? event.target : event.target?.parentElement;
+    const link = targetEl?.closest?.('article nav.myst-outline li a[href^="#"]');
+    if (!link) return;
+    if (dirty) collect();
+    if (!nav || !article || !nav.contains(link)) return;
+    const rawHash = link.getAttribute("href") || "";
+    const rawId = link.hash ? link.hash.slice(1) : rawHash.replace(/^#/, "");
+    const heading = findHeadingById(rawId, article);
+    if (!heading) return;
+
+    event.preventDefault();
+    const targetHash = `#${rawId}`;
+    if (window.location.hash !== targetHash && window.history?.pushState) {
+      window.history.pushState(
+        null,
+        "",
+        `${window.location.pathname || "/"}${window.location.search || ""}${targetHash}`
+      );
+    }
+    heading.scrollIntoView({ behavior: "auto", block: "start" });
+    focused = null;
+    focusY = null;
+    anchorTarget = heading;
+    anchorY = window.scrollY;
+    schedule();
+  });
+
   window.addEventListener("scroll", schedule, { passive: true });
   window.addEventListener("resize", schedule);
   window.addEventListener("pageshow", schedule);
@@ -146,22 +305,48 @@ export function initDocumentOutline() {
     dirty = true;
     schedule();
   });
+  window.addEventListener("hashchange", () => syncFromLocationHash(true));
+  window.addEventListener("popstate", () => syncFromLocationHash(true));
+  const handleRouteRendered = () => {
+    dirty = true;
+    initialHashChecked = false;
+    anchorTarget = null;
+    anchorY = null;
+    focused = null;
+    focusY = null;
+    schedule();
+  };
+  window.addEventListener("sc:myst-route-rendered", handleRouteRendered);
+  document.addEventListener("sc:myst-route-rendered", handleRouteRendered);
   desktop.addEventListener?.("change", () => {
     dirty = true;
     schedule();
   });
   // MyST replaces/mounts .CollapsibleContent on expand and can reuse the same article on navigation.
-  new MutationObserver(records => {
-    const relevant = records.some(({ target }) => {
-      const el = target instanceof Element ? target : target.parentElement;
-      return Boolean(el?.closest?.("article")) || !article?.isConnected;
+  new MutationObserver((records) => {
+    const relevant = records.some((record) => {
+      const el = record.target instanceof Element ? record.target : record.target.parentElement;
+      if (isIgnoredRegionElement(el)) return false;
+      if (el && (article ? article.contains(el) : Boolean(el.closest?.("article")))) return true;
+      if (article && !article.isConnected) return true;
+      if (record.type === "childList") {
+        for (const n of record.addedNodes) {
+          if (nodeTouchesArticle(n)) return true;
+        }
+        for (const n of record.removedNodes) {
+          if (nodeTouchesArticle(n)) return true;
+        }
+      }
+      return false;
     });
     if (!relevant) return;
     dirty = true;
     schedule();
   }).observe(document.body, {
-    childList: true, subtree: true, attributes: true, attributeFilter: ["href", "id", "data-state"],
+    childList: true,
+    subtree: true,
+    attributes: true,
+    attributeFilter: ["href", "id", "data-state"],
   });
-  resize.observe(document.body);
   schedule();
 }

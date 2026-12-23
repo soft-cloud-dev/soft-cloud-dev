@@ -129,6 +129,259 @@ GROUP_SOURCE_FILE_BY_SLUG = {
     "design-system/integration": "design-system/integration.md",
 }
 
+SHOWCASE_CARDS_AND_LAYERS: dict[str, dict[str, Any]] = {
+    "en": {
+        "cards": [
+            (
+                "triskelion",
+                "Systems & Laboratories",
+                "projects/freebsd-lab",
+                "SoftCloud Node Linux VMs and privilege-separated FreeBSD VNET jail / vm-bhyve notebooks.",
+                [("Node Linux", "projects/linux"), ("FreeBSD Lab", "projects/freebsd-lab")],
+            ),
+            (
+                "path",
+                "Internet Registries",
+                "projects/registries",
+                "Verifiable daily DNS delegations (NSDB) and merged 5-RIR IPv4/IPv6/ASN datasets (RIRDB).",
+                [("NSDB & RIRDB", "projects/registries")],
+            ),
+            (
+                "asterisk",
+                "Lexical Intelligence",
+                "projects/tokendb",
+                "CAS segmentation lexicons, CT Names Tiles, C Viterbi decoders, and holdout backtests (TokenDB).",
+                [("TokenDB & Market", "projects/tokendb")],
+            ),
+            (
+                "cross",
+                "Security, Access & Routing",
+                "projects/browser-gateway",
+                "Isolated Firefox ESR MCP gateway with Ed25519 audit logs, FreeIPA, and networks.solutions.",
+                [("Browser Gateway", "projects/browser-gateway"), ("FreeIPA", "projects/freeipa")],
+            ),
+        ],
+        "layers": [
+            ("asterisk", "Visual Identity rc.4", "identity"),
+            ("cross", "Identity Lab", "identity/specimen"),
+            ("junction", "Unified Design System", "design-system"),
+            ("path", "Geometry Proof", "identity-geometry"),
+        ],
+    },
+    "pl": {
+        "cards": [
+            (
+                "triskelion",
+                "Systemy i laboratoria",
+                "projects/freebsd-lab",
+                "Obrazy węzłów Node Linux oraz izolowane jądra VNET jail / vm-bhyve w FreeBSD Lab.",
+                [("Node Linux", "projects/linux"), ("FreeBSD Lab", "projects/freebsd-lab")],
+            ),
+            (
+                "path",
+                "Rejestry internetowe",
+                "projects/registries",
+                "Codzienne delegacje DNS (NSDB) oraz połączone zasoby 5 RIR IPv4/IPv6/ASN (RIRDB).",
+                [("NSDB i RIRDB", "projects/registries")],
+            ),
+            (
+                "asterisk",
+                "Inteligencja leksykalna",
+                "projects/tokendb",
+                "Leksykony segmentacji CAS, CT Names Tiles, dekodery Viterbiego i backtesty (TokenDB).",
+                [("TokenDB i rynek", "projects/tokendb")],
+            ),
+            (
+                "cross",
+                "Bezpieczeństwo i dostęp",
+                "projects/browser-gateway",
+                "Izolowana brama MCP Firefox ESR z łańcuchem Ed25519, FreeIPA i networks.solutions.",
+                [("Browser Gateway", "projects/browser-gateway"), ("FreeIPA", "projects/freeipa")],
+            ),
+        ],
+        "layers": [
+            ("asterisk", "Identyfikacja wizualna rc.4", "identity"),
+            ("cross", "Laboratorium geometrii", "identity/specimen"),
+            ("junction", "System projektowy", "design-system"),
+            ("path", "Dowód konstrukcji", "identity-geometry"),
+        ],
+    },
+    "de": {
+        "cards": [
+            (
+                "triskelion",
+                "Systeme & Labore",
+                "projects/freebsd-lab",
+                "Node-Linux-Images und privileggetrennte FreeBSD-VNET-Jail- / vm-bhyve-Notebooks.",
+                [("Node Linux", "projects/linux"), ("FreeBSD Lab", "projects/freebsd-lab")],
+            ),
+            (
+                "path",
+                "Internet-Register",
+                "projects/registries",
+                "Tägliche DNS-Delegationen (NSDB) und vereinte 5-RIR-IPv4/IPv6/ASN-Datensätze (RIRDB).",
+                [("NSDB & RIRDB", "projects/registries")],
+            ),
+            (
+                "asterisk",
+                "Lexikalische Intelligenz",
+                "projects/tokendb",
+                "CAS-Lexika, CT Names Tiles, C-Viterbi-Decoder und Backtests (TokenDB).",
+                [("TokenDB & Markt", "projects/tokendb")],
+            ),
+            (
+                "cross",
+                "Sicherheit & Zugang",
+                "projects/browser-gateway",
+                "Isoliertes Firefox-ESR-MCP-Gateway mit Ed25519-Audit, FreeIPA und networks.solutions.",
+                [("Browser Gateway", "projects/browser-gateway"), ("FreeIPA", "projects/freeipa")],
+            ),
+        ],
+        "layers": [
+            ("asterisk", "Visuelle Identität rc.4", "identity"),
+            ("cross", "Geometrisches Labor", "identity/specimen"),
+            ("junction", "Designsystem", "design-system"),
+            ("path", "Konstruktionsbeweis", "identity-geometry"),
+        ],
+    },
+    "es": {
+        "cards": [
+            (
+                "triskelion",
+                "Sistemas y laboratorios",
+                "projects/freebsd-lab",
+                "Imágenes Node Linux y ejecución aislada en cárceles VNET / vm-bhyve.",
+                [("Node Linux", "projects/linux"), ("FreeBSD Lab", "projects/freebsd-lab")],
+            ),
+            (
+                "path",
+                "Registros de Internet",
+                "projects/registries",
+                "Delegaciones DNS diarias (NSDB) y asignaciones IP/ASN de los 5 RIR (RIRDB).",
+                [("NSDB y RIRDB", "projects/registries")],
+            ),
+            (
+                "asterisk",
+                "Inteligencia léxica",
+                "projects/tokendb",
+                "Léxicos CAS, CT Names Tiles, decodificadores Viterbi y backtesting (TokenDB).",
+                [("TokenDB y mercado", "projects/tokendb")],
+            ),
+            (
+                "cross",
+                "Seguridad y acceso",
+                "projects/browser-gateway",
+                "Pasarela MCP aislada Firefox ESR con cadena Ed25519, FreeIPA y networks.solutions.",
+                [("Browser Gateway", "projects/browser-gateway"), ("FreeIPA", "projects/freeipa")],
+            ),
+        ],
+        "layers": [
+            ("asterisk", "Identidad visual rc.4", "identity"),
+            ("cross", "Laboratorio geométrico", "identity/specimen"),
+            ("junction", "Sistema de diseño", "design-system"),
+            ("path", "Prueba geométrica", "identity-geometry"),
+        ],
+    },
+    "fr": {
+        "cards": [
+            (
+                "triskelion",
+                "Systèmes et laboratoires",
+                "projects/freebsd-lab",
+                "Nœuds Node Linux et carnets isolés sous cages VNET FreeBSD / vm-bhyve.",
+                [("Node Linux", "projects/linux"), ("FreeBSD Lab", "projects/freebsd-lab")],
+            ),
+            (
+                "path",
+                "Registres Internet",
+                "projects/registries",
+                "Délégations DNS quotidiennes (NSDB) et allocations IP/ASN 5-RIR (RIRDB).",
+                [("NSDB et RIRDB", "projects/registries")],
+            ),
+            (
+                "asterisk",
+                "Intelligence lexicale",
+                "projects/tokendb",
+                "Lexiques CAS, CT Names Tiles, décodeurs Viterbi en C et backtests (TokenDB).",
+                [("TokenDB et marché", "projects/tokendb")],
+            ),
+            (
+                "cross",
+                "Sécurité et accès",
+                "projects/browser-gateway",
+                "Passerelle MCP Firefox ESR isolée avec chaîne Ed25519, FreeIPA et networks.solutions.",
+                [("Browser Gateway", "projects/browser-gateway"), ("FreeIPA", "projects/freeipa")],
+            ),
+        ],
+        "layers": [
+            ("asterisk", "Identité visuelle rc.4", "identity"),
+            ("cross", "Laboratoire géométrique", "identity/specimen"),
+            ("junction", "Système de design", "design-system"),
+            ("path", "Preuve géométrique", "identity-geometry"),
+        ],
+    },
+}
+
+
+def _build_pillar_diagram_svg(index: int) -> str:
+    if index == 0:
+        layers = []
+        for i in range(3):
+            layers.append(
+                f'<g transform="translate(0 {50 - i * 24})">'
+                '<path class="fill" d="M14 39L78 11 142 39V50L78 79 14 50Z"/>'
+                '<path d="M14 39L78 68 142 39M78 68V79M25 35L78 13 130 35M32 40L78 60 124 40"/>'
+                '<circle cx="26" cy="50" r="1.8" fill="currentColor" stroke="none"/>'
+                '<circle cx="33" cy="53" r="1.8" fill="currentColor" stroke="none"/>'
+                "</g>"
+            )
+        content = "".join(layers)
+    elif index == 1:
+        ellipses = "".join(f'<ellipse cx="76" cy="68" rx="{rx}" ry="54"/>' for rx in (15, 31, 45, 54))
+        ellipses += "".join(f'<ellipse cx="76" cy="68" rx="54" ry="{ry}"/>' for ry in (18, 35, 48))
+        dots = "".join(
+            f'<circle cx="{cx}" cy="{cy}" r="3" fill="currentColor" stroke="none"/>'
+            for cx, cy in ((25, 86), (61, 43), (102, 66), (137, 30))
+        )
+        content = ellipses + '<path d="M76 14V122M22 68H130M25 86L61 43 102 66 137 30"/>' + dots
+    elif index == 2:
+        cols = "".join(
+            f'<rect x="{5 + k * 52}" y="66" width="42" height="23" rx="4"/>'
+            f'<rect x="{15 + k * 52}" y="104" width="22" height="12" rx="4"/>'
+            f'<path d="M{15 + k * 52} 77h22"/>'
+            for k in range(3)
+        )
+        content = (
+            '<rect x="32" y="16" width="92" height="25" rx="4"/>'
+            '<path d="M78 41V53M26 66V53H130V66M78 53V66M26 89V104M78 89V104M130 89V104"/>'
+            + cols
+            + '<text x="78" y="33" fill="currentColor" stroke="none" font-family="monospace" font-size="12" text-anchor="middle">softcloud.dev</text>'
+        )
+    else:
+        shields = "".join(
+            f'<g transform="translate(78 68) scale({k})">'
+            '<path d="M0 -55L45 -37V-3Q45 33 0 56Q-45 33 -45 -3V-37Z"/>'
+            "</g>"
+            for k in (1, 0.82, 0.65)
+        )
+        dots = "".join(
+            f'<circle cx="{cx}" cy="{cy}" r="3" fill="currentColor" stroke="none"/>'
+            for cx, cy in ((16, 68), (140, 68), (14, 36), (142, 100))
+        )
+        content = (
+            '<path d="M16 68H45M111 68H140M14 36H28L49 54M107 82L128 100H142"/>'
+            + dots
+            + shields
+            + '<path d="M64 68L75 79 94 55"/>'
+        )
+
+    return (
+        '<div class="diagram" aria-hidden="true">'
+        '<svg viewBox="0 0 156 136" fill="none" stroke="currentColor" '
+        'stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">'
+        f"{content}</svg></div>"
+    )
+
 PINNED_PYTHON_VERSION = "3.12.14"
 PINNED_KERNEL_NAME = "jb2-python"
 
@@ -564,6 +817,120 @@ def _stage_experiment_notebook(
     return f"{base_url}/static/overview/notebooks/experiment-{locale_code}.ipynb"
 
 
+def _build_ui_library_children(
+    *,
+    root: Path,
+    base_myst: dict[str, Any],
+    route_manifest: dict[str, Any],
+    locale_code: str,
+    default_locale: str,
+    ov: dict[str, Any],
+    toc_titles: dict[str, Any],
+    file_to_toc_title: dict[str, str],
+    base_url: str,
+    output_html_dir: Path | None,
+    s: Any,
+    child_obj: Any,
+) -> list[dict[str, Any]]:
+    """Build UI Library children preserving primary links plus 3rd-level component category groups."""
+    children: list[dict[str, Any]] = [
+        child_obj("ui-library", s("ui_overview", "UI Library overview")),
+        child_obj("components", s("ui_catalog", "Component catalog")),
+        child_obj("practical-patterns", s("ui_patterns", "Practical UI patterns")),
+        child_obj("design-tokens", s("ui_tokens", "Design tokens")),
+    ]
+    already_included = {
+        "components/index.md",
+        "components/practical-patterns.md",
+        "components/design-tokens.md",
+    }
+
+    def find_wa_group(entries: list[dict[str, Any]]) -> dict[str, Any] | None:
+        for entry in entries:
+            if not isinstance(entry, dict):
+                continue
+            if str(entry.get("title") or "").strip() == "Web Awesome Components":
+                return entry
+            sub = entry.get("children")
+            if isinstance(sub, list):
+                found = find_wa_group(sub)
+                if found is not None:
+                    return found
+        return None
+
+    def resolve_file_leaf(rel_file: str, explicit_title: str | None = None) -> dict[str, Any]:
+        eff_slug = _effective_slug_for_file(rel_file, route_manifest, root)
+        raw_title = explicit_title or file_to_toc_title.get(rel_file)
+        if raw_title:
+            title = str(toc_titles.get(raw_title) or raw_title)
+        else:
+            fallback = Path(eff_slug).name.replace("-", " ").title()
+            en_title, _ = _extract_doc_meta(root / rel_file, fallback)
+            if locale_code != default_locale:
+                loc_doc = root / "i18n" / locale_code / rel_file
+                title, _ = _extract_doc_meta(loc_doc, en_title) if loc_doc.is_file() else (en_title, "")
+            else:
+                title = en_title
+        aliases = [f"/{page_slug_from_rel_path(rel_file)}"]
+        if aliases[0] == f"/{eff_slug}":
+            aliases = []
+        return {
+            "slug": eff_slug,
+            "title": title,
+            "href": _resolve_route_href(
+                route_manifest, eff_slug, locale_code, default_locale, base_url, output_html_dir=output_html_dir
+            ),
+            "enOnly": _is_english_fallback(
+                route_manifest, eff_slug, locale_code, default_locale, output_html_dir=output_html_dir
+            ),
+            **({"aliases": aliases} if aliases else {}),
+        }
+
+    wa_group = find_wa_group(base_myst.get("project", {}).get("toc", []))
+    if not wa_group:
+        return children
+
+    for entry in wa_group.get("children", []):
+        if not isinstance(entry, dict):
+            continue
+        rel_file = entry.get("file")
+        if isinstance(rel_file, str) and rel_file.strip():
+            clean_rel = rel_file.strip()
+            if clean_rel in already_included:
+                continue
+            children.append(resolve_file_leaf(clean_rel, entry.get("title")))
+        elif isinstance(entry.get("children"), list):
+            raw_cat_title = str(entry.get("title") or "").strip()
+            if not raw_cat_title:
+                continue
+            cat_title = str(toc_titles.get(raw_cat_title) or raw_cat_title)
+            cat_id = "wa-" + re.sub(r"[^a-z0-9]+", "-", raw_cat_title.lower()).strip("-")
+            sub_items: list[dict[str, Any]] = []
+            match_prefixes: list[str] = []
+            for sub_entry in entry.get("children", []):
+                if not isinstance(sub_entry, dict):
+                    continue
+                sub_rel = sub_entry.get("file")
+                if not isinstance(sub_rel, str) or not sub_rel.strip():
+                    continue
+                leaf = resolve_file_leaf(sub_rel.strip(), sub_entry.get("title"))
+                sub_items.append(leaf)
+                match_prefixes.append(f"/{leaf['slug']}")
+                for al in leaf.get("aliases", []):
+                    match_prefixes.append(al)
+            if sub_items:
+                children.append(
+                    {
+                        "type": "group",
+                        "id": cat_id,
+                        "title": cat_title,
+                        "matchPrefixes": match_prefixes,
+                        "children": sub_items,
+                    }
+                )
+    return children
+
+
 def build_shell_data(
     *,
     root: Path,
@@ -715,12 +1082,20 @@ def build_shell_data(
                     "title": s("group_ui_library", "UI Library"),
                     "icon": "grid",
                     "matchPrefixes": ["/ui-library", "/components", "/practical-patterns", "/design-tokens", "/button", "/card"],
-                    "children": [
-                        child_obj("ui-library", s("ui_overview", "UI Library overview")),
-                        child_obj("components", s("ui_catalog", "Component catalog")),
-                        child_obj("practical-patterns", s("ui_patterns", "Practical UI patterns")),
-                        child_obj("design-tokens", s("ui_tokens", "Design tokens")),
-                    ],
+                    "children": _build_ui_library_children(
+                        root=root,
+                        base_myst=base_myst,
+                        route_manifest=route_manifest,
+                        locale_code=locale_code,
+                        default_locale=default_locale,
+                        ov=ov,
+                        toc_titles=toc_titles,
+                        file_to_toc_title=file_to_toc_title,
+                        base_url=base_url,
+                        output_html_dir=output_html_dir,
+                        s=s,
+                        child_obj=child_obj,
+                    ),
                 },
                 {
                     "type": "link",
@@ -793,7 +1168,7 @@ def build_shell_data(
                     "icon": "stack",
                     "matchPrefixes": ["/design-system"],
                     "children": [
-                        child_obj("design-system"),
+                        child_obj("design-system", s("design_system_overview", "Design System overview")),
                         child_obj("design-system/tokens"),
                         child_obj("design-system/components"),
                         child_obj("design-system/layouts"),
@@ -1424,17 +1799,41 @@ def render_overview_html(
                             f'<i class="icon {icon}" aria-hidden="true"></i>{label_html}</a>'
                         )
                 elif itype == "group":
+                    group_id = html_lib.escape(str(item.get("id") or ""), quote=True)
+                    group_attr = f' data-group-id="{group_id}"' if group_id else ""
                     children_html: list[str] = []
                     for ch in item.get("children", []):
-                        ch_en = bool(ch.get("enOnly"))
-                        ch_href = html_lib.escape(str(ch.get("href") or "#"), quote=True)
-                        ch_title = html_lib.escape(str(ch.get("title") or ""))
-                        ch_badge = f" {en_badge_html}" if ch_en else ""
-                        children_html.append(
-                            f'            <a href="{ch_href}"{en_attrs(ch_en)}>{ch_title}{ch_badge}</a>'
-                        )
+                        if ch.get("type") == "group":
+                            sub_id = html_lib.escape(str(ch.get("id") or ""), quote=True)
+                            sub_attr = f' data-subgroup-id="{sub_id}"' if sub_id else ""
+                            sub_title = html_lib.escape(str(ch.get("title") or ""))
+                            sub_links: list[str] = []
+                            for sub_ch in ch.get("children", []):
+                                sc_en = bool(sub_ch.get("enOnly"))
+                                sc_href = html_lib.escape(str(sub_ch.get("href") or "#"), quote=True)
+                                sc_title = html_lib.escape(str(sub_ch.get("title") or ""))
+                                sc_badge = f" {en_badge_html}" if sc_en else ""
+                                sub_links.append(
+                                    f'              <a href="{sc_href}"{en_attrs(sc_en)}>{sc_title}{sc_badge}</a>'
+                                )
+                            children_html.append(
+                                f'            <div class="sc-nav-sub"{sub_attr}>\n'
+                                f'              <button type="button" class="entry sc-nav-sub-entry sc-nav-sub-toggle" aria-expanded="false">{sub_title}<i class="icon down" aria-hidden="true"></i></button>\n'
+                                f'              <div class="children sc-nav-sub-children" hidden>\n'
+                                + "\n".join(sub_links)
+                                + "\n              </div>\n"
+                                f'            </div>'
+                            )
+                        else:
+                            ch_en = bool(ch.get("enOnly"))
+                            ch_href = html_lib.escape(str(ch.get("href") or "#"), quote=True)
+                            ch_title = html_lib.escape(str(ch.get("title") or ""))
+                            ch_badge = f" {en_badge_html}" if ch_en else ""
+                            children_html.append(
+                                f'            <a href="{ch_href}"{en_attrs(ch_en)}>{ch_title}{ch_badge}</a>'
+                            )
                     items_html.append(
-                        f'        <details>\n'
+                        f'        <details{group_attr}>\n'
                         f'          <summary class="entry"><i class="icon {icon}" aria-hidden="true"></i>{title_txt}<i class="icon down" aria-hidden="true"></i></summary>\n'
                         f'          <div class="children">\n'
                         + "\n".join(children_html)
@@ -1629,6 +2028,72 @@ def render_overview_html(
     )
 
     base_esc = html_lib.escape(base_url, quote=True)
+    showcase_copy = SHOWCASE_CARDS_AND_LAYERS.get(locale_code, SHOWCASE_CARDS_AND_LAYERS["en"])
+    sc_en_badge_html = f'<span class="sc-show-lang lang-tag" title="{en_doc_title}">EN</span>'
+
+    def sc_build_link(label: str, slug: str, extra_cls: str = "", leading_html: str = "") -> str:
+        en_only = is_en_only(slug)
+        cls_attr = f' class="{html_lib.escape(extra_cls, quote=True)}"' if extra_cls else ""
+        badge = f" {sc_en_badge_html}" if en_only else ""
+        return (
+            f'<a{cls_attr} href="{link(slug)}"{en_attrs(en_only)}>'
+            f'{leading_html}{html_lib.escape(label)}{badge}</a>'
+        )
+
+    sc_marks_html = "".join(
+        f'<img src="{base_esc}/static/identity/rc.4/svg/{m}.svg" data-sc-mark="{m}" '
+        f'alt="{m} capability mark" width="28" height="28" />'
+        for m in ("asterisk", "triskelion", "path", "junction", "cross")
+    )
+    sc_cards_html_parts: list[str] = []
+    for idx, (mark, title_txt, card_slug, desc_txt, sublinks) in enumerate(showcase_copy["cards"]):
+        sub_html = "".join(sc_build_link(sl, ss) for sl, ss in sublinks)
+        card_link_html = sc_build_link(title_txt, card_slug, extra_cls="sc-show-card-link")
+        sc_cards_html_parts.append(
+            f'<div class="sc-show-card">'
+            f'<div class="sc-show-card-head">'
+            f'<img src="{base_esc}/static/identity/rc.4/svg/{mark}.svg" data-sc-mark="{mark}" alt="" width="24" height="24" />'
+            f'{card_link_html}'
+            f'</div>'
+            f'<p>{html_lib.escape(desc_txt)}</p>'
+            f'<div class="sc-show-sublinks">{sub_html}</div>'
+            f'{_build_pillar_diagram_svg(idx)}'
+            f'</div>'
+        )
+    sc_directory_link = (
+        f'<a class="project-directory" href="{link("projects")}">'
+        f'{t("all_projects", "All projects")} <i class="icon arrow" aria-hidden="true"></i></a>'
+    )
+    showcase_ssr_html = (
+        '<div class="sc-show-root" data-sc-ssr="1" data-dark="false">'
+        '<section class="sc-show-platform" aria-labelledby="sc-show-platform-heading">'
+        f'<img class="sc-show-bg" src="{base_esc}/static/identity/rc.4/graphics/light/asterisk/pattern/architecture.svg" alt="" />'
+        '<div class="sc-show-frame">'
+        '<div class="sc-show-head">'
+        f'<h2 id="sc-show-platform-heading" class="sc-show-title">{t("reference_platform_heading", "Reference Platform")}</h2>'
+        f'<div class="sc-show-marks" aria-label="SoftCloud capability marks">{sc_marks_html}</div>'
+        f'{sc_directory_link}'
+        '</div>'
+        f'<div class="sc-show-grid">{"".join(sc_cards_html_parts)}</div>'
+        '</div>'
+        '</section>'
+        '</div>'
+    )
+    sc_layers_links = "".join(
+        sc_build_link(
+            lbl,
+            lslug,
+            extra_cls="sc-show-layer-link",
+            leading_html=f'<img src="{base_esc}/static/identity/rc.4/svg/{mark}.svg" data-sc-mark="{mark}" alt="" width="16" height="16" />',
+        )
+        for mark, lbl, lslug in showcase_copy["layers"]
+    )
+    foundations_ssr_html = (
+        '<div class="sc-show-root" data-sc-ssr="1" data-dark="false">'
+        f'<div class="sc-show-layers"><strong>{t("design_foundations", "Design foundations")}</strong>{sc_layers_links}</div>'
+        '</div>'
+    )
+
     manifest_json = _escape_json_for_script(route_manifest)
     strings_json = _escape_json_for_script(runtime_strings)
     audio_json = _escape_json_for_script(audio_meta)
@@ -1659,6 +2124,7 @@ def render_overview_html(
   <script src="{base_esc}/static/softcloud-theme-init.js"></script>
   <link rel="stylesheet" href="{base_esc}/static/overview/overview.css" />
   <link rel="stylesheet" href="{base_esc}/static/account.css" />
+  <link rel="expect" href="#main" blocking="render" />
   <link rel="canonical" href="{html_lib.escape(self_canonical, quote=True)}" />
 {chr(10).join(alternate_links)}
 </head>
@@ -1683,7 +2149,7 @@ def render_overview_html(
       <div class="compact mobile-logo"></div>
       <button id="openSearch" type="button" aria-label="{t("search_label", "Search the handbook")}" aria-haspopup="dialog" aria-keyshortcuts="Control+k Meta+k"><i class="icon search" aria-hidden="true"></i><span>{t("search_label", "Search the handbook")}</span><kbd>Ctrl</kbd><kbd>K</kbd></button>
       <div class="popup" id="softcloud-lang-switcher-root" data-sc-lang-switcher="1" data-sc-base-url="{base_esc}">
-        <button id="langButton" type="button" aria-label="{t("lang_button_aria", "Documentation language")}" aria-controls="languages" aria-expanded="false"><i class="icon globe" aria-hidden="true"></i>{t("lang_code", locale_code.upper())}</button>
+        <button id="langButton" type="button" aria-label="{t("lang_button_aria", "Documentation language")}" aria-controls="languages" aria-expanded="false"><i class="icon globe" aria-hidden="true"></i><span class="sr">{t("lang_code", locale_code.upper())}</span></button>
         <div class="dropdown" id="languages" hidden>
 {chr(10).join(lang_dropdown_items)}
         </div>
@@ -1728,7 +2194,7 @@ def render_overview_html(
       {stats_html}
       <section class="overview-showcase" id="reference-platform" aria-label="{t("reference_platform_heading", "Reference Platform")}">
         <div id="identity-showcase-host" data-mode="homepage">
-          <a class="project-directory" href="{link("projects")}">{t("all_projects", "All projects")} <i class="icon arrow" aria-hidden="true"></i></a>
+          {showcase_ssr_html}
         </div>
       </section>
       <nav class="quick" aria-labelledby="quickHeading">
@@ -1737,7 +2203,7 @@ def render_overview_html(
         {quick_link("practical-patterns", "stack", "quick_patterns", "Browse UI patterns")}
         {quick_link("architecture", "hierarchy", "quick_architecture", "Explore the architecture")}
       </nav>
-      <section class="design-foundations" id="design-foundations-host" aria-label="{t("design_foundations", "Design foundations")}"></section>
+      <section class="design-foundations" id="design-foundations-host" aria-label="{t("design_foundations", "Design foundations")}">{foundations_ssr_html}</section>
       {gallery_html}
       <footer class="overview-meta">
         <span>{t("source_note", "Source-backed documentation.")}</span>

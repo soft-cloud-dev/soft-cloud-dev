@@ -26,11 +26,14 @@ const CAL_COPY = {
     newEvent: "New event",
     syncSynced: "Synced",
     syncSyncing: "Syncing…",
+    syncVerifying: "Verifying…",
     syncIdle: "Ready",
     syncOffline: "Offline ({count} pending)",
     syncOfflineNone: "Offline",
     syncError: "Sync error",
     lastSynced: "Last synced {time}",
+    lastSyncedNone: "—",
+    verifyingSession: "Checking your FreeIPA session…",
     conflictTitle: "Sync conflict for “{title}”",
     keepLocal: "Keep my version",
     useServer: "Use server version",
@@ -69,6 +72,7 @@ const CAL_COPY = {
     versionLabel: "Sync version",
     updatedLabel: "Updated",
     uidLabel: "UID",
+    diagnosticsLabel: "Sync details",
   },
   pl: {
     gateEyebrow: "Wymagane konto FreeIPA",
@@ -87,11 +91,14 @@ const CAL_COPY = {
     newEvent: "Nowe wydarzenie",
     syncSynced: "Zsynchronizowano",
     syncSyncing: "Synchronizacja…",
+    syncVerifying: "Weryfikacja…",
     syncIdle: "Gotowy",
     syncOffline: "Offline ({count} oczekuje)",
     syncOfflineNone: "Offline",
     syncError: "Błąd synchronizacji",
     lastSynced: "Ostatnia synchr.: {time}",
+    lastSyncedNone: "—",
+    verifyingSession: "Sprawdzanie sesji FreeIPA…",
     conflictTitle: "Konflikt synchronizacji: „{title}”",
     keepLocal: "Zachowaj moją wersję",
     useServer: "Użyj wersji z serwera",
@@ -130,6 +137,7 @@ const CAL_COPY = {
     versionLabel: "Wersja synchr.",
     updatedLabel: "Zaktualizowano",
     uidLabel: "UID",
+    diagnosticsLabel: "Szczegóły synchronizacji",
   },
   de: {
     gateEyebrow: "FreeIPA-Konto erforderlich",
@@ -148,11 +156,14 @@ const CAL_COPY = {
     newEvent: "Neuer Termin",
     syncSynced: "Synchronisiert",
     syncSyncing: "Synchronisiere…",
+    syncVerifying: "Prüfe…",
     syncIdle: "Bereit",
     syncOffline: "Offline ({count} ausstehend)",
     syncOfflineNone: "Offline",
     syncError: "Sync-Fehler",
     lastSynced: "Zuletzt synchronisiert: {time}",
+    lastSyncedNone: "—",
+    verifyingSession: "FreeIPA-Sitzung wird geprüft…",
     conflictTitle: "Konflikt für „{title}“",
     keepLocal: "Meine Version behalten",
     useServer: "Serverversion nutzen",
@@ -191,6 +202,7 @@ const CAL_COPY = {
     versionLabel: "Sync-Version",
     updatedLabel: "Aktualisiert",
     uidLabel: "UID",
+    diagnosticsLabel: "Sync-Details",
   },
   es: {
     gateEyebrow: "Cuenta FreeIPA requerida",
@@ -209,11 +221,14 @@ const CAL_COPY = {
     newEvent: "Nuevo evento",
     syncSynced: "Sincronizado",
     syncSyncing: "Sincronizando…",
+    syncVerifying: "Verificando…",
     syncIdle: "Listo",
     syncOffline: "Sin conexión ({count} pendiente)",
     syncOfflineNone: "Sin conexión",
     syncError: "Error de sincronización",
     lastSynced: "Última sincr.: {time}",
+    lastSyncedNone: "—",
+    verifyingSession: "Comprobando tu sesión de FreeIPA…",
     conflictTitle: "Conflicto en «{title}»",
     keepLocal: "Conservar mi versión",
     useServer: "Usar versión del servidor",
@@ -252,6 +267,7 @@ const CAL_COPY = {
     versionLabel: "Versión sincr.",
     updatedLabel: "Actualizado",
     uidLabel: "UID",
+    diagnosticsLabel: "Detalles de sincronización",
   },
   fr: {
     gateEyebrow: "Compte FreeIPA requis",
@@ -270,11 +286,14 @@ const CAL_COPY = {
     newEvent: "Nouvel événement",
     syncSynced: "Synchronisé",
     syncSyncing: "Synchronisation…",
+    syncVerifying: "Vérification…",
     syncIdle: "Prêt",
     syncOffline: "Hors ligne ({count} en attente)",
     syncOfflineNone: "Hors ligne",
     syncError: "Erreur de sync",
     lastSynced: "Dernière sync : {time}",
+    lastSyncedNone: "—",
+    verifyingSession: "Vérification de votre session FreeIPA…",
     conflictTitle: "Conflit pour « {title} »",
     keepLocal: "Garder ma version",
     useServer: "Utiliser la version serveur",
@@ -313,6 +332,7 @@ const CAL_COPY = {
     versionLabel: "Version sync",
     updatedLabel: "Mis à jour",
     uidLabel: "UID",
+    diagnosticsLabel: "Détails de sync",
   },
 };
 
@@ -412,17 +432,87 @@ function ensureCalendarStylesheet(baseUrl, targetEl) {
   }
 }
 
+const AUTH_UI_HINT_KEY = "sc-auth-ui-hint-v1";
+const AUTH_UI_HINT_MAX_AGE_MS = 15 * 60 * 1000;
+
+function readValidAuthHint(authState, authClientObj) {
+  const parseHint = (raw) => {
+    if (!raw || typeof raw !== "object") return null;
+    if (raw.status !== "authenticated") return null;
+    const uid = typeof raw.uid === "string" ? raw.uid.trim() : "";
+    const principal = typeof raw.principal === "string" ? raw.principal.trim() : "";
+    const displayName = typeof raw.displayName === "string" ? raw.displayName.trim() : uid;
+    if (!uid || !principal) return null;
+    if (typeof raw.cachedAt !== "number" || !Number.isFinite(raw.cachedAt) || raw.cachedAt <= 0) {
+      return null;
+    }
+    const now = Date.now();
+    if (raw.cachedAt > now + 60_000 || now - raw.cachedAt >= AUTH_UI_HINT_MAX_AGE_MS) {
+      return null;
+    }
+    let expiresAt = null;
+    if (raw.expiresAt != null && raw.expiresAt !== "") {
+      const expStr = String(raw.expiresAt).trim();
+      const expMs = Date.parse(expStr);
+      if (!Number.isFinite(expMs) || expMs <= now) return null;
+      expiresAt = expStr;
+    }
+    return {
+      status: "authenticated",
+      uid,
+      displayName: displayName || uid,
+      principal,
+      expiresAt,
+      cachedAt: raw.cachedAt,
+    };
+  };
+
+  const fromClient = parseHint(authState?.uiHint || authClientObj?.getUiHint?.() || null);
+  if (fromClient) return fromClient;
+  try {
+    const rawStr = window.sessionStorage?.getItem?.(AUTH_UI_HINT_KEY);
+    if (!rawStr) return null;
+    return parseHint(JSON.parse(rawStr));
+  } catch {
+    return null;
+  }
+}
+
+function getEffectiveAuthStatus(authState) {
+  if (
+    authState?.status === "unresolved" ||
+    authState?.status === "authenticated" ||
+    authState?.status === "unauthenticated" ||
+    authState?.status === "error"
+  ) {
+    return authState.status;
+  }
+  if (!authState?.checked) return "unresolved";
+  if (authState.authenticated && authState.user) return "authenticated";
+  if (authState.error) return "error";
+  return "unauthenticated";
+}
+
 function installLightDismissFallback(dialogEl) {
   if (!dialogEl || "closedBy" in HTMLDialogElement.prototype) return;
-  dialogEl.addEventListener("click", (event) => {
-    if (event.target !== dialogEl) return;
+  const isOutside = (event) => {
     const rect = dialogEl.getBoundingClientRect();
-    const inside =
-      rect.top <= event.clientY &&
-      event.clientY <= rect.top + rect.height &&
-      rect.left <= event.clientX &&
-      event.clientX <= rect.left + rect.width;
-    if (!inside) dialogEl.close();
+    return (
+      event.clientX < rect.left ||
+      event.clientX > rect.right ||
+      event.clientY < rect.top ||
+      event.clientY > rect.bottom
+    );
+  };
+  let pressedOutside = false;
+  dialogEl.addEventListener("pointerdown", (event) => {
+    pressedOutside = event.target === dialogEl && isOutside(event);
+  });
+  dialogEl.addEventListener("pointerup", (event) => {
+    if (pressedOutside && event.target === dialogEl && isOutside(event)) {
+      dialogEl.close();
+    }
+    pressedOutside = false;
   });
 }
 
@@ -430,8 +520,12 @@ function render({ model, el }) {
   const baseUrl = String(window.__SC_ROOT_BASE_URL__ || "").replace(/\/+$/, "");
   ensureCalendarStylesheet(baseUrl, el);
 
+  const RESERVED_MIN_HEIGHT = "clamp(620px, 76dvh, 760px)";
+  el.style.minHeight = RESERVED_MIN_HEIGHT;
+
   const root = document.createElement("div");
   root.className = "sc-cal";
+  root.style.minHeight = RESERVED_MIN_HEIGHT;
   el.replaceChildren(root);
 
   function syncTheme() {
@@ -508,8 +602,10 @@ function render({ model, el }) {
   let toastMessage = "";
   let toastTimer = null;
   let editorDialog = null;
+  let cleanupEditorViewport = null;
   let selectedEventId = null;
   let deleteArmedEventId = null;
+  let canMutate = false;
 
   function selectEvent(evt) {
     selectedEventId = evt ? evt.id : null;
@@ -557,6 +653,11 @@ function render({ model, el }) {
   }
 
   function openEditor({ event = null, defaultDate = anchorDateKey } = {}) {
+    if (!canMutate) return;
+    if (cleanupEditorViewport) {
+      cleanupEditorViewport();
+      cleanupEditorViewport = null;
+    }
     if (editorDialog) editorDialog.remove();
     const copy = getCopy();
     const isEdit = Boolean(event);
@@ -577,7 +678,7 @@ function render({ model, el }) {
     h2.textContent = isEdit ? copy.editTitle : copy.createTitle;
     const closeBtn = document.createElement("button");
     closeBtn.type = "button";
-    closeBtn.className = "sc-cal-btn";
+    closeBtn.className = "sc-cal-btn sc-cal-dialog__close";
     closeBtn.textContent = "×";
     closeBtn.setAttribute("aria-label", copy.cancel);
     closeBtn.addEventListener("click", () => dialog.close());
@@ -585,6 +686,9 @@ function render({ model, el }) {
 
     const form = document.createElement("form");
     form.className = "sc-cal-form";
+
+    const body = document.createElement("div");
+    body.className = "sc-cal-dialog__body";
 
     const errorBanner = document.createElement("div");
     errorBanner.className = "sc-cal-form-error";
@@ -807,7 +911,7 @@ function render({ model, el }) {
     footRight.append(cancelBtn, saveBtn);
     foot.appendChild(footRight);
 
-    form.append(
+    body.append(
       errorBanner,
       titleField,
       allDayWrap,
@@ -816,9 +920,9 @@ function render({ model, el }) {
       dstWarn,
       metaRow,
       locField,
-      descField,
-      foot
+      descField
     );
+    form.append(body, foot);
 
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -852,30 +956,88 @@ function render({ model, el }) {
         }
       }
 
-      await store.upsertEvent({
-        id: event?.id,
-        uid: event?.uid,
-        title,
-        allDay: isAllDay,
-        start: startIso,
-        end: endIso,
-        timeZone: tzSelect.value,
-        category: catSelect.value,
-        location: locInput.value.trim(),
-        description: descInput.value,
-      });
-      dialog.close();
+      try {
+        await store.upsertEvent({
+          id: event?.id,
+          uid: event?.uid,
+          title,
+          allDay: isAllDay,
+          start: startIso,
+          end: endIso,
+          timeZone: tzSelect.value,
+          category: catSelect.value,
+          location: locInput.value.trim(),
+          description: descInput.value,
+        });
+        dialog.close();
+      } catch (err) {
+        errorBanner.textContent = err?.message || copy.syncError;
+        errorBanner.hidden = false;
+      }
     });
 
     inner.append(head, form);
     dialog.appendChild(inner);
     root.appendChild(dialog);
     installLightDismissFallback(dialog);
+
+    const scrollActiveIntoView = () => {
+      if (!dialog.open) return;
+      const rootNode = root.getRootNode?.();
+      const active =
+        (rootNode && rootNode !== document ? rootNode.activeElement : null) ||
+        document.activeElement;
+      if (active && body.contains(active) && typeof active.scrollIntoView === "function") {
+        requestAnimationFrame(() => {
+          if (dialog.open) {
+            active.scrollIntoView({ block: "nearest", inline: "nearest" });
+          }
+        });
+      }
+    };
+
+    const updateVisualViewport = () => {
+      const vv = window.visualViewport;
+      if (!vv) return;
+      const avail = Math.max(240, Math.floor(vv.height - 20));
+      dialog.style.setProperty("--sc-cal-vvh", `${avail}px`);
+      dialog.style.maxHeight = `${avail}px`;
+      if (vv.height < window.innerHeight - 60) {
+        dialog.style.marginTop = `${Math.max(10, Math.round((vv.offsetTop || 0) + 10))}px`;
+        dialog.style.marginBottom = "auto";
+      } else {
+        dialog.style.marginTop = "";
+        dialog.style.marginBottom = "";
+      }
+      scrollActiveIntoView();
+    };
+
+    const onFocusIn = () => scrollActiveIntoView();
+    const vv = window.visualViewport;
+    vv?.addEventListener?.("resize", updateVisualViewport);
+    vv?.addEventListener?.("scroll", updateVisualViewport);
+    body.addEventListener("focusin", onFocusIn);
+
+    cleanupEditorViewport = () => {
+      vv?.removeEventListener?.("resize", updateVisualViewport);
+      vv?.removeEventListener?.("scroll", updateVisualViewport);
+      body.removeEventListener("focusin", onFocusIn);
+      dialog.style.marginTop = "";
+      dialog.style.marginBottom = "";
+      dialog.style.maxHeight = "";
+      dialog.style.removeProperty("--sc-cal-vvh");
+    };
+
     dialog.addEventListener("close", () => {
+      if (cleanupEditorViewport) {
+        cleanupEditorViewport();
+        cleanupEditorViewport = null;
+      }
       dialog.remove();
       if (editorDialog === dialog) editorDialog = null;
     });
     dialog.showModal();
+    updateVisualViewport();
     titleInput.focus();
   }
 
@@ -883,7 +1045,7 @@ function render({ model, el }) {
     const copy = getCopy();
     const file = fileInput.files?.[0];
     fileInput.value = "";
-    if (!file || !store) return;
+    if (!file || !store || !canMutate) return;
     try {
       const text = await file.text();
       const drafts = parseIcsToEvents(text, displayTimeZone);
@@ -925,10 +1087,7 @@ function render({ model, el }) {
     return `${formatFullDateHeading(startDate, locale)} ${startTime} – ${formatFullDateHeading(endDate, locale)} ${endTime}`;
   }
 
-  function renderDetailsPanel(evt, copy, locale) {
-    const panel = document.createElement("aside");
-    panel.className = "sc-cal-details";
-    panel.setAttribute("role", "complementary");
+  function patchDetailsPanel(panel, evt, copy, locale) {
     panel.setAttribute("aria-label", copy.detailsTitle);
 
     const head = document.createElement("div");
@@ -983,6 +1142,7 @@ function render({ model, el }) {
     editBtn.type = "button";
     editBtn.className = "sc-cal-btn sc-cal-btn--primary";
     editBtn.textContent = copy.edit;
+    editBtn.disabled = !canMutate;
     editBtn.addEventListener("click", () => openEditor({ event: evt }));
 
     const exportBtn = document.createElement("button");
@@ -1005,7 +1165,9 @@ function render({ model, el }) {
     delBtn.className = "sc-cal-btn sc-cal-btn--danger";
     const isArmed = deleteArmedEventId === evt.id;
     delBtn.textContent = isArmed ? copy.confirmDelete : copy.delete;
+    delBtn.disabled = !canMutate;
     delBtn.addEventListener("click", async () => {
+      if (!canMutate) return;
       if (deleteArmedEventId !== evt.id) {
         deleteArmedEventId = evt.id;
         paint();
@@ -1018,23 +1180,39 @@ function render({ model, el }) {
     });
     actions.append(editBtn, exportBtn, delBtn);
 
-    const footer = document.createElement("div");
-    footer.className = "sc-cal-details__footer";
-    const parts = [];
-    if (evt.version != null) parts.push(`${copy.versionLabel}: v${evt.version}`);
-    if (evt.updatedAt) {
-      parts.push(`${copy.updatedLabel}: ${formatTimeLabel(evt.updatedAt, displayTimeZone, locale)}`);
-    }
-    if (evt.uid) parts.push(`${copy.uidLabel}: ${evt.uid}`);
-    footer.textContent = parts.join(" · ");
+    const diagDetails = document.createElement("details");
+    diagDetails.className = "sc-cal-diagnostics";
+    const diagSummary = document.createElement("summary");
+    diagSummary.className = "sc-cal-diagnostics__summary";
+    diagSummary.textContent = copy.diagnosticsLabel;
+    const diagList = document.createElement("dl");
+    diagList.className = "sc-cal-diagnostics__list";
 
-    panel.append(head, title, dl, actions, footer);
-    return panel;
+    const addDiagItem = (label, value) => {
+      const item = document.createElement("div");
+      item.className = "sc-cal-diagnostics__item";
+      const dt = document.createElement("dt");
+      dt.textContent = label;
+      const dd = document.createElement("dd");
+      dd.textContent = value;
+      item.append(dt, dd);
+      diagList.appendChild(item);
+    };
+
+    if (evt.version != null) addDiagItem(copy.versionLabel, `v${evt.version}`);
+    if (evt.updatedAt) {
+      addDiagItem(copy.updatedLabel, formatTimeLabel(evt.updatedAt, displayTimeZone, locale));
+    }
+    if (evt.uid) addDiagItem(copy.uidLabel, evt.uid);
+
+    diagDetails.append(diagSummary, diagList);
+    panel.replaceChildren(head, title, dl, actions, diagDetails);
   }
 
   function makeEventPill(evt, copy) {
     const btn = document.createElement("button");
     btn.type = "button";
+    btn.dataset.eventId = evt.id;
     btn.className = `sc-cal-pill sc-cal-pill--${evt.category || "work"}`;
     if (selectedEventId === evt.id) {
       btn.classList.add("sc-cal-pill--selected");
@@ -1050,7 +1228,10 @@ function render({ model, el }) {
     title.className = "sc-cal-pill__title";
     title.textContent = evt.title;
     btn.appendChild(title);
-    btn.setAttribute("aria-label", `${evt.title} (${evt.allDay ? copy.allDay : formatTimeLabel(evt.start, displayTimeZone, getLocale())})`);
+    const labelTime = evt.allDay ? copy.allDay : formatTimeLabel(evt.start, displayTimeZone, getLocale());
+    const fullLabel = `${evt.title} (${labelTime})`;
+    btn.setAttribute("aria-label", fullLabel);
+    btn.title = fullLabel;
     btn.addEventListener("click", (e) => {
       e.stopPropagation();
       selectEvent(evt);
@@ -1058,220 +1239,213 @@ function render({ model, el }) {
     return btn;
   }
 
-  function paint() {
+  // Persistent DOM scaffold for zero-reflow in-place updates
+  const verifyingEl = document.createElement("div");
+  verifyingEl.className = "sc-cal-verifying";
+  verifyingEl.style.minHeight = "clamp(620px, 76dvh, 760px)";
+  verifyingEl.setAttribute("role", "status");
+  verifyingEl.setAttribute("aria-live", "polite");
+
+  const gateEl = document.createElement("section");
+  gateEl.className = "sc-cal-gate";
+  const gateEyebrow = document.createElement("p");
+  gateEyebrow.className = "sc-cal-gate__eyebrow";
+  const gateHeading = document.createElement("h2");
+  const gateDesc = document.createElement("p");
+  const gateActions = document.createElement("div");
+  gateActions.className = "sc-cal-gate__actions";
+  const gateBtn = document.createElement("button");
+  gateBtn.type = "button";
+  gateBtn.className = "sc-cal-btn sc-cal-btn--primary";
+  gateBtn.addEventListener("click", () => {
+    window.SoftCloudAccount?.openSignIn?.();
+  });
+  gateActions.appendChild(gateBtn);
+  gateEl.append(gateEyebrow, gateHeading, gateDesc, gateActions);
+
+  const appShellEl = document.createElement("div");
+  appShellEl.className = "sc-cal-shell";
+
+  // 1. Toolbar (persistent)
+  const toolbarEl = document.createElement("div");
+  toolbarEl.className = "sc-cal-toolbar";
+  const navGroup = document.createElement("div");
+  navGroup.className = "sc-cal-toolbar__group";
+  const prevBtn = document.createElement("button");
+  prevBtn.type = "button";
+  prevBtn.className = "sc-cal-btn";
+  prevBtn.textContent = "‹";
+  prevBtn.addEventListener("click", () => stepAnchor(-1));
+  const todayBtn = document.createElement("button");
+  todayBtn.type = "button";
+  todayBtn.className = "sc-cal-btn";
+  todayBtn.addEventListener("click", () => {
+    anchorDateKey = getTodayKey(displayTimeZone);
+    paint();
+  });
+  const nextBtn = document.createElement("button");
+  nextBtn.type = "button";
+  nextBtn.className = "sc-cal-btn";
+  nextBtn.textContent = "›";
+  nextBtn.addEventListener("click", () => stepAnchor(1));
+  const headingEl = document.createElement("h2");
+  headingEl.className = "sc-cal-heading";
+  navGroup.append(prevBtn, todayBtn, nextBtn, headingEl);
+
+  const viewGroup = document.createElement("div");
+  viewGroup.className = "sc-cal-toolbar__group";
+  const tablistEl = document.createElement("div");
+  tablistEl.className = "sc-cal-tablist";
+  tablistEl.setAttribute("role", "tablist");
+  const tabButtons = {};
+  for (const key of ["month", "week", "day"]) {
+    const tab = document.createElement("button");
+    tab.type = "button";
+    tab.className = "sc-cal-tab";
+    tab.setAttribute("role", "tab");
+    tab.addEventListener("click", () => setView(key));
+    tabButtons[key] = tab;
+    tablistEl.appendChild(tab);
+  }
+  const tzSel = document.createElement("select");
+  tzSel.className = "sc-cal-select";
+  tzSel.addEventListener("change", () => {
+    displayTimeZone = tzSel.value;
+    paint();
+  });
+  const newBtn = document.createElement("button");
+  newBtn.type = "button";
+  newBtn.className = "sc-cal-btn sc-cal-btn--primary";
+  newBtn.addEventListener("click", () => openEditor({ defaultDate: anchorDateKey }));
+  viewGroup.append(tablistEl, tzSel, newBtn);
+  toolbarEl.append(navGroup, viewGroup);
+
+  // 2. Status bar (persistent, zero-reflow)
+  const statusBarEl = document.createElement("div");
+  statusBarEl.className = "sc-cal-status-bar";
+  const statusLeft = document.createElement("div");
+  statusLeft.className = "sc-cal-toolbar__group";
+  const pillEl = document.createElement("span");
+  pillEl.className = "sc-cal-sync-pill sc-cal-sync-pill--idle";
+  pillEl.setAttribute("role", "status");
+  const principalEl = document.createElement("span");
+  principalEl.className = "sc-cal-principal";
+  const lastSyncedEl = document.createElement("span");
+  lastSyncedEl.className = "sc-cal-sync-meta";
+  statusLeft.append(pillEl, principalEl, lastSyncedEl);
+
+  const statusRight = document.createElement("div");
+  statusRight.className = "sc-cal-toolbar__group";
+  const syncBtn = document.createElement("button");
+  syncBtn.type = "button";
+  syncBtn.className = "sc-cal-btn";
+  syncBtn.addEventListener("click", () => void store?.syncNow());
+  const importBtn = document.createElement("button");
+  importBtn.type = "button";
+  importBtn.className = "sc-cal-btn";
+  importBtn.addEventListener("click", () => fileInput.click());
+  const exportBtn = document.createElement("button");
+  exportBtn.type = "button";
+  exportBtn.className = "sc-cal-btn";
+  exportBtn.addEventListener("click", () => {
+    if (!store) return;
     const copy = getCopy();
-    const authState = authClient?.getState?.() || { authenticated: false, config: { realm: "softcloud.dev" } };
+    const snap = store.getSnapshot();
+    const authState = authClient?.getState?.() || {};
+    const hint = readValidAuthHint(authState, authClient);
+    const uid = authState.user?.uid || hint?.uid || snap.principal?.split("@")[0] || "calendar";
+    const ics = serializeEventsToIcs(snap.events, {
+      calendarName: `${uid} — SoftCloud`,
+    });
+    downloadIcsFile(ics, `softcloud-${uid}.ics`);
+    setToast(fmt(copy.exportedToast, { count: snap.events.length }));
+  });
+  statusRight.append(syncBtn, importBtn, exportBtn);
+  statusBarEl.append(statusLeft, statusRight);
 
-    // Preserve hidden file input & open dialog across re-renders
-    const keepNodes = [fileInput];
-    if (editorDialog) keepNodes.push(editorDialog);
+  // 3. Docked workspace (main surface + docked details panel)
+  const workspaceEl = document.createElement("div");
+  workspaceEl.className = "sc-cal-workspace";
+  const mainEl = document.createElement("div");
+  mainEl.className = "sc-cal-main";
+  const surfaceEl = document.createElement("div");
+  surfaceEl.className = "sc-cal-surface";
+  mainEl.appendChild(surfaceEl);
+  const detailsEl = document.createElement("aside");
+  detailsEl.className = "sc-cal-details";
+  detailsEl.setAttribute("role", "complementary");
+  detailsEl.hidden = true;
+  workspaceEl.append(mainEl, detailsEl);
 
-    const container = document.createElement("div");
+  // 4. Non-reflowing banner slot + toast below workspace
+  const bannerSlotEl = document.createElement("div");
+  bannerSlotEl.className = "sc-cal-banner-slot";
+  bannerSlotEl.hidden = true;
+  const errBannerEl = document.createElement("div");
+  errBannerEl.className = "sc-cal-error-banner";
+  errBannerEl.setAttribute("role", "alert");
+  errBannerEl.hidden = true;
+  const conflictsWrapEl = document.createElement("div");
+  conflictsWrapEl.className = "sc-cal-banner-slot__conflicts";
+  bannerSlotEl.append(errBannerEl, conflictsWrapEl);
 
-    if (!authState.authenticated || !authState.user) {
-      const gate = document.createElement("section");
-      gate.className = "sc-cal-gate";
-      const ey = document.createElement("p");
-      ey.className = "sc-cal-gate__eyebrow";
-      ey.textContent = copy.gateEyebrow;
-      const h2 = document.createElement("h2");
-      h2.textContent = copy.gateTitle;
-      const p = document.createElement("p");
-      p.textContent = fmt(copy.gateDesc, { realm: authState.config?.realm || "softcloud.dev" });
-      const actions = document.createElement("div");
-      actions.className = "sc-cal-gate__actions";
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "sc-cal-btn sc-cal-btn--primary";
-      btn.textContent = copy.signInBtn;
-      btn.addEventListener("click", () => {
-        window.SoftCloudAccount?.openSignIn?.();
-      });
-      actions.appendChild(btn);
-      gate.append(ey, h2, p, actions);
-      container.appendChild(gate);
-      root.replaceChildren(container, ...keepNodes);
+  const toastEl = document.createElement("div");
+  toastEl.className = "sc-cal-toast";
+  toastEl.setAttribute("role", "status");
+  toastEl.setAttribute("aria-live", "polite");
+
+  appShellEl.append(toolbarEl, statusBarEl, workspaceEl, bannerSlotEl, toastEl);
+  verifyingEl.hidden = true;
+  gateEl.hidden = true;
+  appShellEl.hidden = true;
+  root.replaceChildren(verifyingEl, gateEl, appShellEl, fileInput);
+
+  let lastSurfaceSig = "";
+  let lastDetailsSig = "";
+  let lastConflictsSig = "";
+  let populatedTzKey = "";
+
+  function syncTzSelectOptions() {
+    if (!listTimeZones) return;
+    const key = `${displayTimeZone}`;
+    if (!populatedTzKey || !Array.from(tzSel.options).some((o) => o.value === displayTimeZone)) {
+      const frag = document.createDocumentFragment();
+      for (const tz of listTimeZones(displayTimeZone)) {
+        const opt = document.createElement("option");
+        opt.value = tz;
+        opt.textContent = tz;
+        if (tz === displayTimeZone) opt.selected = true;
+        frag.appendChild(opt);
+      }
+      tzSel.replaceChildren(frag);
+      populatedTzKey = key;
+    } else if (tzSel.value !== displayTimeZone) {
+      tzSel.value = displayTimeZone;
+    }
+  }
+
+  function updateSelectedStateInPlace() {
+    for (const elNode of surfaceEl.querySelectorAll("[data-event-id]")) {
+      const isSelected = elNode.dataset.eventId === selectedEventId;
+      if (elNode.classList.contains("sc-cal-event-card")) {
+        elNode.classList.toggle("sc-cal-event-card--selected", isSelected);
+      } else {
+        elNode.classList.toggle("sc-cal-pill--selected", isSelected);
+        elNode.setAttribute("aria-pressed", String(isSelected));
+      }
+    }
+  }
+
+  function renderSurfaceInPlace(snap, copy, locale, todayKey) {
+    const eventsSig = snap.events
+      .map((e) => `${e.id}:${e.version ?? 0}:${e.updatedAt || ""}:${e.start}:${e.end}:${e.title}:${e.category}:${e.allDay}:${e.location || ""}:${e.description || ""}`)
+      .join("|");
+    const sig = `${view}|${anchorDateKey}|${displayTimeZone}|${locale}|${todayKey}|${canMutate}|${eventsSig}`;
+    if (sig === lastSurfaceSig) {
+      updateSelectedStateInPlace();
       return;
     }
-
-    const snap = store.getSnapshot();
-    const locale = getLocale();
-    const todayKey = getTodayKey(displayTimeZone);
-
-    // 1. Toolbar
-    const toolbar = document.createElement("div");
-    toolbar.className = "sc-cal-toolbar";
-
-    const navGroup = document.createElement("div");
-    navGroup.className = "sc-cal-toolbar__group";
-    const prevBtn = document.createElement("button");
-    prevBtn.type = "button";
-    prevBtn.className = "sc-cal-btn";
-    prevBtn.textContent = "‹";
-    prevBtn.setAttribute("aria-label", copy.prev);
-    prevBtn.addEventListener("click", () => stepAnchor(-1));
-    const todayBtn = document.createElement("button");
-    todayBtn.type = "button";
-    todayBtn.className = "sc-cal-btn";
-    todayBtn.textContent = copy.today;
-    todayBtn.addEventListener("click", () => {
-      anchorDateKey = getTodayKey(displayTimeZone);
-      paint();
-    });
-    const nextBtn = document.createElement("button");
-    nextBtn.type = "button";
-    nextBtn.className = "sc-cal-btn";
-    nextBtn.textContent = "›";
-    nextBtn.setAttribute("aria-label", copy.next);
-    nextBtn.addEventListener("click", () => stepAnchor(1));
-    const heading = document.createElement("h2");
-    heading.className = "sc-cal-heading";
-    heading.textContent = renderHeadingLabel();
-    navGroup.append(prevBtn, todayBtn, nextBtn, heading);
-
-    const viewGroup = document.createElement("div");
-    viewGroup.className = "sc-cal-toolbar__group";
-    const tablist = document.createElement("div");
-    tablist.className = "sc-cal-tablist";
-    tablist.setAttribute("role", "tablist");
-    for (const [key, label] of [
-      ["month", copy.viewMonth],
-      ["week", copy.viewWeek],
-      ["day", copy.viewDay],
-    ]) {
-      const tab = document.createElement("button");
-      tab.type = "button";
-      tab.className = "sc-cal-tab";
-      tab.setAttribute("role", "tab");
-      tab.setAttribute("aria-selected", String(view === key));
-      tab.textContent = label;
-      tab.addEventListener("click", () => setView(key));
-      tablist.appendChild(tab);
-    }
-
-    const tzSel = document.createElement("select");
-    tzSel.className = "sc-cal-select";
-    tzSel.setAttribute("aria-label", copy.timezoneAria);
-    for (const tz of listTimeZones(displayTimeZone)) {
-      const opt = document.createElement("option");
-      opt.value = tz;
-      opt.textContent = tz;
-      if (tz === displayTimeZone) opt.selected = true;
-      tzSel.appendChild(opt);
-    }
-    tzSel.addEventListener("change", () => {
-      displayTimeZone = tzSel.value;
-      paint();
-    });
-
-    const newBtn = document.createElement("button");
-    newBtn.type = "button";
-    newBtn.className = "sc-cal-btn sc-cal-btn--primary";
-    newBtn.textContent = `+ ${copy.newEvent}`;
-    newBtn.addEventListener("click", () => openEditor({ defaultDate: anchorDateKey }));
-
-    viewGroup.append(tablist, tzSel, newBtn);
-    toolbar.append(navGroup, viewGroup);
-    container.appendChild(toolbar);
-
-    // 2. Status bar
-    const statusBar = document.createElement("div");
-    statusBar.className = "sc-cal-status-bar";
-    const statusLeft = document.createElement("div");
-    statusLeft.className = "sc-cal-toolbar__group";
-    const pill = document.createElement("span");
-    pill.className = `sc-cal-sync-pill sc-cal-sync-pill--${snap.syncStatus}`;
-    pill.setAttribute("role", "status");
-    if (snap.syncStatus === "synced") pill.textContent = copy.syncSynced;
-    else if (snap.syncStatus === "syncing") pill.textContent = copy.syncSyncing;
-    else if (snap.syncStatus === "offline") {
-      pill.textContent =
-        snap.pendingCount > 0
-          ? fmt(copy.syncOffline, { count: snap.pendingCount })
-          : copy.syncOfflineNone;
-    } else if (snap.syncStatus === "error") pill.textContent = copy.syncError;
-    else pill.textContent = copy.syncIdle;
-
-    const principalSpan = document.createElement("span");
-    principalSpan.className = "sc-cal-principal";
-    principalSpan.textContent = authState.user.principal;
-    statusLeft.append(pill, principalSpan);
-
-    if (snap.lastSyncedAt && snap.syncStatus === "synced") {
-      const lastEl = document.createElement("span");
-      lastEl.className = "sc-cal-principal";
-      lastEl.textContent = fmt(copy.lastSynced, {
-        time: formatTimeLabel(snap.lastSyncedAt, displayTimeZone, locale),
-      });
-      statusLeft.appendChild(lastEl);
-    }
-
-    const statusRight = document.createElement("div");
-    statusRight.className = "sc-cal-toolbar__group";
-    const syncBtn = document.createElement("button");
-    syncBtn.type = "button";
-    syncBtn.className = "sc-cal-btn";
-    syncBtn.textContent = copy.syncNow;
-    syncBtn.disabled = snap.syncStatus === "syncing";
-    syncBtn.addEventListener("click", () => void store.syncNow());
-
-    const importBtn = document.createElement("button");
-    importBtn.type = "button";
-    importBtn.className = "sc-cal-btn";
-    importBtn.textContent = copy.importIcs;
-    importBtn.addEventListener("click", () => fileInput.click());
-
-    const exportBtn = document.createElement("button");
-    exportBtn.type = "button";
-    exportBtn.className = "sc-cal-btn";
-    exportBtn.textContent = copy.exportIcs;
-    exportBtn.addEventListener("click", () => {
-      const ics = serializeEventsToIcs(snap.events, {
-        calendarName: `${authState.user.uid} — SoftCloud`,
-      });
-      downloadIcsFile(ics, `softcloud-${authState.user.uid || "calendar"}.ics`);
-      setToast(fmt(copy.exportedToast, { count: snap.events.length }));
-    });
-    statusRight.append(syncBtn, importBtn, exportBtn);
-    statusBar.append(statusLeft, statusRight);
-    container.appendChild(statusBar);
-
-    // 3. Error / Conflict banners
-    if (snap.syncStatus === "error" && snap.syncError) {
-      const errBanner = document.createElement("div");
-      errBanner.className = "sc-cal-banner sc-cal-banner--error";
-      errBanner.setAttribute("role", "alert");
-      errBanner.textContent = snap.syncError;
-      container.appendChild(errBanner);
-    }
-    for (const conflict of snap.conflicts) {
-      const banner = document.createElement("div");
-      banner.className = "sc-cal-banner";
-      banner.setAttribute("role", "alert");
-      const msg = document.createElement("span");
-      msg.textContent = fmt(copy.conflictTitle, {
-        title: conflict.localEvent?.title || conflict.serverEvent?.title || conflict.eventId,
-      });
-      const actions = document.createElement("div");
-      actions.className = "sc-cal-banner__actions";
-      const keepBtn = document.createElement("button");
-      keepBtn.type = "button";
-      keepBtn.className = "sc-cal-btn";
-      keepBtn.textContent = copy.keepLocal;
-      keepBtn.addEventListener("click", () => void store.resolveConflict(conflict.eventId, "keep-local"));
-      const srvBtn = document.createElement("button");
-      srvBtn.type = "button";
-      srvBtn.className = "sc-cal-btn sc-cal-btn--primary";
-      srvBtn.textContent = copy.useServer;
-      srvBtn.addEventListener("click", () => void store.resolveConflict(conflict.eventId, "accept-server"));
-      actions.append(keepBtn, srvBtn);
-      banner.append(msg, actions);
-      container.appendChild(banner);
-    }
-
-    // 4. Active View Surface
-    const surface = document.createElement("div");
-    surface.className = "sc-cal-surface";
+    lastSurfaceSig = sig;
 
     if (view === "month") {
       const dp = parseDateParts(anchorDateKey);
@@ -1307,6 +1481,7 @@ function render({ model, el }) {
         addBtn.type = "button";
         addBtn.className = "sc-cal-day__add";
         addBtn.textContent = "+";
+        addBtn.disabled = !canMutate;
         addBtn.setAttribute("aria-label", `${copy.newEvent}: ${cell.dateKey}`);
         addBtn.addEventListener("click", () => openEditor({ defaultDate: cell.dateKey }));
         head.append(numBtn, addBtn);
@@ -1330,7 +1505,7 @@ function render({ model, el }) {
         }
         grid.appendChild(cellEl);
       }
-      surface.append(wdBar, grid);
+      surfaceEl.replaceChildren(wdBar, grid);
     } else if (view === "week") {
       const wrap = document.createElement("div");
       wrap.className = "sc-cal-week-wrap";
@@ -1368,6 +1543,7 @@ function render({ model, el }) {
           for (const evt of dayEvents) {
             const card = document.createElement("button");
             card.type = "button";
+            card.dataset.eventId = evt.id;
             card.className = `sc-cal-week-card sc-cal-pill--${evt.category || "work"}`;
             if (selectedEventId === evt.id) {
               card.classList.add("sc-cal-pill--selected");
@@ -1390,7 +1566,7 @@ function render({ model, el }) {
         weekGrid.appendChild(col);
       }
       wrap.appendChild(weekGrid);
-      surface.appendChild(wrap);
+      surfaceEl.replaceChildren(wrap);
     } else {
       const dayView = document.createElement("div");
       dayView.className = "sc-cal-day-view";
@@ -1404,6 +1580,7 @@ function render({ model, el }) {
         for (const evt of dayEvents) {
           const card = document.createElement("article");
           card.className = "sc-cal-event-card";
+          card.dataset.eventId = evt.id;
           if (selectedEventId === evt.id) card.classList.add("sc-cal-event-card--selected");
           card.addEventListener("click", () => selectEvent(evt));
           const main = document.createElement("div");
@@ -1431,6 +1608,7 @@ function render({ model, el }) {
           editBtn.type = "button";
           editBtn.className = "sc-cal-btn";
           editBtn.textContent = copy.edit;
+          editBtn.disabled = !canMutate;
           editBtn.addEventListener("click", (e) => {
             e.stopPropagation();
             openEditor({ event: evt });
@@ -1439,17 +1617,143 @@ function render({ model, el }) {
           dayView.appendChild(card);
         }
       }
-      surface.appendChild(dayView);
+      surfaceEl.replaceChildren(dayView);
+    }
+  }
+
+  function paint() {
+    const copy = getCopy();
+    const authState = authClient?.getState?.() || {
+      authenticated: false,
+      checked: false,
+      status: "unresolved",
+      config: { realm: "softcloud.dev" },
+    };
+    const status = getEffectiveAuthStatus(authState);
+    const hint = readValidAuthHint(authState, authClient);
+    const snap = store?.getSnapshot?.() || {
+      principal: null,
+      events: [],
+      conflicts: [],
+      pendingCount: 0,
+      lastSyncedAt: null,
+      syncStatus: "idle",
+      syncError: null,
+    };
+
+    const hasCachedSession = Boolean(
+      (status === "unresolved" || status === "error") &&
+      authState.error?.code !== "SESSION_EXPIRED" &&
+      authState.error?.status !== 401 &&
+      (hint?.principal || snap.principal)
+    );
+
+    if (status === "unresolved" && !hasCachedSession) {
+      canMutate = false;
+      if (editorDialog?.open) {
+        editorDialog.close();
+      }
+      el.style.minHeight = RESERVED_MIN_HEIGHT;
+      root.style.minHeight = RESERVED_MIN_HEIGHT;
+      root.dataset.calStale = "verifying";
+      verifyingEl.textContent = copy.verifyingSession;
+      verifyingEl.hidden = false;
+      gateEl.hidden = true;
+      appShellEl.hidden = true;
+      return;
     }
 
-    container.appendChild(surface);
-    const toast = document.createElement("div");
-    toast.className = "sc-cal-toast";
-    toast.setAttribute("role", "status");
-    toast.setAttribute("aria-live", "polite");
-    toast.textContent = toastMessage;
-    container.appendChild(toast);
+    if (status !== "authenticated" && !hasCachedSession) {
+      canMutate = false;
+      if (editorDialog?.open) {
+        editorDialog.close();
+      }
+      el.style.minHeight = "";
+      root.style.minHeight = "";
+      delete root.dataset.calStale;
+      gateEyebrow.textContent = copy.gateEyebrow;
+      gateHeading.textContent = copy.gateTitle;
+      gateDesc.textContent = fmt(copy.gateDesc, { realm: authState.config?.realm || "softcloud.dev" });
+      gateBtn.textContent = copy.signInBtn;
+      verifyingEl.hidden = true;
+      gateEl.hidden = false;
+      appShellEl.hidden = true;
+      return;
+    }
 
+    el.style.minHeight = RESERVED_MIN_HEIGHT;
+    root.style.minHeight = RESERVED_MIN_HEIGHT;
+
+    const isVerified = status === "authenticated" && Boolean(authState.user);
+    canMutate = isVerified;
+    if (isVerified) {
+      delete root.dataset.calStale;
+    } else {
+      root.dataset.calStale = status === "unresolved" ? "verifying" : "stale";
+    }
+
+    verifyingEl.hidden = true;
+    gateEl.hidden = true;
+    appShellEl.hidden = false;
+
+    const locale = getLocale();
+    const todayKey = getTodayKey(displayTimeZone);
+    const activePrincipal = authState.user?.principal || hint?.principal || snap.principal || "";
+
+    // 1. Update toolbar in place
+    prevBtn.setAttribute("aria-label", copy.prev);
+    todayBtn.textContent = copy.today;
+    nextBtn.setAttribute("aria-label", copy.next);
+    headingEl.textContent = renderHeadingLabel();
+
+    tabButtons.month.textContent = copy.viewMonth;
+    tabButtons.week.textContent = copy.viewWeek;
+    tabButtons.day.textContent = copy.viewDay;
+    for (const [key, tab] of Object.entries(tabButtons)) {
+      tab.setAttribute("aria-selected", String(view === key));
+    }
+
+    tzSel.setAttribute("aria-label", copy.timezoneAria);
+    syncTzSelectOptions();
+
+    newBtn.textContent = `+ ${copy.newEvent}`;
+    newBtn.disabled = !canMutate;
+
+    // 2. Update status bar in place (zero-reflow)
+    if (!isVerified && status === "unresolved") {
+      pillEl.className = "sc-cal-sync-pill sc-cal-sync-pill--verifying";
+      pillEl.textContent = copy.syncVerifying;
+    } else if (!isVerified && status === "error") {
+      pillEl.className = "sc-cal-sync-pill sc-cal-sync-pill--error";
+      pillEl.textContent = copy.syncError;
+    } else {
+      pillEl.className = `sc-cal-sync-pill sc-cal-sync-pill--${snap.syncStatus}`;
+      if (snap.syncStatus === "synced") pillEl.textContent = copy.syncSynced;
+      else if (snap.syncStatus === "syncing") pillEl.textContent = copy.syncSyncing;
+      else if (snap.syncStatus === "offline") {
+        pillEl.textContent =
+          snap.pendingCount > 0
+            ? fmt(copy.syncOffline, { count: snap.pendingCount })
+            : copy.syncOfflineNone;
+      } else if (snap.syncStatus === "error") pillEl.textContent = copy.syncError;
+      else pillEl.textContent = copy.syncIdle;
+    }
+
+    principalEl.textContent = activePrincipal;
+    lastSyncedEl.textContent = snap.lastSyncedAt
+      ? fmt(copy.lastSynced, { time: formatTimeLabel(snap.lastSyncedAt, displayTimeZone, locale) })
+      : copy.lastSyncedNone;
+
+    syncBtn.textContent = copy.syncNow;
+    syncBtn.disabled = !canMutate || snap.syncStatus === "syncing";
+    importBtn.textContent = copy.importIcs;
+    importBtn.disabled = !canMutate;
+    exportBtn.textContent = copy.exportIcs;
+
+    // 3. Update surface in place
+    renderSurfaceInPlace(snap, copy, locale, todayKey);
+
+    // 4. Update docked details panel in place
     const selectedEvent = selectedEventId
       ? snap.events.find((e) => e.id === selectedEventId) || null
       : null;
@@ -1458,10 +1762,68 @@ function render({ model, el }) {
       deleteArmedEventId = null;
     }
     if (selectedEvent) {
-      container.appendChild(renderDetailsPanel(selectedEvent, copy, locale));
+      workspaceEl.classList.add("sc-cal-workspace--with-details");
+      detailsEl.hidden = false;
+      const dSig = `${selectedEvent.id}:${selectedEvent.version ?? 0}:${selectedEvent.updatedAt || ""}:${selectedEvent.title}:${selectedEvent.start}:${selectedEvent.end}:${selectedEvent.location || ""}:${selectedEvent.description || ""}:${selectedEvent.category}:${selectedEvent.timeZone || ""}:${displayTimeZone}:${locale}:${deleteArmedEventId === selectedEvent.id}:${canMutate}`;
+      if (dSig !== lastDetailsSig) {
+        lastDetailsSig = dSig;
+        patchDetailsPanel(detailsEl, selectedEvent, copy, locale);
+      }
+    } else {
+      workspaceEl.classList.remove("sc-cal-workspace--with-details");
+      detailsEl.hidden = true;
+      lastDetailsSig = "";
     }
 
-    root.replaceChildren(container, ...keepNodes);
+    // 5. Update error / conflict banners in non-reflowing slot
+    const errMessage =
+      (!isVerified && status === "error" && authState.error?.message) ||
+      (snap.syncStatus === "error" ? snap.syncError : "");
+    if (errMessage) {
+      errBannerEl.textContent = errMessage;
+      errBannerEl.hidden = false;
+    } else {
+      errBannerEl.hidden = true;
+      errBannerEl.textContent = "";
+    }
+
+    const conflictsSig = snap.conflicts
+      .map((c) => `${c.eventId}:${c.localEvent?.title || ""}:${c.serverEvent?.title || ""}:${canMutate}`)
+      .join("|");
+    if (conflictsSig !== lastConflictsSig) {
+      lastConflictsSig = conflictsSig;
+      const frag = document.createDocumentFragment();
+      for (const conflict of snap.conflicts) {
+        const banner = document.createElement("div");
+        banner.className = "sc-cal-banner";
+        banner.setAttribute("role", "alert");
+        const msg = document.createElement("span");
+        msg.textContent = fmt(copy.conflictTitle, {
+          title: conflict.localEvent?.title || conflict.serverEvent?.title || conflict.eventId,
+        });
+        const actions = document.createElement("div");
+        actions.className = "sc-cal-banner__actions";
+        const keepBtn = document.createElement("button");
+        keepBtn.type = "button";
+        keepBtn.className = "sc-cal-btn";
+        keepBtn.textContent = copy.keepLocal;
+        keepBtn.disabled = !canMutate;
+        keepBtn.addEventListener("click", () => void store.resolveConflict(conflict.eventId, "keep-local"));
+        const srvBtn = document.createElement("button");
+        srvBtn.type = "button";
+        srvBtn.className = "sc-cal-btn sc-cal-btn--primary";
+        srvBtn.textContent = copy.useServer;
+        srvBtn.disabled = !canMutate;
+        srvBtn.addEventListener("click", () => void store.resolveConflict(conflict.eventId, "accept-server"));
+        actions.append(keepBtn, srvBtn);
+        banner.append(msg, actions);
+        frag.appendChild(banner);
+      }
+      conflictsWrapEl.replaceChildren(frag);
+    }
+    bannerSlotEl.hidden = !errMessage && snap.conflicts.length === 0;
+
+    toastEl.textContent = toastMessage;
   }
 
   let unsubAuth = () => {};
@@ -1480,6 +1842,13 @@ function render({ model, el }) {
       selectEvent(null);
     }
   };
+
+  // Paint initial verifying state immediately if a valid hint exists (avoids gate flash while loading modules)
+  if (readValidAuthHint(null, null)) {
+    root.dataset.calStale = "verifying";
+    verifyingEl.textContent = getCopy().verifyingSession;
+    verifyingEl.hidden = false;
+  }
 
   (async () => {
     const [authMod, storeMod, timeMod, icsMod, menuMod] = await Promise.all([
@@ -1526,9 +1895,12 @@ function render({ model, el }) {
     store = createCalendarStore({ authClient });
 
     const handleAuthChange = async (state, meta = {}) => {
+      const nextStatus = getEffectiveAuthStatus(state);
+      const hint = readValidAuthHint(state, authClient);
+
       if (meta.reason === "logout" || meta.reason === "remote-logout") {
         await store.clearAccountData(meta.previousPrincipal || null);
-      } else if (state.authenticated && state.user) {
+      } else if (nextStatus === "authenticated" && state.user) {
         if (meta.previousPrincipal && meta.previousPrincipal !== state.user.principal) {
           await store.clearAccountData(meta.previousPrincipal);
         }
@@ -1537,6 +1909,19 @@ function render({ model, el }) {
         }
         await store.setActivePrincipal(state.user.principal, state.user.timezone);
         void store.syncNow();
+      } else if (
+        nextStatus === "unauthenticated" ||
+        meta.reason === "session-expired" ||
+        state.error?.code === "SESSION_EXPIRED" ||
+        state.error?.status === 401
+      ) {
+        await store.setActivePrincipal(null);
+      } else if (nextStatus === "unresolved" || nextStatus === "error") {
+        const curPrincipal = store.getSnapshot().principal;
+        if (!curPrincipal && hint?.principal) {
+          await store.setActivePrincipal(hint.principal);
+        }
+        // Preserve already-loaded cached events during transient re-verification or network errors
       } else {
         await store.setActivePrincipal(null);
       }
@@ -1558,6 +1943,13 @@ function render({ model, el }) {
     }, intervalMs);
 
     const curState = authClient.getState();
+    const curStatus = getEffectiveAuthStatus(curState);
+    const initialHint = readValidAuthHint(curState, authClient);
+    if (curStatus === "unresolved" && initialHint?.principal) {
+      await store.setActivePrincipal(initialHint.principal);
+      paint();
+    }
+
     if (!curState.checked) {
       await authClient.getSession();
     } else {
@@ -1568,6 +1960,10 @@ function render({ model, el }) {
 
   return () => {
     disposed = true;
+    if (cleanupEditorViewport) {
+      cleanupEditorViewport();
+      cleanupEditorViewport = null;
+    }
     unsubAuth();
     unsubStore();
     store?.destroy();

@@ -181,6 +181,119 @@ export function sanitizeSafeHref(rawHref, fallback = '/') {
   return fallback;
 }
 
+const KNOWN_LOCALE_CODES = new Set(['en', 'pl', 'de', 'es', 'fr']);
+
+function isMystSubpageDoc(doc = typeof document !== 'undefined' ? document : null, win = typeof window !== 'undefined' ? window : null) {
+  if (!doc) return false;
+  if (doc.documentElement?.hasAttribute?.('data-sc-overview-shell')) return false;
+  return Boolean(
+    (win && (win.__remixContext || win.__remixManifest)) ||
+      doc.querySelector?.('.myst-top-nav-bar, #myst-primary-sidebar, script[src*="entry.client"]')
+  );
+}
+
+/**
+ * Determine whether an <a> click is eligible for same-locale MyST-to-MyST
+ * client-side navigation via `window.__scMystNavigate`.
+ * Returns a normalized URL (`url.pathname + url.search + url.hash`, preserving
+ * trailing slashes) or `null` when normal full-document navigation must proceed.
+ */
+export function resolveMystSpaNavigationTarget(linkEl, event = null, options = {}) {
+  const doc = options.document || linkEl?.ownerDocument || (typeof document !== 'undefined' ? document : null);
+  const win = options.window || doc?.defaultView || (typeof window !== 'undefined' ? window : null);
+  if (!linkEl || !doc || !win || typeof win.__scMystNavigate !== 'function') return null;
+  if (!isMystSubpageDoc(doc, win)) return null;
+
+  if (event) {
+    if (event.defaultPrevented) return null;
+    if (typeof event.button === 'number' && event.button !== 0) return null;
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return null;
+  }
+
+  const rawHref = linkEl.getAttribute?.('href');
+  if (!rawHref || rawHref.startsWith('#')) return null;
+  if (linkEl.hasAttribute?.('download')) return null;
+
+  const targetAttr = String(linkEl.getAttribute?.('target') || '').trim().toLowerCase();
+  if (targetAttr && targetAttr !== '_self') return null;
+
+  const relTokens = String(linkEl.getAttribute?.('rel') || '')
+    .trim()
+    .toLowerCase()
+    .split(/\s+/)
+    .filter(Boolean);
+  if (relTokens.includes('external')) return null;
+
+  const activeLocale = getLocaleCode(doc, options.locale);
+  if (activeLocale !== 'en') {
+    if (linkEl.getAttribute?.('data-sc-en-only') === '1') return null;
+    const hreflang = String(linkEl.getAttribute?.('hreflang') || '')
+      .trim()
+      .toLowerCase()
+      .split(/[-_]/)[0];
+    if (hreflang === 'en') return null;
+  }
+
+  let parsed;
+  try {
+    parsed = new URL(rawHref, win.location?.href || 'https://example.invalid');
+  } catch {
+    return null;
+  }
+
+  if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return null;
+  if (win.location?.origin && parsed.origin !== win.location.origin) return null;
+
+  const cleanBase = getBaseUrl(options.baseUrl);
+  let relPath = parsed.pathname || '/';
+  if (cleanBase) {
+    if (relPath !== cleanBase && !relPath.startsWith(`${cleanBase}/`)) return null;
+    relPath = relPath.slice(cleanBase.length) || '/';
+  }
+
+  const trimmedRel = relPath.replace(/\/+$/, '') || '/';
+
+  // Overview roots are standalone non-Remix documents.
+  if (trimmedRel === '/' || trimmedRel === '/index.html') return null;
+  for (const loc of KNOWN_LOCALE_CODES) {
+    if (loc === 'en') continue;
+    if (trimmedRel === `/${loc}` || trimmedRel === `/${loc}/index.html`) return null;
+  }
+
+  // Non-HTML static assets / downloads must use normal browser navigation.
+  if (
+    trimmedRel.startsWith('/static/') ||
+    trimmedRel.startsWith('/audio/') ||
+    trimmedRel.startsWith('/build/') ||
+    /\.(?:ipynb|pdf|svg|png|jpe?g|webp|css|js|mjs|json|xml|txt|zip)$/i.test(trimmedRel)
+  ) {
+    return null;
+  }
+
+  // Determine target locale and block cross-locale transitions.
+  let targetLocale = 'en';
+  for (const loc of KNOWN_LOCALE_CODES) {
+    if (loc === 'en') continue;
+    if (trimmedRel === `/${loc}` || trimmedRel.startsWith(`/${loc}/`)) {
+      targetLocale = loc;
+      break;
+    }
+  }
+  if (targetLocale !== activeLocale) return null;
+
+  const targetPathname = parsed.pathname || '/';
+  return `${targetPathname}${parsed.search || ''}${parsed.hash || ''}`;
+}
+
+export function performMystSpaNavigate(normalizedUrl, options = {}) {
+  const doc = options.document || (typeof document !== 'undefined' ? document : null);
+  const win = options.window || doc?.defaultView || (typeof window !== 'undefined' ? window : null);
+  if (!win || typeof win.__scMystNavigate !== 'function' || !normalizedUrl) return false;
+
+  win.__scMystNavigate(normalizedUrl);
+  return true;
+}
+
 export function installLightDismissFallback(dialogEl) {
   if (!dialogEl || dialogEl.__scLightDismissInstalled) return;
   if (typeof HTMLDialogElement !== 'undefined' && 'closedBy' in HTMLDialogElement.prototype) {
@@ -634,8 +747,20 @@ export function initSearchModal(options = {}) {
     });
     results.addEventListener('click', (event) => {
       const link = event.target?.closest?.('a[href]');
-      if (link && finder.open) {
+      if (!link) return;
+      if (finder.open) {
         finder.close();
+      }
+      const win = doc.defaultView || (typeof window !== 'undefined' ? window : null);
+      const spaTarget = resolveMystSpaNavigationTarget(link, event, {
+        document: doc,
+        window: win,
+        baseUrl: getBaseUrl(options.baseUrl),
+        locale: getLocaleCode(doc, options.locale),
+      });
+      if (spaTarget) {
+        event.preventDefault();
+        performMystSpaNavigate(spaTarget, { document: doc, window: win });
       }
     });
   }
@@ -887,6 +1012,8 @@ export function openCompareModal(options = {}) {
 export default {
   normalizeSearchText,
   sanitizeSafeHref,
+  resolveMystSpaNavigationTarget,
+  performMystSpaNavigate,
   installLightDismissFallback,
   rankSearchResults,
   ensureFinderDialog,

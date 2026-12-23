@@ -35,6 +35,8 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
 
+from bs4 import BeautifulSoup
+
 TOOLS_DIR = Path(__file__).resolve().parent
 if str(TOOLS_DIR) not in sys.path:
     sys.path.insert(0, str(TOOLS_DIR))
@@ -954,13 +956,23 @@ def _find_folder_landing_file(
 ) -> str | None:
     """Identify a direct child page that serves as a TOC folder's landing/index page."""
     folder_title = str(folder_entry.get("title") or "").strip().casefold()
+    sibling_parents = {
+        Path(str(ch.get("file"))).parent.as_posix()
+        for ch in folder_entry.get("children", [])
+        if isinstance(ch, dict) and isinstance(ch.get("file"), str) and ch.get("file") in staged_files
+    }
     for child in folder_entry.get("children", []):
         if not isinstance(child, dict):
             continue
         rel_file = child.get("file")
         if not isinstance(rel_file, str) or rel_file not in staged_files:
             continue
-        if Path(rel_file).stem.lower() == "index":
+        rel_path = Path(rel_file)
+        if rel_path.stem.lower() == "index":
+            return rel_file
+        parent_dir = rel_path.parent.as_posix()
+        expected_subdir = rel_path.stem if parent_dir in ("", ".") else f"{parent_dir}/{rel_path.stem}"
+        if expected_subdir in sibling_parents:
             return rel_file
         if folder_title:
             doc_path = (source_root / rel_file) if (source_root / rel_file).is_file() else (fallback_root / rel_file)
@@ -1245,6 +1257,24 @@ def build_route_manifest(
     }
 
 
+def _build_ssr_lang_switcher_host(clean_base: str, switch_label: str) -> str:
+    label_esc = html_lib.escape(switch_label, quote=True)
+    base_esc = html_lib.escape(clean_base, quote=True)
+    return (
+        f'<div id="softcloud-lang-switcher-root" data-sc-lang-switcher="1" '
+        f'data-sc-base-url="{base_esc}">'
+        f'<div class="sc-lang-switcher">'
+        f'<button type="button" class="sc-lang-trigger" aria-haspopup="true" aria-expanded="false" '
+        f'aria-label="{label_esc}" title="{label_esc}">'
+        f'<svg class="sc-lang-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" '
+        f'stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+        f'<circle cx="12" cy="12" r="10"></circle>'
+        f'<line x1="2" y1="12" x2="22" y2="12"></line>'
+        f'<path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>'
+        f'</svg></button></div></div>'
+    )
+
+
 def inject_language_switcher_into_html(
     html_dir: Path,
     route_manifest: dict[str, Any],
@@ -1255,10 +1285,8 @@ def inject_language_switcher_into_html(
     widget_src = f"{clean_base}/widgets/language-switcher.mjs"
     nav_drawer_src = f"{clean_base}/widgets/nav-drawer.mjs"
     manifest_json = json.dumps(route_manifest, ensure_ascii=False, separators=(",", ":"))
-    host_markup = (
-        f'<div id="softcloud-lang-switcher-root" data-sc-lang-switcher="1" '
-        f'data-sc-base-url="{clean_base}"></div>'
-    )
+    default_locale = str(route_manifest.get("default_locale", "en"))
+    locales_map = route_manifest.get("locales") if isinstance(route_manifest.get("locales"), dict) else {}
     script_snippet = (
         f'<script id="softcloud-i18n-manifest" type="application/json">{manifest_json}</script>\n'
         f'<script type="module" data-softcloud-lang-switcher="1">\n'
@@ -1303,6 +1331,11 @@ def inject_language_switcher_into_html(
         text = html_file.read_text(encoding="utf-8")
         if 'data-sc-overview-shell="1"' in text:
             continue
+        rel = html_file.relative_to(html_dir).as_posix()
+        loc_code, _ = infer_locale_and_slug(rel, locales_map, default_locale) if locales_map else (default_locale, "")
+        loc_ui = (locales_map.get(loc_code, {}) if isinstance(locales_map, dict) else {}).get("ui") or {}
+        switch_label = str(loc_ui.get("switch_language") or "Select documentation language")
+        host_markup = _build_ssr_lang_switcher_host(clean_base, switch_label)
         if 'id="softcloud-i18n-manifest"' in text:
             # Keep the generated navigation module current on incremental builds.
             updated = re.sub(
@@ -1319,7 +1352,7 @@ def inject_language_switcher_into_html(
             continue
         if "data-sc-lang-switcher" not in text:
             theme_btn_re = re.compile(
-                r'(<button\b[^>]*\b(?:theme-toggle|theme-switch|theme-switch-button)[^>]*>.*?</button>|<button\b[^>]*(?:aria-label|title)="[^"]*(?:theme|dark|light|mode)[^"]*"[^>]*>.*?</button>)',
+                r'(<button\b[^>]*\b(?:myst-theme-button|theme-toggle|theme-switch|theme-switch-button)[^>]*>.*?</button>|<button\b[^>]*(?:aria-label|title)="[^"]*(?:theme|dark|light|mode)[^"]*"[^>]*>.*?</button>)',
                 re.I | re.DOTALL,
             )
             header_end_re = re.compile(r'(<div\b[^>]*\bclass="[^"]*\bnavbar-header-items__end\b[^"]*"[^>]*>)', re.I)
@@ -1416,29 +1449,52 @@ def render_breadcrumbs_html(
     escaped_label = html_lib.escape(aria_label, quote=True)
     escaped_key = html_lib.escape(rendered_key, quote=True)
     li_parts: list[str] = []
-    for item in items:
+    for idx_pos, item in enumerate(items):
         text_html = html_lib.escape(str(item.get("label") or ""), quote=False)
         href = item.get("href")
         is_current = bool(item.get("current"))
         if isinstance(href, str) and href.startswith("/") and not href.startswith("//"):
             href_esc = html_lib.escape(href, quote=True)
             current_attr = ' aria-current="page"' if is_current else ""
-            li_parts.append(
-                f'<li class="sc-breadcrumbs__item">'
-                f'<a class="sc-breadcrumbs__link" href="{href_esc}"{current_attr}>{text_html}</a>'
-                f"</li>"
-            )
+            if idx_pos == 0 and not is_current:
+                label_attr = html_lib.escape(str(item.get("label") or ""), quote=True)
+                li_parts.append(
+                    f'<li class="sc-breadcrumbs__item">'
+                    f'<a class="sc-breadcrumbs__link sc-breadcrumbs__home" href="{href_esc}" '
+                    f'title="{label_attr}" style="min-width:28px;min-height:28px">'
+                    f'<span class="sc-breadcrumbs__home-icon" aria-hidden="true">'
+                    f'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+                    f'stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'
+                    f'<path d="M3 10.5 12 3l9 7.5"></path>'
+                    f'<path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"></path>'
+                    f'</svg></span>'
+                    f'<span class="sc-breadcrumbs__home-label sr-only">{text_html}</span></a>'
+                    f"</li>"
+                )
+            else:
+                li_parts.append(
+                    f'<li class="sc-breadcrumbs__item">'
+                    f'<a class="sc-breadcrumbs__link" href="{href_esc}"{current_attr}>{text_html}</a>'
+                    f"</li>"
+                )
         else:
             li_parts.append(
                 f'<li class="sc-breadcrumbs__item">'
                 f'<span class="sc-breadcrumbs__label">{text_html}</span>'
                 f"</li>"
             )
+    collapsible_attr = ' data-sc-collapsible="1"' if len(items) >= 4 else ""
+    expand_btn = (
+        f'<button type="button" class="sc-breadcrumbs__expand" aria-expanded="false" '
+        f'aria-label="{escaped_label} (…)">…</button>'
+        if len(items) >= 4
+        else ""
+    )
     return (
         f'<nav class="sc-breadcrumbs not-prose" aria-label="{escaped_label}" '
-        f'data-sc-rendered-key="{escaped_key}">'
+        f'data-sc-rendered-key="{escaped_key}"{collapsible_attr}>'
         f'<ol class="sc-breadcrumbs__list">{"".join(li_parts)}</ol>'
-        f"</nav>"
+        f'{expand_btn}</nav>'
     )
 
 
@@ -1545,65 +1601,26 @@ def inject_breadcrumbs_into_html(
     return count
 
 
-def inject_handbook_shell_into_html(
-    html_dir: Path,
-    locales_cfg: dict[str, Any],
-    outer_base_url: str = "",
-) -> int:
-    """Inject shell-<locale>.js, search-<locale>.js, and widgets/handbook-shell.mjs on all MyST subpages."""
-    clean_base = outer_base_url.rstrip("/")
-    base_esc = html_lib.escape(clean_base, quote=True)
-    default_locale = str(locales_cfg.get("default_locale", "en"))
-    enabled_locales = get_enabled_locales(locales_cfg)
-
-    existing_shell_re = re.compile(
-        r'(?:<script\b[^>]*\bsrc=["\'][^"\']*?/static/overview/(?:shell|search)-[a-zA-Z0-9_-]+\.js["\'][^>]*></script>\s*)*'
-        r'<script\b[^>]*\bdata-softcloud-handbook-shell=["\']1["\'][^>]*></script>\s*',
-        re.DOTALL | re.IGNORECASE,
-    )
-
-    count = 0
-    for html_file in sorted(html_dir.rglob("*.html")):
-        if html_file.name.startswith("404") or "_locales" in html_file.parts:
-            continue
-        text = html_file.read_text(encoding="utf-8")
-        if 'data-sc-overview-shell="1"' in text:
-            continue
-        rel = html_file.relative_to(html_dir).as_posix()
-        loc_code, _slug = infer_locale_and_slug(rel, enabled_locales, default_locale)
-        loc_esc = html_lib.escape(loc_code, quote=True)
-        shell_snippet = (
-            f'<script src="{base_esc}/static/overview/shell-{loc_esc}.js"></script>\n'
-            f'<script src="{base_esc}/static/overview/search-{loc_esc}.js"></script>\n'
-            f'<script type="module" data-softcloud-handbook-shell="1" src="{base_esc}/widgets/handbook-shell.mjs"></script>\n'
-        )
-        updated = text
-        if 'data-softcloud-handbook-shell="1"' in updated:
-            updated = existing_shell_re.sub(lambda _: shell_snippet, updated, count=1)
-        else:
-            bc_marker = '<script type="module" data-softcloud-breadcrumbs="1">'
-            if bc_marker in updated:
-                updated = updated.replace(bc_marker, f"{shell_snippet}{bc_marker}", 1)
-            elif "</body>" in updated:
-                updated = updated.replace("</body>", f"{shell_snippet}</body>", 1)
-
-        if updated != text:
-            atomic_write_text(html_file, updated)
-            count += 1
-    return count
-
-
 def inject_account_menu_into_html(
     html_dir: Path,
     outer_base_url: str = "",
 ) -> int:
-    """Inject global FreeIPA Account Menu stylesheet, host element, and module initializer."""
+    """Inject global FreeIPA Account Menu stylesheet, SSR host element, and module initializer."""
     clean_base = outer_base_url.rstrip("/")
     widget_src = f"{clean_base}/widgets/account-menu.mjs"
     css_href = f"{clean_base}/static/account.css"
     cal_css_href = f"{clean_base}/static/calendar.css"
     api_base_override = os.environ.get("SOFTCLOUD_API_BASE_URL", "").strip()
     auth_mode_override = os.environ.get("SOFTCLOUD_AUTH_MODE", "").strip()
+    acc_host_markup = (
+        f'<div id="softcloud-account-menu-root" class="sc-acc-host" '
+        f'data-sc-account-menu="1" data-sc-base-url="{html_lib.escape(clean_base, quote=True)}" '
+        f'data-auth-state="unresolved"></div>'
+    )
+    theme_btn_re = re.compile(
+        r'(<button\b[^>]*\b(?:myst-theme-button|theme-toggle|theme-switch|theme-switch-button)[^>]*>.*?</button>)',
+        re.I | re.DOTALL,
+    )
 
     meta_tags = ""
     if api_base_override:
@@ -1639,6 +1656,9 @@ def inject_account_menu_into_html(
             if head_inject:
                 updated = updated.replace("</head>", f"{head_inject}</head>", 1)
 
+        if 'id="softcloud-account-menu-root"' not in updated and theme_btn_re.search(updated):
+            updated = theme_btn_re.sub(lambda m: f"{m.group(1)}{acc_host_markup}", updated, count=1)
+
         if 'data-softcloud-account-menu="1"' not in updated and "</body>" in updated:
             bc_marker = '<script type="module" data-softcloud-breadcrumbs="1">'
             if bc_marker in updated:
@@ -1652,16 +1672,356 @@ def inject_account_menu_into_html(
     return count
 
 
+def _normalize_shell_route_path(pathname: str, base_url: str = "") -> str:
+    p = str(pathname or "/").strip()
+    clean_base = str(base_url or "").rstrip("/")
+    if clean_base and (p == clean_base or p.startswith(f"{clean_base}/")):
+        p = p[len(clean_base) :] or "/"
+    p = re.sub(r"/index\.html$", "", p, flags=re.IGNORECASE)
+    p = re.sub(r"\.html$", "", p, flags=re.IGNORECASE)
+    p = p.rstrip("/")
+    return p or "/"
+
+
+def _strip_shell_locale_prefix(rel_path: str, locale: str = "en") -> str:
+    code = str(locale or "en")[:2].lower()
+    if code != "en":
+        if rel_path == f"/{code}":
+            return "/"
+        if rel_path.startswith(f"/{code}/"):
+            return rel_path[len(code) + 1 :] or "/"
+    return rel_path
+
+
+def _resolve_shell_canonical_alias(no_locale_path: str) -> str:
+    if no_locale_path == "/linux":
+        return "/projects/linux"
+    if no_locale_path == "/freeipa":
+        return "/projects/freeipa"
+    if no_locale_path == "/notebooks/experiment":
+        return "/experiment"
+    if no_locale_path == "/components/index":
+        return "/components"
+    return no_locale_path
+
+
+def _safe_shell_href(raw_href: str) -> str:
+    href = str(raw_href or "/").strip()
+    if href.startswith("/") and not href.startswith("//"):
+        return href
+    if href.startswith(("https://", "http://")):
+        return href
+    return "/"
+
+
+def _build_ssr_canonical_sidebar_html(
+    shell_data: dict[str, Any],
+    search_data: dict[str, Any] | None,
+    route_path: str,
+    base_url: str,
+    locale: str,
+    page_h1: str = "",
+) -> str:
+    """Render SSR #sc-canonical-sidebar HTML matching widgets/handbook-shell.mjs."""
+    sections = shell_data.get("sidebar")
+    if not isinstance(sections, list) or not sections:
+        return ""
+    strings = shell_data.get("strings") or {}
+    rel_path = _normalize_shell_route_path(route_path, base_url)
+    no_locale_path = _strip_shell_locale_prefix(rel_path, locale)
+    canonical_no_locale = _resolve_shell_canonical_alias(no_locale_path)
+    en_doc_title = html_lib.escape(str(strings.get("englishOnlyDoc") or "English documentation"), quote=True)
+    en_badge = f' <span class="lang-tag" title="{en_doc_title}">EN</span>'
+    nav_label = html_lib.escape(str(strings.get("navLabel") or "Handbook navigation"), quote=True)
+
+    def matches_link(item: dict[str, Any]) -> bool:
+        raw_href = str(item.get("href") or "")
+        if not raw_href or raw_href.startswith(("http://", "https://")):
+            return False
+        link_path = urlsplit(raw_href).path or raw_href
+        link_rel = _normalize_shell_route_path(link_path, base_url)
+        link_no_locale = _strip_shell_locale_prefix(link_rel, locale)
+        aliases = [
+            _normalize_shell_route_path(str(a), "")
+            for a in (item.get("aliases") or [])
+            if str(a).strip()
+        ]
+        return (
+            link_rel == rel_path
+            or link_no_locale == canonical_no_locale
+            or no_locale_path in aliases
+        )
+
+    def matches_group_prefixes(prefixes: list[Any]) -> bool:
+        for p in prefixes:
+            clean_p = _normalize_shell_route_path(str(p or ""), "")
+            if clean_p == "/":
+                continue
+            if (
+                no_locale_path == clean_p
+                or no_locale_path.startswith(f"{clean_p}/")
+                or canonical_no_locale == clean_p
+                or canonical_no_locale.startswith(f"{clean_p}/")
+            ):
+                return True
+        return False
+
+    matched_component = None
+    for comp in (search_data or {}).get("components") or []:
+        if not isinstance(comp, dict):
+            continue
+        comp_rel = _normalize_shell_route_path(str(comp.get("href") or ""), base_url)
+        comp_no_locale = _strip_shell_locale_prefix(comp_rel, locale)
+        if comp_rel == rel_path or comp_no_locale == canonical_no_locale:
+            matched_component = comp
+            break
+    is_component_leaf = bool(matched_component) or no_locale_path.startswith("/components/")
+
+    matched_found = False
+
+    def render_leaf_link(item: dict[str, Any], is_top_entry: bool = False) -> tuple[str, bool]:
+        nonlocal matched_found
+        is_match = (not matched_found) and matches_link(item)
+        if is_match:
+            matched_found = True
+        href = html_lib.escape(_safe_shell_href(str(item.get("href") or "/")), quote=True)
+        title = html_lib.escape(str(item.get("title") or ""))
+        classes: list[str] = []
+        if is_match:
+            classes.append("selected")
+        if is_top_entry:
+            classes.append("entry")
+        cls_attr = f' class="{" ".join(classes)}"' if classes else ""
+        current_attr = ' aria-current="page"' if is_match else ""
+        extra_attrs = ""
+        if item.get("external"):
+            extra_attrs += ' target="_blank" rel="noopener"'
+        aliases = [str(a) for a in (item.get("aliases") or []) if str(a).strip()]
+        if aliases:
+            extra_attrs += f' data-sc-aliases="{html_lib.escape(",".join(aliases), quote=True)}"'
+        is_en_only = bool(item.get("enOnly") and locale != "en")
+        if is_en_only:
+            extra_attrs += ' hreflang="en" data-sc-en-only="1"'
+        if is_top_entry:
+            icon_name = str(item.get("icon") or "").strip()
+            icon_html = f'<i class="icon {html_lib.escape(icon_name, quote=True)}" aria-hidden="true"></i>' if icon_name else ""
+            label_html = f'<span class="entry-text">{title}{en_badge}</span>' if is_en_only else title
+            return f'<a{cls_attr} href="{href}"{current_attr}{extra_attrs}>{icon_html}{label_html}</a>', is_match
+        badge_html = en_badge if is_en_only else ""
+        return f'<a{cls_attr} href="{href}"{current_attr}{extra_attrs}>{title}{badge_html}</a>', is_match
+
+    def render_group(group: dict[str, Any], is_sub: bool = False) -> tuple[str, bool]:
+        nonlocal matched_found
+        group_id = str(group.get("id") or "")
+        prefixes = list(group.get("matchPrefixes") or [])
+        child_parts: list[str] = []
+        contains_selected = False
+        for ch in group.get("children") or []:
+            if not isinstance(ch, dict):
+                continue
+            if ch.get("type") == "group":
+                sub_html, sub_selected = render_group(ch, is_sub=True)
+                child_parts.append(sub_html)
+                contains_selected = contains_selected or sub_selected
+            else:
+                ch_html, ch_selected = render_leaf_link(ch, is_top_entry=False)
+                child_parts.append(ch_html)
+                contains_selected = contains_selected or ch_selected
+
+        is_ui_leaf = group_id == "ui-library" and is_component_leaf
+        if is_ui_leaf and not matched_found:
+            leaf_title = (
+                (matched_component or {}).get("title")
+                or page_h1
+                or no_locale_path.lstrip("/")
+            )
+            leaf_href = html_lib.escape(_safe_shell_href(route_path), quote=True)
+            leaf_badge = en_badge if locale != "en" else ""
+            leaf_en_attrs = ' hreflang="en" data-sc-en-only="1"' if locale != "en" else ""
+            child_parts.append(
+                f'<a href="{leaf_href}" class="selected" aria-current="page" data-sc-dynamic-leaf="1"{leaf_en_attrs}>'
+                f'{html_lib.escape(str(leaf_title))}{leaf_badge}</a>'
+            )
+            matched_found = True
+            contains_selected = True
+
+        should_open = contains_selected or matches_group_prefixes(prefixes) or is_ui_leaf
+        title_html = html_lib.escape(str(group.get("title") or ""))
+        category = str(group.get("category") or "").strip()
+
+        if is_sub:
+            sub_attrs = ' class="sc-nav-sub"'
+            if group_id:
+                sub_attrs += f' data-subgroup-id="{html_lib.escape(group_id, quote=True)}"'
+            if category:
+                sub_attrs += f' data-category="{html_lib.escape(category, quote=True)}"'
+            if contains_selected:
+                sub_attrs += ' data-sc-ancestor-active="true"'
+            expanded_attr = "true" if should_open else "false"
+            hidden_attr = "" if should_open else " hidden"
+            btn_html = (
+                f'<button type="button" class="entry sc-nav-sub-entry sc-nav-sub-toggle" '
+                f'aria-expanded="{expanded_attr}">{title_html}<i class="icon down" aria-hidden="true"></i></button>'
+            )
+            return (
+                f'<div{sub_attrs}>{btn_html}'
+                f'<div class="children sc-nav-sub-children"{hidden_attr}>{"".join(child_parts)}</div></div>',
+                contains_selected,
+            )
+
+        attrs = ""
+        if group_id:
+            attrs += f' data-group-id="{html_lib.escape(group_id, quote=True)}"'
+        if category:
+            attrs += f' data-category="{html_lib.escape(category, quote=True)}"'
+        if should_open:
+            attrs += ' open=""'
+        if contains_selected:
+            attrs += ' data-sc-ancestor-active="true"'
+
+        icon_name = str(group.get("icon") or "").strip()
+        icon_html = (
+            f'<i class="icon {html_lib.escape(icon_name, quote=True)}" aria-hidden="true"></i>'
+            if icon_name
+            else ""
+        )
+        summary_html = f'<summary class="entry">{icon_html}{title_html}<i class="icon down" aria-hidden="true"></i></summary>'
+        return f'<details{attrs}>{summary_html}<div class="children">{"".join(child_parts)}</div></details>', contains_selected
+
+    nav_parts: list[str] = []
+    for section in sections:
+        if not isinstance(section, dict):
+            continue
+        sec_cls = str(section.get("className") or "").strip()
+        cls_attr = f' class="{html_lib.escape(sec_cls, quote=True)}"' if sec_cls else ""
+        h_id = html_lib.escape(f"sc-nav-h-{section.get('id') or 'section'}", quote=True)
+        h2_html = f'<h2 id="{h_id}">{html_lib.escape(str(section.get("heading") or ""))}</h2>'
+        item_parts: list[str] = []
+        for item in section.get("items") or []:
+            if not isinstance(item, dict):
+                continue
+            if item.get("type") == "group":
+                grp_html, _ = render_group(item, is_sub=False)
+                item_parts.append(grp_html)
+            else:
+                lnk_html, _ = render_leaf_link(item, is_top_entry=True)
+                item_parts.append(lnk_html)
+        nav_parts.append(f'<nav{cls_attr} aria-labelledby="{h_id}">{h2_html}{"".join(item_parts)}</nav>')
+
+    prepaint_script = (
+        '<script>(function(){try{var a=document.getElementById("sc-canonical-sidebar");'
+        'if(a){var r=sessionStorage.getItem("sc-sidebar-expanded-v1");'
+        'if(r){var m=JSON.parse(r);if(m&&typeof m==="object"&&!Array.isArray(m)){'
+        'var subs=a.querySelectorAll(".sc-nav-sub");for(var i=0;i<subs.length;i++){'
+        'var s=subs[i],k=s.getAttribute("data-subgroup-id");if(!k)continue;'
+        'if(s.getAttribute("data-sc-ancestor-active")==="true"||s.querySelector(".selected"))continue;'
+        'var sk="sub:"+k;if(Object.prototype.hasOwnProperty.call(m,sk)){'
+        'var o=Boolean(m[sk]),b=s.querySelector("button.sc-nav-sub-toggle"),c=s.querySelector(".sc-nav-sub-children");'
+        'if(b)b.setAttribute("aria-expanded",o?"true":"false");if(c)c.hidden=!o;}}'
+        'var ds=a.querySelectorAll("details[data-group-id]");for(var j=0;j<ds.length;j++){'
+        'var d=ds[j],g=d.getAttribute("data-group-id");if(!g)continue;'
+        'if(d.getAttribute("data-sc-ancestor-active")==="true"||d.querySelector(".selected")||'
+        'd.querySelector(".sc-nav-sub[data-sc-ancestor-active=\'true\']")){d.open=!0;continue;}'
+        'if(Object.prototype.hasOwnProperty.call(m,g))d.open=Boolean(m[g]);}}}'
+        'var sr=sessionStorage.getItem("sc-sidebar-scroll-v1");'
+        'if(sr){var sc=JSON.parse(sr);if(sc&&typeof sc.top==="number"&&isFinite(sc.top)&&sc.top>=0){'
+        'var nav=a.closest(".myst-primary-sidebar-nav");if(nav)nav.scrollTop=sc.top;}}}}'
+        'catch(e){}finally{var cs=document.currentScript;if(cs&&cs.parentNode)cs.parentNode.removeChild(cs);}})();</script>'
+    )
+    return f'<aside id="sc-canonical-sidebar" class="sc-canonical-sidebar" aria-label="{nav_label}">{"".join(nav_parts)}{prepaint_script}</aside>'
+
+
+def _insert_into_primary_sidebar_nav(html_text: str, aside_html: str) -> str:
+    """Insert SSR #sc-canonical-sidebar inside .myst-primary-sidebar-nav without altering React DOM whitespace."""
+    if not aside_html or 'id="sc-canonical-sidebar"' in html_text:
+        return html_text
+    nav_start = re.search(
+        r'<div\b[^>]*\bclass="[^"]*\bmyst-primary-sidebar-nav\b[^"]*"[^>]*>',
+        html_text,
+    )
+    if not nav_start:
+        return html_text
+    div_token_re = re.compile(r'<div\b[^>]*>|</div>', re.IGNORECASE)
+    depth = 1
+    insert_pos = -1
+    for m in div_token_re.finditer(html_text, nav_start.end()):
+        tok = m.group(0)
+        if tok.lower().startswith("</div"):
+            depth -= 1
+            if depth == 0:
+                insert_pos = m.start()
+                break
+        else:
+            depth += 1
+    if insert_pos == -1:
+        return html_text
+    return html_text[:insert_pos] + aside_html + html_text[insert_pos:]
+
+
+def _inject_ssr_mobile_outline_placeholder(html_text: str) -> str:
+    """Emit closed SSR .myst-outline-section placeholder on pages with >= 2 article headings and !hide_outline."""
+    if "myst-outline-section" in html_text:
+        return html_text
+    outline_host_re = re.compile(
+        r'(<div\b[^>]*\bclass="[^"]*\blg:col-margin-right\b[^"]*"[^>]*>)(<nav></nav>)(</div>)',
+        re.IGNORECASE,
+    )
+    if not outline_host_re.search(html_text):
+        return html_text
+    soup = BeautifulSoup(html_text, "html.parser")
+    main_el = soup.find("main")
+    if main_el is None:
+        return html_text
+    outline_headings = [
+        h
+        for h in main_el.find_all(["h1", "h2", "h3", "h4"])
+        if "title" not in (h.get("class") or [])
+        and h.find(class_="heading-text") is not None
+        and not h.find_parent(class_="exclude-from-outline")
+    ]
+    if len(outline_headings) < 2:
+        return html_text
+    placeholder = (
+        '<div data-state="closed" class="myst-outline-section" data-sc-outline-ssr="1">'
+        '<nav aria-label="Document Outline" class="myst-outline not-prose overflow-y-auto '
+        'myst-bg-translucent-strong backdrop-blur-sm rounded-lg p-2 -m-2 relative mt-9" '
+        'style="top:0;max-height:calc(100vh - 100px)">'
+        '<div class="myst-outline-header flex flex-row gap-2 mb-4 text-sm leading-6 uppercase rounded-lg text-myst-text">'
+        'Contents'
+        '<button type="button" class="myst-outline-collapsible self-center flex-none rounded-md group '
+        'hover:bg-myst-surface focus:outline outline-myst-focus-outline outline-2" '
+        'aria-label="Open Contents" aria-expanded="false" data-state="closed"></button>'
+        '</div></nav></div>'
+    )
+    return outline_host_re.sub(rf"\1{placeholder}\3", html_text, count=1)
+
+
+def _load_json_assignment_payload(js_path: Path, prefix: str) -> dict[str, Any] | None:
+    if not js_path.is_file():
+        return None
+    raw = js_path.read_text(encoding="utf-8")
+    if not raw.startswith(prefix):
+        return None
+    try:
+        data = json.loads(raw[len(prefix) :].rstrip(";\n"))
+        return data if isinstance(data, dict) else None
+    except Exception:
+        return None
+
+
 def inject_handbook_shell_into_html(
     html_dir: Path,
     locales_cfg: dict[str, Any],
     outer_base_url: str = "",
 ) -> int:
-    """Inject shell-<locale>.js, search-<locale>.js, and widgets/handbook-shell.mjs on all MyST subpages."""
+    """Inject SSR #sc-canonical-sidebar, SSR outline placeholder, shell-<locale>.js, search-<locale>.js, and widgets/handbook-shell.mjs on all MyST subpages."""
     clean_base = outer_base_url.rstrip("/")
     base_esc = html_lib.escape(clean_base, quote=True)
     default_locale = str(locales_cfg.get("default_locale", "en"))
     enabled_locales = get_enabled_locales(locales_cfg)
+
+    shell_cache: dict[str, dict[str, Any] | None] = {}
+    search_cache: dict[str, dict[str, Any] | None] = {}
 
     existing_shell_re = re.compile(
         r'(?:<script\b[^>]*\bsrc=["\'][^"\']*?/static/overview/(?:shell|search)-[a-zA-Z0-9_-]+\.js["\'][^>]*></script>\s*)*'
@@ -1677,7 +2037,7 @@ def inject_handbook_shell_into_html(
         if 'data-sc-overview-shell="1"' in text:
             continue
         rel = html_file.relative_to(html_dir).as_posix()
-        loc_code, _slug = infer_locale_and_slug(rel, enabled_locales, default_locale)
+        loc_code, slug = infer_locale_and_slug(rel, enabled_locales, default_locale)
         loc_esc = html_lib.escape(loc_code, quote=True)
         shell_snippet = (
             f'<script src="{base_esc}/static/overview/shell-{loc_esc}.js"></script>\n'
@@ -1693,6 +2053,33 @@ def inject_handbook_shell_into_html(
                 updated = updated.replace(bc_marker, f"{shell_snippet}{bc_marker}", 1)
             elif "</body>" in updated:
                 updated = updated.replace("</body>", f"{shell_snippet}</body>", 1)
+
+        if loc_code not in shell_cache:
+            shell_cache[loc_code] = _load_json_assignment_payload(
+                html_dir / "static" / "overview" / f"shell-{loc_code}.js",
+                "window.__SC_SHELL_DATA__ = ",
+            )
+            search_cache[loc_code] = _load_json_assignment_payload(
+                html_dir / "static" / "overview" / f"search-{loc_code}.js",
+                "window.__SC_SEARCH_INDEX__ = ",
+            )
+        shell_data = shell_cache[loc_code]
+        if shell_data is not None and 'id="sc-canonical-sidebar"' not in updated:
+            loc_prefix = str(enabled_locales.get(loc_code, {}).get("prefix", ""))
+            route_path = route_url_for_page(loc_prefix, slug, base_url=clean_base)
+            h1_match = re.search(r"<h1\b[^>]*>(.*?)</h1>", updated, re.IGNORECASE | re.DOTALL)
+            page_h1 = re.sub(r"<[^>]+>", "", h1_match.group(1)).strip() if h1_match else ""
+            aside_html = _build_ssr_canonical_sidebar_html(
+                shell_data=shell_data,
+                search_data=search_cache[loc_code],
+                route_path=route_path,
+                base_url=clean_base,
+                locale=loc_code,
+                page_h1=page_h1,
+            )
+            updated = _insert_into_primary_sidebar_nav(updated, aside_html)
+
+        updated = _inject_ssr_mobile_outline_placeholder(updated)
 
         if updated != text:
             atomic_write_text(html_file, updated)

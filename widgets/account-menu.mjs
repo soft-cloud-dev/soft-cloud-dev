@@ -40,6 +40,11 @@ const LOCALE_COPY = {
     myCalendar: "My Calendar",
     signOut: "Sign out",
     realmLabel: "Realm: {realm}",
+    checkingSession: "Checking sign-in status",
+    verifyingSession: "Verifying session…",
+    sessionStale: "Session check failed — showing cached account",
+    retrySession: "Retry session check",
+    retryingSession: "Checking…",
     networkError: "Unable to reach the authentication service. Check your connection.",
     invalidCreds: "Invalid FreeIPA username, password, or one-time passcode.",
     passwordExpired: "Your FreeIPA password has expired. Update it in the FreeIPA portal.",
@@ -72,6 +77,11 @@ const LOCALE_COPY = {
     myCalendar: "Mój kalendarz",
     signOut: "Wyloguj się",
     realmLabel: "Domena: {realm}",
+    checkingSession: "Sprawdzanie statusu logowania",
+    verifyingSession: "Weryfikacja sesji…",
+    sessionStale: "Nie udało się zweryfikować sesji — widok z pamięci",
+    retrySession: "Ponów sprawdzenie sesji",
+    retryingSession: "Sprawdzanie…",
     networkError: "Nie można połączyć się z usługą logowania.",
     invalidCreds: "Nieprawidłowy login, hasło lub kod OTP FreeIPA.",
     passwordExpired: "Hasło FreeIPA wygasło. Zmień je w portalu FreeIPA.",
@@ -104,6 +114,11 @@ const LOCALE_COPY = {
     myCalendar: "Mein Kalender",
     signOut: "Abmelden",
     realmLabel: "Realm: {realm}",
+    checkingSession: "Anmeldestatus wird geprüft",
+    verifyingSession: "Sitzung wird überprüft…",
+    sessionStale: "Sitzungsprüfung fehlgeschlagen — zwischengespeichertes Konto",
+    retrySession: "Sitzungsprüfung wiederholen",
+    retryingSession: "Prüfung…",
     networkError: "Der Authentifizierungsdienst ist nicht erreichbar.",
     invalidCreds: "Ungültiger Benutzername, Passwort oder OTP-Code.",
     passwordExpired: "Ihr FreeIPA-Passwort ist abgelaufen.",
@@ -136,6 +151,11 @@ const LOCALE_COPY = {
     myCalendar: "Mi calendario",
     signOut: "Cerrar sesión",
     realmLabel: "Reino: {realm}",
+    checkingSession: "Comprobando estado de sesión",
+    verifyingSession: "Verificando sesión…",
+    sessionStale: "Error al verificar sesión — cuenta en caché",
+    retrySession: "Reintentar comprobación",
+    retryingSession: "Comprobando…",
     networkError: "No se pudo conectar al servicio de autenticación.",
     invalidCreds: "Usuario, contraseña o código OTP incorrectos.",
     passwordExpired: "Tu contraseña de FreeIPA ha caducado.",
@@ -168,6 +188,11 @@ const LOCALE_COPY = {
     myCalendar: "Mon calendrier",
     signOut: "Déconnexion",
     realmLabel: "Domaine : {realm}",
+    checkingSession: "Vérification de la session",
+    verifyingSession: "Vérification de la session…",
+    sessionStale: "Échec de vérification — compte en cache",
+    retrySession: "Réessayer la vérification",
+    retryingSession: "Vérification…",
     networkError: "Service d’authentification inaccessible.",
     invalidCreds: "Identifiant, mot de passe ou code OTP invalide.",
     passwordExpired: "Votre mot de passe FreeIPA a expiré.",
@@ -193,8 +218,8 @@ function fmt(template, vars = {}) {
   return String(template || "").replace(/\{(\w+)\}/g, (_m, k) => String(vars[k] ?? ""));
 }
 
-function makeSvg(pathD, viewBox = "0 0 24 24") {
-  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+function makeSvg(pathD, viewBox = "0 0 24 24", doc = document) {
+  const svg = doc.createElementNS("http://www.w3.org/2000/svg", "svg");
   svg.setAttribute("viewBox", viewBox);
   svg.setAttribute("fill", "none");
   svg.setAttribute("stroke", "currentColor");
@@ -202,7 +227,7 @@ function makeSvg(pathD, viewBox = "0 0 24 24") {
   svg.setAttribute("stroke-linecap", "round");
   svg.setAttribute("stroke-linejoin", "round");
   svg.setAttribute("aria-hidden", "true");
-  const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  const path = doc.createElementNS("http://www.w3.org/2000/svg", "path");
   path.setAttribute("d", pathD);
   svg.appendChild(path);
   return svg;
@@ -217,7 +242,7 @@ function getInitials(user) {
   return src.slice(0, 2).toUpperCase();
 }
 
-function resolveCalendarHref(baseUrl, doc) {
+export function resolveCalendarHref(baseUrl, doc) {
   const cleanBase = String(baseUrl || "").replace(/\/+$/, "");
   const manifest =
     (typeof window !== "undefined" && (window.__SC_ROUTE_MANIFEST__ || null)) || null;
@@ -227,11 +252,19 @@ function resolveCalendarHref(baseUrl, doc) {
   if (locEntry?.available && locEntry?.route) {
     return locEntry.route.endsWith("/") ? locEntry.route : `${locEntry.route}/`;
   }
+  if (locale && locale !== "en") {
+    return `${cleanBase}/${locale}/calendar/`;
+  }
   return `${cleanBase}/calendar/`;
 }
 
 function installLightDismissFallback(dialogEl) {
-  if (!dialogEl || "closedBy" in HTMLDialogElement.prototype) return;
+  if (
+    !dialogEl ||
+    (typeof HTMLDialogElement !== "undefined" && "closedBy" in HTMLDialogElement.prototype)
+  ) {
+    return;
+  }
   dialogEl.addEventListener("click", (event) => {
     if (event.target !== dialogEl) return;
     const rect = dialogEl.getBoundingClientRect();
@@ -374,7 +407,12 @@ function installDeferredValidation(formEl, doc) {
 let activeDialogController = null;
 
 function ensureAuthDialog(authClient, doc = document) {
-  if (activeDialogController && activeDialogController.element?.isConnected) {
+  if (
+    activeDialogController &&
+    activeDialogController.element?.isConnected &&
+    activeDialogController.element?.ownerDocument === doc &&
+    activeDialogController.authClient === authClient
+  ) {
     return activeDialogController;
   }
 
@@ -413,7 +451,7 @@ function ensureAuthDialog(authClient, doc = document) {
   closeBtn.type = "button";
   closeBtn.className = "sc-auth-dialog__close";
   closeBtn.setAttribute("aria-label", copy.close);
-  closeBtn.appendChild(makeSvg("M6 6L18 18M18 6L6 18"));
+  closeBtn.appendChild(makeSvg("M6 6L18 18M18 6L6 18", "0 0 24 24", doc));
   closeBtn.addEventListener("click", () => dialog.close());
   head.append(headText, closeBtn);
 
@@ -578,7 +616,7 @@ function ensureAuthDialog(authClient, doc = document) {
     alertBox.replaceChildren();
   }
 
-  function showAlert(err) {
+  function showAlert(err, { showRetry = false } = {}) {
     alertBox.replaceChildren();
     const curCopy = getCopy(doc);
     let msg = err?.message || curCopy.networkError;
@@ -604,6 +642,26 @@ function ensureAuthDialog(authClient, doc = document) {
       link.rel = "noopener noreferrer";
       link.textContent = curCopy.resetPassword;
       alertBox.appendChild(link);
+    }
+    if (showRetry) {
+      alertBox.appendChild(doc.createTextNode(" "));
+      const retryBtn = doc.createElement("button");
+      retryBtn.type = "button";
+      retryBtn.className = "sc-auth-retry-btn";
+      retryBtn.textContent = curCopy.retrySession;
+      retryBtn.addEventListener("click", async () => {
+        retryBtn.disabled = true;
+        retryBtn.textContent = curCopy.retryingSession;
+        const next = await authClient.getSession({ force: true });
+        if (next.authenticated) {
+          dialog.close();
+        } else if (next.status === "unauthenticated") {
+          clearAlert();
+        } else {
+          showAlert(next.error, { showRetry: true });
+        }
+      });
+      alertBox.appendChild(retryBtn);
     }
     alertBox.hidden = false;
   }
@@ -648,6 +706,10 @@ function ensureAuthDialog(authClient, doc = document) {
         doc.body.appendChild(dialog);
       }
       clearAlert();
+      const curState = authClient.getState();
+      if (curState.status === "error" && curState.error) {
+        showAlert(curState.error, { showRetry: true });
+      }
       if (!dialog.open) {
         dialog.showModal();
       }
@@ -658,6 +720,7 @@ function ensureAuthDialog(authClient, doc = document) {
     close() {
       if (dialog.open) dialog.close();
     },
+    authClient,
     element: dialog,
     dialog,
   };
@@ -710,6 +773,12 @@ export function ensureAccountMenuHost(doc = document, baseUrl = "") {
   const existing = doc.getElementById("softcloud-account-menu-root");
 
   if (existing) {
+    if (!existing.dataset.scAccountMenu) {
+      existing.dataset.scAccountMenu = "1";
+    }
+    if (baseUrl && !existing.dataset.scBaseUrl) {
+      existing.dataset.scBaseUrl = baseUrl;
+    }
     if (topNav && !topNav.contains(existing)) {
       existing.classList.remove("sc-acc-host--sidebar-footer", "sc-acc-host-floating");
       if (topThemeBtn?.parentElement) {
@@ -768,14 +837,49 @@ export function ensureAccountMenuHost(doc = document, baseUrl = "") {
  * @param {HTMLElement} hostEl
  * @param {object} [opts]
  */
+function resolveAccountRenderMode(state) {
+  const status =
+    state?.status ||
+    (state?.authenticated && state?.user
+      ? "authenticated"
+      : !state?.checked
+        ? "unresolved"
+        : state?.error
+          ? "error"
+          : "unauthenticated");
+
+  if (status === "authenticated" && state?.user) {
+    return { mode: "authenticated", account: state.user };
+  }
+  if (status === "unresolved") {
+    if (state?.uiHint?.uid) {
+      return { mode: "verifying", account: state.uiHint };
+    }
+    return { mode: "unresolved", account: null };
+  }
+  if (status === "error") {
+    if (state?.uiHint?.uid) {
+      return { mode: "stale", account: state.uiHint };
+    }
+    return { mode: "error", account: null };
+  }
+  return { mode: "unauthenticated", account: null };
+}
+
+/**
+ * Mount the interactive Account Menu inside `hostEl`.
+ * @param {HTMLElement} hostEl
+ * @param {object} [opts]
+ */
 export async function mountAccountMenu(hostEl, opts = {}) {
   if (!hostEl) return null;
   const doc = hostEl.ownerDocument || document;
+  const win = opts.win !== undefined ? opts.win : (typeof window !== "undefined" ? window : null);
   const baseUrl = String(
-    opts.baseUrl ?? hostEl.dataset.scBaseUrl ?? window.__SC_ROOT_BASE_URL__ ?? ""
+    opts.baseUrl ?? hostEl.dataset?.scBaseUrl ?? win?.__SC_ROOT_BASE_URL__ ?? ""
   ).replace(/\/+$/, "");
 
-  const authClient = opts.authClient ?? (await getSharedAuthClient({ baseUrl, doc }));
+  const authClient = opts.authClient ?? (await getSharedAuthClient({ baseUrl, doc, win }));
   if (typeof hostEl._scAccCleanup === "function") {
     hostEl._scAccCleanup();
   }
@@ -783,11 +887,12 @@ export async function mountAccountMenu(hostEl, opts = {}) {
 
   hostEl.classList.add("sc-acc-host");
   hostEl.classList.remove("sc-acc-host--sidebar-footer");
-  if (hostEl.closest("header.toolbar")) {
+  if (hostEl.closest?.("header.toolbar")) {
     hostEl.classList.add("popup");
   }
 
   let menuOpen = false;
+  let currentMode = null;
   let triggerBtn = null;
   let menuEl = null;
 
@@ -799,7 +904,7 @@ export async function mountAccountMenu(hostEl, opts = {}) {
         menuEl.style.left = "";
         menuEl.style.right = "";
         const rect = menuEl.getBoundingClientRect?.();
-        const vw = doc.documentElement?.clientWidth || (typeof window !== "undefined" ? window.innerWidth : 0);
+        const vw = doc.documentElement?.clientWidth || win?.innerWidth || 0;
         if (rect && vw > 0 && rect.left < 8) {
           menuEl.style.right = `${Math.round(rect.left - 8)}px`;
         }
@@ -807,28 +912,62 @@ export async function mountAccountMenu(hostEl, opts = {}) {
     }
     if (triggerBtn) triggerBtn.setAttribute("aria-expanded", String(menuOpen));
     if (menuOpen && menuEl) {
-      const firstItem = menuEl.querySelector('[role="menuitem"]');
-      firstItem?.focus();
+      const firstItem = menuEl.querySelector?.('[role="menuitem"]');
+      firstItem?.focus?.();
     } else if (!menuOpen && restoreFocus) {
-      triggerBtn?.focus();
+      triggerBtn?.focus?.();
     }
   }
 
   function render(state) {
     const copy = getCopy(doc);
+    const { mode, account } = resolveAccountRenderMode(state);
+    const preserveOpen = menuOpen && currentMode === "verifying" && mode === "authenticated";
+    currentMode = mode;
+
     hostEl.replaceChildren();
+    hostEl.dataset.authState = mode;
     menuEl = null;
     menuOpen = false;
 
-    if (!state.authenticated || !state.user) {
+    if (mode === "unresolved") {
+      triggerBtn = doc.createElement("div");
+      triggerBtn.id = "sc-account-trigger";
+      triggerBtn.className = "sc-acc-trigger sc-acc-trigger--unresolved";
+      triggerBtn.setAttribute("role", "status");
+      triggerBtn.setAttribute("aria-busy", "true");
+      triggerBtn.setAttribute("aria-label", copy.checkingSession);
+      triggerBtn.dataset.authState = "unresolved";
+
+      const dot = doc.createElement("span");
+      dot.className = "sc-acc-skeleton-dot";
+      dot.setAttribute("aria-hidden", "true");
+
+      const bar = doc.createElement("span");
+      bar.className = "sc-acc-skeleton-bar";
+      bar.setAttribute("aria-hidden", "true");
+
+      triggerBtn.append(dot, bar);
+      hostEl.appendChild(triggerBtn);
+      return;
+    }
+
+    if (mode === "unauthenticated" || mode === "error") {
       triggerBtn = doc.createElement("button");
       triggerBtn.type = "button";
       triggerBtn.id = "sc-account-trigger";
-      triggerBtn.className = "sc-acc-trigger sc-acc-trigger--signed-out";
+      triggerBtn.className =
+        mode === "error"
+          ? "sc-acc-trigger sc-acc-trigger--signed-out sc-acc-trigger--error"
+          : "sc-acc-trigger sc-acc-trigger--signed-out";
+      triggerBtn.dataset.authState = mode;
       triggerBtn.setAttribute("aria-haspopup", "dialog");
-      triggerBtn.setAttribute("aria-label", copy.signInTitle);
+      triggerBtn.setAttribute(
+        "aria-label",
+        mode === "error" ? `${copy.signInTitle} (${copy.retrySession})` : copy.signInTitle
+      );
       triggerBtn.appendChild(
-        makeSvg("M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3")
+        makeSvg("M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3", "0 0 24 24", doc)
       );
       const label = doc.createElement("span");
       label.className = "sc-acc-trigger__label";
@@ -839,11 +978,18 @@ export async function mountAccountMenu(hostEl, opts = {}) {
       return;
     }
 
-    const user = state.user;
+    const user = account;
     triggerBtn = doc.createElement("button");
     triggerBtn.type = "button";
     triggerBtn.id = "sc-account-trigger";
     triggerBtn.className = "sc-acc-trigger";
+    if (mode === "verifying") {
+      triggerBtn.classList.add("sc-acc-trigger--verifying");
+      triggerBtn.setAttribute("aria-busy", "true");
+    } else if (mode === "stale") {
+      triggerBtn.classList.add("sc-acc-trigger--stale");
+    }
+    triggerBtn.dataset.authState = mode;
     triggerBtn.setAttribute("aria-haspopup", "menu");
     triggerBtn.setAttribute("aria-expanded", "false");
     triggerBtn.setAttribute("aria-controls", "sc-account-dropdown");
@@ -875,11 +1021,23 @@ export async function mountAccountMenu(hostEl, opts = {}) {
     principalEl.textContent = user.principal;
     header.append(nameEl, principalEl);
 
+    if (mode === "verifying" || mode === "stale") {
+      const statusNote = doc.createElement("span");
+      statusNote.className =
+        mode === "stale"
+          ? "sc-acc-menu__status sc-acc-menu__status--warn"
+          : "sc-acc-menu__status";
+      statusNote.textContent = mode === "stale" ? copy.sessionStale : copy.verifyingSession;
+      header.appendChild(statusNote);
+    }
+
     const calLink = doc.createElement("a");
     calLink.className = "sc-acc-menu__item";
     calLink.setAttribute("role", "menuitem");
     calLink.href = resolveCalendarHref(baseUrl, doc);
-    calLink.appendChild(makeSvg("M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"));
+    calLink.appendChild(
+      makeSvg("M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z", "0 0 24 24", doc)
+    );
     calLink.appendChild(doc.createTextNode(copy.myCalendar));
 
     const ipaLink = doc.createElement("a");
@@ -888,8 +1046,34 @@ export async function mountAccountMenu(hostEl, opts = {}) {
     ipaLink.href = authClient.getConfig().freeipaPortalUrl;
     ipaLink.target = "_blank";
     ipaLink.rel = "noopener noreferrer";
-    ipaLink.appendChild(makeSvg("M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm3 8H9V7a3 3 0 0 1 6 0v3z"));
+    ipaLink.appendChild(
+      makeSvg("M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm3 8H9V7a3 3 0 0 1 6 0v3z", "0 0 24 24", doc)
+    );
     ipaLink.appendChild(doc.createTextNode(copy.freeipaPortal));
+
+    const menuItems = [header, calLink, ipaLink];
+
+    if (mode === "stale") {
+      const retryItem = doc.createElement("button");
+      retryItem.type = "button";
+      retryItem.className = "sc-acc-menu__item sc-acc-menu__item--retry";
+      retryItem.setAttribute("role", "menuitem");
+      retryItem.appendChild(
+        makeSvg("M21 2v6h-6M3 12a9 9 0 0 1 15.5-6.36L21 8M3 22v-6h6M21 12a9 9 0 0 1-15.5 6.36L3 16", "0 0 24 24", doc)
+      );
+      const retryLabel = doc.createTextNode(copy.retrySession);
+      retryItem.appendChild(retryLabel);
+      retryItem.addEventListener("click", async () => {
+        retryItem.disabled = true;
+        retryLabel.nodeValue = copy.retryingSession;
+        const next = await authClient.getSession({ force: true });
+        if (next.status === "error" && retryItem.isConnected) {
+          retryItem.disabled = false;
+          retryLabel.nodeValue = copy.retrySession;
+        }
+      });
+      menuItems.push(retryItem);
+    }
 
     const divider = doc.createElement("div");
     divider.className = "sc-acc-menu__divider";
@@ -899,14 +1083,17 @@ export async function mountAccountMenu(hostEl, opts = {}) {
     logoutBtn.type = "button";
     logoutBtn.className = "sc-acc-menu__item sc-acc-menu__item--danger";
     logoutBtn.setAttribute("role", "menuitem");
-    logoutBtn.appendChild(makeSvg("M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"));
+    logoutBtn.appendChild(
+      makeSvg("M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9", "0 0 24 24", doc)
+    );
     logoutBtn.appendChild(doc.createTextNode(copy.signOut));
     logoutBtn.addEventListener("click", async () => {
       setMenuOpen(false);
       await authClient.logout();
     });
 
-    menuEl.append(header, calLink, ipaLink, divider, logoutBtn);
+    menuItems.push(divider, logoutBtn);
+    menuEl.append(...menuItems);
 
     triggerBtn.addEventListener("click", (e) => {
       e.stopPropagation();
@@ -935,6 +1122,11 @@ export async function mountAccountMenu(hostEl, opts = {}) {
     });
 
     hostEl.append(triggerBtn, menuEl);
+    if (preserveOpen) {
+      menuOpen = true;
+      menuEl.hidden = false;
+      triggerBtn.setAttribute("aria-expanded", "true");
+    }
   }
 
   const onDocClick = (event) => {
@@ -966,12 +1158,14 @@ export async function mountAccountMenu(hostEl, opts = {}) {
   hostEl._scAccCleanup = cleanup;
 
   // Expose public helper so /calendar/ and other widgets can trigger the modal.
-  window.SoftCloudAccount = {
-    openSignIn: () => ensureAuthDialog(authClient, doc).open(),
-    closeSignIn: () => activeDialogController?.close(),
-    collapseMenu: () => setMenuOpen(false),
-    getClient: () => authClient,
-  };
+  if (win) {
+    win.SoftCloudAccount = {
+      openSignIn: () => ensureAuthDialog(authClient, doc).open(),
+      closeSignIn: () => activeDialogController?.close(),
+      collapseMenu: () => setMenuOpen(false),
+      getClient: () => authClient,
+    };
+  }
 
   if (!authClient.getState().checked) {
     void authClient.getSession();

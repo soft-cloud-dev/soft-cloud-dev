@@ -17,6 +17,8 @@ export const DEFAULT_ACCOUNT_CONFIG = Object.freeze({
 const AUTH_MODES = new Set(["bff-credentials", "oidc-redirect", "both"]);
 const BROADCAST_CHANNEL_NAME = "softcloud-account";
 const STORAGE_PING_KEY = "softcloud-account-sync-ping";
+export const AUTH_UI_HINT_STORAGE_KEY = "sc-auth-ui-hint-v1";
+export const AUTH_UI_HINT_TTL_MS = 15 * 60 * 1000;
 const DEFAULT_TIMEOUT_MS = 12_000;
 
 export class AccountError extends Error {
@@ -228,7 +230,11 @@ function createAbortSignal(timeoutMs = DEFAULT_TIMEOUT_MS) {
  */
 export function createAuthClient(options = {}) {
   const fetchImpl = options.fetchImpl ?? (typeof fetch === "function" ? fetch.bind(globalThis) : null);
-  const win = options.win ?? (typeof window !== "undefined" ? window : null);
+  const win = options.win !== undefined ? options.win : (typeof window !== "undefined" ? window : null);
+  const now = typeof options.now === "function" ? options.now : () => Date.now();
+  const BroadcastChannelImpl =
+    options.BroadcastChannelImpl ??
+    (typeof BroadcastChannel !== "undefined" ? BroadcastChannel : null);
   const timeoutMs = Number(options.timeoutMs) > 0 ? Number(options.timeoutMs) : DEFAULT_TIMEOUT_MS;
   const initialConfig = {
     ...DEFAULT_ACCOUNT_CONFIG,
@@ -242,35 +248,171 @@ export function createAuthClient(options = {}) {
   initialConfig.freeipaPortalUrl =
     sanitizeSafeUrl(initialConfig.freeipaPortalUrl) || DEFAULT_ACCOUNT_CONFIG.freeipaPortalUrl;
 
+  function getSessionStorage() {
+    try {
+      return options.sessionStorage ?? win?.sessionStorage ?? null;
+    } catch {
+      return null;
+    }
+  }
+
+  function clearStoredUiHint() {
+    const storage = getSessionStorage();
+    if (!storage || typeof storage.removeItem !== "function") return;
+    try {
+      storage.removeItem(AUTH_UI_HINT_STORAGE_KEY);
+    } catch {
+      // Non-fatal when storage is restricted (e.g. SecurityError)
+    }
+  }
+
+  function validateHintObject(parsed) {
+    if (!parsed || typeof parsed !== "object" || parsed.status !== "authenticated") {
+      return null;
+    }
+    const uid = typeof parsed.uid === "string" ? parsed.uid.trim() : "";
+    const principal = typeof parsed.principal === "string" ? parsed.principal.trim() : "";
+    const displayName = typeof parsed.displayName === "string" ? parsed.displayName.trim() : uid;
+    const cachedAt = parsed.cachedAt;
+    if (
+      !uid ||
+      !principal ||
+      typeof cachedAt !== "number" ||
+      !Number.isFinite(cachedAt) ||
+      cachedAt <= 0
+    ) {
+      return null;
+    }
+    const currentNow = now();
+    if (cachedAt > currentNow + 60_000 || currentNow - cachedAt >= AUTH_UI_HINT_TTL_MS) {
+      return null;
+    }
+    let expiresAt = null;
+    if (parsed.expiresAt != null && parsed.expiresAt !== "") {
+      const expStr = String(parsed.expiresAt).trim();
+      const expMs = Date.parse(expStr);
+      if (!Number.isFinite(expMs) || expMs <= currentNow) {
+        return null;
+      }
+      expiresAt = expStr;
+    }
+    return {
+      status: "authenticated",
+      uid,
+      displayName: displayName || uid,
+      principal,
+      expiresAt,
+      cachedAt,
+    };
+  }
+
+  function readValidUiHint() {
+    const storage = getSessionStorage();
+    if (!storage || typeof storage.getItem !== "function") return null;
+    let raw = null;
+    try {
+      raw = storage.getItem(AUTH_UI_HINT_STORAGE_KEY);
+    } catch {
+      return null;
+    }
+    if (!raw || typeof raw !== "string") return null;
+    let parsed = null;
+    try {
+      parsed = JSON.parse(raw);
+    } catch {
+      clearStoredUiHint();
+      return null;
+    }
+    const valid = validateHintObject(parsed);
+    if (!valid) {
+      clearStoredUiHint();
+      return null;
+    }
+    return valid;
+  }
+
+  function writeStoredUiHint(sessionPayload) {
+    if (!sessionPayload?.authenticated || !sessionPayload?.user?.uid || !sessionPayload?.user?.principal) {
+      clearStoredUiHint();
+      return null;
+    }
+    const currentNow = now();
+    let expiresAt = sessionPayload.expiresAt ? String(sessionPayload.expiresAt).trim() : null;
+    if (expiresAt) {
+      const expMs = Date.parse(expiresAt);
+      if (!Number.isFinite(expMs) || expMs <= currentNow) {
+        clearStoredUiHint();
+        return null;
+      }
+    } else {
+      expiresAt = null;
+    }
+    // Strictly non-secret presentation fields only (no csrfToken, passwords, or cookies).
+    const hint = {
+      status: "authenticated",
+      uid: String(sessionPayload.user.uid).trim(),
+      displayName: String(sessionPayload.user.displayName || sessionPayload.user.uid).trim(),
+      principal: String(sessionPayload.user.principal).trim(),
+      expiresAt,
+      cachedAt: currentNow,
+    };
+    const storage = getSessionStorage();
+    if (!storage || typeof storage.setItem !== "function") {
+      return null;
+    }
+    try {
+      storage.setItem(AUTH_UI_HINT_STORAGE_KEY, JSON.stringify(hint));
+      return hint;
+    } catch {
+      return null;
+    }
+  }
+
   let config = initialConfig;
+  const initialHint = readValidUiHint();
   let state = {
+    status: "unresolved",
     authenticated: false,
     csrfToken: null,
     expiresAt: null,
     user: null,
     checked: false,
     error: null,
+    uiHint: initialHint,
   };
   let inflightSessionPromise = null;
+  let authEpoch = 0;
   const listeners = new Set();
 
+  function applyRemoteLogout() {
+    authEpoch += 1;
+    inflightSessionPromise = null;
+    clearStoredUiHint();
+    const prevPrincipal = state.user?.principal || state.uiHint?.principal || null;
+    setState(
+      {
+        status: "unauthenticated",
+        authenticated: false,
+        csrfToken: null,
+        expiresAt: null,
+        user: null,
+        checked: true,
+        error: null,
+        uiHint: null,
+      },
+      { reason: "remote-logout", previousPrincipal: prevPrincipal }
+    );
+  }
+
   let channel = null;
-  if (options.enableBroadcast !== false && typeof BroadcastChannel !== "undefined") {
+  if (options.enableBroadcast !== false && BroadcastChannelImpl) {
     try {
-      channel = new BroadcastChannel(BROADCAST_CHANNEL_NAME);
+      channel = new BroadcastChannelImpl(BROADCAST_CHANNEL_NAME);
       channel.addEventListener("message", (event) => {
         const msg = event?.data;
         if (!msg || typeof msg !== "object") return;
         if (msg.type === "auth:logout") {
-          const prevPrincipal = state.user?.principal || null;
-          setState({
-            authenticated: false,
-            csrfToken: null,
-            expiresAt: null,
-            user: null,
-            checked: true,
-            error: null,
-          }, { reason: "remote-logout", previousPrincipal: prevPrincipal });
+          applyRemoteLogout();
         } else if (msg.type === "auth:login") {
           void getSession({ force: true, broadcast: false });
         }
@@ -285,15 +427,7 @@ export function createAuthClient(options = {}) {
     try {
       const msg = JSON.parse(event.newValue);
       if (msg?.type === "auth:logout") {
-        const prevPrincipal = state.user?.principal || null;
-        setState({
-          authenticated: false,
-          csrfToken: null,
-          expiresAt: null,
-          user: null,
-          checked: true,
-          error: null,
-        }, { reason: "remote-logout", previousPrincipal: prevPrincipal });
+        applyRemoteLogout();
       } else if (msg?.type === "auth:login") {
         void getSession({ force: true, broadcast: false });
       }
@@ -308,7 +442,7 @@ export function createAuthClient(options = {}) {
 
   function broadcastEvent(type) {
     if (options.enableBroadcast === false) return;
-    const payload = { type, ts: Date.now() };
+    const payload = { type, ts: now() };
     try {
       channel?.postMessage(payload);
     } catch {
@@ -319,6 +453,18 @@ export function createAuthClient(options = {}) {
     } catch {
       // Non-fatal when storage is blocked
     }
+  }
+
+  function getUiHint() {
+    const valid = readValidUiHint();
+    if (!valid && state.uiHint) {
+      state = { ...state, uiHint: null };
+    }
+    return valid ? { ...valid } : null;
+  }
+
+  function getUiHintPrincipal() {
+    return getUiHint()?.principal || null;
   }
 
   function setState(next, meta = {}) {
@@ -334,8 +480,14 @@ export function createAuthClient(options = {}) {
   }
 
   function getState() {
+    const validHint = state.uiHint ? validateHintObject(state.uiHint) : null;
+    if (!validHint && state.uiHint) {
+      clearStoredUiHint();
+      state = { ...state, uiHint: null };
+    }
     return {
       ...state,
+      uiHint: validHint ? { ...validHint } : null,
       user: state.user ? { ...state.user, groups: [...state.user.groups] } : null,
       config: { ...config },
     };
@@ -464,56 +616,115 @@ export function createAuthClient(options = {}) {
 
   async function getSession({ force = false } = {}) {
     if (!force && inflightSessionPromise) return inflightSessionPromise;
-    inflightSessionPromise = (async () => {
+    const startEpoch = authEpoch;
+    const promise = (async () => {
       try {
         const { resp, data } = await requestJson("/v1/auth/session", { method: "GET" });
+        if (authEpoch !== startEpoch) {
+          return getState();
+        }
         if (!resp.ok) {
           if (resp.status === 401) {
-            const prevPrincipal = state.user?.principal || null;
+            const prevPrincipal = state.user?.principal || state.uiHint?.principal || null;
+            clearStoredUiHint();
             setState(
               {
+                status: "unauthenticated",
                 authenticated: false,
                 csrfToken: null,
                 expiresAt: null,
                 user: null,
                 checked: true,
                 error: null,
+                uiHint: null,
               },
               { reason: "session-unauthenticated", previousPrincipal: prevPrincipal }
             );
             return getState();
           }
           const err = mapAuthError(resp, data);
-          setState({ checked: true, error: err }, { reason: "session-error" });
+          const validHint = readValidUiHint();
+          setState(
+            {
+              status: "error",
+              authenticated: false,
+              csrfToken: null,
+              expiresAt: null,
+              user: null,
+              checked: true,
+              error: err,
+              uiHint: validHint,
+            },
+            { reason: "session-error" }
+          );
           return getState();
         }
 
-        const prevPrincipal = state.user?.principal || null;
+        const prevPrincipal = state.user?.principal || state.uiHint?.principal || null;
         const normalized = normalizeSessionPayload(data, config.realm);
-        setState(
-          {
-            ...normalized,
-            checked: true,
-            error: null,
-          },
-          {
-            reason: normalized.authenticated ? "session-active" : "session-unauthenticated",
-            previousPrincipal: prevPrincipal,
-          }
-        );
+        if (normalized.authenticated) {
+          const hint = writeStoredUiHint(normalized);
+          setState(
+            {
+              status: "authenticated",
+              ...normalized,
+              checked: true,
+              error: null,
+              uiHint: hint,
+            },
+            {
+              reason: "session-active",
+              previousPrincipal: prevPrincipal,
+            }
+          );
+        } else {
+          clearStoredUiHint();
+          setState(
+            {
+              status: "unauthenticated",
+              ...normalized,
+              checked: true,
+              error: null,
+              uiHint: null,
+            },
+            {
+              reason: "session-unauthenticated",
+              previousPrincipal: prevPrincipal,
+            }
+          );
+        }
         return getState();
       } catch (err) {
+        if (authEpoch !== startEpoch) {
+          return getState();
+        }
         const accountErr =
           err instanceof AccountError
             ? err
             : new AccountError("NETWORK_ERROR", "Unable to verify session.", { cause: err });
-        setState({ checked: true, error: accountErr }, { reason: "session-error" });
+        const validHint = readValidUiHint();
+        setState(
+          {
+            status: "error",
+            authenticated: false,
+            csrfToken: null,
+            expiresAt: null,
+            user: null,
+            checked: true,
+            error: accountErr,
+            uiHint: validHint,
+          },
+          { reason: "session-error" }
+        );
         return getState();
       } finally {
-        inflightSessionPromise = null;
+        if (inflightSessionPromise === promise) {
+          inflightSessionPromise = null;
+        }
       }
     })();
-    return inflightSessionPromise;
+    inflightSessionPromise = promise;
+    return promise;
   }
 
   async function login({ username, password, otp = "" }) {
@@ -542,7 +753,7 @@ export function createAuthClient(options = {}) {
       throw mapAuthError(resp, data);
     }
 
-    const prevPrincipal = state.user?.principal || null;
+    const prevPrincipal = state.user?.principal || state.uiHint?.principal || null;
     const normalized = normalizeSessionPayload(data, config.realm);
     if (!normalized.authenticated) {
       throw new AccountError(
@@ -551,11 +762,16 @@ export function createAuthClient(options = {}) {
         { status: resp.status }
       );
     }
+    authEpoch += 1;
+    inflightSessionPromise = null;
+    const hint = writeStoredUiHint(normalized);
     setState(
       {
+        status: "authenticated",
         ...normalized,
         checked: true,
         error: null,
+        uiHint: hint,
       },
       { reason: "login", previousPrincipal: prevPrincipal }
     );
@@ -584,7 +800,10 @@ export function createAuthClient(options = {}) {
   }
 
   async function logout() {
-    const prevPrincipal = state.user?.principal || null;
+    authEpoch += 1;
+    inflightSessionPromise = null;
+    const prevPrincipal = state.user?.principal || state.uiHint?.principal || null;
+    clearStoredUiHint();
     try {
       await requestJson("/v1/auth/logout", {
         method: "POST",
@@ -596,12 +815,14 @@ export function createAuthClient(options = {}) {
     }
     setState(
       {
+        status: "unauthenticated",
         authenticated: false,
         csrfToken: null,
         expiresAt: null,
         user: null,
         checked: true,
         error: null,
+        uiHint: null,
       },
       { reason: "logout", previousPrincipal: prevPrincipal }
     );
@@ -610,15 +831,20 @@ export function createAuthClient(options = {}) {
   }
 
   function notifySessionExpired() {
-    const prevPrincipal = state.user?.principal || null;
+    authEpoch += 1;
+    inflightSessionPromise = null;
+    const prevPrincipal = state.user?.principal || state.uiHint?.principal || null;
+    clearStoredUiHint();
     setState(
       {
+        status: "error",
         authenticated: false,
         csrfToken: null,
         expiresAt: null,
         user: null,
         checked: true,
         error: new AccountError("SESSION_EXPIRED", "Your session has expired. Please sign in again.", { status: 401 }),
+        uiHint: null,
       },
       { reason: "session-expired", previousPrincipal: prevPrincipal }
     );
@@ -641,6 +867,8 @@ export function createAuthClient(options = {}) {
 
   return {
     getState,
+    getUiHint,
+    getUiHintPrincipal,
     getConfig,
     setConfig,
     subscribe,

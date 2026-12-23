@@ -614,11 +614,8 @@ export default {
     const t = COPY[lang] || COPY.en;
     const base = assetBase();
     // Reuse the server-rendered, locale-aware link on each theme change.
-    const directoryLink = host.querySelector(':scope > a.project-directory');
-
-    const styleNode = el('style', { textContent: SHOWCASE_CSS });
-    const wrapper = el('div', { className: 'sc-show-root' });
-    host.append(styleNode, wrapper);
+    const directoryLink = host.querySelector('a.project-directory');
+    const ssrRoot = mode === 'homepage' ? host.querySelector('.sc-show-root[data-sc-ssr="1"]') : null;
 
     function markUrl(name, dark) {
       return `${base}svg/${name}${dark ? '-dark' : ''}.svg`;
@@ -626,6 +623,44 @@ export default {
     function patternUrl(name, pattern, dark) {
       return `${base}graphics/${dark ? 'dark' : 'light'}/${name}/pattern/${pattern}.svg`;
     }
+
+    if (ssrRoot) {
+      const foundationsHost = document.getElementById('design-foundations-host');
+      const foundationsRoot = foundationsHost?.querySelector('.sc-show-root') || null;
+      for (const card of ssrRoot.querySelectorAll('.sc-show-card')) {
+        if (card.dataset.scCardBound === '1') continue;
+        card.dataset.scCardBound = '1';
+        card.addEventListener('click', (ev) => {
+          const targetEl = ev.target instanceof Element ? ev.target : ev.target?.parentElement;
+          if (targetEl?.closest('a') || window.getSelection?.()?.toString()) return;
+          card.querySelector('a.sc-show-card-link')?.click();
+        });
+      }
+      const syncSsrTheme = () => {
+        const dark = isDarkActive();
+        for (const container of [ssrRoot, foundationsRoot]) {
+          if (!container) continue;
+          container.setAttribute('data-dark', String(dark));
+          for (const img of container.querySelectorAll('img[data-sc-mark]')) {
+            const name = img.getAttribute('data-sc-mark');
+            if (name) {
+              const nextSrc = markUrl(name, dark);
+              if (img.getAttribute('src') !== nextSrc) {
+                img.setAttribute('src', nextSrc);
+              }
+            }
+          }
+        }
+      };
+      const obs = new MutationObserver(() => syncSsrTheme());
+      obs.observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'data-theme'] });
+      syncSsrTheme();
+      return;
+    }
+
+    const styleNode = el('style', { textContent: SHOWCASE_CSS });
+    const wrapper = el('div', { className: 'sc-show-root' });
+    host.append(styleNode, wrapper);
     function resolveHref(href) {
       const clean = String(href || '');
       const prefix = rootBase();

@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -199,6 +200,185 @@ class TestBreadcrumbNavigation(unittest.TestCase):
         fsa.process_site("https://my.softcloud.dev", str(out_dir))
         errors = vl.verify_built_html_artifact(ROOT, out_dir)
         self.assertEqual(errors, [], f"verify_built_html_artifact failed: {errors}")
+
+    def test_design_system_folder_landing_breadcrumbs(self) -> None:
+        manifest = bl.build_route_manifest(ROOT, self.locales_cfg, self.base_myst)
+        ds_index = bl._resolve_trail_from_manifest(manifest, "en", "design-system")
+        self.assertIsNotNone(ds_index)
+        self.assertEqual(
+            [(i["label"], i["href"], i["current"]) for i in ds_index[2]],
+            [
+                ("SoftCloud Hub", "/", False),
+                ("Design", None, False),
+                ("Design System", "/design-system", True),
+            ],
+        )
+        ds_tokens = bl._resolve_trail_from_manifest(manifest, "en", "design-system/tokens")
+        self.assertIsNotNone(ds_tokens)
+        self.assertEqual(
+            [(i["label"], i["href"], i["current"]) for i in ds_tokens[2]],
+            [
+                ("SoftCloud Hub", "/", False),
+                ("Design", None, False),
+                ("Design System", "/design-system", False),
+                ("Unified Tokens", "/design-system/tokens", True),
+            ],
+        )
+        rendered = bl.render_breadcrumbs_html(ds_tokens[2], ds_tokens[0], ds_tokens[1])
+        self.assertIn('class="sc-breadcrumbs__link sc-breadcrumbs__home"', rendered)
+        self.assertIn('class="sc-breadcrumbs__home-icon"', rendered)
+        self.assertIn('class="sc-breadcrumbs__home-label sr-only"', rendered)
+        self.assertIn('data-sc-collapsible="1"', rendered)
+
+    def test_adopted_ssr_breadcrumbs_bind_expand_button_click(self) -> None:
+        breadcrumbs_js = (ROOT / "widgets" / "breadcrumbs.mjs").read_text(encoding="utf-8")
+        self.assertIn("function bindExpandButton(", breadcrumbs_js)
+        self.assertIn("btn.__scExpandBound", breadcrumbs_js)
+        node_script = """
+import { mountBreadcrumbs } from "./widgets/breadcrumbs.mjs";
+function makeEl(tag) {
+  const attrs = {};
+  const listeners = {};
+  const classes = new Set();
+  const node = {
+    tagName: tag.toUpperCase(),
+    children: [],
+    style: {},
+    classList: { add: c => classes.add(c), remove: c => classes.delete(c), contains: c => classes.has(c) },
+    setAttribute(k, v) { attrs[k] = String(v); },
+    getAttribute(k) { return Object.prototype.hasOwnProperty.call(attrs, k) ? attrs[k] : null; },
+    addEventListener(ev, fn) { (listeners[ev] ||= []).push(fn); },
+    dispatchClick() { for (const fn of listeners.click || []) fn(); },
+    appendChild(ch) { this.children.push(ch); return ch; },
+    replaceChildren(...els) { this.children = els; },
+    querySelector(sel) {
+      if (sel === "nav.sc-breadcrumbs") return this.children.find(c => c._cls === "sc-breadcrumbs") || null;
+      if (sel === ".sc-breadcrumbs__expand") return this._expand || null;
+      return null;
+    },
+  };
+  return node;
+}
+const nav = makeEl("nav");
+nav._cls = "sc-breadcrumbs";
+nav.setAttribute("data-sc-rendered-key", "en:components/navigation/breadcrumb");
+const btn = makeEl("button");
+btn.setAttribute("aria-expanded", "false");
+nav._expand = btn;
+const host = makeEl("div");
+host.appendChild(nav);
+const doc = {
+  documentElement: { getAttribute: () => "en" },
+  createElement: makeEl,
+};
+globalThis.document = doc;
+globalThis.window = { location: { pathname: "/components/navigation/breadcrumb" } };
+const manifest = {
+  locales: { en: { code: "en", prefix: "", ui: {} } },
+  aliases: {},
+  breadcrumbs: {
+    en: {
+      label: "Breadcrumbs",
+      nodes: [
+        { label: "Home", href: "/" },
+        { label: "Engineering", href: null },
+        { label: "Components", href: "/components" },
+        { label: "Breadcrumb", href: "/components/navigation/breadcrumb" },
+      ],
+      trails: { "components/navigation/breadcrumb": [0, 1, 2, 3] },
+    },
+  },
+};
+mountBreadcrumbs(host, { document: doc, routeManifest: manifest, pathname: "/components/navigation/breadcrumb" });
+mountBreadcrumbs(host, { document: doc, routeManifest: manifest, pathname: "/components/navigation/breadcrumb" });
+btn.dispatchClick();
+if (nav.getAttribute("data-sc-expanded") !== "1" || btn.getAttribute("aria-expanded") !== "true") {
+  throw new Error("SSR adopted expand button did not expand breadcrumbs");
+}
+"""
+        res = subprocess.run(
+            ["node", "--input-type=module", "-e", node_script],
+            cwd=str(ROOT),
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(res.returncode, 0, res.stderr or res.stdout)
+
+    def test_ssr_canonical_sidebar_prepaint_restores_session_storage(self) -> None:
+        shell_data = {
+            "strings": {},
+            "sidebar": [
+                {
+                    "id": "eng",
+                    "heading": "Engineering",
+                    "items": [
+                        {
+                            "type": "group",
+                            "id": "guides",
+                            "title": "Guides",
+                            "matchPrefixes": ["/guides"],
+                            "children": [{"type": "link", "title": "Guides", "href": "/guides"}],
+                        },
+                        {
+                            "type": "group",
+                            "id": "design-system",
+                            "title": "Design System",
+                            "matchPrefixes": ["/design-system"],
+                            "children": [{"type": "link", "title": "Tokens", "href": "/design-system/tokens"}],
+                        },
+                    ],
+                }
+            ],
+        }
+        aside_html = bl._build_ssr_canonical_sidebar_html(
+            shell_data=shell_data,
+            search_data=None,
+            route_path="/calendar",
+            base_url="",
+            locale="en",
+            page_h1="Calendar",
+        )
+        self.assertIn("sc-sidebar-expanded-v1", aside_html)
+        self.assertIn("sc-sidebar-scroll-v1", aside_html)
+        self.assertIn("document.currentScript", aside_html)
+        self.assertTrue(aside_html.endswith("</script></aside>"))
+
+        # Verify actual Node execution of the emitted pre-paint script removes itself and restores state
+        script_js = aside_html.split("<script>")[1].split("</script>")[0]
+        res = subprocess.run(
+            [
+                "node",
+                "-e",
+                """
+const detailsGuides = { open: false, getAttribute: k => k === "data-group-id" ? "guides" : null, querySelector: () => null };
+const detailsDs = { open: true, getAttribute: k => k === "data-group-id" ? "design-system" : null, querySelector: () => null };
+const nav = { scrollTop: 0 };
+const scriptEl = { parentNode: { removeChild(n) { this.removed = n; } } };
+const aside = {
+  querySelectorAll: sel => sel === ".sc-nav-sub" ? [] : [detailsGuides, detailsDs],
+  closest: sel => sel === ".myst-primary-sidebar-nav" ? nav : null,
+};
+globalThis.document = {
+  currentScript: scriptEl,
+  getElementById: id => id === "sc-canonical-sidebar" ? aside : null,
+};
+globalThis.sessionStorage = {
+  getItem(k) {
+    if (k === "sc-sidebar-expanded-v1") return JSON.stringify({ guides: true, "design-system": false });
+    if (k === "sc-sidebar-scroll-v1") return JSON.stringify({ top: 142 });
+    return null;
+  },
+};
+""" + script_js + """
+if (!detailsGuides.open || detailsDs.open || nav.scrollTop !== 142 || scriptEl.parentNode.removed !== scriptEl) {
+  throw new Error("Prepaint script failed: " + JSON.stringify({ g: detailsGuides.open, d: detailsDs.open, top: nav.scrollTop }));
+}
+""",
+            ],
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(res.returncode, 0, res.stderr or res.stdout)
 
 
 if __name__ == "__main__":

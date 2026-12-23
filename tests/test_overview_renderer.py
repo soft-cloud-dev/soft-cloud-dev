@@ -412,6 +412,48 @@ class TestOverviewRenderer(unittest.TestCase):
             self.assertIn("/guides/#publish-your-first-page", section_hrefs)
             self.assertIn("/projects/linux/#start-here", section_hrefs)
 
+    def test_ssr_showcase_host_and_three_level_ui_library_shell(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="test_ssr_showcase_") as td:
+            out_dir = Path(td)
+            manifest = bl.build_route_manifest(
+                ROOT, self.locales_cfg, self.base_myst, output_html_dir=None
+            )
+            rop.render_overview_pages(
+                root=ROOT,
+                output_html_dir=out_dir,
+                route_manifest=manifest,
+                locales_cfg=self.locales_cfg,
+                base_myst=self.base_myst,
+            )
+            en_html = (out_dir / "index.html").read_text(encoding="utf-8")
+            pl_html = (out_dir / "pl" / "index.html").read_text(encoding="utf-8")
+            self.assertIn('<link rel="expect" href="#main" blocking="render" />', en_html)
+            self.assertIn('class="sc-show-root" data-sc-ssr="1"', en_html)
+            self.assertEqual(en_html.count('class="sc-show-card"'), 4)
+            self.assertEqual(en_html.count('class="project-directory"'), 1)
+            self.assertIn('id="design-foundations-host"', en_html)
+            self.assertIn('<div class="sc-show-layers">', en_html)
+            self.assertIn('class="sc-show-lang lang-tag"', pl_html)
+            self.assertIn('<div class="sc-nav-sub" data-subgroup-id=', en_html)
+            self.assertIn('class="entry sc-nav-sub-entry sc-nav-sub-toggle"', en_html)
+            self.assertNotIn('<details class="sc-nav-sub"', en_html)
+
+            shell_js = (out_dir / "static" / "overview" / "shell-en.js").read_text(encoding="utf-8")
+            shell_data = json.loads(shell_js[len("window.__SC_SHELL_DATA__ = "):-2])
+            ui_group = next(
+                (it for sec in shell_data["sidebar"] for it in sec.get("items", []) if it.get("id") == "ui-library"),
+                None,
+            )
+            self.assertIsNotNone(ui_group)
+            subgroups = [ch for ch in ui_group.get("children", []) if ch.get("type") == "group"]
+            self.assertGreaterEqual(len(subgroups), 4)
+            design_group = next(
+                (it for sec in shell_data["sidebar"] for it in sec.get("items", []) if it.get("id") == "design-system"),
+                None,
+            )
+            self.assertIsNotNone(design_group)
+            self.assertEqual(design_group["children"][0]["title"], "Design System overview")
+
 
 if __name__ == "__main__":
     unittest.main()
