@@ -24,7 +24,6 @@
   --sc-cal-accent-fg: #ffffff;
   --sc-cal-focus: #2a5db4;
   --sc-cal-today-bg: #fff1f2;
-  --sc-cal-today-ring: #c20015;
   --sc-cal-ok-bg: #ecfdf3;
   --sc-cal-ok-fg: #166534;
   --sc-cal-warn-bg: #fffbeb;
@@ -54,11 +53,11 @@
     --sc-cal-muted: #b0bfd6;
     --sc-cal-border: #33435a;
     --sc-cal-subtle: #253348;
-    --sc-cal-accent: #e0334a;
-    --sc-cal-accent-hover: #ff566c;
+    --sc-cal-accent: #ff7889;
+    --sc-cal-accent-hover: #ffa3af;
+    --sc-cal-accent-fg: #080d18;
     --sc-cal-focus: #91cdff;
     --sc-cal-today-bg: #311722;
-    --sc-cal-today-ring: #ff7889;
     --sc-cal-ok-bg: #112d21;
     --sc-cal-ok-fg: #86efac;
     --sc-cal-warn-bg: #32240d;
@@ -88,11 +87,11 @@
   --sc-cal-muted: #b0bfd6;
   --sc-cal-border: #33435a;
   --sc-cal-subtle: #253348;
-  --sc-cal-accent: #e0334a;
-  --sc-cal-accent-hover: #ff566c;
+  --sc-cal-accent: #ff7889;
+  --sc-cal-accent-hover: #ffa3af;
+  --sc-cal-accent-fg: #080d18;
   --sc-cal-focus: #91cdff;
   --sc-cal-today-bg: #311722;
-  --sc-cal-today-ring: #ff7889;
   --sc-cal-ok-bg: #112d21;
   --sc-cal-ok-fg: #86efac;
   --sc-cal-warn-bg: #32240d;
@@ -111,9 +110,9 @@
 
 /* Unauthenticated Gate */
 .sc-cal-gate {
-  max-width: 620px;
   margin: 1.5rem 0;
-  padding: 2rem;
+  padding: clamp(1rem, 3vw, 2rem);
+  overflow-wrap: anywhere;
   border: 1px solid var(--sc-cal-border);
   border-radius: 14px;
   background: var(--sc-cal-surface);
@@ -121,6 +120,7 @@
 
 .sc-cal-gate__eyebrow {
   margin: 0 0 0.45rem;
+  line-height: 1.4;
   font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.14em;
@@ -130,12 +130,16 @@
 
 .sc-cal-gate h2 {
   margin: 0 0 0.65rem;
-  font-size: 1.5rem;
+  font-size: clamp(1.25rem, 3vw, 1.5rem);
+  line-height: 1.25;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
   font-weight: 750;
   color: var(--sc-cal-text);
 }
 
-.sc-cal-gate p {
+.sc-cal-gate p:not(.sc-cal-gate__eyebrow) {
+  max-width: 60ch;
   margin: 0 0 1.25rem;
   color: var(--sc-cal-muted);
   line-height: 1.55;
@@ -146,6 +150,13 @@
   flex-wrap: wrap;
   gap: 0.75rem;
   align-items: center;
+}
+
+.sc-cal-gate__actions .sc-cal-btn {
+  min-height: 44px;
+  padding: 0.625rem 1rem;
+  font-size: 1rem;
+  white-space: normal;
 }
 
 /* Shared Buttons */
@@ -433,8 +444,8 @@
 }
 
 .sc-cal-day--today .sc-cal-day__num {
-  background: var(--sc-cal-today-ring);
-  color: #ffffff;
+  background: var(--sc-cal-accent);
+  color: var(--sc-cal-accent-fg);
 }
 
 .sc-cal-day__add {
@@ -566,7 +577,7 @@
 
 .sc-cal-week-col__head--today {
   background: var(--sc-cal-today-bg);
-  color: var(--sc-cal-today-ring);
+  color: var(--sc-cal-accent);
 }
 
 .sc-cal-week-col__body {

@@ -7,9 +7,11 @@ No browser, live server, or network access is required.
 from __future__ import annotations
 
 import argparse
+import json
 import sys
+from html.parser import HTMLParser
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import unquote, urljoin, urlsplit
 
 from bs4 import BeautifulSoup
 
@@ -46,11 +48,83 @@ OVERVIEW_EXPECTED_COPY = {
 }
 
 
+class ArticleNavigation(HTMLParser):
+    """Scan real anchors and the generated module, ignoring examples in page data."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.links: set[str] = set()
+        self.modules: list[str] = []
+        self.in_navigation = False
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if tag == "a":
+            href = dict(attrs).get("href")
+            if href:
+                self.links.add(href)
+        if tag == "script" and dict(attrs).get("data-softcloud-lang-switcher") == "1":
+            self.in_navigation = True
+            self.modules.append("")
+
+    def handle_data(self, data: str) -> None:
+        if self.in_navigation:
+            self.modules[-1] += data
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag == "script":
+            self.in_navigation = False
+
+
+def validate_article_navigation(root: Path, domain: str, base: str = "") -> list[str]:
+    errors = []
+    if not (root / "widgets/document-outline.mjs").is_file():
+        errors.append("Missing document outline widget")
+    domain = domain.rstrip("/")
+    host = urlsplit(domain).netloc
+    base = base.rstrip("/")
+    for page in sorted(root.rglob("*.html")):
+        if page.is_relative_to(root / "static") or page.name.startswith("404"):
+            continue
+        text = page.read_text(encoding="utf-8")
+        if 'data-sc-overview-shell="1"' in text or "<article" not in text:
+            continue
+        rel = page.relative_to(root).as_posix()
+        nav = ArticleNavigation()
+        nav.feed(text)
+        if (
+            len(nav.modules) != 1
+            or f'"{base}/widgets/document-outline.mjs"' not in nav.modules[0]
+            or nav.modules[0].count("initDocumentOutline();") != 1
+        ):
+            errors.append(f"{rel}: expected one document outline initializer")
+
+        # Include canonical English fallbacks, which MyST renders as absolute URLs.
+        source = f"{domain}{base}/{rel}"
+        for href in sorted(nav.links):
+            url = urlsplit(urljoin(source, href))
+            if url.scheme not in ("http", "https") or url.netloc != host:
+                continue
+            path = unquote(url.path).removeprefix(base + "/").strip("/")
+            target = root / path
+            if "\x00" in path or ".." in Path(path).parts or not (
+                target.is_file() or (target / "index.html").is_file() or (root / f"{path}.html").is_file()
+            ):
+                errors.append(f"{rel}: broken handbook link {href}")
+    return errors
+
+
 def validate(root: Path) -> list[str]:
     errors: list[str] = []
     page = root / "index.html"
     if not page.is_file():
         return ["Missing compiled root handbook route (/)"]
+
+    manifest_path = root / "i18n/route-manifest.json"
+    if manifest_path.is_file():
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        errors.extend(validate_article_navigation(root, manifest["canonical_domain"], manifest.get("base_url", "")))
+    else:
+        errors.append("Missing handbook route manifest")
 
     overview_css = root / "static" / "overview" / "overview.css"
     if not overview_css.is_file():

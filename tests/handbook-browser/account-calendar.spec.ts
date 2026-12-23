@@ -50,6 +50,47 @@ test.beforeEach(async ({ page }) => {
   }, mockUrl);
 });
 
+for (const prefix of ["", "/pl", "/de", "/es", "/fr"]) {
+  test(`Account controls stay legible on Overview and Calendar (${prefix || "en"})`, async ({ page }) => {
+    await page.goto(`${prefix}/`);
+    const trigger = page.locator("#sc-account-trigger");
+    const dialog = page.locator("#sc-auth-dialog");
+    await expect(trigger).toBeVisible();
+    await page.evaluate(() => document.fonts.ready.then(() => undefined));
+    for (const width of [320, 768, 1024, 1440]) {
+      await page.setViewportSize({ width, height: 800 });
+      const toolbar = page.locator("header.toolbar");
+      expect(await toolbar.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+      if (width > 760) {
+        await expect(trigger.locator(".sc-acc-trigger__label")).toBeVisible();
+        await expect(trigger).toHaveCSS("font-size", "14px");
+      }
+      await trigger.click();
+      await expect(dialog).toBeVisible();
+      await expect(dialog.locator('label[for="sc-auth-username"]')).toHaveCSS("font-size", "14px");
+      await expect(dialog.locator("#sc-auth-username")).toHaveCSS("font-size", "16px");
+      await expect(dialog.locator("#sc-auth-password")).toHaveCSS("font-size", "16px");
+      await dialog.locator(".sc-auth-otp-details summary").click();
+      await expect(dialog.locator("#sc-auth-otp")).toHaveCSS("font-size", "16px");
+      expect(await dialog.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+      await dialog.locator(".sc-auth-otp-details summary").click();
+      await page.keyboard.press("Escape");
+      await expect(dialog).toBeHidden();
+    }
+
+    await page.locator('#sidebar a:has(.icon.calendar)').click();
+    await expect(page).toHaveURL(new RegExp(`${prefix}/calendar/?$`));
+    const gate = page.locator(".sc-cal-gate");
+    await expect(gate).toBeVisible();
+    await page.setViewportSize({ width: 320, height: 700 });
+    expect(await gate.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+    const button = gate.getByRole("button");
+    expect(await button.evaluate(el => el.getBoundingClientRect().height)).toBeGreaterThanOrEqual(44);
+    await page.locator(".myst-top-nav-menu-button").click();
+    await expect(page.locator(".myst-primary-sidebar-footer .sc-acc-trigger__label")).toBeVisible();
+  });
+}
+
 test("FreeIPA sign-in modal, validation, session persistence, and sign-out", async ({ page }) => {
   await page.goto("/");
   const trigger = page.locator("#sc-account-trigger");

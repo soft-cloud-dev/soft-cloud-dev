@@ -11,6 +11,7 @@ Covers:
 from __future__ import annotations
 
 import json
+import runpy
 import shutil
 import sys
 import tempfile
@@ -151,6 +152,73 @@ class TestProgressivePublication(unittest.TestCase):
             "https://github.com/soft-cloud-dev/soft-cloud-dev/edit/main/i18n/pl/guides.md",
             cleaned,
         )
+
+    def test_notebook_links_to_untranslated_published_slugs(self) -> None:
+        routes = {"design-system/component-architecture.md": "https://my.softcloud.dev/design-system/components"}
+        target = "/design-system/components"
+        literal = f"[Example]({target})"
+        unchanged = (
+            f"[Local](/projects/) [Remote](//example.org{target}) [Image](/static/x.svg)\n"
+            f"`{literal}`\n```md\n{literal}\n```\n"
+        )
+        notebook = {"cells": [
+            {"cell_type": "markdown", "source": [
+                f'[Components]({target}/?mode=all#buttons "Reference")\n', unchanged,
+            ]},
+            {"cell_type": "code", "source": [literal], "outputs": [{"text": literal}]},
+        ]}
+        path = "notebooks/example.ipynb"
+        result = bl._rewrite_unstaged_links_in_document(json.dumps(notebook), path, routes)
+        cells = json.loads(result)["cells"]
+        self.assertEqual("".join(cells[0]["source"]),
+                         '[Components](https://my.softcloud.dev/design-system/components?mode=all#buttons "Reference")\n'
+                         + unchanged)
+        self.assertEqual(cells[1], notebook["cells"][1])
+        self.assertEqual(bl._rewrite_unstaged_links_in_document(result, path, routes), result)
+
+    def test_refresh_existing_article_initializer(self) -> None:
+        page = self.tmp_dir / "article.html"
+        page.write_text('<html><body><main></main></body></html>', encoding="utf-8")
+        bl.inject_language_switcher_into_html(self.tmp_dir, {}, "/docs")
+        original = page.read_text(encoding="utf-8")
+        self.assertEqual(original.count("initDocumentOutline();"), 1)
+        self.assertIn('"/docs/widgets/document-outline.mjs"', original)
+        stale = "".join(line for line in original.splitlines(keepends=True) if "initDocumentOutline" not in line)
+        page.write_text(stale, encoding="utf-8")
+        self.assertEqual(bl.inject_language_switcher_into_html(self.tmp_dir, {}, "/docs"), 1)
+        self.assertEqual(page.read_text(encoding="utf-8"), original)
+        self.assertEqual(bl.inject_language_switcher_into_html(self.tmp_dir, {}, "/docs"), 0)
+
+    def test_validate_article_navigation_and_english_fallback(self) -> None:
+        validate = runpy.run_path(str(ROOT / "scripts/validate-handbook-build.py"))["validate_article_navigation"]
+        site = self.tmp_dir
+        (site / "widgets").mkdir()
+        (site / "widgets/document-outline.mjs").touch()
+        (site / "tokens").mkdir()
+        (site / "tokens/index.html").touch()
+        article = site / "pl/notebook/index.html"
+        article.parent.mkdir(parents=True)
+        article.write_text(
+            '<html><body><article><a href="https://example.org/tokens?q=1#title">EN</a>'
+            '<a href="../../tokens/">Relative</a><a href="#section">Section</a>'
+            '<a href="//other.example.org/missing">External</a>'
+            '<script>const sample = \'<a href="/missing">\';</script>'
+            '</article></body></html>', encoding="utf-8",
+        )
+        self.assertEqual(validate(site, "https://example.org", "/docs"), [
+            "pl/notebook/index.html: expected one document outline initializer",
+        ])
+        bl.inject_language_switcher_into_html(site, {}, "/docs")
+        self.assertEqual(validate(site, "https://example.org", "/docs"), [])
+        html = article.read_text(encoding="utf-8")
+        article.write_text(html.replace("https://example.org/tokens", "/docs/pl/tokens"), encoding="utf-8")
+        self.assertEqual(validate(site, "https://example.org", "/docs"), [
+            "pl/notebook/index.html: broken handbook link /docs/pl/tokens?q=1#title",
+        ])
+        article.write_text(html.replace("example.org/tokens", "example.org/missing"), encoding="utf-8")
+        self.assertEqual(validate(site, "https://example.org", "/docs"), [
+            "pl/notebook/index.html: broken handbook link https://example.org/missing?q=1#title",
+        ])
 
     def test_materialize_explicit_slug_routes(self) -> None:
         base_myst = bl.load_yaml_file(ROOT / "myst.yml")

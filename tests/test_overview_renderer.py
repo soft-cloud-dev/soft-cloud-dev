@@ -47,11 +47,13 @@ class TestOverviewRenderer(unittest.TestCase):
         self.assertEqual(mono_bytes[:4], b"wOF2")
 
         svg_icons = sorted((ov_dir / "icons").glob("*.svg"))
-        self.assertEqual(len(svg_icons), 23)
+        self.assertEqual(len(svg_icons), 24)
         for icon in svg_icons:
             ET.fromstring(icon.read_text(encoding="utf-8"))
 
         css = (ov_dir / "overview.css").read_text(encoding="utf-8")
+        for icon in svg_icons:
+            self.assertIn(f'url("./icons/{icon.name}")', css)
         self.assertNotIn("data:", css)
         self.assertIn("overscroll-behavior: contain", css)
 
@@ -87,6 +89,9 @@ class TestOverviewRenderer(unittest.TestCase):
                     html_el = soup.find("html")
                     self.assertEqual(html_el.get("lang"), code)
                     self.assertEqual(html_el.get("data-sc-overview-shell"), "1")
+                    calendar = soup.select_one("#sidebar a.entry:has(.icon.calendar)")
+                    self.assertIsNotNone(calendar)
+                    self.assertEqual(calendar["href"], f"{base_url}{expected_prefix}/calendar/")
                     self.assertIn(expected_h1, soup.select_one("main h1").get_text(" ", strip=True))
                     self.assertIsNotNone(soup.select_one("#dock #sidebar"))
                     self.assertIsNone(soup.select_one(".overview-projects"))

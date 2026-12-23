@@ -529,7 +529,7 @@ def render_overview_html(
       <nav aria-labelledby="bookHeading">
         <h2 id="bookHeading">{t("group_handbook", "Handbook")}</h2>
         <a class="selected entry" href="#main" aria-current="page"><i class="icon book" aria-hidden="true"></i>{t("nav_overview", "Overview")}</a>
-        {entry_link("calendar", "notes", "nav_calendar", "Calendar")}
+        {entry_link("calendar", "calendar", "nav_calendar", "Calendar")}
         <details>
           <summary class="entry"><i class="icon notes" aria-hidden="true"></i>{t("group_guides", "Guides")}<i class="icon down" aria-hidden="true"></i></summary>
           <div class="children">

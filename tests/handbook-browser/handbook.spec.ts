@@ -672,6 +672,26 @@ test('MyST keeps navigation on one row and aligns the desktop rail with Overview
   }
 });
 
+test('Overview and notebook keep the same mobile logo position and toolbar height', async ({ page }) => {
+  for (const width of [320, 390, 600]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto('/');
+    const logo = page.locator('.mobile-logo img:visible');
+    await expect(logo).toBeVisible();
+    const before = await logo.boundingBox();
+    const height = await page.locator('header.toolbar').evaluate(el => el.getBoundingClientRect().height);
+    await page.locator('.feature a.primary').click();
+    await expect(page.locator('.sc-lang-trigger')).toBeVisible();
+    const after = page.locator('.myst-home-link img:visible');
+    await expect(after).toBeVisible();
+    await expect.poll(async () => {
+      const box = await after.boundingBox();
+      return box && before ? Math.max(Math.abs(box.x - before.x), Math.abs(box.width - before.width)) : Infinity;
+    }).toBeLessThanOrEqual(1);
+    expect(await page.locator('.myst-top-nav').evaluate(el => el.getBoundingClientRect().height)).toBe(height);
+  }
+});
+
 test('Contents follows the reader, without moving focus or scrolling the article', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 640 });
   await page.goto('/architecture/');

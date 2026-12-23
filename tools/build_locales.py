@@ -465,10 +465,13 @@ def _rewrite_unstaged_links_in_markdown(
     rel_file: str,
     unstaged_routes: dict[str, str],
 ) -> str:
-    """Rewrite relative Markdown links targeting unstaged English-only TOC docs to canonical URLs."""
+    """Resolve English-only TOC links by source filename or published path."""
     if not unstaged_routes:
         return md_text
 
+    # MyST prefixes site-root paths with the locale. Resolve only known
+    # untranslated destinations, including explicit slugs that differ from filenames.
+    by_route = {urlsplit(url).path.rstrip("/"): url for url in unstaged_routes.values()}
     doc_dir = Path(rel_file).parent.as_posix()
     if doc_dir == ".":
         doc_dir = ""
@@ -481,11 +484,12 @@ def _rewrite_unstaged_links_in_markdown(
     def _replace_link(m: re.Match[str]) -> str:
         prefix, target, suffix = m.group(1), m.group(2), m.group(3)
         parts = urlsplit(target)
-        if parts.scheme or parts.netloc or not parts.path or target.startswith(("#", "/", "?")):
+        if parts.scheme or parts.netloc or not parts.path or target.startswith("//"):
             return m.group(0)
-        joined = f"{doc_dir}/{parts.path}" if doc_dir else parts.path
-        norm_target = posixpath.normpath(joined).lstrip("./")
-        canonical = unstaged_routes.get(norm_target)
+        if parts.path.startswith("/"):
+            canonical = by_route.get(parts.path.rstrip("/"))
+        else:
+            canonical = unstaged_routes.get(posixpath.normpath(posixpath.join(doc_dir, parts.path)))
         if not canonical:
             return m.group(0)
         rebuilt = canonical
@@ -1218,9 +1222,11 @@ def inject_language_switcher_into_html(
         if 'data-sc-overview-shell="1"' in text:
             continue
         if 'id="softcloud-i18n-manifest"' in text:
+            # Keep the generated navigation module current on incremental builds.
             updated = re.sub(
-                r'<script\b[^>]*\bid=["\']softcloud-i18n-manifest["\'][^>]*>.*?</script>',
-                lambda _: f'<script id="softcloud-i18n-manifest" type="application/json">{manifest_json}</script>',
+                r'<script\b[^>]*\bid=["\']softcloud-i18n-manifest["\'][^>]*>.*?</script>'
+                r'(?:\s*<script\b[^>]*\bdata-softcloud-lang-switcher=["\']1["\'][^>]*>.*?</script>)?',
+                lambda _: script_snippet.rstrip(),
                 text,
                 count=1,
                 flags=re.DOTALL | re.IGNORECASE,
