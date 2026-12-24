@@ -19,6 +19,7 @@
     "verify": "node scripts/ci-test-driver.mjs"
   },
   "dependencies": {
+    "@alpinejs/csp": "3.17.6",
     "@awesome.me/webawesome": "3.16.0",
     "@fortawesome/fontawesome-free": "7.3.1",
     "@lit-labs/ssr": "4.1.0",

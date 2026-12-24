@@ -21,7 +21,9 @@ test('Stages Web Awesome dist-cdn, Font Awesome, and SoftCloud assets', () => {
 
   const { destRoot, stagedCount, chunkStats } = stageAssets(tmpStageDir);
   assert.equal(destRoot, tmpStageDir);
-  assert.equal(stagedCount, 13);
+  assert.equal(stagedCount, 14);
+  assert.deepEqual(fs.readFileSync(path.join(destRoot, 'vendor/alpine/csp.mjs')),
+    fs.readFileSync(path.resolve(__dirname, '../../node_modules/@alpinejs/csp/dist/module.esm.min.js')));
   assert.equal(chunkStats.initialCount, 396);
   assert.equal(chunkStats.finalCount, 135);
   assert.equal(chunkStats.eliminatedCount, 261);

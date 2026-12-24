@@ -259,6 +259,19 @@
   gap: 0.45rem;
 }
 
+.sc-cal-heading-slot {
+  display: grid;
+  min-width: 0;
+}
+
+.sc-cal-heading-slot > .sc-cal-heading {
+  grid-area: 1 / 1;
+}
+
+.sc-cal-heading-slot > [aria-hidden] {
+  visibility: hidden;
+}
+
 .sc-cal-heading {
   margin: 0 0.35rem;
   font-size: 1.15rem;

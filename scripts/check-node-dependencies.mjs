@@ -12,6 +12,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
 
 const REQUIRED_VERSIONS = {
+  '@alpinejs/csp': '3.17.6',
   '@awesome.me/webawesome': '3.16.0',
   '@lit-labs/ssr': '4.1.0',
   '@lit-labs/ssr-client': '1.1.8',

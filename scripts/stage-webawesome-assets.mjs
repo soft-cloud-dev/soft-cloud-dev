@@ -53,8 +53,20 @@ export function stageAssets(targetDir) {
   fs.mkdirSync(staticDst, { recursive: true });
   fs.cpSync(staticSrc, staticDst, { recursive: true });
 
+  // The Calendar pilot imports only this self-hosted CSP module.
+  const alpineDir = path.join(destRoot, 'vendor/alpine');
+  fs.mkdirSync(alpineDir, { recursive: true });
+  fs.copyFileSync(path.join(rootDir, 'node_modules/@alpinejs/csp/dist/module.esm.min.js'),
+    path.join(alpineDir, 'csp.mjs'));
+
+  fs.copyFileSync(path.join(rootDir, 'widgets/interactions/ALPINE-LICENSE.txt'),
+    path.join(alpineDir, 'LICENSE.txt'));
+  fs.copyFileSync(path.join(rootDir, 'node_modules/@vue/reactivity/LICENSE'),
+    path.join(alpineDir, 'VUE-LICENSE.txt'));
+
   // Verification of key assets
   const expectedFiles = [
+    path.join(alpineDir, 'csp.mjs'),
     path.join(destRoot, 'vendor/webawesome/webawesome.js'),
     path.join(destRoot, 'vendor/webawesome/webawesome.ssr-loader.js'),
     path.join(destRoot, 'vendor/webawesome/styles/webawesome.css'),

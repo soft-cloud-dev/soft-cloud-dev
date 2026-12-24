@@ -516,7 +516,11 @@ function installLightDismissFallback(dialogEl) {
   });
 }
 
-function render({ model, el }) {
+const VIEWS = ["month", "week", "day"];
+let nextViewId = 0;
+
+function render({ model, el, signal }) {
+  if (signal?.aborted) return;
   const baseUrl = String(window.__SC_ROOT_BASE_URL__ || "").replace(/\/+$/, "");
   ensureCalendarStylesheet(baseUrl, el);
 
@@ -562,13 +566,20 @@ function render({ model, el }) {
     colorSchemeMql = null;
   }
 
-  let view = model?.get?.("view") || "month";
-  try {
-    const saved = window.sessionStorage.getItem("sc-cal-view");
-    if (saved === "month" || saved === "week" || saved === "day") view = saved;
-  } catch {
-    // Ignore storage error
+  // Embedded outputs must not read or overwrite the handbook's session preference.
+  const siteRoute = /\/calendar(?:\/index\.html|\/|\.html)?$/.test(location.pathname);
+  const initial = model?.get?.("view");
+  let view = { current: VIEWS.includes(initial) ? initial : "month" };
+  const mode = model?.get?.("viewSwitcher") ?? window.__SC_CALENDAR_VIEW_SWITCHER__ ??
+    (siteRoute ? "alpine" : "legacy");
+  if (siteRoute) {
+    try {
+      const saved = window.sessionStorage.getItem("sc-cal-view");
+      if (VIEWS.includes(saved)) view.current = saved;
+    } catch { /* Storage is optional. */ }
   }
+  let releaseView;
+  const listeners = new AbortController();
 
   let getSharedAuthClient;
   let createCalendarStore;
@@ -632,9 +643,9 @@ function render({ model, el }) {
   }
 
   function stepAnchor(delta) {
-    if (view === "month") {
+    if (view.current === "month") {
       anchorDateKey = addMonthsToKey(anchorDateKey, delta);
-    } else if (view === "week") {
+    } else if (view.current === "week") {
       anchorDateKey = addDaysToKey(anchorDateKey, delta * 7);
     } else {
       anchorDateKey = addDaysToKey(anchorDateKey, delta);
@@ -643,11 +654,13 @@ function render({ model, el }) {
   }
 
   function setView(nextView) {
-    view = nextView;
-    try {
-      window.sessionStorage.setItem("sc-cal-view", view);
-    } catch {
-      // Ignore
+    if (disposed || !VIEWS.includes(nextView) || nextView === view.current) return;
+    view.current = nextView;
+    if (!releaseView) reflectView(nextView);
+    if (siteRoute) {
+      try {
+        window.sessionStorage.setItem("sc-cal-view", nextView);
+      } catch { /* Storage is optional. */ }
     }
     paint();
   }
@@ -1001,7 +1014,6 @@ function render({ model, el }) {
       if (!vv) return;
       const avail = Math.max(240, Math.floor(vv.height - 20));
       dialog.style.setProperty("--sc-cal-vvh", `${avail}px`);
-      dialog.style.maxHeight = `${avail}px`;
       if (vv.height < window.innerHeight - 60) {
         dialog.style.marginTop = `${Math.max(10, Math.round((vv.offsetTop || 0) + 10))}px`;
         dialog.style.marginBottom = "auto";
@@ -1056,10 +1068,10 @@ function render({ model, el }) {
     }
   });
 
-  function renderHeadingLabel() {
+  function renderHeadingLabel(key) {
     const locale = getLocale();
-    if (view === "month") return formatMonthHeading(anchorDateKey, locale);
-    if (view === "day") return formatFullDateHeading(anchorDateKey, locale);
+    if (key === "month") return formatMonthHeading(anchorDateKey, locale);
+    if (key === "day") return formatFullDateHeading(anchorDateKey, locale);
     const days = buildWeekDays(anchorDateKey, 1);
     const first = parseDateParts(days[0]);
     const last = parseDateParts(days[6]);
@@ -1290,7 +1302,17 @@ function render({ model, el }) {
   nextBtn.addEventListener("click", () => stepAnchor(1));
   const headingEl = document.createElement("h2");
   headingEl.className = "sc-cal-heading";
-  navGroup.append(prevBtn, todayBtn, nextBtn, headingEl);
+  // Reserve the largest localized label for this anchor, even when it wraps.
+  const headingSlot = document.createElement("div");
+  headingSlot.className = "sc-cal-heading-slot";
+  const labelSizes = VIEWS.map(() => {
+    const size = document.createElement("span");
+    size.className = "sc-cal-heading";
+    size.setAttribute("aria-hidden", "true");
+    return size;
+  });
+  headingSlot.append(headingEl, ...labelSizes);
+  navGroup.append(prevBtn, todayBtn, nextBtn, headingSlot);
 
   const viewGroup = document.createElement("div");
   viewGroup.className = "sc-cal-toolbar__group";
@@ -1298,12 +1320,15 @@ function render({ model, el }) {
   tablistEl.className = "sc-cal-tablist";
   tablistEl.setAttribute("role", "tablist");
   const tabButtons = {};
-  for (const key of ["month", "week", "day"]) {
+  const tabPrefix = "sc-cal-view-" + ++nextViewId;
+  for (const key of VIEWS) {
     const tab = document.createElement("button");
     tab.type = "button";
     tab.className = "sc-cal-tab";
     tab.setAttribute("role", "tab");
-    tab.addEventListener("click", () => setView(key));
+    tab.id = tabPrefix + "-" + key;
+    tab.setAttribute("aria-controls", tabPrefix + "-panel");
+    tab.addEventListener("click", () => setView(key), { signal: listeners.signal });
     tabButtons[key] = tab;
     tablistEl.appendChild(tab);
   }
@@ -1370,7 +1395,32 @@ function render({ model, el }) {
   mainEl.className = "sc-cal-main";
   const surfaceEl = document.createElement("div");
   surfaceEl.className = "sc-cal-surface";
+  surfaceEl.id = tabPrefix + "-panel";
+  surfaceEl.setAttribute("role", "tabpanel");
+  surfaceEl.tabIndex = 0;
   mainEl.appendChild(surfaceEl);
+
+  function reflectView(key) {
+    for (const name of VIEWS) {
+      const active = name === key;
+      tabButtons[name].setAttribute("aria-selected", String(active));
+      tabButtons[name].tabIndex = active ? 0 : -1;
+    }
+    surfaceEl.setAttribute("aria-labelledby", tabButtons[key].id);
+  }
+
+  tablistEl.addEventListener("keydown", (event) => {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    const i = VIEWS.findIndex(key => tabButtons[key] === event.target);
+    if (i < 0) return;
+    const n = VIEWS.length;
+    const next = { ArrowLeft: (i+n-1)%n, ArrowRight: (i+1)%n, Home: 0, End: n-1 }[event.key];
+    if (!Number.isInteger(next)) return;
+    event.preventDefault();
+    event.stopPropagation();
+    setView(VIEWS[next]);
+    tabButtons[VIEWS[next]].focus({ preventScroll: true });
+  }, { signal: listeners.signal });
   const detailsEl = document.createElement("aside");
   detailsEl.className = "sc-cal-details";
   detailsEl.setAttribute("role", "complementary");
@@ -1440,14 +1490,14 @@ function render({ model, el }) {
     const eventsSig = snap.events
       .map((e) => `${e.id}:${e.version ?? 0}:${e.updatedAt || ""}:${e.start}:${e.end}:${e.title}:${e.category}:${e.allDay}:${e.location || ""}:${e.description || ""}`)
       .join("|");
-    const sig = `${view}|${anchorDateKey}|${displayTimeZone}|${locale}|${todayKey}|${canMutate}|${eventsSig}`;
+    const sig = `${view.current}|${anchorDateKey}|${displayTimeZone}|${locale}|${todayKey}|${canMutate}|${eventsSig}`;
     if (sig === lastSurfaceSig) {
       updateSelectedStateInPlace();
       return;
     }
     lastSurfaceSig = sig;
 
-    if (view === "month") {
+    if (view.current === "month") {
       const dp = parseDateParts(anchorDateKey);
       const wdBar = document.createElement("div");
       wdBar.className = "sc-cal-weekdays";
@@ -1506,7 +1556,7 @@ function render({ model, el }) {
         grid.appendChild(cellEl);
       }
       surfaceEl.replaceChildren(wdBar, grid);
-    } else if (view === "week") {
+    } else if (view.current === "week") {
       const wrap = document.createElement("div");
       wrap.className = "sc-cal-week-wrap";
       const weekGrid = document.createElement("div");
@@ -1622,6 +1672,7 @@ function render({ model, el }) {
   }
 
   function paint() {
+    if (disposed) return;
     const copy = getCopy();
     const authState = authClient?.getState?.() || {
       authenticated: false,
@@ -1704,14 +1755,17 @@ function render({ model, el }) {
     prevBtn.setAttribute("aria-label", copy.prev);
     todayBtn.textContent = copy.today;
     nextBtn.setAttribute("aria-label", copy.next);
-    headingEl.textContent = renderHeadingLabel();
+    const headingKey = locale + ":" + anchorDateKey;
+    if (headingSlot.dataset.anchor !== headingKey) {
+      headingSlot.dataset.anchor = headingKey;
+      VIEWS.forEach((name, i) => { labelSizes[i].textContent = renderHeadingLabel(name); });
+    }
+    headingEl.textContent = labelSizes[VIEWS.indexOf(view.current)].textContent;
+    tablistEl.setAttribute("aria-label", [copy.viewMonth, copy.viewWeek, copy.viewDay].join(", "));
 
     tabButtons.month.textContent = copy.viewMonth;
     tabButtons.week.textContent = copy.viewWeek;
     tabButtons.day.textContent = copy.viewDay;
-    for (const [key, tab] of Object.entries(tabButtons)) {
-      tab.setAttribute("aria-selected", String(view === key));
-    }
 
     tzSel.setAttribute("aria-label", copy.timezoneAria);
     syncTzSelectOptions();
@@ -1851,14 +1905,26 @@ function render({ model, el }) {
   }
 
   (async () => {
-    const [authMod, storeMod, timeMod, icsMod, menuMod] = await Promise.all([
+    const [authMod, storeMod, timeMod, icsMod, menuMod, runtime] = await Promise.all([
       import(`${baseUrl}/widgets/auth-client.mjs`),
       import(`${baseUrl}/widgets/calendar-store.mjs`),
       import(`${baseUrl}/widgets/calendar-time.mjs`),
       import(`${baseUrl}/widgets/ics-codec.mjs`),
       import(`${baseUrl}/widgets/account-menu.mjs`),
+      mode === "alpine"
+        ? import(`${baseUrl}/widgets/interactions/runtime.mjs`).catch(() => null)
+        : null,
     ]);
     if (disposed) return;
+    if (runtime) {
+      try {
+        const binding = runtime.mountViewState(view.current, reflectView);
+        view = binding.state;
+        releaseView = binding.dispose;
+      } catch { /* Continue with the same local controls if binding fails. */ }
+    }
+    root.dataset.viewSwitcher = releaseView ? "alpine" : "legacy";
+    if (!releaseView) reflectView(view.current);
 
     ({ getSharedAuthClient } = authMod);
     ({ createCalendarStore } = storeMod);
@@ -1958,8 +2024,12 @@ function render({ model, el }) {
     paint();
   })();
 
-  return () => {
+  function dispose() {
+    if (disposed) return;
     disposed = true;
+    listeners.abort();
+    releaseView?.();
+    signal?.removeEventListener("abort", dispose);
     if (cleanupEditorViewport) {
       cleanupEditorViewport();
       cleanupEditorViewport = null;
@@ -1974,7 +2044,9 @@ function render({ model, el }) {
     window.removeEventListener("online", onOnline);
     document.removeEventListener("visibilitychange", onVisibility);
     document.removeEventListener("keydown", onKeyDown);
-  };
+  }
+  signal?.addEventListener("abort", dispose, { once: true });
+  return dispose;
 }
 
 export default { render };

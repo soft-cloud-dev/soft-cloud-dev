@@ -62,3 +62,22 @@ test("getWeekdayLabels returns 7 localized weekday labels", () => {
   assert.equal(labels.length, 7);
   assert.equal(labels[0], "Mon");
 });
+
+test("CAL-004: rendered keys include spillover cells and respect exclusive boundaries", () => {
+  const keys = buildMonthGrid(2026, 11, 1).map(cell => cell.dateKey);
+  assert.equal(keys[0], "2026-10-26");
+  assert.equal(addDaysToKey(keys.at(-1), 1), "2026-12-07");
+  assert.equal(buildMonthGrid(2026, 12, 1).length, 35);
+  const intersects = event => keys.some(key => eventOccursOnDay(event, key, "Europe/Warsaw"));
+  for (const start of ["2026-10-29", "2026-12-03"]) {
+    assert.ok(intersects({ allDay: true, start, end: addDaysToKey(start, 1) }));
+  }
+  assert.ok(!intersects({ allDay: true, start: "2026-10-25", end: keys[0] }));
+  const first = "2026-10-25T23:00:00Z";
+  const end = "2026-12-06T23:00:00Z";
+  assert.ok(!intersects({ start: "2026-10-25T00:00:00Z", end: first }));
+  assert.ok(intersects({ start: first, end: first }));
+  assert.ok(!intersects({ start: end, end }));
+  assert.ok(!intersects({ start: end, end: "2026-12-07T04:00:00Z" }));
+  assert.ok(intersects({ start: "2026-10-24T00:00:00Z", end: "2026-10-26T01:00:00Z" }));
+});
