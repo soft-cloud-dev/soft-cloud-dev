@@ -1,0 +1,33 @@
+/* SoftCloud Application Shell Shared Geometry Tokens (M1)
+ * Loaded before template stylesheets so first paint uses deterministic
+ * header height, rail width, and visual viewport defaults.
+ */
+
+:root {
+  --sc-rail-width: clamp(235px, 20.72vw, 330px);
+  --sc-vv-top: 0px;
+  --sc-vv-height: 100vh;
+  --sc-vv-height: 100dvh;
+  --sc-vv-max-height: 90vh;
+  --sc-vv-max-height: 90dvh;
+}
+
+html[data-sc-overview-shell="1"] {
+  --sc-header-height: 66px;
+}
+
+@media (min-width: 1024px) {
+  html[data-sc-overview-shell="1"] {
+    --sc-header-height: clamp(70px, 6.05vw, 90px);
+  }
+}
+
+html:not([data-sc-overview-shell="1"]) {
+  --sc-header-height: 66px;
+}
+
+@media (min-width: 1024px) {
+  html:not([data-sc-overview-shell="1"]) {
+    --sc-header-height: clamp(70px, 6.05vw, 90px);
+  }
+}
