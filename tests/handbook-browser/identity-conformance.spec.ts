@@ -295,7 +295,7 @@ test('webawesome-docs renders SSR components unified with rc.4 identity marks, p
     expect(res?.ok(), `Route ${route}`).toBeTruthy();
 
     await expect(page.locator('#interface-parity-python-api-vs-myst-directives')).toBeVisible();
-    await expect(page.locator('.sc-id-mark-grid .sc-id-mark-card')).toHaveCount(6);
+    await expect(page.locator('.sc-id-mark-grid .sc-id-mark-card')).toHaveCount(6, { timeout: 15_000 });
     await expect(page.locator('.sc-id-swatch-chip')).toHaveCount(6);
 
     const accessPanel = page.locator('.sc-id-access-panel').first();

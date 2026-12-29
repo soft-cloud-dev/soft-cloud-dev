@@ -409,7 +409,8 @@ let activeDialogController = null;
 function makeIdentityImg(doc, src, className, { width, height } = {}) {
   const img = doc.createElement("img");
   img.className = className;
-  img.src = src;
+  // Defer fetching dialog artwork until open() so closed dialogs add zero page-load requests.
+  img.dataset.scSrc = src;
   img.alt = "";
   img.setAttribute("decoding", "async");
   if (width) img.width = width;
@@ -443,22 +444,22 @@ function ensureAuthDialog(authClient, doc = document, baseUrl = "") {
 
   // Quiet-zone container framing an opaque #FFFFFF / #0B0F19 UI island.
   const panel = doc.createElement("div");
-  panel.className = "sc-auth-dialog__panel sc-id-access-panel";
+  panel.className = "sc-auth-dialog__panel";
   panel.append(
     makeIdentityImg(
       doc,
       `${idBase}/graphics/light/cross/pattern/lattice.svg`,
-      "sc-id-mark-light sc-id-access-panel__bg sc-auth-dialog__bg"
+      "sc-id-mark-light sc-auth-dialog__bg"
     ),
     makeIdentityImg(
       doc,
       `${idBase}/graphics/dark/cross/pattern/lattice.svg`,
-      "sc-id-mark-dark sc-id-access-panel__bg sc-auth-dialog__bg"
+      "sc-id-mark-dark sc-auth-dialog__bg"
     )
   );
 
   const inner = doc.createElement("div");
-  inner.className = "sc-auth-dialog__inner sc-id-surface";
+  inner.className = "sc-auth-dialog__inner";
 
   // Header
   const head = doc.createElement("div");
@@ -751,11 +752,20 @@ function ensureAuthDialog(authClient, doc = document, baseUrl = "") {
     }
   });
 
+  function hydrateIdentityArtwork() {
+    for (const img of dialog.querySelectorAll("img[data-sc-src]")) {
+      if (!img.getAttribute("src")) {
+        img.src = img.dataset.scSrc;
+      }
+    }
+  }
+
   activeDialogController = {
     open() {
       if (!dialog.isConnected && doc.body) {
         doc.body.appendChild(dialog);
       }
+      hydrateIdentityArtwork();
       clearAlert();
       const curState = authClient.getState();
       if (curState.status === "error" && curState.error) {
