@@ -1942,6 +1942,42 @@ article.article-grid {
   }
 }
 
+/* Prevent narrow mobile & classic-scrollbar horizontal overflow from side-by-side footer links */
+.myst-footer-links,
+.myst-footer-link,
+.myst-footer-link * {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 559.98px) {
+  .myst-footer-links {
+    flex-direction: column !important;
+    gap: 0.75rem;
+  }
+  .myst-footer-links > * + * {
+    margin-left: 0 !important;
+    margin-inline-start: 0 !important;
+  }
+}
+
+/* Keep heading permalink glyphs and inline Contents inside compact viewports before font swap */
+@media (max-width: 1023.98px) {
+  main article :is(h1, h2, h3, h4, h5, h6) > a[href^="#"] {
+    width: auto !important;
+    transform: none !important;
+    margin-inline-start: 0.3em;
+  }
+  main article > div:has(> .myst-outline-section) {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+  main article nav.myst-outline {
+    margin-inline: 0 !important;
+    max-inline-size: 100%;
+  }
+}
+
 @media (min-width: 1280px) {
   /* Desktop Content Gutter (>= 32px from sidebar right border) while keeping sticky right outline */
   main.article-grid:not(:has(.sc-handbook)):not(:has([data-sc-page-slug="calendar"])),
