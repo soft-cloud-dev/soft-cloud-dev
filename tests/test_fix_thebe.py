@@ -271,7 +271,10 @@ class TestFixThebeStorageResilience(unittest.TestCase):
         self.assertEqual(patched_pl.count('id="myst-primary-sidebar"'), 1)
         self.assertEqual(patched_pl.count('data-sc-drawer-open="false"'), 1)
         self.assertIn('data-sc-hide-toc="true"', patched_pl)
-        self.assertIn('<div class="myst-primary-sidebar-pointer">', patched_pl)
+        self.assertIn('data-sc-shell-header="1"', patched_pl)
+        self.assertIn('data-sc-shell-drawer="1"', patched_pl)
+        self.assertIn('<div data-sc-shell-rail="1" class="myst-primary-sidebar-pointer">', patched_pl)
+        self.assertIn('<div data-sc-shell-nav-list="1" class="myst-primary-sidebar-nav">', patched_pl)
 
         re_patched = fix_html_accessibility(patched_pl, loc_code="pl")
         self.assertEqual(re_patched, patched_pl)
@@ -350,6 +353,57 @@ class TestFixThebeStorageResilience(unittest.TestCase):
         again, second_count = ft.patch_myst_hydration_and_lang(patched)
         self.assertEqual(second_count, 0)
         self.assertEqual(again, patched)
+
+    def test_shell_geometry_b1_b2_and_hooks_are_valid_and_idempotent(self) -> None:
+        ls_bundle = (
+            'function HQ(){return(0,ft.jsxs)("div",{className:"myst-top-nav myst-bg-translucent",children:['
+            '(0,ft.jsx)("div",{className:(0,b0.default)("block",{"lg:hidden":a&&t,"xl:hidden":!(a&&t)})})]})}'
+            'var MS=()=>{let v="ml-3 xl:ml-0 mr-3 max-w-[350px]";return(0,fr.jsx)("div",{id:"myst-primary-sidebar",'
+            'className:(0,Si.default)("myst-primary-sidebar","fixed",`xl:${u}`,"grid-gap xl:w-full xl:pointer-events-none overflow-auto",'
+            '"max-xl:w-[75vw] max-xl:max-w-[350px] max-xl:!top-0 max-xl:h-screen",{"lg:hidden":e&&i},{hidden:!p,"max-xl:z-40 xl:z-30":p,"z-10":!p}),'
+            'children:(0,fr.jsxs)("div",{className:(0,Si.default)("myst-primary-sidebar-pointer","pointer-events-auto","xl:col-margin-left flex-col","overflow-hidden max-xl:h-full",{"hidden xl:flex":!p&&!s}),'
+            'children:[(0,fr.jsxs)("div",{className:"myst-primary-sidebar-nav flex-grow"})]})})};'
+            'var RY=()=>((0,$n.jsxs)("nav",{ref:t,"aria-label":"Document Outline",className:"myst-outline not-prose"}));'
+        )
+        wgw_bundle = (
+            'function _5(){return(0,sr.jsxs)("div",{id:"skip-to-frontmatter",className:"myst-fm-block"})}'
+            'function S5(){let $=pv("(min-width: 1024px)");return(0,ki.jsx)("div",{className:"lg:col-margin-right"})}'
+        )
+        ls_patched, ls_c1 = ft.patch_myst_shell_geometry(ls_bundle)
+        self.assertGreater(ls_c1, 0)
+        for tok in (
+            '"data-sc-shell-header":"1"',
+            '"data-sc-shell-drawer":"1"',
+            '"data-sc-shell-rail":"1"',
+            '"data-sc-shell-nav-list":"1"',
+            '"data-sc-shell-outline":"1"',
+            '"lg:hidden"',
+            '`lg:${u}`',
+            'lg:w-full lg:pointer-events-none',
+            'max-lg:z-40 lg:z-30',
+            'hidden lg:flex',
+        ):
+            self.assertIn(tok, ls_patched)
+        self.assertNotIn('"xl:hidden"', ls_patched)
+        self.assertNotIn('{"lg:hidden":e&&i}', ls_patched)
+
+        ls_again, ls_c2 = ft.patch_myst_shell_geometry(ls_patched)
+        self.assertEqual(ls_c2, 0)
+        self.assertEqual(ls_again, ls_patched)
+
+        wgw_patched, wgw_c1 = ft.patch_myst_shell_geometry(wgw_bundle)
+        self.assertEqual(wgw_c1, 2)
+        self.assertIn('"data-sc-shell-article":"1"', wgw_patched)
+        self.assertIn('pv("(min-width: 1280px)")', wgw_patched)
+        wgw_again, wgw_c2 = ft.patch_myst_shell_geometry(wgw_patched)
+        self.assertEqual(wgw_c2, 0)
+        self.assertEqual(wgw_again, wgw_patched)
+
+        for label, code in (("ls", ls_patched), ("wgw", wgw_patched)):
+            p = self.tmp_dir / f"{label}.js"
+            p.write_text(code, encoding="utf-8")
+            res = subprocess.run(["node", "--check", str(p)], capture_output=True, text=True)
+            self.assertEqual(res.returncode, 0, res.stderr)
 
     def test_process_thebe_does_not_inject_pre_meta_head_script(self) -> None:
         html_file = self.tmp_dir / "page.html"

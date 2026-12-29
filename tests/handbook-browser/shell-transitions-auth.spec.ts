@@ -522,14 +522,14 @@ test('Shell geometry parity across Overview and MyST subpages at desktop, tablet
     }
 
     const expectedHeaderH = measurements[0].headerH;
-    const expectedSidebarVisible = vp.width >= 1011;
-    const expectedDrawerBtnVisible = vp.width < 1011;
+    const expectedSidebarVisible = vp.width >= 1024;
+    const expectedDrawerBtnVisible = vp.width < 1024;
     const expectedLogoW = measurements[0].logoW;
     const expectedLogoH = measurements[0].logoH;
     for (const m of measurements) {
       expect(Math.abs(m.headerH - expectedHeaderH), `${m.route}@${vp.width} header height parity`).toBeLessThanOrEqual(2);
-      expect(m.sidebarVisible, `${m.route}@${vp.width} unified 1011px rail visibility`).toBe(expectedSidebarVisible);
-      expect(m.drawerBtnVisible, `${m.route}@${vp.width} unified 1011px drawer button visibility`).toBe(expectedDrawerBtnVisible);
+      expect(m.sidebarVisible, `${m.route}@${vp.width} unified 1024px rail visibility`).toBe(expectedSidebarVisible);
+      expect(m.drawerBtnVisible, `${m.route}@${vp.width} unified 1024px drawer button visibility`).toBe(expectedDrawerBtnVisible);
       if (m.isMyst) {
         expect(m.langCurrentVisible, `${m.route}@${vp.width} .sc-lang-current visibility (>= 380px)`).toBe(vp.width >= 380);
       }

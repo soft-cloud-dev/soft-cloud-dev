@@ -564,7 +564,7 @@ test('book-theme subpage mobile and tablet navigation drawer works on /guides/ a
 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/guides/', { waitUntil: 'load' });
-  for (const vp of [{ width: 390, height: 844 }, { width: 768, height: 1024 }, { width: 1010, height: 768 }]) {
+  for (const vp of [{ width: 390, height: 844 }, { width: 768, height: 1024 }, { width: 1023, height: 768 }]) {
     await page.setViewportSize(vp);
     await page.evaluate(() => new Promise<void>(r => requestAnimationFrame(() => requestAnimationFrame(() => r()))));
     const menuButton = page.locator('button.myst-top-nav-menu-button');
@@ -1406,11 +1406,11 @@ test('Design System keeps the active third-level link visible in the rail and dr
   const menu = page.locator('.myst-top-nav-menu-button');
   const group = page.locator('#sc-canonical-sidebar details[data-group-id="design-system"]');
   const crumbs = page.locator('.sc-breadcrumbs');
-  for (const width of [1440, 1280, 1279, 1024, 1011, 390]) {
+  for (const width of [1440, 1280, 1279, 1024, 1023, 390]) {
     await page.setViewportSize({ width, height: 768 });
     await page.goto('/design-system/components/');
     await expect(crumbs.locator('a[href="/design-system"]')).toHaveText('Design System');
-    if (width < 1011) {
+    if (width < 1024) {
       await menu.click();
       await expect(page.locator('.myst-drawer-close-button')).toBeFocused();
     } else {
@@ -1432,7 +1432,7 @@ test('Design System keeps the active third-level link visible in the rail and dr
     await expect(group).toHaveCSS('padding-left', '0px');
     expect(await page.evaluate(() => window.scrollY)).toBe(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
-    if (width < 1011) {
+    if (width < 1024) {
       await page.keyboard.press('Escape');
       await expect(menu).toBeFocused();
     }

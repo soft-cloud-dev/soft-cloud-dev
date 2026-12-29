@@ -123,20 +123,25 @@ test.describe('NAV-01..NAV-07 · Left navigation drawer viewport coverage', () =
       const m = await page.evaluate(() => {
         const d = document.getElementById('drawer')!;
         const s = document.getElementById('sidebar')!;
+        const navScroll = s.querySelector<HTMLElement>('.sc-nav-scroll')!;
         const dr = d.getBoundingClientRect();
         const sr = s.getBoundingClientRect();
+        const nsr = navScroll.getBoundingClientRect();
         const dcs = getComputedStyle(d);
         const scs = getComputedStyle(s);
+        const nscs = getComputedStyle(navScroll);
         return {
           vh: window.innerHeight,
           dTop: dr.top,
           dBottom: dr.bottom,
           sTop: sr.top,
           sBottom: sr.bottom,
+          nsBottom: nsr.bottom,
           dDisplay: dcs.display,
           dOverflow: dcs.overflow,
           dMaxHeight: dcs.maxHeight,
           sOverflowY: scs.overflowY,
+          nsOverflowY: nscs.overflowY,
           sPos: scs.position,
         };
       });
@@ -147,7 +152,8 @@ test.describe('NAV-01..NAV-07 · Left navigation drawer viewport coverage', () =
       expect(Math.abs(m.dTop), `${label} drawer top=0`).toBeLessThanOrEqual(1);
       expect(Math.abs(m.dBottom - m.vh), `${label} drawer bottom=vh`).toBeLessThanOrEqual(1);
       expect(Math.abs(m.sBottom - m.vh), `${label} sidebar fills drawer to bottom`).toBeLessThanOrEqual(1);
-      expect(m.sOverflowY, `${label} sidebar scrolls independently`).toBe('auto');
+      expect(Math.abs(m.nsBottom - m.vh), `${label} nav list fills drawer to bottom`).toBeLessThanOrEqual(1);
+      expect(m.nsOverflowY, `${label} nav list scrolls independently`).toBe('auto');
       expect(m.sPos, `${label} sidebar static inside flex drawer`).toBe('static');
     };
 
@@ -162,9 +168,9 @@ test.describe('NAV-01..NAV-07 · Left navigation drawer viewport coverage', () =
     await checkOverviewDrawer('overview 844x390');
 
     const scrollTop = await page.evaluate(() => {
-      const s = document.getElementById('sidebar')!;
-      s.scrollTop = 160;
-      return s.scrollTop;
+      const navScroll = document.querySelector<HTMLElement>('#sidebar .sc-nav-scroll')!;
+      navScroll.scrollTop = 160;
+      return navScroll.scrollTop;
     });
     expect(scrollTop).toBeGreaterThan(0);
 

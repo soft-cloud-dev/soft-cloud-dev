@@ -19,6 +19,7 @@ function createMockElement(tagName, doc) {
   const listeners = new Map();
   const attrs = new Map();
   const classSet = new Set();
+  const styleProps = new Map();
   const el = {
     tagName: String(tagName).toUpperCase(),
     ownerDocument: doc,
@@ -28,6 +29,10 @@ function createMockElement(tagName, doc) {
     inert: false,
     textContent: '',
     _innerHTML: '',
+    style: {
+      setProperty: (k, v) => styleProps.set(k, String(v)),
+      getPropertyValue: (k) => styleProps.get(k) || '',
+    },
     get id() {
       return attrs.get('id') || '';
     },
@@ -246,6 +251,12 @@ function createHarness({ lang = 'en', width = 900, hideToc = true } = {}) {
     innerWidth: width,
     location: { pathname: '/', hash: '' },
     document: doc,
+    CustomEvent: class CustomEvent {
+      constructor(type, init = {}) {
+        this.type = type;
+        this.detail = init.detail;
+      }
+    },
     history: {
       pushState(_s, _t, url) {
         win.location.pathname = url;
@@ -296,18 +307,41 @@ test('localized drawer labels resolve for all 5 supported locales with fallback'
   assert.equal(getNavDrawerLocale(unknownDoc), 'en');
 });
 
-test('isHideTocDrawer and isDrawerViewport honor the hidden-TOC and Overview rail breakpoints', () => {
+test('isHideTocDrawer and isDrawerViewport honor 1024px B1 breakpoint', () => {
   const { sidebar: homeSidebar, win: homeWin } = createHarness({ width: 1024, hideToc: true });
   assert.equal(isHideTocDrawer(homeSidebar), true);
   assert.equal(isDrawerViewport(homeSidebar, homeWin), false);
-  homeWin.innerWidth = 980;
+  homeWin.innerWidth = 1023;
   assert.equal(isDrawerViewport(homeSidebar, homeWin), true);
 
-  const { sidebar: guideSidebar, win: guideWin } = createHarness({ width: 1010, hideToc: false });
+  const { sidebar: guideSidebar, win: guideWin } = createHarness({ width: 1024, hideToc: false });
   assert.equal(isHideTocDrawer(guideSidebar), false);
-  assert.equal(isDrawerViewport(guideSidebar, guideWin), true);
-  guideWin.innerWidth = 1011;
   assert.equal(isDrawerViewport(guideSidebar, guideWin), false);
+  guideWin.innerWidth = 1023;
+  assert.equal(isDrawerViewport(guideSidebar, guideWin), true);
+  guideWin.innerWidth = 1280;
+  assert.equal(isDrawerViewport(guideSidebar, guideWin), false);
+});
+
+test('controller syncs data-sc-shell-mode and data-sc-shell-* hooks across B1/B2', () => {
+  const { doc, win, topNav, sidebar } = createHarness({ width: 900, hideToc: false });
+  const cleanup = installNavDrawerController({ document: doc, window: win });
+
+  assert.equal(doc.documentElement.getAttribute('data-sc-shell-mode'), 'compact');
+  assert.equal(topNav.getAttribute('data-sc-shell-header'), '1');
+  assert.equal(sidebar.getAttribute('data-sc-shell-drawer'), '1');
+  assert.equal(sidebar.querySelector('.myst-primary-sidebar-pointer').getAttribute('data-sc-shell-rail'), '1');
+  assert.equal(sidebar.querySelector('.myst-primary-sidebar-nav').getAttribute('data-sc-shell-nav-list'), '1');
+
+  win.innerWidth = 1024;
+  win.dispatchEvent({ type: 'resize' });
+  assert.equal(doc.documentElement.getAttribute('data-sc-shell-mode'), 'intermediate');
+
+  win.innerWidth = 1280;
+  win.dispatchEvent({ type: 'resize' });
+  assert.equal(doc.documentElement.getAttribute('data-sc-shell-mode'), 'wide');
+
+  cleanup();
 });
 
 test('controller manages focus, inert modality, Escape, outside click, and route changes', () => {
@@ -373,6 +407,60 @@ test('SPA history.pushState pathname change closes an open drawer', () => {
   assert.equal(main.inert, true);
 
   win.history.pushState({}, '', '/guides');
+  assert.equal(sidebar.getAttribute('data-sc-drawer-open'), 'false');
+  assert.equal(main.inert, false);
+
+  cleanup();
+});
+
+test('header ResizeObserver updates --sc-header-height only when delta >= 0.5px', () => {
+  const { doc, win, topNav } = createHarness({ width: 1280, hideToc: false });
+  topNav.getBoundingClientRect = () => ({ width: 1280, height: 77.44 });
+  let roCb = null;
+  let observedBox = null;
+  let disconnected = false;
+  win.ResizeObserver = class {
+    constructor(cb) { roCb = cb; }
+    observe(_target, opts) { observedBox = opts?.box; }
+    unobserve() {}
+    disconnect() { disconnected = true; }
+  };
+
+  const cleanup = installNavDrawerController({ document: doc, window: win });
+  assert.equal(observedBox, 'border-box');
+  assert.equal(doc.documentElement.style.getPropertyValue('--sc-header-height'), '77.44px');
+
+  // Sub-0.5px jitter must be ignored
+  roCb([{ target: topNav, borderBoxSize: [{ blockSize: 77.7 }] }]);
+  assert.equal(doc.documentElement.style.getPropertyValue('--sc-header-height'), '77.44px');
+
+  // >= 0.5px change must update
+  roCb([{ target: topNav, borderBoxSize: [{ blockSize: 82.25 }] }]);
+  assert.equal(doc.documentElement.style.getPropertyValue('--sc-header-height'), '82.25px');
+
+  cleanup();
+  assert.equal(disconnected, true);
+});
+
+test('sc:overlay-open and bfcache pageshow reconcile an open drawer without stealing focus', () => {
+  const { doc, win, menuBtn, sidebar, main } = createHarness({ width: 820, hideToc: false });
+  const cleanup = installNavDrawerController({ document: doc, window: win });
+
+  doc.dispatchClick(menuBtn);
+  assert.equal(sidebar.getAttribute('data-sc-drawer-open'), 'true');
+  assert.equal(main.inert, true);
+
+  // Another overlay opens -> drawer closes without stealing focus to menuBtn
+  doc.activeElement = null;
+  win.dispatchEvent(new win.CustomEvent('sc:overlay-open', { detail: { id: 'search-dialog' } }));
+  assert.equal(sidebar.getAttribute('data-sc-drawer-open'), 'false');
+  assert.equal(main.inert, false);
+  assert.notEqual(doc.activeElement, menuBtn);
+
+  // Reopen, then bfcache pageshow restores stale state -> closes and clears inert
+  doc.dispatchClick(menuBtn);
+  assert.equal(sidebar.getAttribute('data-sc-drawer-open'), 'true');
+  win.dispatchEvent({ type: 'pageshow', persisted: true });
   assert.equal(sidebar.getAttribute('data-sc-drawer-open'), 'false');
   assert.equal(main.inert, false);
 
