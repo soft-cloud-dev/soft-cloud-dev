@@ -930,7 +930,7 @@ test('hero contours, #compare modal, and WCAG AA contrast in light and dark mode
   await expect(detail).toBeHidden();
 });
 
-test('nav.stats opens localized #detail inspector, preserves modifier navigation, and formats EN badges', async ({ page }) => {
+test('nav.stats provides direct 1-activation navigation to Guides, Notebooks, Projects, and Components (UX-09)', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/', { waitUntil: 'load' });
 
@@ -938,51 +938,25 @@ test('nav.stats opens localized #detail inspector, preserves modifier navigation
   await expect(statsTiles).toHaveCount(4);
   await expect(statsTiles.locator('strong')).toHaveText(['3', '3', '6', '90']);
 
-  for (const [idx, expectedCount, expectedHref] of [
-    ['0', 3, '/guides/'],
-    ['1', 3, '/notebooks/'],
-    ['2', 6, '/projects/'],
+  for (const [idx, expectedHref] of [
+    ['0', '/guides/'],
+    ['1', '/notebooks/'],
+    ['2', '/projects/'],
+    ['3', '/components/'],
   ] as const) {
-    await page.locator(`nav.stats a[data-group="${idx}"]`).click();
-    const detail = page.locator('dialog#detail');
-    await expect(detail).toBeVisible();
-    await expect(detail.locator('.component')).toHaveCount(expectedCount);
-    await expect(detail.locator('a.visit')).toHaveAttribute('href', expectedHref);
-    await page.keyboard.press('Escape');
-    await expect(detail).toBeHidden();
+    await expect(page.locator(`nav.stats a[data-group="${idx}"]`)).toHaveAttribute('href', expectedHref);
   }
 
-  const ctrlNotPrevented = await page.locator('nav.stats a[data-group="0"]').evaluate((el) => {
-    let notPrevented = false;
-    const guard = (ev: MouseEvent) => {
-      notPrevented = !ev.defaultPrevented;
-      ev.preventDefault();
-    };
-    el.addEventListener('click', guard, { once: true });
-    el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, ctrlKey: true }));
-    return notPrevented;
-  });
-  expect(ctrlNotPrevented).toBe(true);
-  await expect(page).toHaveURL(/\/$/);
-  await expect(page.locator('dialog#detail')).toBeHidden();
-
-  await page.locator('nav.stats a[data-group="3"]').click();
-  await expect(page.locator('dialog#detail')).toBeVisible();
-  await expect(page.locator('dialog#detail input[type="search"]')).toBeFocused();
-  await expect(page.locator('dialog#detail .component')).toHaveCount(90);
-  await page.keyboard.press('Escape');
+  await page.locator('nav.stats a[data-group="0"]').click();
+  await expect(page).toHaveURL(/\/guides\/?$/);
+  await page.goto('/', { waitUntil: 'load' });
+  await page.locator('nav.stats a[data-group="2"]').click();
+  await expect(page).toHaveURL(/\/projects\/?$/);
 
   await page.goto('/pl/', { waitUntil: 'load' });
   const plCompTile = page.locator('nav.stats a[data-group="3"]');
   await expect(plCompTile.locator(':scope > .lang-tag')).toHaveCount(0);
   await expect(plCompTile.locator(':scope > span > .lang-tag')).toHaveText('EN');
-
-  await page.locator('nav.stats a[data-group="2"]').click();
-  const detail = page.locator('dialog#detail');
-  await expect(detail).toBeVisible();
-  await expect(detail.locator('.component')).toHaveCount(6);
-  await expect(detail.locator('.component a[href="/pl/projects/linux/"] .lang-tag')).toHaveCount(0);
-  await expect(detail.locator('.component a[href="/projects/freebsd-lab/"] .lang-tag')).toHaveText('EN');
 });
 
 test('Reference Platform cards support selection-safe click navigation', async ({ page }) => {

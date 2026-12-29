@@ -748,32 +748,9 @@ if (detailDialog && detailTitle && detailBody) {
     filterInput.focus();
   }
 
-  const GROUP_KEYS = ['guides', 'notebooks', 'projects'];
-  const GROUP_FALLBACK_TITLES = [
-    strings.statsGuides || 'Guides',
-    strings.statsNotebooks || 'Notebooks',
-    strings.statsProjects || 'Projects',
-  ];
-
-  for (const tile of document.querySelectorAll('.stats a[data-group]')) {
-    tile.addEventListener('click', (event) => {
-      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
-        return;
-      }
-      event.preventDefault();
-      const idx = Number(tile.dataset.group);
-      if (idx === 3) {
-        openLibraryModal('', strings.galleryHeading || 'Web Awesome');
-      } else if (idx >= 0 && idx <= 2) {
-        openGroupModal(
-          GROUP_KEYS[idx],
-          GROUP_FALLBACK_TITLES[idx],
-          tile.getAttribute('href'),
-          tile.hasAttribute('data-sc-en-only')
-        );
-      }
-    });
-  }
+  // UX-09: Summary tiles (nav.stats a[data-group]) navigate directly in 1 activation
+  // to /guides/, /notebooks/, /projects/, and /components/. Keep #detail for gallery & compare.
+  void openGroupModal;
 
   for (const catBtn of document.querySelectorAll('.gallery button[data-cat]')) {
     catBtn.addEventListener('click', () => {
