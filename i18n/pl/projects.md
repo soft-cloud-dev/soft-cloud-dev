@@ -1,9 +1,9 @@
 ---
-title: Systemy i laboratoria
+title: Projekty
 description: Katalog projektów Platformy referencyjnej obejmujący systemy, rejestry internetowe, inteligencję leksykalną i bezpieczeństwo.
 ---
 
-# Systemy i laboratoria
+# Projekty
 
 ```{anywidget} ./widgets/voice-player.mjs
 {

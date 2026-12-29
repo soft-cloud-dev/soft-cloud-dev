@@ -1045,6 +1045,10 @@ def _build_breadcrumbs_index(
             "design-system.md": labels.get("design_system", "Design System"),
             "identity.md": labels.get("design_identity", "Identity"),
         }
+        projects_parent_label = str(labels.get("group_projects") or "Projects").strip()
+        projects_parent_href = route_url_for_page(prefix, "projects", base_url=outer_base_url)
+        notebooks_parent_label = str(labels.get("group_notebooks") or "Notebooks").strip()
+        notebooks_parent_href = route_url_for_page(prefix, "notebooks", base_url=outer_base_url)
 
         def walk_toc(
             entries: list[dict[str, Any]],
@@ -1071,12 +1075,38 @@ def _build_breadcrumbs_index(
                             or _extract_document_title(doc_path, leaf_slug)
                         )
 
-                        indices = [home_idx]
-                        for anc_title, anc_file, anc_href in ancestors:
-                            if anc_file == rel_clean:
-                                continue
-                            indices.append(add_node(anc_title, anc_href))
-                        indices.append(add_node(leaf_label, leaf_href))
+                        # UX-04 canonical parent alignment:
+                        # - /projects/ -> Home > Projects
+                        # - /projects/* -> Home > Projects > <Project>
+                        # - /experiment/, /webawesome-docs/, /identity-geometry/ -> Home > Notebooks > <Notebook>
+                        if leaf_key == "projects":
+                            indices = [home_idx, add_node(leaf_label, leaf_href)]
+                        elif leaf_key.startswith("projects/"):
+                            indices = [
+                                home_idx,
+                                add_node(projects_parent_label, projects_parent_href),
+                                add_node(leaf_label, leaf_href),
+                            ]
+                        elif leaf_key in (
+                            "experiment",
+                            "notebooks/experiment",
+                            "webawesome-docs",
+                            "notebooks/webawesome-docs",
+                            "identity-geometry",
+                            "notebooks/identity-geometry",
+                        ):
+                            indices = [
+                                home_idx,
+                                add_node(notebooks_parent_label, notebooks_parent_href),
+                                add_node(leaf_label, leaf_href),
+                            ]
+                        else:
+                            indices = [home_idx]
+                            for anc_title, anc_file, anc_href in ancestors:
+                                if anc_file == rel_clean:
+                                    continue
+                                indices.append(add_node(anc_title, anc_href))
+                            indices.append(add_node(leaf_label, leaf_href))
                         trails[leaf_key] = indices
 
                 if isinstance(children, list) and children:
@@ -1245,6 +1275,32 @@ def build_route_manifest(
         prov_cache=prov_cache,
     )
 
+    from route_map import build_canonical_route_map, validate_route_map
+
+    canonical_route_map = build_canonical_route_map(
+        root=root,
+        locales_cfg=locales_cfg,
+        base_myst=base_myst,
+        outer_base_url=outer_base_url,
+        output_html_dir=output_html_dir,
+        file_slug_map=file_slug_map,
+    )
+    validate_route_map(
+        canonical_route_map,
+        locale_codes=tuple(enabled_locales.keys()),
+        base_url=outer_base_url,
+        output_html_dir=output_html_dir,
+        raise_on_error=True,
+    )
+
+    # Ensure canonical UX-04 route aliases are always represented in route-manifest.json
+    for doc_id, rec in canonical_route_map.items():
+        if doc_id not in pages_meta:
+            continue
+        for route_alias in rec.get("route_aliases", []):
+            if route_alias and route_alias != doc_id and route_alias not in aliases:
+                aliases[route_alias] = doc_id
+
     return {
         "schema_version": "1.0",
         "default_locale": default_locale,
@@ -1254,6 +1310,7 @@ def build_route_manifest(
         "pages": pages_meta,
         "aliases": aliases,
         "breadcrumbs": breadcrumbs_index,
+        "route_map": canonical_route_map,
     }
 
 

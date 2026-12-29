@@ -538,9 +538,9 @@
         {
           "index": "cell-0",
           "source_heading": "markdown-0",
-          "source_sha256": "06bc58f460c601b781536bc37c1390625738513e66a800433bcbb83ac1d53a82",
+          "source_sha256": "fc6e7b48e1b5709f8a022dfe891f72d237b1051500ca8bfccc94c61fcf1d4714",
           "translated_heading": "markdown-0",
-          "translated_sha256": "d6df010bc0754a858ef32733724d059a2e9e32028e606c26785ad78225b4e33e"
+          "translated_sha256": "f0d05ecc68a0421bdbd0bd60806c2c2fda449d778b6cd548edb6f2ad362888e1"
         },
         {
           "index": "cell-1",
@@ -564,10 +564,10 @@
           "translated_sha256": "4adb546c333e7bb9f44131e2bc33e7e0fa23b7d3c3b7e85bc6632a2b35776806"
         }
       ],
-      "source_commit": "b631213885774d19a397cb30be60833b166308b2",
+      "source_commit": "5cd7b1d313025013a4608ec9a4c1f59485d9422f",
       "source_path": "notebooks/experiment.ipynb",
-      "source_sha256": "d7384b9d08c3ea04a8ba34ef86ee230dbe957f923fd3208fb6f764cd836a3385",
-      "translated_sha256": "303e155e699a40a4cafeceaff015a8672781a2ecacbb938bb2b807cfead43dc5",
+      "source_sha256": "17bf120cb5867c3b098d9edeacf900a3f749a2427a484c6606e540382310de05",
+      "translated_sha256": "b1143dd520eded653f52c1f130a6fa7a294301f9781e78c1bef9c1083c3588e8",
       "translation_model": "gemini-2.5-flash"
     },
     "notebooks/webawesome-docs.ipynb": {
@@ -810,9 +810,9 @@
         {
           "index": "frontmatter",
           "source_heading": "__frontmatter__",
-          "source_sha256": "d5319ed46dd4d1bf4f3f76145dba22c5522fd4e339b1df62eaaf69152b1297d6",
+          "source_sha256": "fe3bfe80c36635f42b5b12f287e92c75f4b6c396f7f7b29cca5f7ba57d033fe0",
           "translated_heading": "__frontmatter__",
-          "translated_sha256": "2c977f0096018a5bf3dfd08a83cb5a056b8748fe290e29103882a4fc547f2893"
+          "translated_sha256": "dad858d582f0d21f170e96769862ffb7d111af1d0cd5c8c18ea595e123e52614"
         },
         {
           "index": "0",
@@ -823,10 +823,10 @@
         },
         {
           "index": "1",
-          "source_heading": "Systems & Laboratories",
-          "source_sha256": "f191dbd7efa62fe6d95e2deea80a8de4ef63088295c0bbcf3c2c9ebb6436c882",
-          "translated_heading": "Sistemas y laboratorios",
-          "translated_sha256": "0232db06acba342478ebe7be0153ab9b30af120dafbcfe51d1ff1421d9605f55"
+          "source_heading": "Projects",
+          "source_sha256": "ce45e3a21a73f738ae0c87d0e16a9c1bbce87fb20983726123a8092a9e040641",
+          "translated_heading": "Proyectos",
+          "translated_sha256": "9533d3f12d3f6def5ee9d830993e6eadc8e65f9d9e33e81e5fa9446c8d618115"
         },
         {
           "index": "2",
@@ -857,10 +857,10 @@
           "translated_sha256": "061277818e6c2935a981d0f194d7afc76ead621ca80cf64bd01ba07cb83c733a"
         }
       ],
-      "source_commit": "a6d43da67a09478a890c1f416b45430bef349126",
+      "source_commit": "5cd7b1d313025013a4608ec9a4c1f59485d9422f",
       "source_path": "projects.md",
-      "source_sha256": "481433c0d79965d6ca67fb25ef3f48c1c90498db23bd7631f723b4dd5ff2082a",
-      "translated_sha256": "797a9ea13aacac0cc57f57b872f37df2e3b61ce693c8597dde0e8532d596f15e",
+      "source_sha256": "fe6bb94c3f9d6091b3417f06d529588d3a9897600ab956c5959db7b8ea11d0e1",
+      "translated_sha256": "6e2128ad345923b2471062b845eacd55193ced99c50122b444478bc01fc6026c",
       "translation_model": "gemini-2.5-flash"
     },
     "projects/freeipa.md": {
@@ -1039,7 +1039,7 @@
   },
   "glossary_sha256": "7e61cfea188c43c644698c11ae5c977ace9779d96abca314fea4b54c22a51afb",
   "locale": "es",
-  "provenance_sha256": "5fee314ed0887d39ccf6ab7f5629c59875b0bb7e2589c51e0ecae181c0b7d211",
+  "provenance_sha256": "e9f8fbd701d3717205606f861c0dc680e3150161a12349d130d5dce0f054fd5d",
   "schema_version": "1.0",
   "source_locale": "en"
 }

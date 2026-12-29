@@ -1,9 +1,9 @@
 ---
-title: Sistemas y laboratorios
+title: Proyectos
 description: Catálogo de proyectos de la Plataforma de referencia en sistemas, registros de Internet, inteligencia léxica y seguridad.
 ---
 
-# Sistemas y laboratorios
+# Proyectos
 
 ```{anywidget} ./widgets/voice-player.mjs
 {

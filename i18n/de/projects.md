@@ -1,9 +1,9 @@
 ---
-title: Systeme und Labore
+title: Projekte
 description: Projektkatalog der Referenzplattform für Systeme, Internet-Register, lexikalische Intelligenz und Sicherheit.
 ---
 
-# Systeme und Labore
+# Projekte
 
 ```{anywidget} ./widgets/voice-player.mjs
 {

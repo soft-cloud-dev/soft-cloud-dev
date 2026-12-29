@@ -41,6 +41,10 @@ from i18n_utils import (
     page_slug_from_rel_path,
     route_url_for_page,
 )
+from route_map import (
+    LEGACY_SEARCH_ALIASES_BY_ID,
+    resolve_projects_category_fragments,
+)
 
 PRIORITY_SLUGS = (
     "experiment",
@@ -1294,18 +1298,8 @@ def build_search_index(
 
     notebook_slugs = {"experiment", "webawesome-docs", "identity-geometry", "notebooks"}
     notebook_aliases_map: dict[str, list[str]] = {
-        "experiment": [
-            "python",
-            "py",
-            "cpython",
-            PINNED_PYTHON_VERSION,
-            "runtime",
-            "verification",
-            "verify your python environment",
-        ],
-        "webawesome-docs": ["webawesome", "ui", "ssr", "components"],
-        "identity-geometry": ["geometry", "rc.4", "marks", "svg"],
-        "notebooks": ["notebooks", "jupyter", "computational"],
+        k: list(LEGACY_SEARCH_ALIASES_BY_ID.get(k, []))
+        for k in notebook_slugs
     }
     if ov.get("feature_title"):
         notebook_aliases_map["experiment"].append(str(ov["feature_title"]))
@@ -1313,18 +1307,15 @@ def build_search_index(
         notebook_aliases_map["experiment"].append(str(ov["notebooks_experiment"]))
 
     page_aliases_map: dict[str, list[str]] = {
-        "guides": ["publish", "authoring"],
-        "projects/linux": ["linux", "node linux", "bhyve"],
-        "projects/freeipa": ["freeipa", "identity", "directory"],
-        "architecture": ["spec", "specification"],
-        "components": ["catalog", "web awesome", "ui components"],
-        "ui-library": ["ui", "patterns"],
-        "projects": ["dossiers", "laboratories"],
+        k: list(v)
+        for k, v in LEGACY_SEARCH_ALIASES_BY_ID.items()
+        if k not in notebook_slugs
     }
     if ov.get("guide_publish"):
-        page_aliases_map["guides"].append(str(ov["guide_publish"]))
+        page_aliases_map.setdefault("guides", []).append(str(ov["guide_publish"]))
 
     toc_files = discover_toc_files(base_myst.get("project", {}).get("toc", []))
+    route_map_entries = route_manifest.get("route_map") if isinstance(route_manifest.get("route_map"), dict) else {}
     seen_slugs: set[str] = set()
     pages_by_slug: dict[str, dict[str, Any]] = {}
     notebooks_by_slug: dict[str, dict[str, Any]] = {}
@@ -1346,6 +1337,12 @@ def build_search_index(
                 desc = en_desc
         else:
             title, desc = en_title, en_desc
+
+        rm_rec = route_map_entries.get(slug) if isinstance(route_map_entries, dict) else None
+        if isinstance(rm_rec, dict) and slug in ("experiment", "projects", "projects/registries"):
+            rm_title = (rm_rec.get("titles") or {}).get(locale_code)
+            if rm_title:
+                title = str(rm_title)
 
         href = _resolve_route_href(
             route_manifest, slug, locale_code, default_locale, base_url, output_html_dir=output_html_dir
@@ -2040,13 +2037,24 @@ def render_overview_html(
     base_esc = html_lib.escape(base_url, quote=True)
     showcase_copy = SHOWCASE_CARDS_AND_LAYERS.get(locale_code, SHOWCASE_CARDS_AND_LAYERS["en"])
     sc_en_badge_html = f'<span class="sc-show-lang lang-tag" title="{en_doc_title}">EN</span>'
+    projects_cat_frags = resolve_projects_category_fragments(
+        root=repo_root,
+        locale_code=locale_code,
+        default_locale=default_locale,
+        locale_info=locale_info,
+        output_html_dir=output_html_dir,
+    )
 
     def sc_build_link(label: str, slug: str, extra_cls: str = "", leading_html: str = "") -> str:
-        en_only = is_en_only(slug)
+        base_slug, sep, frag = slug.partition("#")
+        en_only = is_en_only(base_slug)
+        href_val = link(base_slug)
+        if sep and frag:
+            href_val = f"{href_val}#{html_lib.escape(frag, quote=True)}"
         cls_attr = f' class="{html_lib.escape(extra_cls, quote=True)}"' if extra_cls else ""
         badge = f" {sc_en_badge_html}" if en_only else ""
         return (
-            f'<a{cls_attr} href="{link(slug)}"{en_attrs(en_only)}>'
+            f'<a{cls_attr} href="{href_val}"{en_attrs(en_only)}>'
             f'{leading_html}{html_lib.escape(label)}{badge}</a>'
         )
 
@@ -2057,8 +2065,14 @@ def render_overview_html(
     )
     sc_cards_html_parts: list[str] = []
     for idx, (mark, title_txt, card_slug, desc_txt, sublinks) in enumerate(showcase_copy["cards"]):
+        # Multi-project category cards link to their genuine category heading on /projects/#<id>
+        resolved_card_slug = (
+            f"projects#{projects_cat_frags[idx]}"
+            if idx in (0, 3) and idx < len(projects_cat_frags)
+            else card_slug
+        )
         sub_html = "".join(sc_build_link(sl, ss) for sl, ss in sublinks)
-        card_link_html = sc_build_link(title_txt, card_slug, extra_cls="sc-show-card-link")
+        card_link_html = sc_build_link(title_txt, resolved_card_slug, extra_cls="sc-show-card-link")
         sc_cards_html_parts.append(
             f'<div class="sc-show-card">'
             f'<div class="sc-show-card-head">'

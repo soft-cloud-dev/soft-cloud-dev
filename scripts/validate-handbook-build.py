@@ -169,6 +169,21 @@ def validate(root: Path) -> list[str]:
                     f"route-manifest.json missing alias {alias_slug!r} -> {canon_slug!r} "
                     f"(got {aliases_map.get(alias_slug)!r})"
                 )
+        route_map = manifest.get("route_map")
+        if isinstance(route_map, dict) and route_map:
+            tools_dir = Path(__file__).resolve().parent.parent / "tools"
+            if str(tools_dir) not in sys.path:
+                sys.path.insert(0, str(tools_dir))
+            from route_map import validate_route_map
+
+            rm_errors = validate_route_map(
+                route_map,
+                locale_codes=tuple((manifest.get("locales") or {}).keys()) or ("en", "pl", "de", "es", "fr"),
+                base_url=base_url,
+                output_html_dir=root,
+                raise_on_error=False,
+            )
+            errors.extend(f"route_map: {e}" for e in rm_errors)
     else:
         errors.append("Missing handbook route manifest")
 

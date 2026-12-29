@@ -31,7 +31,7 @@ project:
         - file: projects/freebsd-lab.md
           title: FreeBSD Laboratory
         - file: projects/registries.md
-          title: Internet Registries
+          title: Internet Registries (NSDB & RIRDB)
         - file: projects/tokendb.md
           title: Lexical Intelligence
         - file: projects/browser-gateway.md
@@ -51,6 +51,7 @@ project:
         - title: Verification & UI Labs
           children:
             - file: notebooks/experiment.ipynb
+              title: Verify your Python environment
             - file: notebooks/webawesome-docs.ipynb
             - file: notebooks/identity-geometry.ipynb
         - title: Visual Identity

@@ -91,7 +91,7 @@ test.describe('Breadcrumb navigation', () => {
         const trail = await readBreadcrumbItems(page);
         expect(trail.items).toEqual([
           { tag: 'a', text: 'SoftCloud Hub', href: '/', ariaCurrent: null, liText: 'SoftCloud Hub' },
-          { tag: 'a', text: 'Systems & Laboratories', href: '/projects', ariaCurrent: null, liText: 'Systems & Laboratories' },
+          { tag: 'a', text: 'Projects', href: '/projects', ariaCurrent: null, liText: 'Projects' },
           { tag: 'a', text: 'Node Linux', href: '/projects/linux', ariaCurrent: 'page', liText: 'Node Linux' },
         ]);
       });
@@ -141,7 +141,7 @@ test.describe('Breadcrumb navigation', () => {
         label: 'Nawigacja okruszkowa',
         items: [
           { text: 'SoftCloud Hub', href: '/pl/' },
-          { text: 'Systemy i laboratoria', href: '/pl/projects' },
+          { text: 'Projekty', href: '/pl/projects' },
           { text: 'Węzeł Linux', href: '/pl/projects/linux' },
         ],
       },

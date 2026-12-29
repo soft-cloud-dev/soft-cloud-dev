@@ -1,9 +1,9 @@
 ---
-title: Systèmes et laboratoires
+title: Projets
 description: Catalogue des projets de la Plateforme de référence couvrant les systèmes, les registres Internet, l'intelligence lexicale et la sécurité.
 ---
 
-# Systèmes et laboratoires
+# Projets
 
 ```{anywidget} ./widgets/voice-player.mjs
 {

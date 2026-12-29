@@ -1,9 +1,9 @@
 ---
-title: Systems & Laboratories
+title: Projects
 description: Reference Platform project catalog across systems, Internet registries, lexical intelligence, and security.
 ---
 
-# Systems & Laboratories
+# Projects
 
 ```{anywidget} ./widgets/voice-player.mjs
 {

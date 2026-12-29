@@ -125,7 +125,7 @@ class TestBreadcrumbNavigation(unittest.TestCase):
             [(i["label"], i["href"], i["current"]) for i in pl_linux[2]],
             [
                 ("SoftCloud Hub", "/pl/", False),
-                ("Systemy i laboratoria", "/pl/projects", False),
+                ("Projekty", "/pl/projects", False),
                 ("Węzeł Linux", "/pl/projects/linux", True),
             ],
         )
