@@ -406,7 +406,18 @@ function installDeferredValidation(formEl, doc) {
 
 let activeDialogController = null;
 
-function ensureAuthDialog(authClient, doc = document) {
+function makeIdentityImg(doc, src, className, { width, height } = {}) {
+  const img = doc.createElement("img");
+  img.className = className;
+  img.src = src;
+  img.alt = "";
+  img.setAttribute("decoding", "async");
+  if (width) img.width = width;
+  if (height) img.height = height;
+  return img;
+}
+
+function ensureAuthDialog(authClient, doc = document, baseUrl = "") {
   if (
     activeDialogController &&
     activeDialogController.element?.isConnected &&
@@ -421,6 +432,8 @@ function ensureAuthDialog(authClient, doc = document) {
 
   const copy = getCopy(doc);
   const cfg = authClient.getConfig();
+  const cleanBase = String(baseUrl || "").replace(/\/+$/, "");
+  const idBase = `${cleanBase}/static/identity/rc.4`;
 
   dialog = doc.createElement("dialog");
   dialog.id = "sc-auth-dialog";
@@ -428,13 +441,32 @@ function ensureAuthDialog(authClient, doc = document) {
   dialog.setAttribute("closedby", "any");
   dialog.setAttribute("aria-labelledby", "sc-auth-dialog-title");
 
+  // Quiet-zone container framing an opaque #FFFFFF / #0B0F19 UI island.
+  const panel = doc.createElement("div");
+  panel.className = "sc-auth-dialog__panel sc-id-access-panel";
+  panel.append(
+    makeIdentityImg(
+      doc,
+      `${idBase}/graphics/light/cross/pattern/lattice.svg`,
+      "sc-id-mark-light sc-id-access-panel__bg sc-auth-dialog__bg"
+    ),
+    makeIdentityImg(
+      doc,
+      `${idBase}/graphics/dark/cross/pattern/lattice.svg`,
+      "sc-id-mark-dark sc-id-access-panel__bg sc-auth-dialog__bg"
+    )
+  );
+
   const inner = doc.createElement("div");
-  inner.className = "sc-auth-dialog__inner";
+  inner.className = "sc-auth-dialog__inner sc-id-surface";
 
   // Header
   const head = doc.createElement("div");
   head.className = "sc-auth-dialog__head";
+  const brand = doc.createElement("div");
+  brand.className = "sc-auth-dialog__brand";
   const headText = doc.createElement("div");
+  headText.className = "sc-auth-dialog__head-text";
   const eyebrow = doc.createElement("p");
   eyebrow.className = "sc-auth-dialog__eyebrow";
   eyebrow.textContent = "SoftCloud Identity";
@@ -445,7 +477,22 @@ function ensureAuthDialog(authClient, doc = document) {
   const subtitle = doc.createElement("p");
   subtitle.className = "sc-auth-dialog__subtitle";
   subtitle.textContent = fmt(copy.signInSubtitle, { realm: cfg.realm });
-  headText.append(eyebrow, title, subtitle);
+  headText.append(eyebrow, title);
+  brand.append(
+    makeIdentityImg(
+      doc,
+      `${idBase}/svg/cross.svg`,
+      "sc-id-mark-light sc-auth-dialog__mark",
+      { width: 36, height: 36 }
+    ),
+    makeIdentityImg(
+      doc,
+      `${idBase}/svg/cross-dark.svg`,
+      "sc-id-mark-dark sc-auth-dialog__mark",
+      { width: 36, height: 36 }
+    ),
+    headText
+  );
 
   const closeBtn = doc.createElement("button");
   closeBtn.type = "button";
@@ -453,7 +500,7 @@ function ensureAuthDialog(authClient, doc = document) {
   closeBtn.setAttribute("aria-label", copy.close);
   closeBtn.appendChild(makeSvg("M6 6L18 18M18 6L6 18", "0 0 24 24", doc));
   closeBtn.addEventListener("click", () => dialog.close());
-  head.append(headText, closeBtn);
+  head.append(brand, closeBtn);
 
   // Alert box
   const alertBox = doc.createElement("div");
@@ -604,8 +651,9 @@ function ensureAuthDialog(authClient, doc = document) {
   portalLink.textContent = copy.freeipaPortal;
   foot.append(realmSpan, portalLink);
 
-  inner.append(head, form, ssoContainer, foot);
-  dialog.appendChild(inner);
+  inner.append(head, subtitle, form, ssoContainer, foot);
+  panel.appendChild(inner);
+  dialog.appendChild(panel);
   doc.body.appendChild(dialog);
 
   installLightDismissFallback(dialog);
@@ -891,7 +939,7 @@ export async function mountAccountMenu(hostEl, opts = {}) {
   if (typeof hostEl._scAccCleanup === "function") {
     hostEl._scAccCleanup();
   }
-  const dialogCtrl = ensureAuthDialog(authClient, doc);
+  const dialogCtrl = ensureAuthDialog(authClient, doc, baseUrl);
 
   hostEl.classList.add("sc-acc-host");
   hostEl.classList.remove("sc-acc-host--sidebar-footer");

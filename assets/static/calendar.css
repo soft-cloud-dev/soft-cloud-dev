@@ -13,6 +13,8 @@
 .sc-cal {
   --sc-cal-bg: #ffffff;
   --sc-cal-surface: #f8f9fb;
+  --sc-cal-gate-surface: #ffffff;
+  --sc-cal-gate-shadow: 0 12px 28px rgba(9, 10, 13, 0.14);
   --sc-cal-surface-alt: #f1f4f9;
   --sc-cal-hover: #eaeef5;
   --sc-cal-text: #0d1321;
@@ -73,6 +75,8 @@
   :root:not([data-theme="light"]):not(.light) .sc-cal:not([data-theme="light"]) {
     --sc-cal-bg: #0f1726;
     --sc-cal-surface: #141f31;
+    --sc-cal-gate-surface: #0b0f19;
+    --sc-cal-gate-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
     --sc-cal-surface-alt: #1a283e;
     --sc-cal-hover: #21324c;
     --sc-cal-text: #f3f6fc;
@@ -107,6 +111,8 @@
 .sc-cal[data-theme="dark"] {
   --sc-cal-bg: #0f1726;
   --sc-cal-surface: #141f31;
+  --sc-cal-gate-surface: #0b0f19;
+  --sc-cal-gate-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
   --sc-cal-surface-alt: #1a283e;
   --sc-cal-hover: #21324c;
   --sc-cal-text: #f3f6fc;
@@ -134,18 +140,100 @@
   --sc-cal-cat-personal-fg: #d8b4fe;
 }
 
-/* Unauthenticated Gate */
+/* Unauthenticated Gate (Cross quiet-zone lattice + opaque UI island) */
 .sc-cal-gate {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  min-height: 16rem;
   margin: 1.5rem 0;
-  padding: clamp(1rem, 3vw, 2rem);
+  padding: clamp(0.85rem, 3.5vw, 2rem);
   overflow-wrap: anywhere;
   border: 1px solid var(--sc-cal-border);
-  border-radius: 14px;
-  background: var(--sc-cal-surface);
+  border-radius: 12px;
+  background-color: var(--sc-cal-gate-surface);
 }
 
-.sc-cal-gate__eyebrow {
-  margin: 0 0 0.45rem;
+.sc-cal-gate__bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0 !important;
+  object-fit: cover;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.sc-cal-gate__surface {
+  position: relative;
+  width: 100%;
+  max-width: 34rem;
+  padding: clamp(1rem, 3.5vw, 1.5rem);
+  border: 1px solid var(--sc-cal-border);
+  border-radius: 12px;
+  background: var(--sc-cal-gate-surface);
+  color: var(--sc-cal-text);
+  box-shadow: var(--sc-cal-gate-shadow);
+}
+
+.sc-cal-gate__brand {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+  min-width: 0;
+}
+
+.sc-cal-gate__brand-text {
+  min-width: 0;
+  flex: 1;
+}
+
+.sc-cal-gate__mark {
+  width: 36px;
+  height: 36px;
+  margin: 0.1rem 0 0 !important;
+  flex: none;
+}
+
+.sc-cal-gate .sc-id-mark-light {
+  display: block !important;
+}
+
+.sc-cal-gate .sc-id-mark-dark {
+  display: none !important;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]):not(.light) .sc-cal:not([data-theme="light"]) .sc-cal-gate .sc-id-mark-light {
+    display: none !important;
+  }
+  :root:not([data-theme="light"]):not(.light) .sc-cal:not([data-theme="light"]) .sc-cal-gate .sc-id-mark-dark {
+    display: block !important;
+  }
+}
+
+:is(:root[data-theme="dark"], :root.dark, :root.wa-dark) .sc-cal:not([data-theme="light"]) .sc-cal-gate .sc-id-mark-light,
+.sc-cal[data-theme="dark"] .sc-cal-gate .sc-id-mark-light {
+  display: none !important;
+}
+
+:is(:root[data-theme="dark"], :root.dark, :root.wa-dark) .sc-cal:not([data-theme="light"]) .sc-cal-gate .sc-id-mark-dark,
+.sc-cal[data-theme="dark"] .sc-cal-gate .sc-id-mark-dark {
+  display: block !important;
+}
+
+@media (forced-colors: active) {
+  .sc-cal-gate .sc-cal-gate__bg {
+    display: none !important;
+  }
+}
+
+.sc-cal-gate .sc-cal-gate__surface .sc-cal-gate__eyebrow {
+  margin: 0 0 0.3rem;
   line-height: 1.4;
   font-size: 0.75rem;
   font-weight: 700;
@@ -154,9 +242,9 @@
   color: var(--sc-cal-accent);
 }
 
-.sc-cal-gate h2 {
-  margin: 0 0 0.65rem;
-  font-size: clamp(1.25rem, 3vw, 1.5rem);
+.sc-cal-gate .sc-cal-gate__surface h2 {
+  margin: 0;
+  font-size: clamp(1.2rem, 3vw, 1.45rem);
   line-height: 1.25;
   letter-spacing: -0.025em;
   text-wrap: balance;
@@ -164,9 +252,9 @@
   color: var(--sc-cal-text);
 }
 
-.sc-cal-gate p:not(.sc-cal-gate__eyebrow) {
+.sc-cal-gate .sc-cal-gate__surface .sc-cal-gate__desc {
   max-width: 60ch;
-  margin: 0 0 1.25rem;
+  margin: 0 0 1.15rem;
   color: var(--sc-cal-muted);
   line-height: 1.55;
 }

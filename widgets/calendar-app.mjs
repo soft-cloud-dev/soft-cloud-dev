@@ -1258,12 +1258,53 @@ function render({ model, el, signal }) {
   verifyingEl.setAttribute("role", "status");
   verifyingEl.setAttribute("aria-live", "polite");
 
+  const idBase = `${baseUrl}/static/identity/rc.4`;
+  const makeGateImg = (src, className, dims = {}) => {
+    const img = document.createElement("img");
+    img.className = className;
+    img.src = src;
+    img.alt = "";
+    img.setAttribute("decoding", "async");
+    if (dims.width) img.width = dims.width;
+    if (dims.height) img.height = dims.height;
+    return img;
+  };
+
   const gateEl = document.createElement("section");
-  gateEl.className = "sc-cal-gate";
+  gateEl.className = "sc-cal-gate sc-id-access-panel";
+  gateEl.append(
+    makeGateImg(
+      `${idBase}/graphics/light/cross/pattern/lattice.svg`,
+      "sc-id-mark-light sc-id-access-panel__bg sc-cal-gate__bg"
+    ),
+    makeGateImg(
+      `${idBase}/graphics/dark/cross/pattern/lattice.svg`,
+      "sc-id-mark-dark sc-id-access-panel__bg sc-cal-gate__bg"
+    )
+  );
+  const gateSurface = document.createElement("div");
+  gateSurface.className = "sc-cal-gate__surface sc-id-surface";
+  const gateBrand = document.createElement("div");
+  gateBrand.className = "sc-cal-gate__brand";
+  const gateBrandText = document.createElement("div");
+  gateBrandText.className = "sc-cal-gate__brand-text";
   const gateEyebrow = document.createElement("p");
   gateEyebrow.className = "sc-cal-gate__eyebrow";
   const gateHeading = document.createElement("h2");
+  gateBrandText.append(gateEyebrow, gateHeading);
+  gateBrand.append(
+    makeGateImg(`${idBase}/svg/cross.svg`, "sc-id-mark-light sc-cal-gate__mark", {
+      width: 36,
+      height: 36,
+    }),
+    makeGateImg(`${idBase}/svg/cross-dark.svg`, "sc-id-mark-dark sc-cal-gate__mark", {
+      width: 36,
+      height: 36,
+    }),
+    gateBrandText
+  );
   const gateDesc = document.createElement("p");
+  gateDesc.className = "sc-cal-gate__desc";
   const gateActions = document.createElement("div");
   gateActions.className = "sc-cal-gate__actions";
   const gateBtn = document.createElement("button");
@@ -1273,7 +1314,8 @@ function render({ model, el, signal }) {
     window.SoftCloudAccount?.openSignIn?.();
   });
   gateActions.appendChild(gateBtn);
-  gateEl.append(gateEyebrow, gateHeading, gateDesc, gateActions);
+  gateSurface.append(gateBrand, gateDesc, gateActions);
+  gateEl.appendChild(gateSurface);
 
   const appShellEl = document.createElement("div");
   appShellEl.className = "sc-cal-shell";
