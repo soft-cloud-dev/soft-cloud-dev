@@ -97,7 +97,7 @@ class TestOverviewRenderer(unittest.TestCase):
                     self.assertIn(expected_h1, soup.select_one("main h1").get_text(" ", strip=True))
                     self.assertIsNotNone(soup.select_one("#dock[data-sc-shell-rail='1'] #sidebar"))
                     self.assertIsNotNone(soup.select_one("#sidebar > .sc-nav-scroll[data-sc-shell-nav-list='1']"))
-                    self.assertEqual(len(soup.select("#sidebar > .sc-nav-scroll > nav")), 3)
+                    self.assertEqual(len(soup.select("#sidebar > .sc-nav-scroll > nav")), 4)
                     self.assertIsNotNone(soup.select_one("header.toolbar[data-sc-shell-header='1']"))
                     self.assertIsNotNone(soup.select_one("main#main[data-sc-shell-article='1']"))
                     self.assertIsNone(soup.select_one(".overview-projects"))
@@ -291,9 +291,14 @@ class TestOverviewRenderer(unittest.TestCase):
                     )
                     self.assertTrue((out_dir / "static" / "overview" / "notebooks" / f"experiment-{code}.ipynb").is_file())
                     sidebar_sections = shell_data["sidebar"]
-                    self.assertEqual([sec["id"] for sec in sidebar_sections], ["handbook", "projects", "design"])
+                    self.assertEqual([sec["id"] for sec in sidebar_sections], ["handbook", "workspace", "projects", "design"])
+                    self.assertEqual([it.get("slug") for it in sidebar_sections[1]["items"]], ["calendar"])
+                    self.assertEqual(
+                        [it.get("id") for it in sidebar_sections[3]["items"]],
+                        ["identity", "design-system", "ui-library"],
+                    )
                     proj_dossiers = next(
-                        it for it in sidebar_sections[1]["items"] if it.get("id") == "project-dossiers"
+                        it for it in sidebar_sections[2]["items"] if it.get("id") == "project-dossiers"
                     )
                     self.assertEqual(len(proj_dossiers["children"]), 6)
                     self.assertEqual(proj_dossiers["children"][0]["slug"], "projects/linux")

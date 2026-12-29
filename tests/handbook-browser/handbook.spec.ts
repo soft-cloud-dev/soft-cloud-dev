@@ -1184,7 +1184,7 @@ test('unified subpage shell, canonical sidebar, >= 32px gutter, 320px fit, and z
 
     const sidebar = page.locator('#sc-canonical-sidebar');
     await expect(sidebar).toBeVisible();
-    await expect(sidebar.locator('h2')).toHaveText(['Handbook', 'Projects', 'Design']);
+    await expect(sidebar.locator('h2')).toHaveText(['Handbook', 'Workspace', 'Projects', 'Design']);
     for (const slug of ['linux', 'freebsd-lab', 'registries', 'tokendb', 'browser-gateway', 'freeipa']) {
       await expect(sidebar.locator(`a[href="/projects/${slug}/"]`)).toBeAttached();
     }

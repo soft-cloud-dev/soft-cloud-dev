@@ -7,6 +7,8 @@ import {
   buildWeekDays,
   detectDstTransition,
   eventOccursOnDay,
+  formatTimeLabel,
+  formatTimeZoneOffsetLabel,
   getWeekdayLabels,
   zonedDateTimeToIso,
 } from "../../widgets/calendar-time.mjs";
@@ -80,4 +82,16 @@ test("CAL-004: rendered keys include spillover cells and respect exclusive bound
   assert.ok(!intersects({ start: end, end }));
   assert.ok(!intersects({ start: end, end: "2026-12-07T04:00:00Z" }));
   assert.ok(intersects({ start: "2026-10-24T00:00:00Z", end: "2026-10-26T01:00:00Z" }));
+});
+
+test("formatTimeZoneOffsetLabel and formatTimeLabel support explicit 24h and 12h formats", () => {
+  const winter = new Date("2026-01-15T22:57:00Z");
+  assert.equal(formatTimeZoneOffsetLabel("UTC", winter), "UTC");
+  assert.equal(formatTimeZoneOffsetLabel("Europe/Warsaw", winter), "UTC+01:00");
+  assert.equal(formatTimeZoneOffsetLabel("America/New_York", winter), "UTC-05:00");
+
+  assert.equal(formatTimeLabel(winter, "UTC", "en", "24h"), "22:57");
+  assert.equal(formatTimeLabel(winter, "Europe/Warsaw", "en", "24h"), "23:57");
+  assert.match(formatTimeLabel(winter, "UTC", "en", "12h"), /10:57\s*PM/i);
+  assert.match(formatTimeLabel(winter, "Europe/Warsaw", "en", "12h"), /11:57\s*PM/i);
 });

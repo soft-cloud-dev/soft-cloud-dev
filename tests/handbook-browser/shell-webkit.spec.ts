@@ -735,17 +735,33 @@ test.describe('R06–R07 Boundary Sweeps (B1=1024, B2=1280), Collapsed Groups, S
           const navList = document.querySelector<HTMLElement>('[data-sc-shell-nav-list="1"]')!;
           const beforeDocY = window.scrollY;
           navList.scrollTop = navList.scrollHeight;
-          const lastLink = navList.querySelector('a:last-of-type, .design a:last-child') as HTMLElement | null;
+          const visibleItems = Array.from(navList.querySelectorAll<HTMLElement>('a, summary')).filter(
+            (el) => !el.parentElement?.closest('details:not([open])')
+          );
+          const lastVisibleItem = visibleItems[visibleItems.length - 1];
           const listRect = navList.getBoundingClientRect();
-          const linkRect = lastLink?.getBoundingClientRect();
+          const lastVisibleRect = lastVisibleItem?.getBoundingClientRect();
+
+          const closedGroups = Array.from(navList.querySelectorAll<HTMLDetailsElement>('details:not([open])'));
+          for (const g of closedGroups) g.open = true;
+          navList.scrollTop = navList.scrollHeight;
+          const allLinks = navList.querySelectorAll('a');
+          const lastExpandedLink = allLinks[allLinks.length - 1] as HTMLElement | undefined;
+          const expandedLinkRect = lastExpandedLink?.getBoundingClientRect();
+          const expandedScrollable = navList.scrollHeight > navList.clientHeight;
+          const docYDelta = Math.abs(window.scrollY - beforeDocY);
+          for (const g of closedGroups) g.open = false;
+
           return {
-            scrollable: navList.scrollHeight > navList.clientHeight,
-            docYDelta: Math.abs(window.scrollY - beforeDocY),
-            lastLinkVisible: linkRect ? linkRect.bottom <= listRect.bottom + 2 : false,
+            scrollable: expandedScrollable,
+            docYDelta,
+            lastVisibleItemVisible: lastVisibleRect ? lastVisibleRect.bottom <= listRect.bottom + 2 : false,
+            lastLinkVisible: expandedLinkRect ? expandedLinkRect.bottom <= listRect.bottom + 2 : false,
           };
         });
         expect(hNavResult.scrollable).toBe(true);
         expect(hNavResult.docYDelta).toBeLessThanOrEqual(2);
+        expect(hNavResult.lastVisibleItemVisible).toBe(true);
         expect(hNavResult.lastLinkVisible).toBe(true);
 
         // MyST D at 1280x700
