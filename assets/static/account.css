@@ -25,7 +25,7 @@
   --sc-acc-island-shadow: 0 12px 28px rgba(9, 10, 13, 0.14);
   --sc-acc-radius: 10px;
   --sc-toolbar-height: 66px;
-  --sc-rail-width: clamp(235px, 20.72vw, 330px);
+  --sc-rail-width: clamp(272px, 20.72vw, 330px);
   --sc-content-gutter-left: clamp(2rem, 4.5vw, 4.5rem);
   --sc-account-slot-width: 112px;
 }

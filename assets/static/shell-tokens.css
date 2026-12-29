@@ -4,7 +4,42 @@
  */
 
 :root {
-  --sc-rail-width: clamp(235px, 20.72vw, 330px);
+  --sc-rail-width: clamp(272px, 20.72vw, 330px);
+  --sc-shell-gutter-left: clamp(2.25rem, 4.55vw, 4.1rem);
+  --sc-nav-scroll-pad-top: 1.25rem;
+  --sc-nav-scroll-pad-bottom: calc(2rem + env(safe-area-inset-bottom, 0px));
+  --sc-nav-section-gap: 1.5rem;
+  --sc-nav-heading-margin: 0 0 0.65rem 1.25rem;
+  --sc-nav-entry-min-height: 44px;
+  --sc-nav-entry-font-size: 0.96875rem;
+  --sc-nav-entry-margin-left: 0.35rem;
+  --sc-nav-entry-padding: 0.35rem 0.6rem 0.35rem 0.9rem;
+  --sc-nav-entry-gap: 0.75rem;
+  --sc-nav-icon-size: 1.45em;
+  --sc-nav-chevron-size: 1.15em;
+  --sc-nav-children-padding: 0.1rem 0.65rem 0.35rem 2.25rem;
+  --sc-nav-child-min-height: 38px;
+  --sc-nav-child-padding: 0.45rem 0.7rem;
+  --sc-nav-child-font-size: 0.9rem;
+  --sc-search-desktop-width: clamp(240px, 34vw, 460px);
+
+  /* Canonical SoftCloud Syntax Palette (UX-09) */
+  --sc-code-dark-bg: #0b0f19;
+  --sc-code-dark-bg-elevated: #101725;
+  --sc-code-dark-fg: #f5f7fb;
+  --sc-syntax-dark-keyword: #e599f7;
+  --sc-syntax-dark-builtin: #5eead4;
+  --sc-syntax-dark-number: #fde68a;
+  --sc-syntax-dark-string: #78e3bf;
+  --sc-syntax-dark-comment: #94a3b8;
+  --sc-syntax-dark-attr: #93c5fd;
+  --sc-syntax-light-keyword: #7e22ce;
+  --sc-syntax-light-builtin: #0f766e;
+  --sc-syntax-light-number: #b45309;
+  --sc-syntax-light-string: #15803d;
+  --sc-syntax-light-comment: #5b6678;
+  --sc-syntax-light-attr: #1d4ed8;
+
   --sc-vv-top: 0px;
   --sc-vv-height: 100vh;
   --sc-vv-height: 100dvh;

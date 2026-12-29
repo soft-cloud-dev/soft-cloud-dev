@@ -1576,6 +1576,12 @@ export async function initHandbookShell(options = {}) {
           shortSpan.textContent = strings.searchShortLabel || 'Search';
           placeholder.replaceChildren(fullSpan, shortSpan);
         }
+        const ctrlKbd = search.querySelector('.myst-search-shortcut kbd.hide-mac');
+        const macKbd = search.querySelector('.myst-search-shortcut kbd.show-mac');
+        const kKbd = search.querySelector('.myst-search-shortcut kbd:not(.hide-mac):not(.show-mac)');
+        if (ctrlKbd && ctrlKbd.textContent !== 'Ctrl') ctrlKbd.textContent = 'Ctrl';
+        if (macKbd && macKbd.textContent !== '⌘') macKbd.textContent = '⌘';
+        if (kKbd && kKbd.textContent !== 'K') kKbd.textContent = 'K';
       }
       const themeBtn = doc.querySelector('.myst-theme-button');
       if (themeBtn) {

@@ -1428,7 +1428,7 @@ body {
   color-scheme: light dark;
   --sc-header-target-height: 66px;
   --sc-toolbar-height: var(--sc-header-target-height);
-  --sc-rail-width: clamp(235px, 20.72vw, 330px);
+  --sc-rail-width: clamp(272px, 20.72vw, 330px);
   --sc-drawer-breakpoint: 1024px;
   --sc-content-gutter-left: clamp(2rem, 4.5vw, 4.5rem);
   --sc-toolbar-padding-x: 1rem;
@@ -1521,6 +1521,40 @@ article.article-grid {
   padding: 0 0.65rem;
   gap: 0.5rem;
   flex-shrink: 0;
+  font-size: 0.9375rem;
+  color: var(--myst-color-text-secondary);
+}
+
+.myst-top-nav-bar .myst-search-bar > svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+
+.myst-top-nav-bar .myst-search-shortcut {
+  margin: 0 0 0 auto !important;
+  gap: 0.2rem !important;
+  font-family: var(--sc-id-font-sans) !important;
+  line-height: 1 !important;
+}
+
+.myst-top-nav-bar .myst-search-shortcut kbd:not(.hidden) {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  height: 22px !important;
+  min-width: 22px !important;
+  padding: 0 0.38rem !important;
+  font: 600 0.75rem/1 var(--sc-id-font-sans) !important;
+  border-radius: 5px !important;
+  border: 1px solid var(--myst-color-border) !important;
+  background: var(--myst-color-bg) !important;
+  color: var(--myst-color-text-secondary) !important;
+  box-shadow: none !important;
+}
+
+.myst-top-nav-bar .myst-search-shortcut kbd.hidden {
+  display: none !important;
 }
 
 .myst-top-nav-bar .myst-search-bar:hover {
@@ -1849,13 +1883,18 @@ article.article-grid {
   .myst-top-nav-bar { align-self: stretch; }
   .myst-top-nav-bar > div:first-child {
     align-self: stretch;
+    display: flex;
+    align-items: center;
     width: var(--sc-rail-width);
     min-width: var(--sc-rail-width) !important;
-    padding: 6px 0 0 min(2.64vw, 39px);
+    padding: 0 0.75rem 0 min(2.64vw, 39px);
     margin-bottom: -1px;
-    margin-right: clamp(24px, 3vw, 56px);
+    margin-right: 0 !important;
     background-color: var(--myst-color-bg-secondary);
     border-right: 1px solid var(--myst-color-border);
+  }
+  .myst-top-nav-bar > div:nth-child(2) {
+    padding-left: var(--sc-shell-gutter-left);
   }
   .myst-top-nav-bar .myst-home-link { margin-left: 0; }
   #myst-primary-sidebar {
@@ -1893,7 +1932,8 @@ article.article-grid {
     overflow-x: hidden;
     overscroll-behavior: contain;
     scrollbar-width: thin;
-    padding-bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
+    padding-top: var(--sc-nav-scroll-pad-top) !important;
+    padding-bottom: var(--sc-nav-scroll-pad-bottom) !important;
   }
   .myst-primary-sidebar-nav > nav {
     overflow-y: visible;
@@ -1901,7 +1941,11 @@ article.article-grid {
   .myst-primary-sidebar-footer:not(:has(.sc-acc-host)) {
     display: none !important;
   }
-  .myst-top-nav-bar .myst-search-bar { width: clamp(300px, 30vw, 430px); }
+  .myst-top-nav-bar .myst-search-bar {
+    margin-right: auto;
+    width: var(--sc-search-desktop-width);
+    max-width: calc(100% - 260px);
+  }
 }
 
 /* In the intermediate layout (1024px <= width < 1280px), put Contents in the article flow before the text. */
@@ -1913,19 +1957,19 @@ article.article-grid {
   }
   main:not(:has(.sc-handbook)):not(:has([data-sc-page-slug="calendar"])) article.article-grid {
     grid-template-columns:
-      [screen-start screen-inset-start] minmax(2.25rem, 1fr)
+      [screen-start screen-inset-start] max(8px, calc(var(--sc-shell-gutter-left) - 0.5rem))
       [page-start page-inset-start body-outset-start body-start gutter-left-start body-inset-start middle-start]
       minmax(0, 48rem)
       [middle-end body-inset-end body-end gutter-right-end body-outset-end page-inset-end page-end]
-      minmax(2.25rem, 1fr) [screen-inset-end screen-end] !important;
+      minmax(1.5rem, 1fr) [screen-inset-end screen-end] !important;
   }
   main:has([data-sc-page-slug="calendar"]) article.article-grid {
     grid-template-columns:
-      [screen-start screen-inset-start] clamp(1.5rem, 3vw, 2.5rem)
+      [screen-start screen-inset-start] max(8px, calc(var(--sc-shell-gutter-left) - 0.5rem))
       [page-start page-inset-start body-outset-start body-start gutter-left-start body-inset-start middle-start]
       minmax(0, 1fr)
       [middle-end body-inset-end body-end gutter-right-end body-outset-end page-inset-end page-end]
-      clamp(1.5rem, 3vw, 2.5rem)
+      clamp(1.25rem, 2.5vw, 2rem)
       [screen-inset-end screen-end] !important;
   }
   main article > div:has(> .myst-outline-section) {
@@ -1979,12 +2023,13 @@ article.article-grid {
 }
 
 @media (min-width: 1280px) {
-  /* Desktop Content Gutter (>= 32px from sidebar right border) while keeping sticky right outline */
+  :root { --sc-grid-gap: 0.75rem; }
+  /* Desktop Content Gutter matched to Overview (--sc-shell-gutter-left minus 2x MyST grid-gap) */
   main.article-grid:not(:has(.sc-handbook)):not(:has([data-sc-page-slug="calendar"])),
   main:not(:has(.sc-handbook)):not(:has([data-sc-page-slug="calendar"])) article.article-grid {
     grid-template-columns:
       [screen-start] var(--sc-rail-width)
-      [screen-inset-start] var(--sc-content-gutter-left)
+      [screen-inset-start] max(8px, calc(var(--sc-shell-gutter-left) - 2 * var(--sc-grid-gap)))
       [page-start page-inset-start body-outset-start body-start gutter-left-start body-inset-start middle-start]
       repeat(2, minmax(6ch, 11ch))
       [gutter-left-end]
@@ -2005,7 +2050,7 @@ article.article-grid {
   main:not(:has(.sc-handbook)):not(:has([data-sc-page-slug="calendar"])):not(:has(nav.myst-outline, [data-sc-outline-ssr="1"])) article.article-grid {
     grid-template-columns:
       [screen-start] var(--sc-rail-width)
-      [screen-inset-start] var(--sc-content-gutter-left)
+      [screen-inset-start] max(8px, calc(var(--sc-shell-gutter-left) - 2 * var(--sc-grid-gap)))
       [page-start page-inset-start body-outset-start body-start gutter-left-start body-inset-start middle-start]
       repeat(2, minmax(6ch, 9.25rem))
       [gutter-left-end]
@@ -2022,13 +2067,17 @@ article.article-grid {
   main:has([data-sc-page-slug="calendar"]) article.article-grid {
     grid-template-columns:
       [screen-start] var(--sc-rail-width)
-      [screen-inset-start] var(--sc-content-gutter-left)
+      [screen-inset-start] max(8px, calc(var(--sc-shell-gutter-left) - 2 * var(--sc-grid-gap)))
       [page-start page-inset-start body-outset-start body-start gutter-left-start body-inset-start middle-start]
       minmax(0, 1fr)
       [middle-end body-inset-end body-end gutter-right-end body-outset-end page-inset-end page-end]
-      clamp(1.5rem, 3vw, 3rem)
+      clamp(1.25rem, 2.5vw, 2.5rem)
       [screen-inset-end screen-end] !important;
   }
+}
+
+@media (min-width: 1536px) {
+  :root { --sc-grid-gap: 1rem; }
 }
 
 @media (min-width: 768px) and (max-width: 1023.98px) {
@@ -2049,19 +2098,59 @@ main:not(:has(.sc-handbook)):not(:has([data-sc-page-slug="calendar"])) article.a
   max-inline-size: 68ch;
 }
 
-/* Calendar Light-DOM full-width span, pre-paint host height reservation, & hide doc actions */
+/* Calendar Light-DOM compact workspace framing (CAL-01 / UX-03) */
+main.article-grid:has([data-sc-page-slug="calendar"]) {
+  padding-top: 0.15rem !important;
+  margin-top: 0 !important;
+}
+
+article.article-grid:has([data-sc-page-slug="calendar"]) {
+  row-gap: 0.15rem !important;
+  padding-top: 0 !important;
+  margin-top: 0 !important;
+}
+
 article.article-grid:has([data-sc-page-slug="calendar"]) > * {
   grid-column: page-start / page-end !important;
   max-width: none !important;
 }
 
+article.article-grid:has([data-sc-page-slug="calendar"]) .sc-breadcrumbs-host {
+  padding-top: 0.2rem !important;
+  padding-bottom: 0 !important;
+  margin: 0 !important;
+}
+
+article.article-grid:has([data-sc-page-slug="calendar"]) nav.sc-breadcrumbs {
+  margin: 0 !important;
+  padding: 0.1rem 0 !important;
+  font-size: 0.8125rem;
+  min-height: 0 !important;
+}
+
+article.article-grid:has([data-sc-page-slug="calendar"]) .myst-fm-block {
+  margin: 0 0 0.15rem !important;
+  padding: 0 !important;
+  padding-top: 0 !important;
+}
+
+article.article-grid:has([data-sc-page-slug="calendar"]) .myst-fm-block-title,
+article.article-grid:has([data-sc-page-slug="calendar"]) main h1,
+main:has([data-sc-page-slug="calendar"]) article h1 {
+  font-size: clamp(1.2rem, 1.5vw, 1.375rem) !important;
+  line-height: 1.2 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
 article.article-grid:has([data-sc-page-slug="calendar"]) > #skip-to-article + :is(div.relative.w-full, .myst-anywidget) {
-  min-height: clamp(620px, 76dvh, 760px);
+  min-height: clamp(560px, 74dvh, 760px);
+  margin-top: 0 !important;
 }
 
 @media (min-width: 1024px) {
   article.article-grid:has([data-sc-page-slug="calendar"]) > #skip-to-article + :is(div.relative.w-full, .myst-anywidget) {
-    min-height: clamp(780px, 86dvh, 880px);
+    min-height: clamp(640px, 80dvh, 840px);
   }
 }
 
@@ -2144,13 +2233,17 @@ main.article-grid:has([data-sc-page-slug="calendar"]) .myst-fm-block-header {
 }
 
 #sc-canonical-sidebar {
-  padding: 0.25rem 0 2rem;
+  padding: 0;
   color: var(--myst-color-text);
   font-family: var(--sc-id-font-sans);
 }
 
+#sc-canonical-sidebar > nav:first-child {
+  margin-top: 0;
+}
+
 #sc-canonical-sidebar nav + nav {
-  margin-top: 1.75rem;
+  margin-top: var(--sc-nav-section-gap);
 }
 
 #sc-canonical-sidebar h2 {
@@ -2160,7 +2253,7 @@ main.article-grid:has([data-sc-page-slug="calendar"]) .myst-fm-block-header {
   letter-spacing: 0.18em;
   font-weight: 720;
   line-height: 1.4;
-  margin: 0 0 0.75rem 1.25rem;
+  margin: var(--sc-nav-heading-margin);
 }
 
 #sc-canonical-sidebar details,
@@ -2193,13 +2286,14 @@ main.article-grid:has([data-sc-page-slug="calendar"]) .myst-fm-block-header {
   display: flex;
   align-items: center;
   justify-content: flex-start;
-  min-height: clamp(46px, 3.57vw, 53px);
-  font-size: clamp(16px, 1.18vw, 17.6px);
+  min-height: var(--sc-nav-entry-min-height);
+  font-size: var(--sc-nav-entry-font-size);
+  line-height: 1.28;
   letter-spacing: -0.015em;
-  gap: 0.9rem;
+  gap: var(--sc-nav-entry-gap);
   margin-inline: 0;
-  margin-left: clamp(11px, 1.08vw, 16px);
-  padding: 0.35rem 0.9rem;
+  margin-left: var(--sc-nav-entry-margin-left);
+  padding: var(--sc-nav-entry-padding);
   border: 0;
   color: var(--myst-color-text);
   background: transparent;
@@ -2251,15 +2345,15 @@ main.article-grid:has([data-sc-page-slug="calendar"]) .myst-fm-block-header {
 }
 
 #sc-canonical-sidebar .entry .icon {
-  width: 1.45em;
-  height: 1.45em;
+  width: var(--sc-nav-icon-size);
+  height: var(--sc-nav-icon-size);
 }
 
 #sc-canonical-sidebar .entry .down,
 #sc-canonical-sidebar .entry .small {
   margin-left: auto;
-  width: 1.15em;
-  height: 1.15em;
+  width: var(--sc-nav-chevron-size);
+  height: var(--sc-nav-chevron-size);
 }
 
 /* Keep article disclosure cards and their generated arrows out of navigation. */
@@ -2353,7 +2447,7 @@ main.article-grid:has([data-sc-page-slug="calendar"]) .myst-fm-block-header {
 }
 
 #sc-canonical-sidebar .children {
-  padding: 0.1rem 0.65rem 0.35rem 2.25rem;
+  padding: var(--sc-nav-children-padding);
 }
 
 #sc-canonical-sidebar .children a {
@@ -2361,9 +2455,9 @@ main.article-grid:has([data-sc-page-slug="calendar"]) .myst-fm-block-header {
   align-items: center;
   flex-wrap: wrap;
   gap: 0.2rem 0.4rem;
-  min-height: 38px;
-  padding: 0.45rem 0.7rem;
-  font-size: 0.9rem;
+  min-height: var(--sc-nav-child-min-height);
+  padding: var(--sc-nav-child-padding);
+  font-size: var(--sc-nav-child-font-size);
   line-height: 1.35;
   color: var(--myst-color-text-secondary);
   border-left: 1px solid var(--myst-color-border-strong);
@@ -3506,8 +3600,9 @@ main article .myst-code pre:focus-visible {
 }
 
 main article .myst-code-body,
-.dark main article .myst-code-body.hljs {
+main article .myst-code-body.hljs {
   background-color: var(--myst-color-surface) !important;
+  color: var(--myst-color-text) !important;
   border-radius: 0.65rem;
   padding: 0.9rem 1.1rem;
   margin: 0 !important;
@@ -3518,6 +3613,76 @@ main article .myst-code-body,
   overflow-wrap: normal !important;
   word-break: normal !important;
   tab-size: 4;
+}
+
+/* Standardized SoftCloud Syntax Highlighting Tokens (UX-09) */
+main article .myst-code-body :is(.hljs-keyword, .hljs-selector-tag) {
+  color: var(--sc-syntax-light-keyword, #7e22ce) !important;
+}
+main article .myst-code-body :is(.hljs-built_in, .hljs-title.function_) {
+  color: var(--sc-syntax-light-builtin, #0f766e) !important;
+}
+main article .myst-code-body :is(.hljs-number, .hljs-literal) {
+  color: var(--sc-syntax-light-number, #b45309) !important;
+}
+main article .myst-code-body .hljs-string {
+  color: var(--sc-syntax-light-string, #15803d) !important;
+}
+main article .myst-code-body .hljs-comment {
+  color: var(--sc-syntax-light-comment, #5b6678) !important;
+}
+main article .myst-code-body :is(.hljs-attr, .hljs-attribute) {
+  color: var(--sc-syntax-light-attr, #1d4ed8) !important;
+}
+
+:is(.dark, .wa-dark, :root[data-theme="dark"]) main article .myst-code-body,
+:is(.dark, .wa-dark, :root[data-theme="dark"]) main article .myst-code-body.hljs {
+  background-color: var(--sc-code-dark-bg-elevated, #101725) !important;
+  color: var(--sc-code-dark-fg, #f5f7fb) !important;
+}
+:is(.dark, .wa-dark, :root[data-theme="dark"]) main article .myst-code-body :is(.hljs-keyword, .hljs-selector-tag) {
+  color: var(--sc-syntax-dark-keyword, #e599f7) !important;
+}
+:is(.dark, .wa-dark, :root[data-theme="dark"]) main article .myst-code-body :is(.hljs-built_in, .hljs-title.function_) {
+  color: var(--sc-syntax-dark-builtin, #5eead4) !important;
+}
+:is(.dark, .wa-dark, :root[data-theme="dark"]) main article .myst-code-body :is(.hljs-number, .hljs-literal) {
+  color: var(--sc-syntax-dark-number, #fde68a) !important;
+}
+:is(.dark, .wa-dark, :root[data-theme="dark"]) main article .myst-code-body .hljs-string {
+  color: var(--sc-syntax-dark-string, #78e3bf) !important;
+}
+:is(.dark, .wa-dark, :root[data-theme="dark"]) main article .myst-code-body .hljs-comment {
+  color: var(--sc-syntax-dark-comment, #94a3b8) !important;
+}
+:is(.dark, .wa-dark, :root[data-theme="dark"]) main article .myst-code-body :is(.hljs-attr, .hljs-attribute) {
+  color: var(--sc-syntax-dark-attr, #93c5fd) !important;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]):not(.light) main article .myst-code-body,
+  :root:not([data-theme="light"]):not(.light) main article .myst-code-body.hljs {
+    background-color: var(--sc-code-dark-bg-elevated, #101725) !important;
+    color: var(--sc-code-dark-fg, #f5f7fb) !important;
+  }
+  :root:not([data-theme="light"]):not(.light) main article .myst-code-body :is(.hljs-keyword, .hljs-selector-tag) {
+    color: var(--sc-syntax-dark-keyword, #e599f7) !important;
+  }
+  :root:not([data-theme="light"]):not(.light) main article .myst-code-body :is(.hljs-built_in, .hljs-title.function_) {
+    color: var(--sc-syntax-dark-builtin, #5eead4) !important;
+  }
+  :root:not([data-theme="light"]):not(.light) main article .myst-code-body :is(.hljs-number, .hljs-literal) {
+    color: var(--sc-syntax-dark-number, #fde68a) !important;
+  }
+  :root:not([data-theme="light"]):not(.light) main article .myst-code-body .hljs-string {
+    color: var(--sc-syntax-dark-string, #78e3bf) !important;
+  }
+  :root:not([data-theme="light"]):not(.light) main article .myst-code-body .hljs-comment {
+    color: var(--sc-syntax-dark-comment, #94a3b8) !important;
+  }
+  :root:not([data-theme="light"]):not(.light) main article .myst-code-body :is(.hljs-attr, .hljs-attribute) {
+    color: var(--sc-syntax-dark-attr, #93c5fd) !important;
+  }
 }
 
 main article .myst-code[data-sc-code-enhanced="1"] .myst-code-body {
