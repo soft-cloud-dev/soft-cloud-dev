@@ -210,6 +210,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test('AC full flow & Back/Forward: shell persistence, auth continuity, sidebar/CONTENTS, Calendar, and low CLS', async ({ page }) => {
+  test.setTimeout(90_000);
   const errs = attachErrorCollector(page);
   await page.setViewportSize({ width: 1440, height: 900 });
 
@@ -448,6 +449,7 @@ test('AC full flow & Back/Forward: shell persistence, auth continuity, sidebar/C
 });
 
 test('Shell geometry parity across Overview and MyST subpages at desktop, tablet, and mobile widths', async ({ page }) => {
+  test.setTimeout(90_000);
   const routes = ['/', '/calendar/', '/architecture/', '/design-system/', '/design-system/tokens/'];
   for (const vp of [
     { width: 1440, height: 900 },

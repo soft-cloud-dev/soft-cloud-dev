@@ -220,6 +220,12 @@ test.describe('UX-11..UX-20 · Re-audit regressions', () => {
 
     // MyST notebook EN
     await page.goto('/experiment/', { waitUntil: 'networkidle' });
+    await page.waitForFunction(
+      () =>
+        (window as unknown as Record<string, unknown>).__SC_MYST_HYDRATED__ === true &&
+        Boolean(document.querySelector('.myst-search-bar .sc-search-label-short')),
+      { timeout: 10_000 }
+    );
     await page.evaluate(() => document.fonts.ready);
     const mystState = await page.evaluate(() => {
       const btn = document.querySelector('.myst-search-bar')!;

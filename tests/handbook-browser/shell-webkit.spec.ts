@@ -142,6 +142,23 @@ function appendEvidenceRow(row: EvidenceRow): void {
 async function waitForSettledLayout(page: Page, isOverview: boolean): Promise<void> {
   if (isOverview) {
     await page.waitForSelector('#identity-showcase-host .sc-show-platform', { timeout: 10000 }).catch(() => {});
+  } else {
+    await page
+      .waitForFunction(
+        () => {
+          const w = window as unknown as Record<string, unknown>;
+          if (w.__SC_MYST_HYDRATED__ !== true) return false;
+          if (!document.getElementById('sc-canonical-sidebar')) return false;
+          if (!document.querySelector('[data-sc-shell-header="1"]')) return false;
+          if (window.innerWidth >= 1280) {
+            const outlineBtn = document.querySelector('[data-sc-shell-outline="1"] .myst-outline-collapsible');
+            if (outlineBtn && outlineBtn.getAttribute('aria-expanded') !== 'true') return false;
+          }
+          return true;
+        },
+        { timeout: 10_000 }
+      )
+      .catch(() => {});
   }
   await page.evaluate(async () => {
     await document.fonts.ready;
@@ -1345,6 +1362,7 @@ test.describe('R11–R12 Code Controls, Deep Links/Outline, & 200% Zoom/Accessib
 
         const outline = page.locator('[data-sc-shell-outline="1"]');
         const links = outline.locator('li a[href^="#"]');
+        await expect.poll(() => links.count(), { timeout: 5_000 }).toBeGreaterThan(2);
         const count = await links.count();
         expect(count).toBeGreaterThan(2);
 
