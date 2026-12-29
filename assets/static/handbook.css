@@ -2001,6 +2001,7 @@ main.article-grid:has([data-sc-page-slug="calendar"]) .myst-fm-block-header {
 :is(#sc-canonical-sidebar, #finder, #detail, .sc-nb-actions) .icon.down { --icon: url("../static/overview/icons/down.svg"); }
 :is(#sc-canonical-sidebar, #finder, #detail, .sc-nb-actions) .icon.search { --icon: url("../static/overview/icons/search.svg"); }
 :is(#sc-canonical-sidebar, #finder, #detail, .sc-nb-actions) .icon.close { --icon: url("../static/overview/icons/close.svg"); }
+:is(#sc-canonical-sidebar, #finder, #detail, .sc-nb-actions) .icon.eraser { --icon: url("../static/overview/icons/eraser.svg"); }
 :is(#sc-canonical-sidebar, #finder, #detail, .sc-nb-actions) .icon.book { --icon: url("../static/overview/icons/book.svg"); }
 :is(#sc-canonical-sidebar, #finder, #detail, .sc-nb-actions) .icon.calendar { --icon: url("../static/overview/icons/calendar.svg"); }
 :is(#sc-canonical-sidebar, #finder, #detail, .sc-nb-actions) .icon.notes { --icon: url("../static/overview/icons/notes.svg"); }
@@ -2407,16 +2408,21 @@ dialog#detail:modal {
 }
 
 #finder .searchForm {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto 1px 44px;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   border-bottom: 1px solid var(--myst-color-border);
   background: var(--myst-color-bg);
-  padding: 8px 10px 8px 18px;
+  padding: 8px 10px 8px 16px;
 }
 
 #finder .searchForm:focus-within {
   border-color: var(--myst-color-focus-outline);
+}
+#finder #query {
+  min-width: 0;
+  width: 100%;
 }
 #finder #query::-webkit-search-cancel-button,
 #finder #query::-webkit-search-decoration,
@@ -2426,6 +2432,10 @@ dialog#detail:modal {
   display: none;
 }
 #finder .search-clear-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   min-height: 44px;
   min-width: 44px;
   padding: 0 10px;
@@ -2437,7 +2447,15 @@ dialog#detail:modal {
   font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
-  flex-shrink: 0;
+  overflow: hidden;
+}
+#finder .search-clear-btn .icon {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+#finder .search-clear-btn[hidden] {
+  display: none !important;
 }
 #finder .search-clear-btn:hover {
   color: var(--myst-color-text);
@@ -2447,12 +2465,31 @@ dialog#detail:modal {
   width: 1px;
   height: 24px;
   background: var(--myst-color-border-strong);
-  flex-shrink: 0;
 }
 #finder #closeSearch {
+  width: 44px;
   min-width: 44px;
   min-height: 44px;
-  flex-shrink: 0;
+}
+@media (max-width: 480px) {
+  #finder .searchForm {
+    grid-template-columns: auto minmax(0, 1fr) 44px 1px 44px;
+    gap: 6px;
+    padding: 8px 8px 8px 12px;
+  }
+  #finder .search-clear-btn {
+    width: 44px;
+    padding: 0;
+  }
+  #finder .search-clear-label {
+    display: none;
+  }
+  #finder .searchForm:has(.search-clear-btn[hidden]) {
+    grid-template-columns: auto minmax(0, 1fr) 44px;
+  }
+  #finder .searchForm:has(.search-clear-btn[hidden]) .search-divider {
+    display: none;
+  }
 }
 main article h1,
 main article h2,
@@ -2663,9 +2700,59 @@ main article h4,
   color: var(--myst-color-active);
 }
 
+.sc-compare-status.is-incomplete {
+  color: #8a5300;
+}
+
+.sc-compare-cmd-wrap {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+  padding: 0.35rem 0.55rem;
+  border: 1px solid var(--myst-color-border-strong);
+  border-radius: 7px;
+  background: var(--myst-color-bg);
+}
+
+.sc-compare-cmd-wrap code {
+  font-size: 0.8125rem;
+  color: var(--myst-color-text);
+}
+
+.sc-compare-cmd-copy {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 36px;
+  padding: 0 0.65rem;
+  border: 1px solid var(--myst-color-border-strong);
+  border-radius: 6px;
+  background: var(--myst-color-surface);
+  color: var(--myst-color-text);
+  font-family: var(--sc-id-font-sans);
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.sc-compare-cmd-copy:hover {
+  background: var(--myst-color-surface-hover);
+}
+
+.sc-compare-cmd-copy:focus-visible {
+  outline: 3px solid var(--myst-color-focus-outline);
+  outline-offset: 2px;
+}
+
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]):not(.light) .sc-compare-status.is-match {
     color: #57dfba;
+  }
+  :root:not([data-theme="light"]):not(.light) .sc-compare-status.is-incomplete {
+    color: #ffd166;
   }
 }
 
@@ -2673,6 +2760,12 @@ main article h4,
 :root.wa-dark .sc-compare-status.is-match,
 :root[data-theme="dark"] .sc-compare-status.is-match {
   color: #57dfba;
+}
+
+:root.dark .sc-compare-status.is-incomplete,
+:root.wa-dark .sc-compare-status.is-incomplete,
+:root[data-theme="dark"] .sc-compare-status.is-incomplete {
+  color: #ffd166;
 }
 
 .sc-compare-detail {
@@ -2734,11 +2827,13 @@ main article h4,
   align-items: baseline;
 }
 
-.sc-nb-requirements dt {
+/* UX-27: keep metadata labels in neutral secondary ink so red stays reserved for actions/links */
+.sc-nb-requirements dt,
+.sc-nb-requirements dt strong {
   margin: 0;
   font-size: 0.8125rem;
   font-weight: 650;
-  color: var(--myst-color-text-secondary);
+  color: var(--myst-color-text-secondary) !important;
 }
 
 .sc-nb-requirements dd {
@@ -2837,10 +2932,34 @@ main article h4,
   color: #ffffff;
 }
 
+.sc-nb-actions a.sc-nb-reproduce-link {
+  background-color: var(--myst-color-bg);
+  color: var(--myst-color-text);
+  border-color: var(--myst-color-border-strong);
+}
+
+.sc-nb-actions a.sc-nb-reproduce-link:hover {
+  background-color: var(--myst-color-surface-hover);
+  color: var(--myst-color-text);
+  border-color: var(--myst-color-text-secondary);
+}
+
 .sc-nb-actions a:focus-visible,
 .sc-nb-actions button:focus-visible {
   outline: 3px solid var(--myst-color-focus-outline);
   outline-offset: 2px;
+}
+
+@media (max-width: 640px) {
+  .sc-nb-actions {
+    gap: 0.45rem 0.65rem;
+    padding: 0.5rem 0.65rem;
+    margin: 0.5rem 0 0.75rem;
+  }
+  .sc-nb-requirements {
+    margin: 0.65rem 0 0.85rem;
+    padding: 0.65rem 0.8rem;
+  }
 }
 
 .sc-nb-meta {
@@ -3041,6 +3160,43 @@ main article .myst-code {
 /* Hide React-owned overlaid copy icon once the external toolbar mounts (never remove React nodes). */
 main article .myst-code[data-sc-code-enhanced="1"] > button.myst-code-copy-icon {
   display: none !important;
+}
+
+/* UX-25: localize MyST Contents heading cleanly without mutating React-owned text nodes */
+html:lang(pl) .myst-outline-header {
+  font-size: 0;
+  align-items: center;
+}
+html:lang(pl) .myst-outline-header::before {
+  content: "SPIS TREŚCI";
+  font-size: 0.875rem;
+  line-height: 1.5rem;
+  letter-spacing: 0.04em;
+  color: var(--myst-color-text);
+}
+
+/* UX-26: trailing overflow cue and keyboard focus ring on MyST code blocks */
+main article .myst-code .sc-code-scroll-wrap {
+  position: relative;
+}
+main article .myst-code .sc-code-scroll-wrap::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 2.25rem;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+  background: linear-gradient(to left, var(--myst-color-surface) 18%, transparent);
+}
+main article .myst-code:not([data-sc-code-wrap="true"]) .sc-code-scroll-wrap[data-sc-overflow="1"]:not([data-sc-scrolled-end="1"])::after {
+  opacity: 1;
+}
+main article .myst-code pre:focus-visible {
+  outline: 2px solid var(--myst-color-focus-outline);
+  outline-offset: -2px;
 }
 
 .sc-code-toolbar {

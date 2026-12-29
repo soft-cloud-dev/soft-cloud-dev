@@ -98,7 +98,10 @@ export function initDocumentOutline() {
 
   const desktop = matchMedia("(min-width: 1280px)");
   const inline = matchMedia("(min-width: 1024px) and (max-width: 1279px)");
-  let initializedToggle;
+  const mobile = matchMedia("(max-width: 1023px)");
+  const userExpandedByArticle = new WeakMap();
+  let boundToggle = null;
+  let programmaticToggle = false;
   let nav, article, observedArticle, current, focused, focusY, anchorTarget, anchorY, frame;
   let entries = [];
   let dirty = true;
@@ -107,6 +110,44 @@ export function initDocumentOutline() {
     if (!observedArticle || !observerEntries.some((entry) => entry.target === observedArticle)) return;
     schedule();
   });
+
+  function setToggleExpanded(toggle, shouldExpand) {
+    if (!toggle) return;
+    const isExpanded = toggle.getAttribute("aria-expanded") === "true";
+    if (isExpanded === shouldExpand) return;
+    programmaticToggle = true;
+    try {
+      toggle.click();
+    } finally {
+      programmaticToggle = false;
+    }
+  }
+
+  function syncOutlineExpandedState(toggle) {
+    if (!toggle || !article) return;
+    if (boundToggle !== toggle) {
+      boundToggle = toggle;
+      if (!toggle.dataset.scOutlineUserBound) {
+        toggle.dataset.scOutlineUserBound = "1";
+        toggle.addEventListener("click", () => {
+          if (programmaticToggle) return;
+          // Record explicit user intent synchronously from pre-click state (Radix updates aria-expanded asynchronously).
+          const currentArticle = toggle.closest("article");
+          if (!currentArticle) return;
+          const wasExpanded = toggle.getAttribute("aria-expanded") === "true";
+          userExpandedByArticle.set(currentArticle, !wasExpanded);
+        }, true);
+      }
+    }
+    const userPref = userExpandedByArticle.get(article);
+    if (typeof userPref === "boolean") {
+      setToggleExpanded(toggle, userPref);
+      return;
+    }
+    // UX-22: deterministic defaults regardless of viewport transition history.
+    // Desktop (>= 1280px) defaults expanded; tablet/mobile (< 1280px) defaults collapsed.
+    setToggleExpanded(toggle, desktop.matches);
+  }
 
   function collect() {
     dirty = false;
@@ -145,13 +186,10 @@ export function initDocumentOutline() {
       anchorY = null;
     }
 
-    // MyST still defaults to a margin outline at 1024px. Synchronize once
-    // per layout change, leaving subsequent manual toggles alone.
+    // UX-22: apply deterministic expanded/collapsed default per breakpoint,
+    // preserving explicit user toggles within the current article.
     const toggle = nav.querySelector(".myst-outline-collapsible");
-    if (toggle && toggle !== initializedToggle) {
-      initializedToggle = toggle;
-      if (inline.matches && toggle.getAttribute("aria-expanded") === "true") toggle.click();
-    }
+    syncOutlineExpandedState(toggle);
     for (const link of nav.querySelectorAll('li a[href^="#"]')) {
       const id = link.hash.slice(1);
       const heading = findHeadingById(id, article);
@@ -298,16 +336,20 @@ export function initDocumentOutline() {
   window.addEventListener("scroll", schedule, { passive: true });
   window.addEventListener("resize", schedule);
   window.addEventListener("pageshow", schedule);
-  inline.addEventListener?.("change", () => {
+  const handleViewportChange = () => {
     const toggle = nav?.querySelector(".myst-outline-collapsible");
-    if (toggle && desktop.matches && toggle.getAttribute("aria-expanded") === "false") toggle.click();
-    initializedToggle = undefined;
+    if (toggle) {
+      syncOutlineExpandedState(toggle);
+    }
     dirty = true;
     schedule();
-  });
+  };
+  inline.addEventListener?.("change", handleViewportChange);
+  mobile.addEventListener?.("change", handleViewportChange);
   window.addEventListener("hashchange", () => syncFromLocationHash(true));
   window.addEventListener("popstate", () => syncFromLocationHash(true));
   const handleRouteRendered = () => {
+    boundToggle = null;
     dirty = true;
     initialHashChecked = false;
     anchorTarget = null;
@@ -318,10 +360,7 @@ export function initDocumentOutline() {
   };
   window.addEventListener("sc:myst-route-rendered", handleRouteRendered);
   document.addEventListener("sc:myst-route-rendered", handleRouteRendered);
-  desktop.addEventListener?.("change", () => {
-    dirty = true;
-    schedule();
-  });
+  desktop.addEventListener?.("change", handleViewportChange);
   // MyST replaces/mounts .CollapsibleContent on expand and can reuse the same article on navigation.
   new MutationObserver((records) => {
     const relevant = records.some((record) => {

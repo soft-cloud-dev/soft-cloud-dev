@@ -47,8 +47,9 @@ class TestOverviewRenderer(unittest.TestCase):
         self.assertEqual(mono_bytes[:4], b"wOF2")
 
         svg_icons = sorted((ov_dir / "icons").glob("*.svg"))
-        self.assertEqual(len(svg_icons), 25)
+        self.assertEqual(len(svg_icons), 26)
         self.assertTrue((ov_dir / "icons" / "calendar.svg").is_file())
+        self.assertTrue((ov_dir / "icons" / "eraser.svg").is_file())
         for icon in svg_icons:
             ET.fromstring(icon.read_text(encoding="utf-8"))
 

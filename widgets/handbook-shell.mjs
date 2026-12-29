@@ -918,6 +918,8 @@ function syncExperimentControls(doc, shellData, baseUrl, locale, strings) {
   );
 
   const article = doc.querySelector('main article') || doc.querySelector('main');
+  const hasRequirementsBlock = Boolean(article && article.querySelector('.sc-nb-requirements'));
+
   if (article && !article.querySelector('.sc-nb-actions')) {
     const bar = doc.createElement('div');
     bar.className = 'sc-nb-actions not-prose col-body';
@@ -935,30 +937,41 @@ function syncExperimentControls(doc, shellData, baseUrl, locale, strings) {
     dlLabel.textContent = strings.notebookDownload || 'Download notebook';
     dl.append(dlIcon, dlLabel);
 
-    const metaList = doc.createElement('div');
-    metaList.className = 'sc-nb-meta';
+    bar.append(dl);
 
-    const runtimeItem = doc.createElement('span');
-    runtimeItem.className = 'sc-nb-meta-item';
-    const runtimeLabel = doc.createElement('strong');
-    runtimeLabel.textContent = `${strings.notebookRuntimeLabel || 'Pinned runtime'}: `;
-    const runtimeVal = doc.createElement('code');
-    runtimeVal.textContent = `Python ${pinnedPython} (${pinnedKernel})`;
-    runtimeItem.append(runtimeLabel, runtimeVal);
-    metaList.appendChild(runtimeItem);
+    // UX-23 / UX-28: avoid duplicating runtime/revision when .sc-nb-requirements already shows them.
+    if (hasRequirementsBlock) {
+      const reproLink = doc.createElement('a');
+      reproLink.className = 'sc-nb-reproduce-link';
+      reproLink.href = '#reproduce-locally';
+      reproLink.textContent = strings.notebookReproduceCta || strings.notebookReproduceHeading || 'Reproduce locally';
+      bar.append(reproLink);
+    } else {
+      const metaList = doc.createElement('div');
+      metaList.className = 'sc-nb-meta';
 
-    if (sourceRevision) {
-      const revItem = doc.createElement('span');
-      revItem.className = 'sc-nb-meta-item';
-      const revLabel = doc.createElement('strong');
-      revLabel.textContent = `${strings.notebookRevisionLabel || 'Source revision'}: `;
-      const revVal = doc.createElement('code');
-      revVal.textContent = sourceRevision;
-      revItem.append(revLabel, revVal);
-      metaList.appendChild(revItem);
+      const runtimeItem = doc.createElement('span');
+      runtimeItem.className = 'sc-nb-meta-item';
+      const runtimeLabel = doc.createElement('strong');
+      runtimeLabel.textContent = `${strings.notebookRuntimeLabel || 'Pinned runtime'}: `;
+      const runtimeVal = doc.createElement('code');
+      runtimeVal.textContent = `Python ${pinnedPython} (${pinnedKernel})`;
+      runtimeItem.append(runtimeLabel, runtimeVal);
+      metaList.appendChild(runtimeItem);
+
+      if (sourceRevision) {
+        const revItem = doc.createElement('span');
+        revItem.className = 'sc-nb-meta-item';
+        const revLabel = doc.createElement('strong');
+        revLabel.textContent = `${strings.notebookRevisionLabel || 'Source revision'}: `;
+        const revVal = doc.createElement('code');
+        revVal.textContent = sourceRevision;
+        revItem.append(revLabel, revVal);
+        metaList.appendChild(revItem);
+      }
+
+      bar.append(metaList);
     }
-
-    bar.append(dl, metaList);
 
     const fmBlock = article.querySelector('.myst-fm-block');
     const skipAnchor = article.querySelector('#skip-to-article');
@@ -1214,17 +1227,37 @@ function syncCodeBlocks(doc, strings) {
       }
     });
 
+    // UX-26: wrap pre in scroll container for trailing overflow cue & keyboard scrollability
+    const scrollWrap = doc.createElement('div');
+    scrollWrap.className = 'sc-code-scroll-wrap';
+    pre.replaceWith(scrollWrap);
+    scrollWrap.appendChild(pre);
+
+    const syncOverflowState = () => {
+      const wrapped = card.getAttribute('data-sc-code-wrap') === 'true';
+      const overflows = !wrapped && pre.scrollWidth > pre.clientWidth + 1;
+      scrollWrap.setAttribute('data-sc-overflow', overflows ? '1' : '0');
+      const atEnd = !overflows || pre.scrollLeft + pre.clientWidth >= pre.scrollWidth - 2;
+      scrollWrap.setAttribute('data-sc-scrolled-end', atEnd ? '1' : '0');
+      if (overflows) {
+        if (!pre.hasAttribute('tabindex')) pre.setAttribute('tabindex', '0');
+      } else if (pre.getAttribute('tabindex') === '0') {
+        pre.removeAttribute('tabindex');
+      }
+    };
+
     const syncWrapVisibility = () => {
       const wrapped = card.getAttribute('data-sc-code-wrap') === 'true';
       if (wrapped) {
         wrapBtn.hidden = false;
+        syncOverflowState();
         return;
       }
       wrapBtn.hidden = pre.scrollWidth <= pre.clientWidth + 1;
+      syncOverflowState();
     };
 
-    wrapBtn.addEventListener('click', () => {
-      const nextWrapped = card.getAttribute('data-sc-code-wrap') !== 'true';
+    const applyWrapState = (nextWrapped, persist = false) => {
       card.setAttribute('data-sc-code-wrap', String(nextWrapped));
       wrapBtn.setAttribute('aria-pressed', String(nextWrapped));
       if (nextWrapped) {
@@ -1232,8 +1265,21 @@ function syncCodeBlocks(doc, strings) {
       } else {
         restoreCodeElementLines(codeEl);
       }
+      if (persist) {
+        try {
+          window.localStorage.setItem('softcloud-code-wrap', String(nextWrapped));
+        } catch {
+          // Ignore storage errors
+        }
+      }
       syncWrapVisibility();
+    };
+
+    wrapBtn.addEventListener('click', () => {
+      const nextWrapped = card.getAttribute('data-sc-code-wrap') !== 'true';
+      applyWrapState(nextWrapped, true);
     });
+    pre.addEventListener('scroll', syncOverflowState, { passive: true });
 
     copyBtn.addEventListener('click', async () => {
       const exactText = pre.hasAttribute('data-sc-raw-code')
@@ -1279,7 +1325,7 @@ function syncCodeBlocks(doc, strings) {
       );
     });
 
-    let anchorChild = pre;
+    let anchorChild = scrollWrap;
     while (anchorChild && anchorChild.parentElement && anchorChild.parentElement !== card) {
       anchorChild = anchorChild.parentElement;
     }
@@ -1290,6 +1336,16 @@ function syncCodeBlocks(doc, strings) {
       card.prepend(toolbar, fallbackWrap);
     }
     card.dataset.scCodeEnhanced = '1';
+
+    let savedWrap = false;
+    try {
+      savedWrap = window.localStorage.getItem('softcloud-code-wrap') === 'true';
+    } catch {
+      savedWrap = false;
+    }
+    if (savedWrap && pre.scrollWidth > pre.clientWidth + 1) {
+      applyWrapState(true, false);
+    }
 
     if (typeof ResizeObserver === 'function') {
       const ro = new ResizeObserver(syncWrapVisibility);

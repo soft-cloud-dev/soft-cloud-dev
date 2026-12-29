@@ -47,8 +47,8 @@ test.describe('UX-11..UX-20 · Re-audit regressions', () => {
 
         expect(metrics.hasReq, `${route} missing .sc-nb-requirements`).toBe(true);
         expect(metrics.hasDl, `${route} missing semantic dl`).toBe(true);
-        expect(metrics.dtCount).toBe(5);
-        expect(metrics.ddCount).toBe(5);
+        expect(metrics.dtCount).toBe(4);
+        expect(metrics.ddCount).toBe(4);
         expect(metrics.reqOverflow, `${route} req overflow at ${vp.width}px`).toBeLessThanOrEqual(1);
         expect(metrics.pageOverflow, `${route} page overflow at ${vp.width}px`).toBeLessThanOrEqual(1);
         if (metrics.fullRev) {

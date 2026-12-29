@@ -58,6 +58,9 @@ const DEFAULT_STRINGS = {
     compareEmptyHint: 'Enter your Python version (for example 3.12.14 or 3.12.13).',
     compareInvalidTitle: 'Unrecognized Python version format',
     compareInvalidBody: 'Could not parse “{actual}” as a Python version. Expected a value like {required}.',
+    compareIncompleteTitle: 'Incomplete Python version',
+    compareIncompleteBody: 'Python {actual} identifies the release series. Enter the complete version, including the patch number, to verify compatibility with Python {required}.',
+    compareCopyCommand: 'Copy command',
     compareSetupCta: 'View environment setup →',
     detailClose: 'Close',
   },
@@ -79,12 +82,15 @@ const DEFAULT_STRINGS = {
     compareVersion: 'Porównaj wersję',
     compareLocalNote: 'Porównanie lokalne bez uruchamiania Pythona',
     compareMatchTitle: 'Zgodna wersja Pythona',
-    compareMatchBody: 'Twoja wersja to {actual}. Jest zgodna z przypiętym środowiskiem {required}.',
+    compareMatchBody: 'Twoja wersja to {actual}. Jest zgodna z wymaganym środowiskiem {required}.',
     compareMismatchTitle: 'Niezgodność wersji Pythona',
-    compareMismatchBody: 'Twoja wersja to {actual}. Ten notatnik wymaga {required}.',
+    compareMismatchBody: 'Twoja wersja to {actual}. Ten notatnik wymaga wersji {required}.',
     compareEmptyHint: 'Wpisz swoją wersję Pythona (np. 3.12.14 lub 3.12.13).',
     compareInvalidTitle: 'Nierozpoznany format wersji Pythona',
     compareInvalidBody: 'Nie udało się odczytać „{actual}” jako wersji Pythona. Oczekiwany format to np. {required}.',
+    compareIncompleteTitle: 'Niepełna wersja Pythona',
+    compareIncompleteBody: 'Python {actual} określa tylko serię wydań. Wpisz pełną wersję z numerem poprawki, aby sprawdzić zgodność z Python {required}.',
+    compareCopyCommand: 'Kopiuj polecenie',
     compareSetupCta: 'Zobacz konfigurację środowiska →',
     detailClose: 'Zamknij',
   },
@@ -112,6 +118,9 @@ const DEFAULT_STRINGS = {
     compareEmptyHint: 'Geben Sie Ihre Python-Version ein (z. B. 3.12.14 oder 3.12.13).',
     compareInvalidTitle: 'Unbekanntes Python-Versionsformat',
     compareInvalidBody: '„{actual}“ konnte nicht als Python-Version erkannt werden. Erwartet wird z. B. {required}.',
+    compareIncompleteTitle: 'Unvollständige Python-Version',
+    compareIncompleteBody: 'Python {actual} nennt nur die Versionsreihe. Geben Sie die vollständige Version einschließlich Patch-Nummer ein, um die Kompatibilität mit Python {required} zu prüfen.',
+    compareCopyCommand: 'Befehl kopieren',
     compareSetupCta: 'Umgebungseinrichtung ansehen →',
     detailClose: 'Schließen',
   },
@@ -139,6 +148,9 @@ const DEFAULT_STRINGS = {
     compareEmptyHint: 'Introduce tu versión de Python (por ejemplo 3.12.14 o 3.12.13).',
     compareInvalidTitle: 'Formato de versión de Python no reconocido',
     compareInvalidBody: 'No se pudo interpretar «{actual}» como una versión de Python. Se esperaba un formato como {required}.',
+    compareIncompleteTitle: 'Versión de Python incompleta',
+    compareIncompleteBody: 'Python {actual} solo indica la serie. Introduce la versión completa, incluido el número de parche, para verificar la compatibilidad con Python {required}.',
+    compareCopyCommand: 'Copiar comando',
     compareSetupCta: 'Ver configuración del entorno →',
     detailClose: 'Cerrar',
   },
@@ -166,6 +178,9 @@ const DEFAULT_STRINGS = {
     compareEmptyHint: 'Saisissez votre version Python (par exemple 3.12.14 ou 3.12.13).',
     compareInvalidTitle: 'Format de version Python non reconnu',
     compareInvalidBody: 'Impossible d’interpréter « {actual} » comme une version Python. Format attendu : {required}.',
+    compareIncompleteTitle: 'Version Python incomplète',
+    compareIncompleteBody: 'Python {actual} indique uniquement la série. Saisissez la version complète, avec le numéro de correctif, pour vérifier la compatibilité avec Python {required}.',
+    compareCopyCommand: 'Copier la commande',
     compareSetupCta: 'Voir la configuration de l’environnement →',
     detailClose: 'Fermer',
   },
@@ -766,7 +781,13 @@ export function ensureFinderDialog(doc = document, options = {}) {
   clearBtn.className = 'tool search-clear-btn';
   clearBtn.hidden = true;
   clearBtn.setAttribute('aria-label', strings.searchClear || 'Clear query');
-  clearBtn.textContent = strings.searchClear || 'Clear query';
+  const clearIcon = doc.createElement('i');
+  clearIcon.className = 'icon eraser';
+  clearIcon.setAttribute('aria-hidden', 'true');
+  const clearLabel = doc.createElement('span');
+  clearLabel.className = 'search-clear-label';
+  clearLabel.textContent = strings.searchClear || 'Clear query';
+  clearBtn.append(clearIcon, clearLabel);
 
   const divider = doc.createElement('span');
   divider.className = 'search-divider';
@@ -1196,6 +1217,38 @@ export function openCompareModal(options = {}) {
   }
 
   const versionPattern = /^\d+\.\d+(?:\.\d+)?(?:(?:a|b|rc)\d+|\.post\d+|\.dev\d+)?$/i;
+  const incompletePattern = /^\d+(?:\.\d+)?$/;
+
+  function appendCommandHint(container) {
+    const cmdWrap = doc.createElement('div');
+    cmdWrap.className = 'sc-compare-cmd-wrap';
+    const cmdCode = doc.createElement('code');
+    const cmdText = 'python3 --version';
+    cmdCode.textContent = cmdText;
+    const copyCmdBtn = doc.createElement('button');
+    copyCmdBtn.type = 'button';
+    copyCmdBtn.className = 'sc-compare-cmd-copy';
+    const defaultLabel = strings.compareCopyCommand || 'Copy command';
+    copyCmdBtn.textContent = defaultLabel;
+    copyCmdBtn.setAttribute('aria-label', `${defaultLabel}: ${cmdText}`);
+    copyCmdBtn.addEventListener('click', async () => {
+      let ok = false;
+      try {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          await navigator.clipboard.writeText(cmdText);
+          ok = true;
+        }
+      } catch {
+        ok = false;
+      }
+      copyCmdBtn.textContent = ok ? strings.copied || 'Copied' : strings.copyFallback || 'Copy failed';
+      setTimeout(() => {
+        copyCmdBtn.textContent = defaultLabel;
+      }, 2000);
+    });
+    cmdWrap.append(cmdCode, copyCmdBtn);
+    container.appendChild(cmdWrap);
+  }
 
   function evaluateComparison() {
     const rawOriginal = input.value.trim();
@@ -1210,7 +1263,7 @@ export function openCompareModal(options = {}) {
     const detail = doc.createElement('span');
     detail.className = 'sc-compare-detail';
 
-    if (!versionPattern.test(raw)) {
+    if (!versionPattern.test(raw) && !/^\d+$/.test(raw)) {
       status.classList.add('is-invalid', 'is-mismatch');
       status.textContent = strings.compareInvalidTitle || 'Unrecognized Python version format';
       detail.textContent = (
@@ -1220,6 +1273,21 @@ export function openCompareModal(options = {}) {
         .replace('{actual}', rawOriginal)
         .replace('{required}', pinnedVersion);
       out.append(status, detail);
+      appendSetupLink(out);
+      return;
+    }
+
+    if (incompletePattern.test(raw)) {
+      status.classList.add('is-incomplete');
+      status.textContent = strings.compareIncompleteTitle || 'Incomplete Python version';
+      detail.textContent = (
+        strings.compareIncompleteBody ||
+        'Python {actual} identifies the release series. Enter the complete version, including the patch number, to verify compatibility with Python {required}.'
+      )
+        .replace('{actual}', raw)
+        .replace('{required}', pinnedVersion);
+      out.append(status, detail);
+      appendCommandHint(out);
       appendSetupLink(out);
       return;
     }

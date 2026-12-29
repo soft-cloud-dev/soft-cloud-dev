@@ -1043,11 +1043,16 @@ def build_shell_data(
         "compareEmptyHint": s("compare_empty_hint", "Enter your Python version (for example 3.12.14 or 3.12.13)."),
         "compareInvalidTitle": s("compare_invalid_title", "Unrecognized Python version format"),
         "compareInvalidBody": s("compare_invalid_body", "Could not parse “{actual}” as a Python version. Expected a value like {required}."),
+        "compareIncompleteTitle": s("compare_incomplete_title", "Incomplete Python version"),
+        "compareIncompleteBody": s("compare_incomplete_body", "Python {actual} identifies the release series. Enter the complete version, including the patch number, to verify compatibility with Python {required}."),
+        "compareCopyCommand": s("compare_copy_command", "Copy command"),
         "compareSetupCta": s("compare_setup_cta", "View environment setup →"),
         "notebookDownload": s("notebook_download", "Download notebook"),
+        "notebookReproduceCta": s("notebook_reproduce_cta", "Reproduce locally"),
         "notebookRuntimeLabel": s("notebook_runtime_label", "Pinned runtime"),
         "notebookRevisionLabel": s("notebook_revision_label", "Source revision"),
         "notebookReproduceHeading": s("notebook_reproduce_heading", "Reproduce locally"),
+        "outlineHeading": s("outline_heading", "Contents"),
         "notebookNextHeading": s("notebook_next_heading", "Next steps in computational notebooks"),
         "codeWrap": s("code_wrap", "Wrap lines"),
         "codeCopy": s("code_copy", "Copy"),
@@ -1953,6 +1958,9 @@ def render_overview_html(
         "compareEmptyHint": raw_t("compare_empty_hint", "Enter your Python version (for example 3.12.14 or 3.12.13)."),
         "compareInvalidTitle": raw_t("compare_invalid_title", "Unrecognized Python version format"),
         "compareInvalidBody": raw_t("compare_invalid_body", "Could not parse “{actual}” as a Python version. Expected a value like {required}."),
+        "compareIncompleteTitle": raw_t("compare_incomplete_title", "Incomplete Python version"),
+        "compareIncompleteBody": raw_t("compare_incomplete_body", "Python {actual} identifies the release series. Enter the complete version, including the patch number, to verify compatibility with Python {required}."),
+        "compareCopyCommand": raw_t("compare_copy_command", "Copy command"),
         "compareSetupCta": raw_t("compare_setup_cta", "View environment setup →"),
         "referencePlatformHeading": raw_t("reference_platform_heading", "Reference Platform"),
         "statsGuides": raw_t("stats_guides", "Guides"),
@@ -2297,7 +2305,7 @@ def render_overview_html(
       <label id="searchLabel" class="sr" for="query">{t("search_input_label", "Search handbook titles and descriptions")}</label>
       <i class="icon search" aria-hidden="true"></i>
       <input id="query" type="search" placeholder="{t("search_label", "Search the handbook")}" autocomplete="off" autofocus />
-      <button aria-label="{t("search_clear", "Clear query")}" type="button" class="tool search-clear-btn" id="clearSearch" hidden>{t("search_clear", "Clear query")}</button>
+      <button aria-label="{t("search_clear", "Clear query")}" type="button" class="tool search-clear-btn" id="clearSearch" hidden><i class="icon eraser" aria-hidden="true"></i><span class="search-clear-label">{t("search_clear", "Clear query")}</span></button>
       <span class="search-divider" aria-hidden="true"></span>
       <button aria-label="{t("search_close", "Close search")}" type="button" class="tool" id="closeSearch"><i class="icon close" aria-hidden="true"></i></button>
     </form>

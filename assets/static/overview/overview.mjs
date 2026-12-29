@@ -412,20 +412,62 @@ if (copyButton && snippetEl) {
 }
 
 if (wrapButton && notebookCard && notebookPre) {
+  const scrollWrap = document.createElement('div');
+  scrollWrap.className = 'code-scroll-wrap';
+  notebookPre.replaceWith(scrollWrap);
+  scrollWrap.appendChild(notebookPre);
+
+  const syncOverflowState = () => {
+    const isWrapped = notebookCard.getAttribute('data-sc-code-wrap') === 'true';
+    const overflows = !isWrapped && notebookPre.scrollWidth > notebookPre.clientWidth + 1;
+    scrollWrap.setAttribute('data-sc-overflow', overflows ? '1' : '0');
+    const atEnd = !overflows || notebookPre.scrollLeft + notebookPre.clientWidth >= notebookPre.scrollWidth - 2;
+    scrollWrap.setAttribute('data-sc-scrolled-end', atEnd ? '1' : '0');
+    if (overflows) {
+      if (!notebookPre.hasAttribute('tabindex')) notebookPre.setAttribute('tabindex', '0');
+    } else if (notebookPre.getAttribute('tabindex') === '0') {
+      notebookPre.removeAttribute('tabindex');
+    }
+  };
+
   const syncWrapVisibility = () => {
     const isWrapped = notebookCard.getAttribute('data-sc-code-wrap') === 'true';
     if (isWrapped) {
       wrapButton.hidden = false;
+      syncOverflowState();
       return;
     }
     wrapButton.hidden = notebookPre.scrollWidth <= notebookPre.clientWidth + 1;
+    syncOverflowState();
   };
-  wrapButton.addEventListener('click', () => {
-    const nextWrapped = notebookCard.getAttribute('data-sc-code-wrap') !== 'true';
+
+  const applyWrapState = (nextWrapped, persist = false) => {
     notebookCard.setAttribute('data-sc-code-wrap', String(nextWrapped));
     wrapButton.setAttribute('aria-pressed', String(nextWrapped));
+    if (persist) {
+      try {
+        window.localStorage.setItem('softcloud-code-wrap', String(nextWrapped));
+      } catch {
+        // Ignore storage errors
+      }
+    }
     syncWrapVisibility();
+  };
+
+  wrapButton.addEventListener('click', () => {
+    const nextWrapped = notebookCard.getAttribute('data-sc-code-wrap') !== 'true';
+    applyWrapState(nextWrapped, true);
   });
+  notebookPre.addEventListener('scroll', syncOverflowState, { passive: true });
+  let savedWrap = false;
+  try {
+    savedWrap = window.localStorage.getItem('softcloud-code-wrap') === 'true';
+  } catch {
+    savedWrap = false;
+  }
+  if (savedWrap && notebookPre.scrollWidth > notebookPre.clientWidth + 1) {
+    applyWrapState(true, false);
+  }
   if (typeof ResizeObserver === 'function') {
     const ro = new ResizeObserver(syncWrapVisibility);
     ro.observe(notebookCard);
