@@ -370,7 +370,8 @@ def patch_myst_hydration_and_lang(js_code: str) -> tuple[str, int]:
 
     js_code, wa_count = patch_myst_webawesome_hydration(js_code)
     js_code, nav_count = patch_myst_nav_drawer(js_code)
-    return js_code, count + wa_count + nav_count
+    js_code, shell_count = patch_myst_shell_geometry(js_code)
+    return js_code, count + wa_count + nav_count + shell_count
 
 
 def patch_myst_nav_drawer(js_code: str) -> tuple[str, int]:
@@ -450,14 +451,14 @@ def patch_myst_nav_drawer(js_code: str) -> tuple[str, int]:
                     f'window.dispatchEvent(new CustomEvent("sc:nav-drawer-state",{{detail:{{open:{open_v}}}}}))}},[{open_v}]),'
                 )
                 sidebar_attrs = (
-                    f'id:"myst-primary-sidebar","data-sc-drawer-open":{open_v}?"true":"false",'
+                    f'id:"myst-primary-sidebar","data-sc-shell-drawer":"1","data-sc-drawer-open":{open_v}?"true":"false",'
                     f'"data-sc-hide-toc":{nav_v}&&{hidetoc_v}?"true":"false",'
                     f'role:{open_v}?"dialog":void 0,"aria-modal":{open_v}?"true":void 0,'
                     f'"aria-label":{open_v}?(typeof window!="undefined"&&window.__scGetNavDrawerLabel?window.__scGetNavDrawerLabel("drawer"):"Navigation menu"):void 0,'
                     f'tabIndex:{open_v}?-1:void 0,'
                 )
                 header = (
-                    f'{open_v}&&(0,{jsx_ns}.jsxs)("div",{{className:"myst-primary-sidebar-header flex items-center justify-between px-4 py-3 border-b border-myst-border shrink-0 xl:hidden",'
+                    f'{open_v}&&(0,{jsx_ns}.jsxs)("div",{{className:"myst-primary-sidebar-header flex items-center justify-between px-4 py-3 border-b border-myst-border shrink-0 lg:hidden",'
                     f'children:[(0,{jsx_ns}.jsx)("span",{{className:"myst-primary-sidebar-title text-sm font-semibold text-myst-text",'
                     f'children:typeof window!="undefined"&&window.__scGetNavDrawerLabel?window.__scGetNavDrawerLabel("title"):"Menu"}}),'
                     f'(0,{jsx_ns}.jsx)("button",{{type:"button",className:"myst-drawer-close-button flex items-center justify-center w-10 h-10 rounded-lg text-myst-text-secondary hover:text-myst-text hover:bg-myst-surface focus-visible:outline outline-myst-focus-outline outline-2",'
@@ -493,6 +494,96 @@ def patch_myst_nav_drawer(js_code: str) -> tuple[str, int]:
             js_code,
             count=1,
         )
+        count += n
+
+    return js_code, count
+
+
+def patch_myst_shell_geometry(js_code: str) -> tuple[str, int]:
+    """Align MyST React bundles to B1=1024px, B2=1280px, and stable data-sc-shell-* hooks."""
+    count = 0
+
+    # 1. TopNav (HQ): add data-sc-shell-header="1" and migrate menu button wrapper xl:hidden -> lg:hidden
+    if '"data-sc-shell-header":"1"' not in js_code and "myst-top-nav myst-bg-translucent" in js_code:
+        js_code, n = re.subn(
+            r'(className:"myst-top-nav myst-bg-translucent)',
+            r'"data-sc-shell-header":"1",\1',
+            js_code,
+            count=1,
+        )
+        count += n
+
+    menu_wrap_pat = re.compile(
+        r'\{"lg:hidden":[A-Za-z_$][\w$]*&&[A-Za-z_$][\w$]*,"xl:hidden":!\([A-Za-z_$][\w$]*&&[A-Za-z_$][\w$]*\)\}'
+    )
+    js_code, n = menu_wrap_pat.subn('"lg:hidden"', js_code)
+    count += n
+
+    # 2. PrimarySidebar (MS) & overlay (sD): B1 1280px -> 1024px + stable rail/nav/drawer hooks
+    if 'id:"myst-primary-sidebar"' in js_code and '"data-sc-shell-drawer":"1"' not in js_code:
+        js_code, n = re.subn(r'(id:"myst-primary-sidebar",)', r'\1"data-sc-shell-drawer":"1",', js_code, count=1)
+        count += n
+
+    if "myst-primary-sidebar-pointer" in js_code and '"data-sc-shell-rail":"1"' not in js_code:
+        ptr_wrap_pat = re.compile(
+            r'(\.jsxs\)\((["`])div\2,\{)(className:(?:\(0,[A-Za-z_$][\w$]*\.default\)\()?\2myst-primary-sidebar-pointer)'
+        )
+        js_code, n = ptr_wrap_pat.subn(r'\1"data-sc-shell-rail":"1",\3', js_code)
+        count += n
+
+    if "myst-primary-sidebar-nav" in js_code and '"data-sc-shell-nav-list":"1"' not in js_code:
+        nav_wrap_pat = re.compile(
+            r'(\.jsxs\)\((["`])div\2,\{)(className:\2myst-primary-sidebar-nav\b)'
+        )
+        js_code, n = nav_wrap_pat.subn(r'\1"data-sc-shell-nav-list":"1",\3', js_code)
+        count += n
+
+    replacements = (
+        ('`xl:${', '`lg:${'),
+        ('"grid-gap xl:w-full xl:pointer-events-none overflow-auto"', '"grid-gap lg:w-full lg:pointer-events-none"'),
+        ('"max-xl:w-[75vw] max-xl:max-w-[350px] max-xl:!top-0 max-xl:h-screen"', '"max-lg:w-[75vw] max-lg:max-w-[350px] max-lg:!top-0 max-lg:h-screen"'),
+        ('"max-xl:z-40 xl:z-30"', '"max-lg:z-40 lg:z-30"'),
+        ('"xl:col-margin-left flex-col","overflow-hidden max-xl:h-full"', '"lg:col-margin-left flex-col","overflow-hidden max-lg:h-full"'),
+        ('"hidden xl:flex"', '"hidden lg:flex"'),
+        ('myst-primary-sidebar-navbar-end xl:hidden', 'myst-primary-sidebar-navbar-end lg:hidden'),
+        ('"ml-3 xl:ml-0 mr-3 max-w-[350px]"', '"ml-3 lg:ml-0 mr-3 max-w-[350px]"'),
+        ('max-xl:z-40 xl:z-30 bg-black opacity-50 max-xl:!mt-0', 'max-lg:z-40 lg:z-30 bg-black opacity-50 max-lg:!mt-0'),
+        ('border-myst-border shrink-0 xl:hidden', 'border-myst-border shrink-0 lg:hidden'),
+    )
+    for old, new in replacements:
+        if old in js_code:
+            js_code = js_code.replace(old, new)
+            count += 1
+
+    # Remove {"lg:hidden":e&&i} hiding of PrimarySidebar at >=1024px when hide_toc is true
+    if 'id:"myst-primary-sidebar"' in js_code:
+        hide_toc_cls_pat = re.compile(r',\{"lg:hidden":[A-Za-z_$][\w$]*&&[A-Za-z_$][\w$]*\}')
+        js_code, n = hide_toc_cls_pat.subn('', js_code, count=1)
+        count += n
+
+    # 3. Document Outline (RY): add data-sc-shell-outline="1"
+    if '"myst-outline' in js_code and '"data-sc-shell-outline":"1"' not in js_code:
+        outline_pat = re.compile(
+            r'(\.jsxs\)\((["`])nav\2,\{ref:[A-Za-z_$][\w$]*,"aria-label":"Document Outline",)'
+        )
+        js_code, n = outline_pat.subn(r'\1"data-sc-shell-outline":"1",', js_code)
+        count += n
+
+    # 4. Page layout (chunk-WGW5MSUV.js): B2 = 1280px for isMargin outline switch & body-track article hook
+    if 'id:"skip-to-frontmatter"' in js_code and '"data-sc-shell-article":"1"' not in js_code:
+        js_code, n = re.subn(
+            r'(id:"skip-to-frontmatter",)',
+            r'\1"data-sc-shell-article":"1",',
+            js_code,
+            count=1,
+        )
+        count += n
+
+    is_margin_pat = re.compile(
+        r'([A-Za-z_$][\w$]*)\((["`])\(min-width:\s*1024px\)\2\)'
+    )
+    if 'lg:col-margin-right' in js_code or is_margin_pat.search(js_code):
+        js_code, n = is_margin_pat.subn(r'\1("(min-width: 1280px)")', js_code)
         count += n
 
     return js_code, count

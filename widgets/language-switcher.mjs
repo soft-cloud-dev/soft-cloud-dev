@@ -1389,8 +1389,16 @@ export function mountLanguageSwitcher(hostEl, options = {}) {
     }
   }
 
+  function emitLangOverlay(name, detail) {
+    const win = doc.defaultView || (typeof window !== "undefined" ? window : null);
+    if (!win || typeof win.dispatchEvent !== "function" || typeof win.CustomEvent !== "function") return;
+    win.dispatchEvent(new win.CustomEvent(name, { detail }));
+  }
+
   function setOpen(open) {
-    isOpen = Boolean(open);
+    const next = Boolean(open);
+    const changed = next !== isOpen;
+    isOpen = next;
     if (isOpen) {
       syncOptionUrls();
     }
@@ -1401,8 +1409,14 @@ export function mountLanguageSwitcher(hostEl, options = {}) {
       panel.style.top = "";
       panel.style.right = "";
       panel.style.left = "";
+      if (changed) {
+        emitLangOverlay("sc:overlay-close", { id: "language-switcher", reason: "dismiss" });
+      }
     } else {
       adjustPanelAlignment();
+      if (changed) {
+        emitLangOverlay("sc:overlay-open", { id: "language-switcher", source: triggerBtn });
+      }
     }
   }
 
@@ -1413,7 +1427,7 @@ export function mountLanguageSwitcher(hostEl, options = {}) {
         (el) => el.getAttribute("data-locale-code") === currentLocaleCode
       );
       const targetEl = optionEls[currentIdx >= 0 ? currentIdx : 0];
-      targetEl?.focus();
+      targetEl?.focus({ preventScroll: true });
     }
   });
 
@@ -1421,13 +1435,13 @@ export function mountLanguageSwitcher(hostEl, options = {}) {
     if (e.key === "Escape" && isOpen) {
       e.preventDefault();
       setOpen(false);
-      triggerBtn.focus();
+      triggerBtn.focus({ preventScroll: true });
       return;
     }
     if (!isOpen && (e.key === "ArrowDown" || e.key === "ArrowUp")) {
       e.preventDefault();
       setOpen(true);
-      optionEls[0]?.focus();
+      optionEls[0]?.focus({ preventScroll: true });
       return;
     }
     if (isOpen && optionEls.length > 0) {
@@ -1435,17 +1449,17 @@ export function mountLanguageSwitcher(hostEl, options = {}) {
       if (e.key === "ArrowDown") {
         e.preventDefault();
         const nextIdx = activeIdx < optionEls.length - 1 ? activeIdx + 1 : 0;
-        optionEls[nextIdx]?.focus();
+        optionEls[nextIdx]?.focus({ preventScroll: true });
       } else if (e.key === "ArrowUp") {
         e.preventDefault();
         const prevIdx = activeIdx > 0 ? activeIdx - 1 : optionEls.length - 1;
-        optionEls[prevIdx]?.focus();
+        optionEls[prevIdx]?.focus({ preventScroll: true });
       } else if (e.key === "Home") {
         e.preventDefault();
-        optionEls[0]?.focus();
+        optionEls[0]?.focus({ preventScroll: true });
       } else if (e.key === "End") {
         e.preventDefault();
-        optionEls[optionEls.length - 1]?.focus();
+        optionEls[optionEls.length - 1]?.focus({ preventScroll: true });
       }
     }
   });
@@ -1463,14 +1477,23 @@ export function mountLanguageSwitcher(hostEl, options = {}) {
       adjustPanelAlignment();
     }
   };
-  if (typeof window !== "undefined" && typeof window.addEventListener === "function") {
-    window.addEventListener("resize", onResize);
+  const onOverlayOpen = (e) => {
+    const id = e?.detail?.id;
+    if (id && id !== "language-switcher" && isOpen) {
+      setOpen(false);
+    }
+  };
+  const win = doc.defaultView || (typeof window !== "undefined" ? window : null);
+  if (win && typeof win.addEventListener === "function") {
+    win.addEventListener("resize", onResize);
+    win.addEventListener("sc:overlay-open", onOverlayOpen);
   }
 
   const cleanup = () => {
     doc.removeEventListener("pointerdown", onDocumentPointerDown);
-    if (typeof window !== "undefined" && typeof window.removeEventListener === "function") {
-      window.removeEventListener("resize", onResize);
+    if (win && typeof win.removeEventListener === "function") {
+      win.removeEventListener("resize", onResize);
+      win.removeEventListener("sc:overlay-open", onOverlayOpen);
     }
     wrapper.remove();
     styleEl.remove();
@@ -1481,9 +1504,14 @@ export function mountLanguageSwitcher(hostEl, options = {}) {
     if (hostEl._scSyncUrls === syncOptionUrls) {
       delete hostEl._scSyncUrls;
     }
+    if (hostEl._scCollapse === collapse) {
+      delete hostEl._scCollapse;
+    }
   };
+  const collapse = () => setOpen(false);
   hostEl._scCleanup = cleanup;
   hostEl._scSyncUrls = syncOptionUrls;
+  hostEl._scCollapse = collapse;
   return cleanup;
 }
 

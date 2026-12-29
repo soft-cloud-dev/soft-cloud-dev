@@ -276,9 +276,10 @@ wa-icon {
 /* Responsive Icon Gallery Grid (WA-001, SC-WA-RENDER-001) */
 .sc-icon-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 140px), 1fr));
   gap: var(--wa-space-s, 0.75rem);
   margin: var(--wa-space-m, 1rem) 0;
+  min-inline-size: 0;
 }
 
 .sc-icon-card {
@@ -286,6 +287,7 @@ wa-icon {
   flex-direction: column;
   align-items: center;
   text-align: center;
+  min-inline-size: 0;
   padding: var(--wa-space-m, 1rem) var(--wa-space-xs, 0.5rem);
   border: 1px solid var(--wa-color-gray-20, #e2e8f0);
   border-radius: var(--wa-border-radius-m, 0.5rem);
@@ -357,6 +359,14 @@ wa-icon {
 }
 
 /* Responsive layout and horizontal overflow containment (WA-009, R6) */
+wa-card,
+wa-callout,
+wa-accordion,
+.sc-wa-callout-content {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
 table {
   max-width: 100%;
   border-collapse: collapse;
@@ -411,8 +421,8 @@ pre {
 }
 
 @media (max-width: 640px) {
-  pre,
-  pre code {
+  pre:not([data-sc-code-wrap="0"]):not([data-sc-code-wrap="0"] pre):not([data-sc-code-wrap="false"] pre),
+  pre:not([data-sc-code-wrap="0"]):not([data-sc-code-wrap="0"] pre):not([data-sc-code-wrap="false"] pre) code {
     white-space: pre-wrap !important;
     word-break: break-word !important;
     overflow-wrap: anywhere !important;

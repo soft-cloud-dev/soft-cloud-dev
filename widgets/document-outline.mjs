@@ -166,6 +166,9 @@ export function initDocumentOutline() {
 
     nav = nextNav;
     article = nextNav?.closest("article") || null;
+    if (nav && nav.getAttribute("data-sc-shell-outline") !== "1") {
+      nav.setAttribute("data-sc-shell-outline", "1");
+    }
     entries = [];
     if (!nav || !article) {
       current = null;
@@ -261,7 +264,11 @@ export function initDocumentOutline() {
     if (item.top < bounds.top) {
       list.scrollTop -= bounds.top - item.top;
     } else if (item.bottom > bounds.bottom) {
-      list.scrollTop += item.bottom - bounds.bottom;
+      if (link === entries.at(-1)?.link) {
+        list.scrollTop = list.scrollHeight - list.clientHeight;
+      } else {
+        list.scrollTop += item.bottom - bounds.bottom;
+      }
     }
   }
 
@@ -336,6 +343,7 @@ export function initDocumentOutline() {
   window.addEventListener("scroll", schedule, { passive: true });
   window.addEventListener("resize", schedule);
   window.addEventListener("pageshow", schedule);
+  window.addEventListener("sc:code-wrap-change", schedule);
   const handleViewportChange = () => {
     const toggle = nav?.querySelector(".myst-outline-collapsible");
     if (toggle) {

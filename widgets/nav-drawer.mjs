@@ -14,6 +14,13 @@
  *   mutating root <html>/<body> overflow or breaking sticky positioning.
  */
 
+import {
+  OVERLAY_OPEN_EVENT,
+  dispatchOverlayOpen,
+  dispatchOverlayClose,
+  scrollActiveNavLinkIntoView,
+} from "./shell-context.mjs";
+
 export const DRAWER_LABELS = {
   en: {
     title: "Menu",
@@ -94,7 +101,7 @@ export function isHideTocDrawer(sidebar) {
 
 export function isDrawerViewport(sidebar, win = typeof window !== "undefined" ? window : null) {
   if (!win) return true;
-  const minDesktopPx = isHideTocDrawer(sidebar) ? 1024 : 1011;
+  const minDesktopPx = 1024;
   if (typeof win.matchMedia === "function") {
     return !win.matchMedia(`(min-width: ${minDesktopPx}px)`).matches;
   }
@@ -192,6 +199,8 @@ export function installNavDrawerController(options = {}) {
   let lastTouchY = null;
   let boundOverlayEl = null;
   let boundSidebarEl = null;
+  let savedScrollY = 0;
+  let widthAtOpen = 0;
 
   function applyBackgroundInert(sidebar) {
     const body = doc.body;
@@ -530,6 +539,9 @@ export function installNavDrawerController(options = {}) {
         if (!wasOpen) {
           wasOpen = true;
           lastDismissReason = null;
+          savedScrollY = win.scrollY ?? win.pageYOffset ?? 0;
+          widthAtOpen = win.innerWidth ?? doc.documentElement?.clientWidth ?? 0;
+          dispatchOverlayOpen("nav-drawer", sidebar, win);
           focusDrawerEntry(sidebar);
         }
       } else if (wasOpen) {
@@ -538,7 +550,19 @@ export function installNavDrawerController(options = {}) {
         detachScrollContainment();
         const reason = lastDismissReason;
         lastDismissReason = null;
-        if (reason !== "navigation" && reason !== "breakpoint") {
+        dispatchOverlayClose("nav-drawer", reason || "dismiss", win);
+        if (reason === "breakpoint") {
+          scrollActiveNavLinkIntoView(doc, win);
+        } else if (reason !== "navigation" && reason !== "overlay" && reason !== "pageshow") {
+          const curW = win.innerWidth ?? doc.documentElement?.clientWidth ?? widthAtOpen;
+          const curY = win.scrollY ?? win.pageYOffset ?? 0;
+          if (Math.abs(curW - widthAtOpen) < 1 && Math.abs(curY - savedScrollY) > 2 && typeof win.scrollTo === "function") {
+            try {
+              win.scrollTo({ top: savedScrollY, left: 0, behavior: "instant" });
+            } catch {
+              win.scrollTo(0, savedScrollY);
+            }
+          }
           restoreTriggerFocus();
         }
       }
@@ -609,10 +633,109 @@ export function installNavDrawerController(options = {}) {
     }
   }
 
+  let headerResizeObserver = null;
+  let observedHeaderEl = null;
+  let lastObservedHeaderHeight = null;
+
+  function ensureShellHooks() {
+    const header = doc.querySelector?.("[data-sc-shell-header=\"1\"]") || doc.querySelector?.(".myst-top-nav");
+    if (header) setAttrIfChanged(header, "data-sc-shell-header", "1");
+    const sidebar = getSidebar(doc);
+    if (sidebar) {
+      setAttrIfChanged(sidebar, "data-sc-shell-drawer", "1");
+      const pointer = sidebar.querySelector?.(".myst-primary-sidebar-pointer");
+      if (pointer) setAttrIfChanged(pointer, "data-sc-shell-rail", "1");
+      const navList = sidebar.querySelector?.(".myst-primary-sidebar-nav");
+      if (navList) setAttrIfChanged(navList, "data-sc-shell-nav-list", "1");
+    }
+    const article =
+      doc.querySelector?.("[data-sc-shell-article=\"1\"]") ||
+      doc.getElementById?.("skip-to-frontmatter") ||
+      doc.getElementById?.("skip-to-article");
+    if (article) setAttrIfChanged(article, "data-sc-shell-article", "1");
+    const outline = doc.querySelector?.("article nav.myst-outline");
+    if (outline) setAttrIfChanged(outline, "data-sc-shell-outline", "1");
+    return header;
+  }
+
+  function syncShellMode() {
+    const rootEl = doc.documentElement;
+    if (!rootEl || typeof rootEl.setAttribute !== "function") return;
+    const isWide =
+      typeof win.matchMedia === "function"
+        ? win.matchMedia("(min-width: 1280px)").matches
+        : (win.innerWidth ?? rootEl.clientWidth ?? 1280) >= 1280;
+    const isDocked =
+      typeof win.matchMedia === "function"
+        ? win.matchMedia("(min-width: 1024px)").matches
+        : (win.innerWidth ?? rootEl.clientWidth ?? 1024) >= 1024;
+    const mode = isWide ? "wide" : isDocked ? "intermediate" : "compact";
+    setAttrIfChanged(rootEl, "data-sc-shell-mode", mode);
+  }
+
+  function updateHeaderHeightToken(headerEl, entry) {
+    const rootEl = doc.documentElement;
+    if (!rootEl?.style || !headerEl || !headerEl.isConnected) return;
+    let nextHeight = null;
+    if (entry?.borderBoxSize) {
+      const box = Array.isArray(entry.borderBoxSize) ? entry.borderBoxSize[0] : entry.borderBoxSize;
+      if (box && Number.isFinite(box.blockSize) && box.blockSize > 0) {
+        nextHeight = box.blockSize;
+      }
+    }
+    if (nextHeight === null && typeof headerEl.getBoundingClientRect === "function") {
+      const rect = headerEl.getBoundingClientRect();
+      if (rect && Number.isFinite(rect.height) && rect.height > 0) {
+        nextHeight = rect.height;
+      }
+    }
+    if (nextHeight === null) return;
+    const rounded = Math.round(nextHeight * 100) / 100;
+    if (lastObservedHeaderHeight !== null && Math.abs(rounded - lastObservedHeaderHeight) < 0.5) return;
+    lastObservedHeaderHeight = rounded;
+    rootEl.style.setProperty("--sc-header-height", `${rounded}px`);
+  }
+
+  function attachHeaderObserver() {
+    const header = ensureShellHooks();
+    if (!header || typeof win.ResizeObserver !== "function") return;
+    if (!headerResizeObserver) {
+      headerResizeObserver = new win.ResizeObserver((entries) => {
+        for (const entry of entries) {
+          updateHeaderHeightToken(entry.target, entry);
+        }
+      });
+    }
+    if (header !== observedHeaderEl) {
+      if (observedHeaderEl) headerResizeObserver.unobserve(observedHeaderEl);
+      observedHeaderEl = header;
+      try {
+        headerResizeObserver.observe(header, { box: "border-box" });
+      } catch {
+        headerResizeObserver.observe(header);
+      }
+      updateHeaderHeightToken(header, null);
+    }
+  }
+
   function onBreakpointOrResize() {
+    syncShellMode();
     const sidebar = getSidebar(doc);
     if (isDrawerOpen(doc) && sidebar && !isDrawerViewport(sidebar, win)) {
       dismissDrawer("breakpoint");
+    }
+  }
+
+  function onOverlayOpen(event) {
+    const id = event?.detail?.id;
+    if (id && id !== "nav-drawer" && isDrawerOpen(doc)) {
+      dismissDrawer("overlay");
+    }
+  }
+
+  function onPageShow(event) {
+    if (event?.persisted && isDrawerOpen(doc)) {
+      dismissDrawer("pageshow");
     }
   }
 
@@ -620,6 +743,8 @@ export function installNavDrawerController(options = {}) {
   win.__scNavDrawerDismiss = (reason) => dismissDrawer(reason);
 
   win.addEventListener("sc:nav-drawer-state", onReactDrawerState);
+  win.addEventListener(OVERLAY_OPEN_EVENT, onOverlayOpen);
+  win.addEventListener("pageshow", onPageShow);
   doc.addEventListener("keydown", onDocumentKeyDown, true);
   doc.addEventListener("click", onDocumentClick, true);
   win.addEventListener("popstate", onRouteChange);
@@ -627,9 +752,9 @@ export function installNavDrawerController(options = {}) {
   win.addEventListener("resize", onBreakpointOrResize);
 
   const mqLg = typeof win.matchMedia === "function" ? win.matchMedia("(min-width: 1024px)") : null;
-  const mqRail = typeof win.matchMedia === "function" ? win.matchMedia("(min-width: 1011px)") : null;
+  const mqXl = typeof win.matchMedia === "function" ? win.matchMedia("(min-width: 1280px)") : null;
   mqLg?.addEventListener?.("change", onBreakpointOrResize);
-  mqRail?.addEventListener?.("change", onBreakpointOrResize);
+  mqXl?.addEventListener?.("change", onBreakpointOrResize);
 
   let origPushState = null;
   let origReplaceState = null;
@@ -671,6 +796,7 @@ export function installNavDrawerController(options = {}) {
         }
       }
       if (shouldSync) {
+        attachHeaderObserver();
         syncDrawerState();
       }
     });
@@ -682,19 +808,25 @@ export function installNavDrawerController(options = {}) {
     });
   }
 
+  syncShellMode();
+  attachHeaderObserver();
   syncDrawerState();
 
   const cleanup = () => {
     clearBackgroundInert();
     detachScrollContainment();
+    headerResizeObserver?.disconnect?.();
+    observedHeaderEl = null;
     win.removeEventListener("sc:nav-drawer-state", onReactDrawerState);
+    win.removeEventListener(OVERLAY_OPEN_EVENT, onOverlayOpen);
+    win.removeEventListener("pageshow", onPageShow);
     doc.removeEventListener("keydown", onDocumentKeyDown, true);
     doc.removeEventListener("click", onDocumentClick, true);
     win.removeEventListener("popstate", onRouteChange);
     win.removeEventListener("hashchange", onRouteChange);
     win.removeEventListener("resize", onBreakpointOrResize);
     mqLg?.removeEventListener?.("change", onBreakpointOrResize);
-    mqRail?.removeEventListener?.("change", onBreakpointOrResize);
+    mqXl?.removeEventListener?.("change", onBreakpointOrResize);
     observer?.disconnect?.();
     if (win.__SC_NAV_DRAWER_CLEANUP__ === cleanup) {
       delete win.__SC_NAV_DRAWER_CLEANUP__;

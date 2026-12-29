@@ -935,7 +935,21 @@ export function initSearchModal(options = {}) {
       matches.textContent = nextStatus;
     }
 
+    const firstResult = results.querySelector('a');
+    if (firstResult) {
+      setSelectedResult(firstResult);
+    }
+
     results.scrollTop = 0;
+  }
+
+  function setSelectedResult(targetEl) {
+    const items = Array.from(results.querySelectorAll('a'));
+    for (const item of items) {
+      const isSelected = item === targetEl;
+      item.toggleAttribute('data-sc-selected', isSelected);
+      item.setAttribute('aria-selected', isSelected ? 'true' : 'false');
+    }
   }
 
   function openFinderInstance(triggerEl = null) {
@@ -951,13 +965,20 @@ export function initSearchModal(options = {}) {
     if (typeof options.onBeforeOpen === 'function') {
       options.onBeforeOpen();
     }
+    const win = doc.defaultView || (typeof window !== 'undefined' ? window : null);
     if (!finder.open) {
+      win?.dispatchEvent?.(new win.CustomEvent('sc:overlay-open', { detail: { id: 'search-dialog', source: finder } }));
       query.value = '';
       renderResults();
       coordinator?.pushModal('finder', finder, triggerEl, closeFinder);
       finder.showModal();
+      win?.__scShellContext?.locks?.acquire?.(finder, {
+        allowScrollSelector: '#results',
+        triggerEl: triggerEl || doc.activeElement,
+      });
+      win?.__scShellContext?.attachSearchVisualViewport?.();
     }
-    query.focus();
+    query.focus({ preventScroll: true });
     query.select();
   }
 
@@ -969,6 +990,7 @@ export function initSearchModal(options = {}) {
 
   if (!finder.__scBound) {
     finder.__scBound = true;
+    const win = doc.defaultView || (typeof window !== 'undefined' ? window : null);
     clearBtn?.addEventListener('click', () => {
       query.value = '';
       renderResults();
@@ -976,16 +998,49 @@ export function initSearchModal(options = {}) {
     });
     closeBtn?.addEventListener('click', closeFinder);
     finder.addEventListener('close', () => {
-      coordinator?.popModal('finder', { fallbackToSearch: true });
+      const isNav = finder.dataset.scNavClose === '1';
+      const isOverlay = finder.dataset.scOverlayClose === '1';
+      delete finder.dataset.scNavClose;
+      delete finder.dataset.scOverlayClose;
+      const restoreFocus = !isNav && !isOverlay;
+      win?.__scShellContext?.locks?.release?.(finder, {
+        restoreFocus: false,
+        preserveScroll: restoreFocus,
+      });
+      win?.__scShellContext?.detachSearchVisualViewportIfIdle?.();
+      win?.dispatchEvent?.(
+        new win.CustomEvent('sc:overlay-close', {
+          detail: { id: 'search-dialog', reason: isNav ? 'navigation' : isOverlay ? 'overlay' : 'dismiss' },
+        })
+      );
+      coordinator?.popModal('finder', { restoreFocus, fallbackToSearch: true });
+    });
+    win?.addEventListener?.('sc:overlay-open', (event) => {
+      const id = event?.detail?.id;
+      if (id && id !== 'search-dialog' && finder.open) {
+        finder.dataset.scOverlayClose = '1';
+        finder.close();
+      }
     });
     query.addEventListener('input', renderResults);
     searchForm?.addEventListener('submit', (event) => {
       event.preventDefault();
-      results.querySelector('a')?.click();
+      const target = results.querySelector('a[data-sc-selected]') || results.querySelector('a');
+      if (target) {
+        finder.dataset.scNavClose = '1';
+        target.click();
+      }
+    });
+    results.addEventListener('focusin', (event) => {
+      const link = event.target?.closest?.('a[href]');
+      if (link && results.contains(link)) {
+        setSelectedResult(link);
+      }
     });
     results.addEventListener('click', (event) => {
       const link = event.target?.closest?.('a[href]');
       if (!link) return;
+      finder.dataset.scNavClose = '1';
       if (finder.open) {
         finder.close();
       }
@@ -1005,7 +1060,7 @@ export function initSearchModal(options = {}) {
 
   if (typeof window !== 'undefined' && !window.__SC_FINDER_KEYDOWN_BOUND__) {
     window.__SC_FINDER_KEYDOWN_BOUND__ = true;
-    doc.addEventListener('keydown', (event) => {
+    const onShortcutKeyDown = (event) => {
       const activeFinder = doc.getElementById('finder');
       const activeQuery = doc.getElementById('query');
       const activeResults = doc.getElementById('results');
@@ -1031,6 +1086,8 @@ export function initSearchModal(options = {}) {
           return;
         }
         event.preventDefault();
+        event.stopPropagation();
+        event.stopImmediatePropagation?.();
         openFinder(options);
         return;
       }
@@ -1048,7 +1105,8 @@ export function initSearchModal(options = {}) {
           return;
         }
       }
-    });
+    };
+    window.addEventListener('keydown', onShortcutKeyDown, true);
   }
 
   activeController = {

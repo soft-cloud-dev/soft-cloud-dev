@@ -743,6 +743,12 @@ function ensureAuthDialog(authClient, doc = document, baseUrl = "") {
     }
   });
 
+  function emitAccOverlay(name, detail) {
+    const accWin = doc.defaultView || (typeof window !== "undefined" ? window : null);
+    if (!accWin || typeof accWin.dispatchEvent !== "function" || typeof accWin.CustomEvent !== "function") return;
+    accWin.dispatchEvent(new accWin.CustomEvent(name, { detail }));
+  }
+
   dialog.addEventListener("close", () => {
     clearAlert();
     pwInput.value = "";
@@ -750,7 +756,18 @@ function ensureAuthDialog(authClient, doc = document, baseUrl = "") {
     if (typeof window !== "undefined" && window.__SC_MODAL_COORDINATOR__) {
       window.__SC_MODAL_COORDINATOR__.popModal("auth");
     }
+    emitAccOverlay("sc:overlay-close", { id: "account-dialog", reason: "dismiss" });
   });
+
+  const accWin = doc.defaultView || (typeof window !== "undefined" ? window : null);
+  if (accWin && typeof accWin.addEventListener === "function") {
+    accWin.addEventListener("sc:overlay-open", (event) => {
+      const id = event?.detail?.id;
+      if (id && id !== "account-dialog" && dialog.open) {
+        dialog.close();
+      }
+    });
+  }
 
   function hydrateIdentityArtwork() {
     for (const img of dialog.querySelectorAll("img[data-sc-src]")) {
@@ -772,6 +789,7 @@ function ensureAuthDialog(authClient, doc = document, baseUrl = "") {
         showAlert(curState.error, { showRetry: true });
       }
       if (!dialog.open) {
+        emitAccOverlay("sc:overlay-open", { id: "account-dialog", source: dialog });
         if (typeof window !== "undefined" && window.__SC_MODAL_COORDINATOR__) {
           window.__SC_MODAL_COORDINATOR__.pushModal("auth", dialog, doc.activeElement, () => {
             if (dialog.open) dialog.close();
@@ -962,8 +980,15 @@ export async function mountAccountMenu(hostEl, opts = {}) {
   let triggerBtn = null;
   let menuEl = null;
 
+  function emitMenuOverlay(name, detail) {
+    if (!win || typeof win.dispatchEvent !== "function" || typeof win.CustomEvent !== "function") return;
+    win.dispatchEvent(new win.CustomEvent(name, { detail }));
+  }
+
   function setMenuOpen(next, restoreFocus = false) {
-    menuOpen = Boolean(next);
+    const nextBool = Boolean(next);
+    const changed = nextBool !== menuOpen;
+    menuOpen = nextBool;
     if (menuEl) {
       menuEl.hidden = !menuOpen;
       if (menuOpen) {
@@ -978,11 +1003,24 @@ export async function mountAccountMenu(hostEl, opts = {}) {
     }
     if (triggerBtn) triggerBtn.setAttribute("aria-expanded", String(menuOpen));
     if (menuOpen && menuEl) {
+      if (changed) emitMenuOverlay("sc:overlay-open", { id: "account-menu", source: triggerBtn });
       const firstItem = menuEl.querySelector?.('[role="menuitem"]');
-      firstItem?.focus?.();
-    } else if (!menuOpen && restoreFocus) {
-      triggerBtn?.focus?.();
+      firstItem?.focus?.({ preventScroll: true });
+    } else if (!menuOpen) {
+      if (changed) emitMenuOverlay("sc:overlay-close", { id: "account-menu", reason: "dismiss" });
+      if (restoreFocus) {
+        triggerBtn?.focus?.({ preventScroll: true });
+      }
     }
+  }
+
+  if (win && typeof win.addEventListener === "function") {
+    win.addEventListener("sc:overlay-open", (event) => {
+      const id = event?.detail?.id;
+      if (id && id !== "account-menu" && menuOpen) {
+        setMenuOpen(false);
+      }
+    });
   }
 
   function render(state) {

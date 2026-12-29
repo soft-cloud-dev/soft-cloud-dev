@@ -511,6 +511,7 @@ body:has(.sc-handbook) article.article-grid {
 .myst-navigation-overlay {
   position: fixed;
   inset: 0;
+  margin: 0 !important;
   z-index: 40;
   overflow: hidden;
   overscroll-behavior: contain;
@@ -1425,9 +1426,10 @@ body {
 /* Match Overview's fluid toolbar without changing MyST's article text scale. */
 :root {
   color-scheme: light dark;
-  --sc-toolbar-height: 66px;
+  --sc-header-target-height: 66px;
+  --sc-toolbar-height: var(--sc-header-target-height);
   --sc-rail-width: clamp(235px, 20.72vw, 330px);
-  --sc-drawer-breakpoint: 1280px;
+  --sc-drawer-breakpoint: 1024px;
   --sc-content-gutter-left: clamp(2rem, 4.5vw, 4.5rem);
   --sc-toolbar-padding-x: 1rem;
   --sc-utility-gap: clamp(0.35rem, 1vw, 0.85rem);
@@ -1435,14 +1437,24 @@ body {
   --sc-lang-slot-width: 58px;
   --sc-theme-slot-width: 44px;
   --sc-account-slot-width: 112px;
-  scroll-padding-top: var(--sc-toolbar-height) !important;
+  scroll-padding-top: calc(var(--sc-header-target-height) + 16px) !important;
 }
 
 @media (min-width: 1024px) {
   :root {
-    --sc-toolbar-height: clamp(70px, 6.05vw, 90px);
+    --sc-header-target-height: clamp(70px, 6.05vw, 90px);
+    --sc-toolbar-height: var(--sc-header-target-height);
     --sc-toolbar-padding-x: 1.5rem;
+    scroll-padding-top: calc(var(--sc-header-target-height) + 16px) !important;
   }
+}
+
+.myst-top-nav,
+#myst-primary-sidebar,
+.myst-primary-sidebar-pointer,
+main.article-grid,
+article.article-grid {
+  transition-property: none;
 }
 
 :root[data-theme="dark"],
@@ -1458,8 +1470,8 @@ body {
 }
 
 .myst-top-nav {
-  height: var(--sc-toolbar-height);
-  min-height: var(--sc-toolbar-height);
+  height: var(--sc-header-target-height);
+  min-height: var(--sc-header-target-height);
   box-sizing: border-box;
   padding-block: 0;
   padding-inline: var(--sc-toolbar-padding-x) !important;
@@ -1473,7 +1485,7 @@ body {
 .myst-top-nav-bar {
   width: 100%;
   max-width: none;
-  min-height: calc(var(--sc-toolbar-height) - 1px);
+  min-height: calc(var(--sc-header-target-height) - 1px);
   align-self: stretch;
   display: flex;
   align-items: center;
@@ -1786,7 +1798,7 @@ body {
   }
 }
 
-@media (min-width: 761px) and (max-width: 1010px) {
+@media (min-width: 761px) and (max-width: 1023.98px) {
   .myst-top-nav-bar .myst-search-bar {
     width: clamp(180px, 22vw, 360px);
     height: 44px;
@@ -1795,7 +1807,7 @@ body {
 }
 
 @media (min-width: 1024px) {
-  :root { --sc-toolbar-height: clamp(70px, 6.05vw, 90px); }
+  :root { --sc-toolbar-height: var(--sc-header-target-height); }
 
   .myst-top-nav { padding-inline: 1.5rem !important; }
   .myst-top-nav-bar { max-width: none; }
@@ -1810,23 +1822,29 @@ body {
     height: auto;
   }
   main article > .lg\:sticky:has(> nav) {
-    top: var(--sc-toolbar-height) !important;
+    top: var(--sc-header-target-height) !important;
   }
 }
 
-/* Use Overview's desktop breakpoint even where MyST would use a drawer. */
-@media (min-width: 1011px) {
+/* Use Overview's desktop breakpoint (B1 = 1024px) even where MyST would use a drawer. */
+@media (min-width: 1024px) {
   .myst-top-nav { padding-left: 0 !important; }
   body:has(#myst-primary-sidebar[data-sc-hide-toc="false"]) .myst-top-nav-menu-button { display: none; }
   #myst-primary-sidebar[data-sc-hide-toc="false"] {
-    display: block;
+    display: grid;
+    grid-template-columns: var(--sc-rail-width) minmax(0, 1fr);
     height: auto;
-    width: var(--sc-rail-width);
+    width: 100%;
     max-width: none;
-    overflow: hidden;
+    overflow: visible;
+    pointer-events: none;
+    left: 0 !important;
+    right: 0 !important;
+    margin: 0 !important;
   }
   #myst-primary-sidebar[data-sc-hide-toc="false"] .myst-primary-sidebar-pointer {
     display: flex;
+    pointer-events: auto;
   }
   .myst-top-nav-bar { align-self: stretch; }
   .myst-top-nav-bar > div:first-child {
@@ -1841,23 +1859,44 @@ body {
   }
   .myst-top-nav-bar .myst-home-link { margin-left: 0; }
   #myst-primary-sidebar {
-    top: var(--sc-toolbar-height) !important;
-    bottom: 0;
+    position: fixed;
+    top: var(--sc-header-target-height) !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    margin: 0 !important;
+    width: 100%;
+    z-index: 30;
+    overflow: visible !important;
+    pointer-events: none !important;
+    grid-template-columns: var(--sc-rail-width) minmax(0, 1fr) !important;
     grid-template-rows: minmax(0, 1fr);
   }
   #myst-primary-sidebar .myst-primary-sidebar-pointer {
-    grid-column: screen-start / body-start;
+    grid-column: 1 / 2 !important;
+    margin-left: 0 !important;
+    display: flex !important;
+    flex-direction: column;
+    pointer-events: auto;
     min-height: 0;
     /* MyST writes an inline height based on its original 60px header. */
     height: 100% !important;
     width: var(--sc-rail-width);
-    padding-left: 0;
+    padding-left: env(safe-area-inset-left, 0px);
     background-color: var(--myst-color-bg-secondary);
     border-right: 1px solid var(--myst-color-border);
   }
   .myst-primary-sidebar-nav {
+    flex: 1 1 auto;
+    min-block-size: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
     scrollbar-width: thin;
-    padding-bottom: 1.5rem;
+    padding-bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
+  }
+  .myst-primary-sidebar-nav > nav {
+    overflow-y: visible;
   }
   .myst-primary-sidebar-footer:not(:has(.sc-acc-host)) {
     display: none !important;
@@ -1865,8 +1904,8 @@ body {
   .myst-top-nav-bar .myst-search-bar { width: clamp(300px, 30vw, 430px); }
 }
 
-/* In the intermediate layout, put Contents in the article flow before the text. */
-@media (1011px <= width < 1280px) {
+/* In the intermediate layout (1024px <= width < 1280px), put Contents in the article flow before the text. */
+@media (1024px <= width < 1280px) {
   main.article-grid:not(:has(.sc-handbook)) {
     margin-left: var(--sc-rail-width);
     width: calc(100% - var(--sc-rail-width));
@@ -1956,7 +1995,7 @@ body {
   }
 }
 
-@media (min-width: 768px) and (max-width: 1010px) {
+@media (min-width: 768px) and (max-width: 1023.98px) {
   main.article-grid:has([data-sc-page-slug="calendar"]),
   main:has([data-sc-page-slug="calendar"]) article.article-grid {
     grid-template-columns:
@@ -2036,11 +2075,12 @@ main.article-grid:has([data-sc-page-slug="calendar"]) .myst-fm-block-header {
 :is(#sc-canonical-sidebar, #finder, #detail, .sc-nb-actions) .icon.external { --icon: url("../static/overview/icons/external.svg"); }
 :is(#sc-canonical-sidebar, #finder, #detail, .sc-nb-actions) .icon.file { --icon: url("../static/overview/icons/file.svg"); }
 :is(#sc-canonical-sidebar, #finder, #detail, .sc-nb-actions) .icon.doc { --icon: url("../static/overview/icons/doc.svg"); }
-:is(#sc-canonical-sidebar, #finder, #detail, .sc-nb-actions, .sc-code-toolbar) .icon.copy { --icon: url("../static/overview/icons/copy.svg"); }
-:is(#sc-canonical-sidebar, #finder, #detail, .sc-nb-actions, .sc-code-toolbar) .icon.check { --icon: url("../static/overview/icons/check.svg"); }
-:is(#sc-canonical-sidebar, #finder, #detail, .sc-nb-actions, .sc-code-toolbar) .icon.wrap { --icon: url("../static/overview/icons/wrap.svg"); }
-:is(#sc-canonical-sidebar, #finder, #detail, .sc-nb-actions, .sc-code-toolbar) .icon.close { --icon: url("../static/overview/icons/close.svg"); }
-.sc-code-toolbar .icon {
+:is(#sc-canonical-sidebar, #finder, #detail, .sc-nb-actions, .sc-code-toolbar, .myst-code-toolbar) .icon.copy { --icon: url("../static/overview/icons/copy.svg"); }
+:is(#sc-canonical-sidebar, #finder, #detail, .sc-nb-actions, .sc-code-toolbar, .myst-code-toolbar) .icon.check { --icon: url("../static/overview/icons/check.svg"); }
+:is(#sc-canonical-sidebar, #finder, #detail, .sc-nb-actions, .sc-code-toolbar, .myst-code-toolbar) .icon.wrap { --icon: url("../static/overview/icons/wrap.svg"); }
+:is(#sc-canonical-sidebar, #finder, #detail, .sc-nb-actions, .sc-code-toolbar, .myst-code-toolbar) .icon.close { --icon: url("../static/overview/icons/close.svg"); }
+.sc-code-toolbar .icon,
+.myst-code-toolbar .icon {
   width: 18px;
   height: 18px;
   display: inline-block;
@@ -2258,7 +2298,7 @@ main.article-grid:has([data-sc-page-slug="calendar"]) .myst-fm-block-header {
   }
 }
 
-@media (width < 1011px) {
+@media (width < 1024px) {
   #myst-primary-sidebar[data-sc-drawer-open="true"] {
     width: min(320px, 90vw);
     max-width: 100%;
@@ -2408,11 +2448,48 @@ dialog#detail:modal {
   background: var(--myst-color-surface);
   border: 1px solid var(--myst-color-border-strong);
   border-radius: 14px;
-  width: min(640px, 92vw);
+  width: min(640px, calc(100% - 1.5rem));
   padding: 0;
   max-height: 78dvh;
   box-shadow: 0 24px 64px rgb(2 5 12 / 0.28), 0 4px 16px rgb(2 5 12 / 0.12);
   overflow: hidden;
+  transition: none !important;
+}
+
+#finder[open] {
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  top: calc(var(--sc-vv-top, 0px) + clamp(8px, 6dvh, 48px));
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  max-height: calc(var(--sc-vv-height, 100dvh) - clamp(16px, 8dvh, 72px));
+  overflow: hidden;
+  transition: none !important;
+}
+
+#finder[open] #results {
+  flex: 1 1 auto;
+  min-block-size: 0;
+  max-height: none;
+  overscroll-behavior: contain;
+}
+
+#finder[open] .searchForm,
+#finder[open] #matches {
+  flex: none;
+}
+
+#finder #results a[data-sc-selected] {
+  background: var(--myst-color-surface-hover);
+}
+
+@media (max-width: 760px) {
+  #finder[open] {
+    top: calc(var(--sc-vv-top, 0px) + 8px);
+    max-height: calc(var(--sc-vv-height, 100dvh) - 16px);
+  }
 }
 
 #finder::backdrop {
@@ -2512,7 +2589,7 @@ main article h2,
 main article h3,
 main article h4,
 [id="reproduce-locally"] {
-  scroll-margin-top: 12px;
+  scroll-margin-top: 0;
 }
 @media (forced-colors: active) {
   .sc-nb-compare,
@@ -3249,11 +3326,13 @@ main article .myst-code pre:focus-visible {
   outline-offset: -2px;
 }
 
-.sc-code-toolbar {
+.sc-code-toolbar,
+.myst-code-toolbar {
   display: flex;
   align-items: center;
   justify-content: flex-end;
   gap: 0.45rem;
+  min-block-size: 44px;
   padding: 0.25rem 0.5rem;
   border-bottom: 1px solid var(--myst-color-border);
   background-color: var(--myst-color-bg-secondary);
@@ -3261,7 +3340,8 @@ main article .myst-code pre:focus-visible {
   flex: none;
 }
 
-.sc-code-toolbar button {
+.sc-code-toolbar button,
+.myst-code-toolbar button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -3428,13 +3508,37 @@ main article .myst-code-body code {
 
 main article .myst-code[data-sc-code-wrap="true"] .myst-code-body,
 main article .myst-code[data-sc-code-wrap="true"] .myst-code-body pre,
-main article .myst-code[data-sc-code-wrap="true"] .myst-code-body code {
+main article .myst-code[data-sc-code-wrap="true"] .myst-code-body code,
+main article .myst-code[data-sc-code-wrap="1"] .myst-code-body,
+main article .myst-code[data-sc-code-wrap="1"] .myst-code-body pre,
+main article .myst-code[data-sc-code-wrap="1"] .myst-code-body code,
+main article .myst-code[data-sc-code-wrap="1"] [data-sc-code-viewport="1"] pre,
+main article .myst-code[data-sc-code-wrap="1"] [data-sc-code-viewport="1"] code {
   white-space: pre-wrap !important;
   overflow-wrap: anywhere !important;
+  word-break: normal !important;
   overflow-x: visible !important;
 }
 
-main article .myst-code[data-sc-code-wrap="true"] .sc-code-line {
+main article .myst-code[data-sc-code-wrap="false"] [data-sc-code-viewport="1"] pre,
+main article .myst-code[data-sc-code-wrap="false"] [data-sc-code-viewport="1"] code,
+main article .myst-code[data-sc-code-wrap="0"] [data-sc-code-viewport="1"] pre,
+main article .myst-code[data-sc-code-wrap="0"] [data-sc-code-viewport="1"] code {
+  white-space: pre !important;
+  overflow-wrap: normal !important;
+  word-break: normal !important;
+}
+
+[data-sc-code-viewport="1"] {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+main article .myst-code[data-sc-code-wrap="true"] .sc-code-line,
+main article .myst-code[data-sc-code-wrap="1"] .sc-code-line {
   display: block;
   padding-inline-start: 2ch;
   text-indent: -2ch;
@@ -3750,14 +3854,14 @@ main article .myst-code button[aria-label*="Copy"]:focus-visible {
 /* The desktop outline has its own scroll area below a stationary Contents toggle. */
 @media (min-width: 1280px) {
   main article > .lg\:sticky:has(> .myst-outline-section) {
-    top: var(--sc-toolbar-height) !important;
+    top: var(--sc-header-target-height) !important;
   }
   .myst-outline-section nav.myst-outline {
     display: flex;
     flex-direction: column;
     margin-top: 1rem;
     margin-inline: 0;
-    max-height: calc(100dvh - var(--sc-toolbar-height) - 2rem) !important;
+    max-height: calc(100dvh - var(--sc-header-target-height) - 2rem) !important;
     overflow: clip;
   }
   .myst-outline .myst-outline-header { flex: none; }
@@ -3852,7 +3956,7 @@ nav.myst-outline:has([aria-current="location"]) {
   }
 }
 
-@media (prefers-reduced-motion: no-preference) and (min-width: 1011px) {
+@media (prefers-reduced-motion: no-preference) and (min-width: 1024px) {
   #myst-primary-sidebar {
     view-transition-name: sc-shell-sidebar;
   }

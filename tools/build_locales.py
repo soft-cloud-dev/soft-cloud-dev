@@ -1365,6 +1365,7 @@ def inject_language_switcher_into_html(
         f'import {{ mountLanguageSwitcher, ensureLanguageSwitcherHost, loadEmbeddedRouteManifest, installNavigationSync }} from "{widget_src}";\n'
         f'import {{ initNavDrawer }} from "{nav_drawer_src}";\n'
         f'import {{ initDocumentOutline }} from "{clean_base}/widgets/document-outline.mjs";\n'
+        f'import {{ initShellContext }} from "{clean_base}/widgets/shell-context.mjs";\n'
         f'const manifest = loadEmbeddedRouteManifest(document);\n'
         f'const baseUrl = {json.dumps(clean_base)};\n'
         f'window.__SC_ROUTE_MANIFEST__ = manifest;\n'
@@ -1377,6 +1378,7 @@ def inject_language_switcher_into_html(
         f'  installNavigationSync({{ routeManifest: manifest, baseUrl }});\n'
         f'  initNavDrawer();\n'
         f'  initDocumentOutline();\n'
+        f'  initShellContext();\n'
         f'}};\n'
         f'const needsMystHydration = !document.documentElement.hasAttribute("data-sc-overview-shell") && Boolean(window.__remixContext || window.__remixManifest || document.querySelector(\'.myst-top-nav-bar, #myst-primary-sidebar, script[src*="entry.client"]\'));\n'
         f'if (!needsMystHydration || window.__SC_MYST_HYDRATED__) {{\n'
@@ -1682,6 +1684,7 @@ def inject_account_menu_into_html(
     widget_src = f"{clean_base}/widgets/account-menu.mjs"
     css_href = f"{clean_base}/static/account.css"
     cal_css_href = f"{clean_base}/static/calendar.css"
+    shell_tokens_href = f"{clean_base}/static/shell-tokens.css"
     api_base_override = os.environ.get("SOFTCLOUD_API_BASE_URL", "").strip()
     auth_mode_override = os.environ.get("SOFTCLOUD_AUTH_MODE", "").strip()
     acc_host_markup = (
@@ -1727,6 +1730,8 @@ def inject_account_menu_into_html(
             head_inject = ""
             if api_base_override and 'name="sc-api-base"' not in updated:
                 head_inject += meta_tags
+            if "static/shell-tokens.css" not in updated:
+                head_inject += f'<link rel="stylesheet" href="{html_lib.escape(shell_tokens_href, quote=True)}" />\n'
             if "static/account.css" not in updated:
                 head_inject += f'<link rel="stylesheet" href="{html_lib.escape(css_href, quote=True)}" />\n'
             if is_calendar_page and "static/calendar.css" not in updated:

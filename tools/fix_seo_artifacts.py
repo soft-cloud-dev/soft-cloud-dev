@@ -227,12 +227,52 @@ def fix_html_accessibility(
     )
     html_text = menu_btn_re.sub(_patch_menu_button, html_text)
 
+    # Normalize viewport meta tag to a single unrestricted declaration (pinch-zoom enabled).
+    viewport_re = re.compile(r'<meta\b[^>]*\bname=["\']viewport["\'][^>]*>\s*', re.IGNORECASE)
+    vp_matches = list(viewport_re.finditer(html_text))
+    canonical_vp = '<meta name="viewport" content="width=device-width, initial-scale=1" />'
+    if len(vp_matches) > 1 or (
+        len(vp_matches) == 1
+        and ("user-scalable" in vp_matches[0].group(0).lower() or "maximum-scale" in vp_matches[0].group(0).lower())
+    ):
+        first_replaced = False
+
+        def _vp_repl(_m: re.Match[str]) -> str:
+            nonlocal first_replaced
+            if not first_replaced:
+                first_replaced = True
+                return f"{canonical_vp}\n"
+            return ""
+
+        html_text = viewport_re.sub(_vp_repl, html_text)
+
+    # Align SSR menu button wrapper breakpoint B1: xl:hidden -> lg:hidden
+    menu_wrap_ssr_re = re.compile(
+        r'(<div\b[^>]*\bclass="[^"]*)\bxl:hidden\b([^"]*"[^>]*>\s*<button\b[^>]*\bmyst-top-nav-menu-button\b)',
+        re.IGNORECASE,
+    )
+    html_text = menu_wrap_ssr_re.sub(r'\1lg:hidden\2', html_text)
+
+    def _add_attr_if_missing(tag: str, attr: str, value: str) -> str:
+        if re.search(rf'\b{re.escape(attr)}\s*=', tag, re.IGNORECASE):
+            return tag
+        return re.sub(r'(<[a-zA-Z0-9]+\b)', rf'\1 {attr}="{value}"', tag, count=1)
+
+    def _migrate_xl_to_lg(tag: str) -> str:
+        return re.sub(r'\b(max-)?xl:', lambda m: f'{m.group(1) or ""}lg:', tag)
+
     def _patch_primary_sidebar(match: re.Match[str]) -> str:
-        tag = match.group(0)
-        if not re.search(r'\bid\s*=', tag, re.IGNORECASE):
-            tag = re.sub(r'(<div\b)', r'\1 id="myst-primary-sidebar"', tag, count=1)
-        if not re.search(r'\bdata-sc-drawer-open\s*=', tag, re.IGNORECASE):
-            tag = re.sub(r'(<div\b)', r'\1 data-sc-drawer-open="false"', tag, count=1)
+        tag = _migrate_xl_to_lg(match.group(0))
+        tag = re.sub(
+            r'(\bclass="[^"]*?)\s*\boverflow-auto\b',
+            r'\1',
+            tag,
+            flags=re.IGNORECASE,
+        )
+        tag = re.sub(r'\bclass="\s+', 'class="', tag, flags=re.IGNORECASE)
+        tag = _add_attr_if_missing(tag, "id", "myst-primary-sidebar")
+        tag = _add_attr_if_missing(tag, "data-sc-drawer-open", "false")
+        tag = _add_attr_if_missing(tag, "data-sc-shell-drawer", "1")
         if not re.search(r'\bdata-sc-hide-toc\s*=', tag, re.IGNORECASE):
             has_lg_hidden = bool(re.search(r'(?<![-\w])lg:hidden(?![-\w])', tag))
             hide_toc_val = "true" if has_lg_hidden else "false"
@@ -243,7 +283,60 @@ def fix_html_accessibility(
         r'<div\b[^>]*\bclass="[^"]*(?<![-\w])myst-primary-sidebar(?![-\w])[^"]*"[^>]*>',
         re.IGNORECASE,
     )
-    return sidebar_re.sub(_patch_primary_sidebar, html_text)
+    html_text = sidebar_re.sub(_patch_primary_sidebar, html_text)
+
+    header_re = re.compile(
+        r'<div\b[^>]*\bclass="[^"]*(?<![-\w])myst-top-nav(?![-\w])[^"]*"[^>]*>',
+        re.IGNORECASE,
+    )
+    html_text = header_re.sub(
+        lambda m: _add_attr_if_missing(m.group(0), "data-sc-shell-header", "1"),
+        html_text,
+    )
+
+    rail_re = re.compile(
+        r'<div\b[^>]*\bclass="[^"]*(?<![-\w])myst-primary-sidebar-pointer(?![-\w])[^"]*"[^>]*>',
+        re.IGNORECASE,
+    )
+    html_text = rail_re.sub(
+        lambda m: _add_attr_if_missing(_migrate_xl_to_lg(m.group(0)), "data-sc-shell-rail", "1"),
+        html_text,
+    )
+
+    nav_list_re = re.compile(
+        r'<div\b[^>]*\bclass="[^"]*(?<![-\w])myst-primary-sidebar-nav(?![-\w])[^"]*"[^>]*>',
+        re.IGNORECASE,
+    )
+    html_text = nav_list_re.sub(
+        lambda m: _add_attr_if_missing(m.group(0), "data-sc-shell-nav-list", "1"),
+        html_text,
+    )
+
+    fm_re = re.compile(r'<div\b[^>]*\bid=["\']skip-to-frontmatter["\'][^>]*>', re.IGNORECASE)
+    if fm_re.search(html_text):
+        html_text = fm_re.sub(
+            lambda m: _add_attr_if_missing(m.group(0), "data-sc-shell-article", "1"),
+            html_text,
+            count=1,
+        )
+    else:
+        sa_re = re.compile(r'<div\b[^>]*\bid=["\']skip-to-article["\'][^>]*>', re.IGNORECASE)
+        html_text = sa_re.sub(
+            lambda m: _add_attr_if_missing(m.group(0), "data-sc-shell-article", "1"),
+            html_text,
+            count=1,
+        )
+
+    outline_re = re.compile(
+        r'<nav\b[^>]*\bclass="[^"]*(?<![-\w])myst-outline(?![-\w])[^"]*"[^>]*>',
+        re.IGNORECASE,
+    )
+    html_text = outline_re.sub(
+        lambda m: _add_attr_if_missing(m.group(0), "data-sc-shell-outline", "1"),
+        html_text,
+    )
+
+    return html_text
 
 
 def process_site(domain: str, html_dir: str) -> None:

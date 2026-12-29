@@ -1153,13 +1153,14 @@ function syncCodeBlocks(doc, strings) {
     }
 
     const toolbar = doc.createElement('div');
-    toolbar.className = 'sc-code-toolbar not-prose';
+    toolbar.className = 'sc-code-toolbar myst-code-toolbar not-prose';
+    toolbar.setAttribute('data-sc-code-toolbar', '1');
 
     const wrapBtn = doc.createElement('button');
     wrapBtn.type = 'button';
-    wrapBtn.className = 'sc-code-wrap-toggle';
+    wrapBtn.className = 'sc-code-wrap-toggle sc-code-wrap-btn';
     wrapBtn.setAttribute('aria-pressed', 'false');
-    wrapBtn.hidden = true;
+    wrapBtn.hidden = false;
     const wrapIcon = doc.createElement('i');
     wrapIcon.className = 'icon wrap';
     wrapIcon.setAttribute('aria-hidden', 'true');
@@ -1230,6 +1231,7 @@ function syncCodeBlocks(doc, strings) {
     // UX-26: wrap pre in scroll container for trailing overflow cue & keyboard scrollability
     const scrollWrap = doc.createElement('div');
     scrollWrap.className = 'sc-code-scroll-wrap';
+    scrollWrap.setAttribute('data-sc-code-viewport', '1');
     pre.replaceWith(scrollWrap);
     scrollWrap.appendChild(pre);
 
@@ -1247,13 +1249,7 @@ function syncCodeBlocks(doc, strings) {
     };
 
     const syncWrapVisibility = () => {
-      const wrapped = card.getAttribute('data-sc-code-wrap') === 'true';
-      if (wrapped) {
-        wrapBtn.hidden = false;
-        syncOverflowState();
-        return;
-      }
-      wrapBtn.hidden = pre.scrollWidth <= pre.clientWidth + 1;
+      wrapBtn.hidden = false;
       syncOverflowState();
     };
 
@@ -1273,6 +1269,9 @@ function syncCodeBlocks(doc, strings) {
         }
       }
       syncWrapVisibility();
+      if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function' && typeof window.CustomEvent === 'function') {
+        window.dispatchEvent(new window.CustomEvent('sc:code-wrap-change', { detail: { card, wrapped: nextWrapped } }));
+      }
     };
 
     wrapBtn.addEventListener('click', () => {
