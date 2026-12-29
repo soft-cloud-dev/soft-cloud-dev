@@ -1672,7 +1672,13 @@ def inject_account_menu_into_html(
     acc_host_markup = (
         f'<div id="softcloud-account-menu-root" class="sc-acc-host" '
         f'data-sc-account-menu="1" data-sc-base-url="{html_lib.escape(clean_base, quote=True)}" '
-        f'data-auth-state="unresolved"></div>'
+        f'data-auth-state="unresolved">'
+        f'<div id="sc-account-trigger" class="sc-acc-trigger sc-acc-trigger--unresolved" '
+        f'role="status" aria-busy="true" aria-label="Checking sign-in status" '
+        f'data-auth-state="unresolved">'
+        f'<span class="sc-acc-skeleton-dot" aria-hidden="true"></span>'
+        f'<span class="sc-acc-skeleton-bar" aria-hidden="true"></span>'
+        f'</div></div>'
     )
     theme_btn_re = re.compile(
         r'(<button\b[^>]*\b(?:myst-theme-button|theme-toggle|theme-switch|theme-switch-button)[^>]*>.*?</button>)',

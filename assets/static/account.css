@@ -23,6 +23,10 @@
   --sc-acc-ok-border: #188038;
   --sc-acc-shadow: 0 18px 48px rgba(9, 10, 13, 0.18);
   --sc-acc-radius: 10px;
+  --sc-toolbar-height: 66px;
+  --sc-rail-width: clamp(235px, 20.72vw, 330px);
+  --sc-content-gutter-left: clamp(2rem, 4.5vw, 4.5rem);
+  --sc-account-slot-width: 112px;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -663,30 +667,30 @@
   align-items: center;
   justify-content: flex-end;
   flex-shrink: 0;
-  min-width: 96px;
-  min-height: 40px;
-  max-width: 11em;
+  min-width: var(--sc-account-slot-width);
+  min-height: 44px;
+  max-width: 12em;
   z-index: 40;
 }
 
 header.toolbar .sc-acc-host.popup {
   padding: 0;
-  max-width: 9em;
+  max-width: 12em;
 }
 
 .myst-top-nav-bar .sc-acc-host {
-  margin-left: 0.25rem;
+  margin-left: 0;
 }
 
 :is(header.toolbar, .myst-top-nav-bar) .sc-acc-trigger {
   max-width: 100%;
-  min-width: 96px;
-  min-height: 40px;
+  min-width: var(--sc-account-slot-width);
+  min-height: 44px;
   justify-content: center;
 }
 
 .myst-top-nav-bar .sc-acc-trigger {
-  min-height: 40px;
+  min-height: 44px;
 }
 
 header.toolbar .sc-acc-host.popup::before,
@@ -703,10 +707,15 @@ header.toolbar .sc-acc-host.popup::after {
 }
 
 @media (max-width: 760px) {
+  :root {
+    --sc-account-slot-width: 44px;
+  }
   #softcloud-account-menu-root.sc-acc-host,
   :is(header.toolbar, .myst-top-nav-bar) .sc-acc-host {
-    min-width: 38px;
-    min-height: 38px;
+    min-width: 44px;
+    width: 44px;
+    min-height: 44px;
+    justify-content: center;
   }
   .myst-top-nav-bar .sc-acc-host {
     margin-left: 0;
@@ -717,16 +726,11 @@ header.toolbar .sc-acc-host.popup::after {
   }
   :is(header.toolbar, .myst-top-nav-bar) .sc-acc-trigger {
     padding: 0;
-    width: 38px;
-    min-width: 38px;
-    height: 38px;
-    min-height: 38px;
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+    min-height: 44px;
     justify-content: center;
-  }
-  .sc-acc-trigger::after {
-    content: "";
-    position: absolute;
-    inset: -4px;
   }
 }
 

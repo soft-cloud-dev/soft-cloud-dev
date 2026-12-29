@@ -2188,13 +2188,13 @@ def render_overview_html(
       <div class="compact mobile-logo"></div>
       <button id="openSearch" type="button" aria-label="{t("search_label", "Search the handbook")}" aria-haspopup="dialog" aria-keyshortcuts="Control+k Meta+k"><i class="icon search" aria-hidden="true"></i><span>{t("search_label", "Search the handbook")}</span><kbd>Ctrl</kbd><kbd>K</kbd></button>
       <div class="popup" id="softcloud-lang-switcher-root" data-sc-lang-switcher="1" data-sc-base-url="{base_esc}">
-        <button id="langButton" type="button" aria-label="{t("lang_button_aria", "Documentation language")}" aria-controls="languages" aria-expanded="false"><i class="icon globe" aria-hidden="true"></i><span class="sr">{t("lang_code", locale_code.upper())}</span></button>
+        <button id="langButton" type="button" aria-label="{t("lang_button_aria", "Documentation language")}" aria-controls="languages" aria-expanded="false"><i class="icon globe" aria-hidden="true"></i><span class="sc-lang-current" aria-hidden="true">{t("lang_code", locale_code.upper())}</span></button>
         <div class="dropdown" id="languages" hidden>
 {chr(10).join(lang_dropdown_items)}
         </div>
       </div>
       <button id="theme" type="button" aria-label="{t("theme_switch_dark", "Switch to dark mode")}"><i class="icon moon light-only" aria-hidden="true"></i><i class="icon sun dark-only" aria-hidden="true"></i></button>
-      <div class="popup sc-acc-host" id="softcloud-account-menu-root" data-sc-account-menu="1" data-sc-base-url="{base_esc}"></div>
+      <div class="popup sc-acc-host" id="softcloud-account-menu-root" data-sc-account-menu="1" data-sc-base-url="{base_esc}" data-auth-state="unresolved"><div id="sc-account-trigger" class="sc-acc-trigger sc-acc-trigger--unresolved" role="status" aria-busy="true" aria-label="{t("account_checking", "Checking sign-in status")}" data-auth-state="unresolved"><span class="sc-acc-skeleton-dot" aria-hidden="true"></span><span class="sc-acc-skeleton-bar" aria-hidden="true"></span></div></div>
     </header>
     <main id="main">
       <div class="intro">

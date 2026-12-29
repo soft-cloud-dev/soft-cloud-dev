@@ -1441,6 +1441,18 @@ export async function initHandbookShell(options = {}) {
         const placeholder = search.querySelector('.myst-search-text-placeholder');
         if (placeholder) placeholder.textContent = strings.searchLabel;
       }
+      const themeBtn = doc.querySelector('.myst-theme-button');
+      if (themeBtn) {
+        const isDark =
+          doc.documentElement.classList.contains('dark') ||
+          doc.documentElement.classList.contains('wa-dark') ||
+          doc.documentElement.getAttribute('data-theme') === 'dark';
+        const themeLabel = isDark
+          ? strings.themeSwitchLight || 'Switch to light mode'
+          : strings.themeSwitchDark || 'Switch to dark mode';
+        themeBtn.setAttribute('aria-label', themeLabel);
+        themeBtn.setAttribute('title', themeLabel);
+      }
       syncExperimentControls(doc, shellData, baseUrl, locale, strings);
       syncResponsiveTables(doc);
       syncCodeBlocks(doc, strings);

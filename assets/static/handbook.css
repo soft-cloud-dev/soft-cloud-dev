@@ -1401,7 +1401,20 @@ body {
   --sc-rail-width: clamp(235px, 20.72vw, 330px);
   --sc-drawer-breakpoint: 1280px;
   --sc-content-gutter-left: clamp(2rem, 4.5vw, 4.5rem);
+  --sc-toolbar-padding-x: 1rem;
+  --sc-utility-gap: clamp(0.35rem, 1vw, 0.85rem);
+  --sc-search-slot-width: clamp(300px, 30vw, 430px);
+  --sc-lang-slot-width: 58px;
+  --sc-theme-slot-width: 44px;
+  --sc-account-slot-width: 112px;
   scroll-padding-top: var(--sc-toolbar-height) !important;
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --sc-toolbar-height: clamp(70px, 6.05vw, 90px);
+    --sc-toolbar-padding-x: 1.5rem;
+  }
 }
 
 :root[data-theme="dark"],
@@ -1421,7 +1434,7 @@ body {
   min-height: var(--sc-toolbar-height);
   box-sizing: border-box;
   padding-block: 0;
-  padding-inline: 1rem;
+  padding-inline: var(--sc-toolbar-padding-x);
   display: flex;
   align-items: center;
   background-color: var(--myst-color-bg) !important;
@@ -1452,7 +1465,7 @@ body {
   justify-content: flex-end;
   flex: 1 1 auto;
   min-width: 0;
-  gap: clamp(0.35rem, 1vw, 0.85rem);
+  gap: var(--sc-utility-gap);
 }
 
 .myst-top-nav-bar > div:nth-child(2) > div:empty:not([id]) {
@@ -1476,16 +1489,34 @@ body {
 }
 
 /* Dark/Light Theme Icon Parity: Moon in light mode, Sun in dark mode */
+.myst-top-nav-bar [data-sc-lang-switcher] {
+  margin: 0 !important;
+  margin-inline: 0 !important;
+  min-width: var(--sc-lang-slot-width);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.myst-top-nav-bar .sc-lang-switcher {
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
 .myst-top-nav-bar .myst-theme-button {
   position: relative;
   overflow: visible;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
-  min-width: 36px;
-  min-height: 36px;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  margin: 0;
   flex-shrink: 0;
   border: 1px solid var(--myst-color-border-strong);
   border-radius: 9999px;
@@ -1508,13 +1539,6 @@ body {
 .myst-top-nav-bar .myst-search-bar:focus-visible {
   outline: 2px solid var(--myst-color-focus-outline);
   outline-offset: 2px;
-}
-
-.myst-top-nav-bar .myst-theme-button::after,
-.myst-top-nav-bar .sc-lang-trigger::after {
-  content: "";
-  position: absolute;
-  inset: -5px;
 }
 
 .myst-theme-button .myst-theme-moon-icon {
@@ -1547,9 +1571,14 @@ body {
 }
 
 @media (max-width: 760px) {
+  :root {
+    --sc-utility-gap: 4px;
+    --sc-search-slot-width: 44px;
+    --sc-account-slot-width: 44px;
+  }
   .myst-top-nav-bar #softcloud-account-menu-root {
-    min-inline-size: 38px;
-    min-height: 38px;
+    min-inline-size: 44px;
+    min-height: 44px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -1558,31 +1587,30 @@ body {
   .myst-top-nav-bar .myst-search-bar {
     position: relative;
     overflow: visible;
-    width: 38px;
-    min-width: 38px;
-    height: 38px;
-    min-height: 38px;
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+    min-height: 44px;
     padding: 0;
     justify-content: center;
     border: none;
     background: transparent;
     color: var(--myst-color-text);
   }
-  .myst-top-nav-bar .myst-theme-button {
-    width: 36px;
-    height: 36px;
-    min-width: 36px;
-    min-height: 36px;
+  .myst-top-nav-bar .myst-theme-button,
+  .myst-top-nav-bar .sc-lang-trigger {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
   }
   .myst-top-nav-bar .myst-top-nav-menu-button {
     position: relative;
     overflow: visible;
-  }
-  .myst-top-nav-bar .myst-search-bar::after,
-  .myst-top-nav-bar .myst-top-nav-menu-button::after {
-    content: "";
-    position: absolute;
-    inset: -4px;
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+    min-height: 44px;
   }
   .myst-top-nav-bar .myst-search-bar .myst-search-text-placeholder,
   .myst-top-nav-bar .myst-search-bar .myst-search-shortcut {
@@ -1596,8 +1624,9 @@ body {
 }
 
 @media (max-width: 640px) {
+  :root { --sc-toolbar-padding-x: 8px; }
   .myst-top-nav {
-    padding-inline: 8px;
+    padding-inline: var(--sc-toolbar-padding-x);
   }
   .myst-top-nav-bar > div:first-child {
     width: auto;
@@ -1607,9 +1636,9 @@ body {
     gap: 4px;
   }
   .myst-top-nav-bar .myst-top-nav-menu-button {
-    width: 40px;
-    min-width: 40px;
-    height: 40px;
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
   }
   .myst-top-nav-bar .myst-home-link {
     margin-left: 0 !important;
@@ -1632,31 +1661,46 @@ body {
 }
 
 @media (max-width: 480px) {
+  :root { --sc-utility-gap: 2px; }
   .myst-top-nav-bar > div:nth-child(2) {
-    gap: 0.2rem;
+    gap: var(--sc-utility-gap);
     margin-right: 0;
   }
   .myst-top-nav-bar [data-sc-lang-switcher] {
-    margin-inline: 0.25rem;
+    margin-inline: 0 !important;
   }
   .myst-top-nav-bar .myst-theme-button {
-    margin: 0 0.2rem;
-    width: 36px;
-    height: 36px;
+    margin: 0;
+    width: 44px;
+    height: 44px;
   }
 }
 
-@media (max-width: 380px) {
+@media (max-width: 379.98px) {
+  :root {
+    --sc-toolbar-padding-x: 4px;
+    --sc-utility-gap: 1px;
+    --sc-lang-slot-width: 44px;
+  }
   .myst-top-nav {
-    padding-inline: 6px;
+    padding-inline: var(--sc-toolbar-padding-x);
   }
   .myst-top-nav-bar .myst-home-link,
   .myst-top-nav-bar .myst-home-link-logo,
   .myst-top-nav-bar .myst-home-link-logo img {
-    width: 92px !important;
-    min-width: 92px !important;
-    max-width: 92px !important;
+    width: 72px !important;
+    min-width: 72px !important;
+    max-width: 72px !important;
     height: auto !important;
+  }
+  .myst-top-nav-bar .myst-top-nav-menu-button,
+  .myst-top-nav-bar .myst-search-bar,
+  .myst-top-nav-bar .sc-lang-trigger,
+  .myst-top-nav-bar .myst-theme-button {
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+    min-height: 44px;
   }
 }
 
@@ -1664,29 +1708,32 @@ body {
   .myst-top-nav-bar .myst-home-link,
   .myst-top-nav-bar .myst-home-link-logo,
   .myst-top-nav-bar .myst-home-link-logo img {
-    width: 84px !important;
-    min-width: 84px !important;
-    max-width: 84px !important;
+    width: 72px !important;
+    min-width: 72px !important;
+    max-width: 72px !important;
     height: auto !important;
   }
   .myst-top-nav-bar .myst-top-nav-menu-button,
-  .myst-top-nav-bar .myst-search-bar {
-    width: 36px;
-    min-width: 36px;
-    height: 36px;
+  .myst-top-nav-bar .myst-search-bar,
+  .myst-top-nav-bar .sc-lang-trigger,
+  .myst-top-nav-bar .myst-theme-button {
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+    min-height: 44px;
   }
   .myst-top-nav-bar [data-sc-lang-switcher] {
-    margin-inline: 0.125rem;
+    margin-inline: 0 !important;
   }
   .myst-top-nav-bar .myst-theme-button {
-    margin: 0 0.125rem;
+    margin: 0;
   }
 }
 
 @media (min-width: 761px) {
   .myst-top-nav-bar #softcloud-account-menu-root {
-    min-inline-size: 96px;
-    min-height: 40px;
+    min-inline-size: var(--sc-account-slot-width);
+    min-height: 44px;
     display: inline-flex;
     align-items: center;
     justify-content: flex-end;
@@ -2138,6 +2185,10 @@ main.article-grid:has([data-sc-page-slug="calendar"]) .myst-fm-block-header {
 .myst-top-nav-bar .sc-lang-trigger {
   position: relative;
   overflow: visible;
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  min-height: 44px;
 }
 
 .myst-top-nav-bar .sc-lang-current { display: none; }
@@ -2145,15 +2196,19 @@ main.article-grid:has([data-sc-page-slug="calendar"]) .myst-fm-block-header {
 @media (min-width: 380px) {
   .myst-top-nav-bar .sc-lang-trigger {
     width: auto;
-    padding-inline: 0.25rem;
-    gap: 0.35rem;
+    min-width: var(--sc-lang-slot-width);
+    height: 44px;
+    min-height: 44px;
+    padding-inline: 0.35rem;
+    gap: 0.3rem;
     border: 0;
-    border-radius: 6px;
+    border-radius: 8px;
     background: transparent;
   }
   .myst-top-nav-bar .sc-lang-current {
     display: inline;
-    font: 650 0.875rem var(--sc-id-font-sans);
+    font: 650 0.875rem/1 var(--sc-id-font-sans);
+    letter-spacing: 0.02em;
   }
 }
 
