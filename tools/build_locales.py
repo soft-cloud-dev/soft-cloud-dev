@@ -2009,6 +2009,58 @@ def _load_json_assignment_payload(js_path: Path, prefix: str) -> dict[str, Any] 
         return None
 
 
+def _enhance_tables_and_code_blocks_html(text: str) -> str:
+    """Stamp scope/data-sc-col-label on registry/article tables and data-sc-raw-code on MyST code blocks."""
+    if "<table" not in text and "myst-code" not in text:
+        return text
+    soup = BeautifulSoup(text, "html.parser")
+    changed = False
+
+    # 1. Explicit scope="col" on table header cells and labeled cells in .sc-registry-comparison
+    for table in soup.select("main article table"):
+        thead_ths = table.select("thead th")
+        col_labels: list[str] = []
+        for th in thead_ths:
+            if not th.get("scope"):
+                th["scope"] = "col"
+                changed = True
+            col_labels.append(re.sub(r"\s+", " ", th.get_text(" ", strip=True)))
+        if table.find_parent(class_="sc-registry-comparison") is not None and col_labels:
+            for tr in table.select("tbody tr"):
+                for idx, td in enumerate(tr.find_all("td", recursive=False)):
+                    if idx < len(col_labels) and td.get("data-sc-col-label") != col_labels[idx]:
+                        td["data-sc-col-label"] = col_labels[idx]
+                        changed = True
+
+    # 2. Stamp exact raw source string on MyST code blocks before client decoration
+    for code_card in soup.select("main article .myst-code"):
+        pre = code_card.select_one("pre.myst-code-body") or code_card.select_one("pre")
+        if pre is None or pre.has_attr("data-sc-raw-code"):
+            continue
+        code_el = pre.find("code")
+        source_root = code_el if code_el is not None else pre
+        raw_parts: list[str] = []
+        for node in source_root.descendants:
+            if getattr(node, "name", None) is None:
+                parent = getattr(node, "parent", None)
+                if parent and any(
+                    cls in ("linenos", "linenodiv", "prompt", "gp", "go")
+                    for cls in (parent.get("class") or [])
+                ):
+                    continue
+                raw_parts.append(str(node))
+        raw_code = "".join(raw_parts)
+        if raw_code:
+            if not raw_code.endswith("\n"):
+                raw_code += "\n"
+            pre["data-sc-raw-code"] = raw_code
+            changed = True
+
+    if not changed:
+        return text
+    return str(soup)
+
+
 def inject_handbook_shell_into_html(
     html_dir: Path,
     locales_cfg: dict[str, Any],
@@ -2080,6 +2132,7 @@ def inject_handbook_shell_into_html(
             updated = _insert_into_primary_sidebar_nav(updated, aside_html)
 
         updated = _inject_ssr_mobile_outline_placeholder(updated)
+        updated = _enhance_tables_and_code_blocks_html(updated)
 
         if updated != text:
             atomic_write_text(html_file, updated)

@@ -243,6 +243,10 @@ locales:
       notebook_revision_label: "Source revision"
       notebook_reproduce_heading: "Reproduce locally"
       notebook_next_heading: "Next steps in computational notebooks"
+      code_wrap: "Wrap lines"
+      code_copy: "Copy"
+      copy_fallback_label: "Copy failed — press Ctrl+C or Cmd+C to copy selected code"
+      copy_fallback_close: "Dismiss"
 
   pl:
     code: "pl"
@@ -461,6 +465,10 @@ locales:
       notebook_revision_label: "Rewizja źródłowa"
       notebook_reproduce_heading: "Odtwórz lokalnie"
       notebook_next_heading: "Następne kroki w notatnikach obliczeniowych"
+      code_wrap: "Zawijaj wiersze"
+      code_copy: "Kopiuj"
+      copy_fallback_label: "Nie udało się skopiować — skopiuj zaznaczony kod"
+      copy_fallback_close: "Zamknij"
 
   de:
     code: "de"
@@ -679,6 +687,10 @@ locales:
       notebook_revision_label: "Quellrevision"
       notebook_reproduce_heading: "Lokal reproduzieren"
       notebook_next_heading: "Nächste Schritte in Rechen-Notebooks"
+      code_wrap: "Zeilen umbrechen"
+      code_copy: "Kopieren"
+      copy_fallback_label: "Kopieren fehlgeschlagen — ausgewählten Code kopieren"
+      copy_fallback_close: "Schließen"
 
   es:
     code: "es"
@@ -897,6 +909,10 @@ locales:
       notebook_revision_label: "Revisión de origen"
       notebook_reproduce_heading: "Reproducir localmente"
       notebook_next_heading: "Siguientes pasos en cuadernos computacionales"
+      code_wrap: "Ajustar líneas"
+      code_copy: "Copiar"
+      copy_fallback_label: "Error al copiar — copia el código seleccionado"
+      copy_fallback_close: "Cerrar"
 
   fr:
     code: "fr"
@@ -1115,3 +1131,7 @@ locales:
       notebook_revision_label: "Révision source"
       notebook_reproduce_heading: "Reproduire localement"
       notebook_next_heading: "Étapes suivantes dans les notebooks"
+      code_wrap: "Retour à la ligne"
+      code_copy: "Copier"
+      copy_fallback_label: "Échec de la copie — copiez le code sélectionné"
+      copy_fallback_close: "Fermer"

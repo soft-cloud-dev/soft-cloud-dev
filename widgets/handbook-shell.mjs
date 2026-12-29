@@ -991,6 +991,297 @@ function syncExperimentControls(doc, shellData, baseUrl, locale, strings) {
   }
 }
 
+let lastCodeCopyMessage = '';
+const codeCopyTimers = new WeakMap();
+
+function extractExactCodeString(preEl) {
+  if (!preEl) return '';
+  if (preEl.hasAttribute('data-sc-raw-code')) {
+    return preEl.getAttribute('data-sc-raw-code') || '';
+  }
+  const codeEl = preEl.querySelector('code') || preEl;
+  const clone = codeEl.cloneNode(true);
+  for (const strip of clone.querySelectorAll('.linenos, .linenodiv, .prompt, .gp, .go')) {
+    strip.remove();
+  }
+  const raw = clone.textContent || '';
+  return raw && !raw.endsWith('\n') ? `${raw}\n` : raw;
+}
+
+function splitCodeElementLinesForWrap(codeEl) {
+  if (!codeEl || codeEl.dataset.scLinesWrapped === '1') return;
+  const walkerHtml = codeEl.childNodes;
+  if (!walkerHtml || walkerHtml.length === 0) return;
+  const originalNodes = Array.from(walkerHtml);
+  const doc = codeEl.ownerDocument;
+  const lines = [[]];
+
+  function appendPiece(node) {
+    if (node.nodeType === 3) {
+      const parts = String(node.nodeValue || '').split('\n');
+      for (let i = 0; i < parts.length; i++) {
+        if (parts[i]) {
+          lines[lines.length - 1].push(doc.createTextNode(parts[i]));
+        }
+        if (i < parts.length - 1) {
+          lines.push([]);
+        }
+      }
+    } else if (node.nodeType === 1) {
+      const text = node.textContent || '';
+      if (!text.includes('\n')) {
+        lines[lines.length - 1].push(node.cloneNode(true));
+      } else {
+        const parts = text.split('\n');
+        for (let i = 0; i < parts.length; i++) {
+          if (parts[i]) {
+            const clone = node.cloneNode(false);
+            clone.textContent = parts[i];
+            lines[lines.length - 1].push(clone);
+          }
+          if (i < parts.length - 1) {
+            lines.push([]);
+          }
+        }
+      }
+    }
+  }
+
+  for (const child of originalNodes) {
+    appendPiece(child);
+  }
+  while (lines.length > 1 && lines[lines.length - 1].length === 0) {
+    lines.pop();
+  }
+  const frag = doc.createDocumentFragment();
+  lines.forEach((lineNodes, idx) => {
+    const span = doc.createElement('span');
+    span.className = 'sc-code-line';
+    for (const n of lineNodes) span.appendChild(n);
+    frag.appendChild(span);
+    if (idx < lines.length - 1) {
+      frag.appendChild(doc.createTextNode('\n'));
+    }
+  });
+  codeEl.__scOriginalNodes = originalNodes;
+  codeEl.replaceChildren(frag);
+  codeEl.dataset.scLinesWrapped = '1';
+}
+
+function restoreCodeElementLines(codeEl) {
+  if (!codeEl || codeEl.dataset.scLinesWrapped !== '1') return;
+  if (Array.isArray(codeEl.__scOriginalNodes)) {
+    codeEl.replaceChildren(...codeEl.__scOriginalNodes);
+    delete codeEl.__scOriginalNodes;
+  }
+  delete codeEl.dataset.scLinesWrapped;
+}
+
+function syncCodeBlocks(doc, strings) {
+  const cards = doc.querySelectorAll('main article .myst-code');
+  for (const card of cards) {
+    if (card.dataset.scCodeEnhanced === '1') continue;
+    const pre = card.querySelector('pre.myst-code-body') || card.querySelector('pre');
+    if (!pre) continue;
+    const codeEl = pre.querySelector('code') || pre;
+    const rawCode = extractExactCodeString(pre);
+    if (!pre.hasAttribute('data-sc-raw-code') && rawCode) {
+      pre.setAttribute('data-sc-raw-code', rawCode);
+    }
+
+    const toolbar = doc.createElement('div');
+    toolbar.className = 'sc-code-toolbar not-prose';
+
+    const wrapBtn = doc.createElement('button');
+    wrapBtn.type = 'button';
+    wrapBtn.className = 'sc-code-wrap-toggle';
+    wrapBtn.setAttribute('aria-pressed', 'false');
+    wrapBtn.hidden = true;
+    const wrapIcon = doc.createElement('i');
+    wrapIcon.className = 'icon wrap';
+    wrapIcon.setAttribute('aria-hidden', 'true');
+    const wrapText = doc.createElement('span');
+    wrapText.textContent = strings.codeWrap || 'Wrap lines';
+    wrapBtn.append(wrapIcon, wrapText);
+
+    const copyWrap = doc.createElement('span');
+    copyWrap.className = 'sc-code-copy-wrap';
+
+    const copyBtn = doc.createElement('button');
+    copyBtn.type = 'button';
+    copyBtn.className = 'sc-code-copy-btn';
+    const copyLabelText = strings.codeCopy || 'Copy';
+    copyBtn.setAttribute('aria-label', copyLabelText);
+    copyBtn.setAttribute('title', copyLabelText);
+    const copyIcon = doc.createElement('i');
+    copyIcon.className = 'icon copy';
+    copyIcon.setAttribute('aria-hidden', 'true');
+    const copyText = doc.createElement('span');
+    copyText.textContent = copyLabelText;
+    copyBtn.append(copyIcon, copyText);
+
+    const feedback = doc.createElement('span');
+    feedback.className = 'sc-code-feedback';
+    feedback.setAttribute('role', 'status');
+    feedback.setAttribute('aria-live', 'polite');
+
+    copyWrap.append(copyBtn, feedback);
+    toolbar.append(wrapBtn, copyWrap);
+
+    const fallbackWrap = doc.createElement('div');
+    fallbackWrap.className = 'sc-code-copy-fallback-wrap not-prose';
+    fallbackWrap.hidden = true;
+
+    const fbHead = doc.createElement('div');
+    fbHead.className = 'sc-code-copy-fallback-head';
+    const fbLabel = doc.createElement('span');
+    const fbLabelId = `sc-copy-fb-${Math.random().toString(36).slice(2, 9)}`;
+    fbLabel.id = fbLabelId;
+    fbLabel.textContent =
+      strings.copyFallbackLabel || 'Copy failed — press Ctrl+C or Cmd+C to copy selected code';
+    const fbClose = doc.createElement('button');
+    fbClose.type = 'button';
+    fbClose.className = 'sc-code-copy-fallback-close';
+    fbClose.textContent = strings.copyFallbackClose || 'Dismiss';
+    fbHead.append(fbLabel, fbClose);
+
+    const fbArea = doc.createElement('textarea');
+    fbArea.readOnly = true;
+    fbArea.className = 'sc-code-copy-fallback';
+    fbArea.setAttribute('aria-labelledby', fbLabelId);
+    fallbackWrap.append(fbHead, fbArea);
+
+    const hideFallback = () => {
+      fallbackWrap.hidden = true;
+      copyBtn.focus({ preventScroll: true });
+    };
+    fbClose.addEventListener('click', hideFallback);
+    fbArea.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        event.stopPropagation();
+        hideFallback();
+      }
+    });
+
+    const syncWrapVisibility = () => {
+      const wrapped = card.getAttribute('data-sc-code-wrap') === 'true';
+      if (wrapped) {
+        wrapBtn.hidden = false;
+        return;
+      }
+      wrapBtn.hidden = pre.scrollWidth <= pre.clientWidth + 1;
+    };
+
+    wrapBtn.addEventListener('click', () => {
+      const nextWrapped = card.getAttribute('data-sc-code-wrap') !== 'true';
+      card.setAttribute('data-sc-code-wrap', String(nextWrapped));
+      wrapBtn.setAttribute('aria-pressed', String(nextWrapped));
+      if (nextWrapped) {
+        splitCodeElementLinesForWrap(codeEl);
+      } else {
+        restoreCodeElementLines(codeEl);
+      }
+      syncWrapVisibility();
+    });
+
+    copyBtn.addEventListener('click', async () => {
+      const exactText = pre.hasAttribute('data-sc-raw-code')
+        ? pre.getAttribute('data-sc-raw-code') || ''
+        : extractExactCodeString(pre);
+      let ok = false;
+      try {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          await navigator.clipboard.writeText(exactText);
+          ok = true;
+        }
+      } catch {
+        ok = false;
+      }
+      let msg = ok ? strings.copied || 'Copied' : strings.copyFallback || 'Copy failed';
+      if (msg === lastCodeCopyMessage) msg += '\u00A0';
+      lastCodeCopyMessage = msg;
+
+      clearTimeout(codeCopyTimers.get(copyBtn));
+      copyBtn.toggleAttribute('data-copied', ok);
+      copyBtn.toggleAttribute('data-failed', !ok);
+      copyIcon.className = ok ? 'icon check' : 'icon copy';
+      feedback.textContent = '';
+      if (ok) {
+        fallbackWrap.hidden = true;
+      } else {
+        fbArea.value = exactText;
+        fallbackWrap.hidden = false;
+        fbArea.focus({ preventScroll: true });
+        fbArea.select();
+      }
+      requestAnimationFrame(() => {
+        feedback.textContent = msg;
+      });
+      codeCopyTimers.set(
+        copyBtn,
+        setTimeout(() => {
+          feedback.textContent = '';
+          copyBtn.removeAttribute('data-copied');
+          if (ok) copyBtn.removeAttribute('data-failed');
+          copyIcon.className = 'icon copy';
+        }, 2400)
+      );
+    });
+
+    card.insertBefore(toolbar, pre);
+    card.insertBefore(fallbackWrap, pre);
+    card.dataset.scCodeEnhanced = '1';
+
+    if (typeof ResizeObserver === 'function') {
+      const ro = new ResizeObserver(syncWrapVisibility);
+      ro.observe(card);
+      ro.observe(pre);
+    }
+    syncWrapVisibility();
+  }
+}
+
+function syncResponsiveTables(doc) {
+  for (const table of doc.querySelectorAll('main article table')) {
+    const theadThs = Array.from(table.querySelectorAll('thead th'));
+    const labels = theadThs.map((th) => {
+      if (!th.getAttribute('scope')) th.setAttribute('scope', 'col');
+      return (th.textContent || '').replace(/\s+/g, ' ').trim();
+    });
+    if (table.closest('.sc-registry-comparison') && labels.length > 0) {
+      for (const tr of table.querySelectorAll('tbody tr')) {
+        const tds = Array.from(tr.children).filter((n) => n.tagName === 'TD');
+        tds.forEach((td, idx) => {
+          if (labels[idx] && td.getAttribute('data-sc-col-label') !== labels[idx]) {
+            td.setAttribute('data-sc-col-label', labels[idx]);
+          }
+        });
+      }
+    }
+  }
+
+  for (const region of doc.querySelectorAll('.sc-dense-table-region, .sc-comparison-region')) {
+    if (!region.hasAttribute('role')) region.setAttribute('role', 'region');
+    if (!region.hasAttribute('tabindex')) region.setAttribute('tabindex', '0');
+    if (region.dataset.scOverflowBound === '1') continue;
+    region.dataset.scOverflowBound = '1';
+    const updateCue = () => {
+      const maxScroll = Math.max(0, region.scrollWidth - region.clientWidth);
+      region.setAttribute('data-sc-overflow-left', String(region.scrollLeft > 1));
+      region.setAttribute('data-sc-overflow-right', String(maxScroll > 1 && region.scrollLeft < maxScroll - 1));
+    };
+    region.addEventListener('scroll', updateCue, { passive: true });
+    if (typeof ResizeObserver === 'function') {
+      const ro = new ResizeObserver(updateCue);
+      ro.observe(region);
+      const tbl = region.querySelector('table');
+      if (tbl) ro.observe(tbl);
+    }
+    updateCue();
+  }
+}
+
 export async function initHandbookShell(options = {}) {
   if (typeof document === 'undefined' || typeof window === 'undefined') return null;
   const doc = options.document || document;
@@ -1151,6 +1442,8 @@ export async function initHandbookShell(options = {}) {
         if (placeholder) placeholder.textContent = strings.searchLabel;
       }
       syncExperimentControls(doc, shellData, baseUrl, locale, strings);
+      syncResponsiveTables(doc);
+      syncCodeBlocks(doc, strings);
     } finally {
       isSyncing = false;
       if (pendingResync) {
@@ -1187,7 +1480,7 @@ export async function initHandbookShell(options = {}) {
 
     if (typeof MutationObserver !== 'undefined' && doc.body) {
       const IGNORED_MUTATION_SELECTOR =
-        '#sc-canonical-sidebar, .sc-nb-actions, .sc-nb-compare, nav.myst-outline, #softcloud-account-menu-root, #softcloud-lang-switcher-root, dialog, [role="dialog"]';
+        '#sc-canonical-sidebar, .sc-nb-actions, .sc-nb-compare, .sc-code-toolbar, .sc-code-copy-fallback-wrap, .sc-code-feedback, nav.myst-outline, #softcloud-account-menu-root, #softcloud-lang-switcher-root, dialog, [role="dialog"]';
       const observer = new MutationObserver((records) => {
         if (isSyncing || !isHydrationReady(doc)) return;
         const sidebarNav = doc.querySelector('#myst-primary-sidebar .myst-primary-sidebar-nav');

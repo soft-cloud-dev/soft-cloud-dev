@@ -270,31 +270,55 @@ document.addEventListener('keydown', (event) => {
 });
 
 // ---------------------------------------------------------------------------
-// 5. Accessible Copy Python Code Button (with VoiceOver repeat dedup)
+// 5. Accessible Copy Python Code Button, Wrap Lines Toggle & Denial Fallback
 // ---------------------------------------------------------------------------
 const copyButton = byId('copy');
+const wrapButton = byId('wrapCode');
 const feedbackEl = byId('feedback');
 const snippetEl = byId('snippet');
+const copyFallbackWrap = byId('copyFallbackWrap');
+const copyFallbackText = byId('copyFallbackText');
+const copyFallbackClose = byId('copyFallbackClose');
+const notebookCard = document.querySelector('article.notebook');
+const notebookPre = notebookCard ? notebookCard.querySelector('pre') : null;
 let clearFeedbackTimer;
 let lastCopyMessage = '';
 
-function legacyCopyText(text) {
-  const previousFocus = document.activeElement;
-  const field = document.createElement('textarea');
-  field.value = text;
-  field.setAttribute('readonly', '');
-  field.style.cssText = 'position:fixed;inset-block-start:0;opacity:0';
-  const mountTarget = previousFocus?.closest?.('dialog[open]') || document.body;
-  mountTarget.append(field);
-  field.select();
-  try {
-    return document.execCommand('copy');
-  } catch {
-    return false;
-  } finally {
-    field.remove();
-    previousFocus?.focus?.({ preventScroll: true });
+function getExactSnippetText(target) {
+  if (!target) return '';
+  if (target.hasAttribute && target.hasAttribute('data-sc-raw-code')) {
+    return target.getAttribute('data-sc-raw-code') || '';
   }
+  return target.textContent || '';
+}
+
+function showCopyFallback(text) {
+  if (!copyFallbackWrap || !copyFallbackText) return;
+  copyFallbackText.value = text;
+  copyFallbackWrap.hidden = false;
+  copyFallbackText.focus({ preventScroll: true });
+  copyFallbackText.select();
+}
+
+function hideCopyFallback() {
+  if (!copyFallbackWrap) return;
+  copyFallbackWrap.hidden = true;
+  if (copyButton && typeof copyButton.focus === 'function') {
+    copyButton.focus({ preventScroll: true });
+  }
+}
+
+if (copyFallbackClose) {
+  copyFallbackClose.addEventListener('click', hideCopyFallback);
+}
+if (copyFallbackText) {
+  copyFallbackText.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      event.stopPropagation();
+      hideCopyFallback();
+    }
+  });
 }
 
 async function writeClipboardText(text) {
@@ -304,13 +328,13 @@ async function writeClipboardText(text) {
       await navigator.clipboard.writeText(text);
       return true;
     }
-    return legacyCopyText(text);
+    return false;
   } catch {
-    return legacyCopyText(text);
+    return false;
   }
 }
 
-function reportCopy(ok) {
+function reportCopy(ok, rawText = '') {
   if (!copyButton || !feedbackEl) return;
   const glyph = copyButton.querySelector('i');
   let msg = ok
@@ -326,23 +350,31 @@ function reportCopy(ok) {
   copyButton.toggleAttribute('data-copied', ok);
   copyButton.toggleAttribute('data-failed', !ok);
   if (glyph) glyph.className = ok ? 'icon check' : 'icon copy';
+  if (ok && copyFallbackWrap) {
+    copyFallbackWrap.hidden = true;
+  }
   requestAnimationFrame(() => {
     feedbackEl.textContent = msg;
   });
+  if (!ok && rawText) {
+    showCopyFallback(rawText);
+  }
   clearFeedbackTimer = setTimeout(() => {
     feedbackEl.textContent = '';
     copyButton.removeAttribute('data-copied');
-    copyButton.removeAttribute('data-failed');
+    if (ok) {
+      copyButton.removeAttribute('data-failed');
+    }
     if (glyph) glyph.className = 'icon copy';
-  }, 1800);
+  }, 2400);
 }
 
 async function performCopy(button, target) {
   if (!button || !target) return;
-  const text = (target.innerText || target.textContent || '').replace(/\n{2,}/g, '\n').trim();
+  const text = getExactSnippetText(target);
   if (!text) return;
   const copied = await writeClipboardText(text);
-  reportCopy(copied);
+  reportCopy(copied, text);
 }
 
 if (copyButton && snippetEl) {
@@ -361,6 +393,33 @@ if (copyButton && snippetEl) {
       performCopy(copyButton, snippetEl);
     });
   }
+}
+
+if (wrapButton && notebookCard && notebookPre) {
+  const syncWrapVisibility = () => {
+    const isWrapped = notebookCard.getAttribute('data-sc-code-wrap') === 'true';
+    if (isWrapped) {
+      wrapButton.hidden = false;
+      return;
+    }
+    wrapButton.hidden = notebookPre.scrollWidth <= notebookPre.clientWidth + 1;
+  };
+  wrapButton.addEventListener('click', () => {
+    const nextWrapped = notebookCard.getAttribute('data-sc-code-wrap') !== 'true';
+    notebookCard.setAttribute('data-sc-code-wrap', String(nextWrapped));
+    wrapButton.setAttribute('aria-pressed', String(nextWrapped));
+    syncWrapVisibility();
+  });
+  if (typeof ResizeObserver === 'function') {
+    const ro = new ResizeObserver(syncWrapVisibility);
+    ro.observe(notebookCard);
+    ro.observe(notebookPre);
+  }
+  window.addEventListener('resize', syncWrapVisibility);
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(syncWrapVisibility).catch(() => undefined);
+  }
+  syncWrapVisibility();
 }
 
 // ---------------------------------------------------------------------------

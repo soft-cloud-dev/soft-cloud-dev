@@ -1022,6 +1022,12 @@ def build_shell_data(
         "notebookRevisionLabel": s("notebook_revision_label", "Source revision"),
         "notebookReproduceHeading": s("notebook_reproduce_heading", "Reproduce locally"),
         "notebookNextHeading": s("notebook_next_heading", "Next steps in computational notebooks"),
+        "codeWrap": s("code_wrap", "Wrap lines"),
+        "codeCopy": s("code_copy", "Copy"),
+        "copied": s("copied", "Copied"),
+        "copyFallback": s("copy_fallback", "Copy failed"),
+        "copyFallbackLabel": s("copy_fallback_label", "Copy failed — press Ctrl+C or Cmd+C to copy selected code"),
+        "copyFallbackClose": s("copy_fallback_close", "Dismiss"),
         "detailClose": s("detail_close", "Close"),
         "referencePlatformHeading": s("reference_platform_heading", "Reference Platform"),
         "recordedOutput": s("recorded_output", "Recorded output"),
@@ -1907,6 +1913,10 @@ def render_overview_html(
         "audioError": raw_t("audio_error", "The overview could not play. Try again."),
         "copied": raw_t("copied", "Copied"),
         "copyFallback": raw_t("copy_fallback", "Copy failed"),
+        "copyFallbackLabel": raw_t("copy_fallback_label", "Copy failed — press Ctrl+C or Cmd+C to copy selected code"),
+        "copyFallbackClose": raw_t("copy_fallback_close", "Dismiss"),
+        "codeWrap": raw_t("code_wrap", "Wrap lines"),
+        "codeCopy": raw_t("code_copy", "Copy"),
         "englishOnlyDoc": raw_t("english_only_doc", "English documentation"),
         "compareVersion": raw_t("compare_version", "Compare version"),
         "compareLocalNote": raw_t("compare_local_note", "Local comparison only"),
@@ -2094,6 +2104,21 @@ def render_overview_html(
         '</div>'
     )
 
+    raw_experiment_code = "import sys\nprint(sys.version.split()[0])\nassert sys.version_info[:3] == (3, 12, 14)\n"
+    exp_nb_path = repo_root / "notebooks" / "experiment.ipynb"
+    if exp_nb_path.is_file():
+        try:
+            exp_nb_obj = json.loads(exp_nb_path.read_text(encoding="utf-8"))
+            for nb_cell in exp_nb_obj.get("cells", []):
+                if nb_cell.get("cell_type") == "code":
+                    src_val = "".join(nb_cell.get("source", []))
+                    if src_val:
+                        raw_experiment_code = src_val if src_val.endswith("\n") else f"{src_val}\n"
+                        break
+        except Exception:
+            pass
+    raw_code_attr = html_lib.escape(raw_experiment_code, quote=True).replace("\n", "&#10;").replace("\t", "&#9;").replace("\r", "&#13;")
+
     manifest_json = _escape_json_for_script(route_manifest)
     strings_json = _escape_json_for_script(runtime_strings)
     audio_json = _escape_json_for_script(audio_meta)
@@ -2180,12 +2205,22 @@ def render_overview_html(
         <article class="notebook" aria-label="{t("notebook_aria", "Verification notebook preview")}">
           <div class="cover">
             <a href="{link("experiment")}"><i class="icon file" aria-hidden="true"></i>experiment.ipynb</a>
-            <span class="copy-wrap">
-              <button id="copy" type="button" command="--copy" commandfor="snippet" aria-label="{t("copy_aria", "Copy Python code")}" title="{t("copy_aria", "Copy Python code")}"><i class="icon copy" aria-hidden="true"></i></button>
-              <span id="feedback" role="status" aria-live="polite"></span>
-            </span>
+            <div class="code-actions">
+              <button id="wrapCode" type="button" class="sc-code-wrap-toggle" aria-pressed="false" hidden><i class="icon wrap" aria-hidden="true"></i><span>{t("code_wrap", "Wrap lines")}</span></button>
+              <span class="copy-wrap">
+                <button id="copy" type="button" command="--copy" commandfor="snippet" aria-label="{t("copy_aria", "Copy Python code")}" title="{t("copy_aria", "Copy Python code")}"><i class="icon copy" aria-hidden="true"></i></button>
+                <span id="feedback" role="status" aria-live="polite"></span>
+              </span>
+            </div>
           </div>
-          <pre><code id="snippet"><span class="line"><b>import</b> sys
+          <div class="sc-code-copy-fallback-wrap" id="copyFallbackWrap" hidden>
+            <div class="sc-code-copy-fallback-head">
+              <span id="copyFallbackLabel">{t("copy_fallback_label", "Copy failed — press Ctrl+C or Cmd+C to copy selected code")}</span>
+              <button type="button" class="sc-code-copy-fallback-close" id="copyFallbackClose">{t("copy_fallback_close", "Dismiss")}</button>
+            </div>
+            <textarea readonly class="sc-code-copy-fallback" id="copyFallbackText" aria-labelledby="copyFallbackLabel"></textarea>
+          </div>
+          <pre><code id="snippet" data-sc-raw-code="{raw_code_attr}"><span class="line"><b>import</b> sys
 </span><span class="line"><em>print</em>(sys.version.split()[<u>0</u>])
 </span><span class="line"><b>assert</b> sys.version_info[:<u>3</u>] == <span class="tuple">(<u>3</u>, <u>12</u>, <u>14</u>)</span></span></code></pre>
           <div class="result">{t("recorded_output", "Recorded output")}<samp>3.12.14</samp><button id="compare" type="button">{t("compare_version", "Compare version")}</button></div>

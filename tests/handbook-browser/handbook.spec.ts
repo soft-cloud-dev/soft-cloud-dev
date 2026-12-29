@@ -26,9 +26,19 @@ async function expectNotebookFits(page: Page) {
   const card = page.locator('article.notebook');
   await expect(card).toBeVisible();
   const codeWhitespace = await card.locator('pre code').evaluate(el => getComputedStyle(el).whiteSpace);
-  expect(codeWhitespace).toBe('pre-wrap');
-  const overflow = await card.locator('pre').evaluate(node => node.scrollWidth - node.clientWidth);
-  expect(overflow, 'Notebook code block must not require horizontal scrolling').toBeLessThanOrEqual(1);
+  expect(codeWhitespace).toBe('pre');
+  const overflow = await card.locator('pre').evaluate(node => {
+    const style = getComputedStyle(node);
+    return {
+      overflowX: style.overflowX,
+      docOverflow: document.documentElement.scrollWidth - window.innerWidth,
+      needsScroll: node.scrollWidth > node.clientWidth + 1,
+    };
+  });
+  expect(overflow.docOverflow, 'Page must stay fixed horizontally even when code scrolls locally').toBeLessThanOrEqual(1);
+  if (overflow.needsScroll) {
+    expect(overflow.overflowX).toBe('auto');
+  }
 }
 
 async function checkPlatform(page: Page, prefix: string, testInfo: TestInfo) {

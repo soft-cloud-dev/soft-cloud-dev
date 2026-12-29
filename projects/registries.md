@@ -10,10 +10,15 @@ SoftCloud maintains reproducible daily datasets covering both DNS delegation tre
 
 ## Projects in this pillar
 
+:::{div}
+:class: sc-registry-comparison
+
 | Project | Scope | Primary Artifacts | Verification Contract |
 | --- | --- | --- | --- |
 | [**NSDB**](https://github.com/soft-cloud-dev/nsdb) | Daily active `NS`-delegated handles across approved ICANN CZDS gTLD zones | Thresholded delegation snapshots and daily diffs | Deterministic gzip headers, zone coverage checks, `SHA256SUMS` |
 | [**RIRDB**](https://github.com/soft-cloud-dev/rirdb) | Merged IPv4, IPv6, and ASN allocations across AFRINIC, APNIC, ARIN, LACNIC, and RIPE NCC | `delegated-rir-extended.txt.gz`, `asn-names.txt.gz`, daily semantic diffs | `manifest.json` source provenance, coverage checks, `SHA256SUMS` |
+
+:::
 
 ## Shared data guarantees
 
