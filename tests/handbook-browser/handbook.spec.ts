@@ -726,7 +726,7 @@ test('search no-match hint excludes the typed term and offers the notebook catal
   await page.goto('/', { waitUntil: 'load' });
   await page.locator('#openSearch').click();
   await page.locator('#query').fill('Python 999');
-  await expect(page.locator('#matches')).toHaveText('No matches. Try “Linux” or “FreeBSD”.');
+  await expect(page.locator('#matches')).toHaveText('No results. Try “Linux” or “FreeBSD”.');
   await expect(page.locator('#results a').first()).toHaveAttribute('href', '/notebooks/');
 });
 

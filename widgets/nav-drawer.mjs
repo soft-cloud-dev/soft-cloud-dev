@@ -252,6 +252,53 @@ export function installNavDrawerController(options = {}) {
         const closeLabel = getNavDrawerLabel("close", doc);
         setAttrIfChanged(closeBtn, "aria-label", closeLabel);
         setAttrIfChanged(closeBtn, "title", closeLabel);
+        const headerEl = closeBtn.parentElement;
+        if (headerEl && typeof headerEl.insertBefore === "function" && typeof doc.createElementNS === "function" && !headerEl.querySelector?.(".sc-drawer-search-btn")) {
+          const searchBtn = doc.createElement("button");
+          searchBtn.type = "button";
+          searchBtn.className = "sc-drawer-search-btn myst-drawer-close-button";
+          const sLabel =
+            doc.querySelector?.("button.myst-search-bar")?.getAttribute?.("aria-label") ||
+            "Search the handbook";
+          searchBtn.setAttribute("aria-label", sLabel);
+          searchBtn.setAttribute("title", sLabel);
+          const svgNS = "http://www.w3.org/2000/svg";
+          const svg = doc.createElementNS(svgNS, "svg");
+          svg.setAttribute("viewBox", "0 0 24 24");
+          svg.setAttribute("width", "18");
+          svg.setAttribute("height", "18");
+          svg.setAttribute("fill", "none");
+          svg.setAttribute("stroke", "currentColor");
+          svg.setAttribute("stroke-width", "2");
+          svg.setAttribute("stroke-linecap", "round");
+          svg.setAttribute("stroke-linejoin", "round");
+          svg.setAttribute("aria-hidden", "true");
+          const c = doc.createElementNS(svgNS, "circle");
+          c.setAttribute("cx", "11");
+          c.setAttribute("cy", "11");
+          c.setAttribute("r", "7");
+          const l = doc.createElementNS(svgNS, "line");
+          l.setAttribute("x1", "16.5");
+          l.setAttribute("y1", "16.5");
+          l.setAttribute("x2", "21");
+          l.setAttribute("y2", "21");
+          svg.append(c, l);
+          searchBtn.appendChild(svg);
+          searchBtn.addEventListener("click", () => {
+            dismissDrawer("search");
+            const visibleTrigger = doc.querySelector?.("button.myst-search-bar") || getMenuButton(doc);
+            const openFn = () =>
+              import("./search-modal.mjs")
+                .then((mod) => mod.openFinder({ opener: visibleTrigger }))
+                .catch(() => {});
+            if (typeof win.requestAnimationFrame === "function") {
+              win.requestAnimationFrame(() => win.requestAnimationFrame(openFn));
+            } else {
+              setTimeout(openFn, 0);
+            }
+          });
+          headerEl.insertBefore(searchBtn, closeBtn);
+        }
       }
     }
   }

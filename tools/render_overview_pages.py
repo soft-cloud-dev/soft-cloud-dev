@@ -1021,11 +1021,13 @@ def build_shell_data(
         "groupDesign": s("group_design", "Design"),
         "searchLabel": s("search_label", "Search the handbook"),
         "searchClose": s("search_close", "Close search"),
+        "searchClear": s("search_clear", "Clear query"),
         "searchInputLabel": s("search_input_label", "Search handbook titles and descriptions"),
         "searchSuggested": s("search_suggested", "Suggested pages"),
-        "searchNoMatches": s("search_no_matches", "No matches. Try “Python” or “Linux”."),
-        "searchMatchOne": s("search_match_one", "{count} matching page"),
-        "searchMatchMany": s("search_match_many", "{count} matching pages"),
+        "searchNoMatches": s("search_no_matches", "No results. Try “Python” or “Linux”."),
+        "searchMatchOne": s("search_match_one", "{count} result"),
+        "searchMatchFew": s("search_match_few", "{count} results"),
+        "searchMatchMany": s("search_match_many", "{count} results"),
         "searchGroupPages": s("search_group_pages", "Pages"),
         "searchGroupSections": s("search_group_sections", "Sections"),
         "searchGroupNotebooks": s("search_group_notebooks", "Notebooks"),
@@ -1911,9 +1913,12 @@ def render_overview_html(
 
     runtime_strings = {
         "searchSuggested": raw_t("search_suggested", "Suggested pages"),
-        "searchNoMatches": raw_t("search_no_matches", "No matches. Try “Python” or “Linux”."),
-        "searchMatchOne": raw_t("search_match_one", "{count} matching page"),
-        "searchMatchMany": raw_t("search_match_many", "{count} matching pages"),
+        "searchNoMatches": raw_t("search_no_matches", "No results. Try “Python” or “Linux”."),
+        "searchMatchOne": raw_t("search_match_one", "{count} result"),
+        "searchMatchFew": raw_t("search_match_few", "{count} results"),
+        "searchMatchMany": raw_t("search_match_many", "{count} results"),
+        "searchClear": raw_t("search_clear", "Clear query"),
+        "searchClose": raw_t("search_close", "Close search"),
         "searchGroupPages": raw_t("search_group_pages", "Pages"),
         "searchGroupSections": raw_t("search_group_sections", "Sections"),
         "searchGroupNotebooks": raw_t("search_group_notebooks", "Notebooks"),
@@ -2199,6 +2204,7 @@ def render_overview_html(
           <img class="light-only" src="{base_esc}/images/logo.svg" alt="SoftCloud" width="176" height="43" />
           <img class="dark-only" src="{base_esc}/images/logo-dark.svg" alt="SoftCloud" width="176" height="43" />
         </a>
+        <button id="drawerSearch" class="compact tool sc-drawer-search-btn" type="button" aria-label="{t("search_label", "Search the handbook")}"><i class="icon search" aria-hidden="true"></i></button>
         <button id="closeNav" class="compact tool" type="button" aria-label="{t("close_nav", "Close navigation")}"><i class="icon close" aria-hidden="true"></i></button>
       </div>
 {render_sidebar_navs()}
@@ -2289,6 +2295,8 @@ def render_overview_html(
       <label id="searchLabel" class="sr" for="query">{t("search_input_label", "Search handbook titles and descriptions")}</label>
       <i class="icon search" aria-hidden="true"></i>
       <input id="query" type="search" placeholder="{t("search_label", "Search the handbook")}" autocomplete="off" autofocus />
+      <button aria-label="{t("search_clear", "Clear query")}" type="button" class="tool search-clear-btn" id="clearSearch" hidden>{t("search_clear", "Clear query")}</button>
+      <span class="search-divider" aria-hidden="true"></span>
       <button aria-label="{t("search_close", "Close search")}" type="button" class="tool" id="closeSearch"><i class="icon close" aria-hidden="true"></i></button>
     </form>
     <p id="matches" role="status"></p>

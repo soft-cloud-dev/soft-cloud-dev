@@ -38,3 +38,14 @@ import '@softcloud/identity/typography.css';
 
 - [Complete Web Awesome Component Catalog](../components/index.md)
 - [Web Awesome Authoring Guide](../components/authoring-guide.md)
+
+## Shared action variants (`UX-10`)
+
+Both the static Overview homepage and MyST documentation subpages share four semantic action variants with `>= 44 × 44 CSS px` activation areas, consistent icon sizing, `focus-visible` outlines, and `forced-colors: active` boundaries:
+
+| Variant | Element | Applied to | Key rules |
+| --- | --- | --- | --- |
+| **Primary navigation** | `<a>` | Featured `Open notebook` CTA | Preserves brand red (`#c20015` light / `#ff7889` dark). Reserved for the primary destination per surface. |
+| **Secondary action** | `<a>` for downloads/links, `<button type="button">` for state changes | `Download notebook`, `Compare version`, `Listen` | Neutral surface + `1px` border (`>= 4.5:1` text contrast in both themes), `aria-pressed` / `aria-busy` state hooks, zero layout shift on feedback. |
+| **Inline link** | `<a href>` | In-prose links, breadcrumb ancestors, setup recovery link | Distinct underline/hover state and accessible name; `EN` badge for English-only targets on non-`en` locales. |
+| **Icon button** | `<button type="button">` | `Copy`, `Clear query`, `Close search`, `Wrap lines` toggle, theme/menu controls | Accessible `aria-label` required, `44 × 44 CSS px` hit box, `forced-colors: active` `ButtonText` border and `Highlight` indicator for active/pressed state. |

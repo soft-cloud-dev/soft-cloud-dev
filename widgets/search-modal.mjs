@@ -38,10 +38,12 @@ const DEFAULT_STRINGS = {
     searchLabel: 'Search the handbook',
     searchInputLabel: 'Search handbook titles and descriptions',
     searchClose: 'Close search',
+    searchClear: 'Clear query',
     searchSuggested: 'Suggested pages',
-    searchNoMatches: 'No matches. Try “Python” or “Linux”.',
-    searchMatchOne: '{count} matching page',
-    searchMatchMany: '{count} matching pages',
+    searchNoMatches: 'No results. Try “Python” or “Linux”.',
+    searchMatchOne: '{count} result',
+    searchMatchFew: '{count} results',
+    searchMatchMany: '{count} results',
     searchGroupPages: 'Pages',
     searchGroupSections: 'Sections',
     searchGroupNotebooks: 'Notebooks',
@@ -63,10 +65,12 @@ const DEFAULT_STRINGS = {
     searchLabel: 'Szukaj w podręczniku',
     searchInputLabel: 'Szukaj tytułów i opisów w podręczniku',
     searchClose: 'Zamknij wyszukiwanie',
+    searchClear: 'Wyczyść zapytanie',
     searchSuggested: 'Sugerowane strony',
     searchNoMatches: 'Brak wyników. Wypróbuj „Python” lub „Linux”.',
-    searchMatchOne: '{count} pasująca strona',
-    searchMatchMany: 'Pasujące strony: {count}',
+    searchMatchOne: '{count} wynik',
+    searchMatchFew: '{count} wyniki',
+    searchMatchMany: '{count} wyników',
     searchGroupPages: 'Strony',
     searchGroupSections: 'Sekcje',
     searchGroupNotebooks: 'Notatniki',
@@ -88,10 +92,12 @@ const DEFAULT_STRINGS = {
     searchLabel: 'Handbuch durchsuchen',
     searchInputLabel: 'Handbuchtitel und -beschreibungen durchsuchen',
     searchClose: 'Suche schließen',
+    searchClear: 'Suchbegriff löschen',
     searchSuggested: 'Vorgeschlagene Seiten',
-    searchNoMatches: 'Keine Treffer. Versuchen Sie „Python“ oder „Linux“.',
-    searchMatchOne: '{count} passende Seite',
-    searchMatchMany: '{count} passende Seiten',
+    searchNoMatches: 'Keine Ergebnisse. Versuchen Sie „Python“ oder „Linux“.',
+    searchMatchOne: '{count} Ergebnis',
+    searchMatchFew: '{count} Ergebnisse',
+    searchMatchMany: '{count} Ergebnisse',
     searchGroupPages: 'Seiten',
     searchGroupSections: 'Abschnitte',
     searchGroupNotebooks: 'Notebooks',
@@ -113,10 +119,12 @@ const DEFAULT_STRINGS = {
     searchLabel: 'Buscar en el manual',
     searchInputLabel: 'Buscar títulos y descripciones del manual',
     searchClose: 'Cerrar búsqueda',
+    searchClear: 'Borrar consulta',
     searchSuggested: 'Páginas sugeridas',
-    searchNoMatches: 'Sin coincidencias. Prueba «Python» o «Linux».',
-    searchMatchOne: '{count} página coincidente',
-    searchMatchMany: '{count} páginas coincidentes',
+    searchNoMatches: 'Sin resultados. Prueba «Python» o «Linux».',
+    searchMatchOne: '{count} resultado',
+    searchMatchFew: '{count} resultados',
+    searchMatchMany: '{count} resultados',
     searchGroupPages: 'Páginas',
     searchGroupSections: 'Secciones',
     searchGroupNotebooks: 'Cuadernos',
@@ -138,10 +146,12 @@ const DEFAULT_STRINGS = {
     searchLabel: 'Rechercher dans le manuel',
     searchInputLabel: 'Rechercher des titres et descriptions',
     searchClose: 'Fermer la recherche',
+    searchClear: 'Effacer la recherche',
     searchSuggested: 'Pages suggérées',
     searchNoMatches: 'Aucun résultat. Essayez « Python » ou « Linux ».',
-    searchMatchOne: '{count} page correspondante',
-    searchMatchMany: '{count} pages correspondantes',
+    searchMatchOne: '{count} résultat',
+    searchMatchFew: '{count} résultats',
+    searchMatchMany: '{count} résultats',
     searchGroupPages: 'Pages',
     searchGroupSections: 'Sections',
     searchGroupNotebooks: 'Notebooks',
@@ -514,7 +524,7 @@ export function rankSearchResults(rawQuery, indexData, fallbackCatalog = [], opt
 }
 
 function formatNoMatchesMessage(rawQuery, strings) {
-  const baseMsg = strings.searchNoMatches || 'No matches. Try “Python” or “Linux”.';
+  const baseMsg = strings.searchNoMatches || 'No results. Try “Python” or “Linux”.';
   const picks = SEARCH_ALTERNATIVES.filter((term) => {
     const nt = normalizeSearchText(term);
     return !rawQuery.includes(nt) && !nt.includes(rawQuery);
@@ -522,6 +532,25 @@ function formatNoMatchesMessage(rawQuery, strings) {
   const first = picks[0] || 'Linux';
   const second = picks[1] || 'Guides';
   return baseMsg.replace(/Python|Linux/g, (term) => (term === 'Python' ? first : second));
+}
+
+function formatResultCountMessage(count, localeCode, strings) {
+  let category = 'other';
+  try {
+    category = new Intl.PluralRules(localeCode || 'en').select(count);
+  } catch {
+    category = count === 1 ? 'one' : 'other';
+  }
+  if (category === 'one') {
+    return (strings.searchMatchOne || '{count} result').replace('{count}', String(count));
+  }
+  if (category === 'few') {
+    return (strings.searchMatchFew || strings.searchMatchMany || '{count} results').replace(
+      '{count}',
+      String(count)
+    );
+  }
+  return (strings.searchMatchMany || '{count} results').replace('{count}', String(count));
 }
 
 function formatRouteSubtitle(item, groupKey, baseUrl) {
@@ -532,15 +561,161 @@ function formatRouteSubtitle(item, groupKey, baseUrl) {
   }
   const routeText = pathPart === '/' ? '/' : pathPart.replace(/\/$/, '');
   if (groupKey === 'sections') {
-    const frag = href.includes('#') ? `#${href.split('#')[1]}` : '';
     const pageLabel = item.pageTitle ? String(item.pageTitle).trim() : routeText;
-    return frag ? `${pageLabel} · ${routeText}${frag}` : `${pageLabel} · ${routeText}`;
+    return pageLabel;
   }
   if (groupKey === 'components') {
     return item.tag ? `${routeText} · <${item.tag}>` : routeText;
   }
   const shortDesc = item.description ? String(item.description).split('—')[0].trim() : '';
   return item.slug === 'experiment' && shortDesc ? `${routeText} · ${shortDesc}` : routeText;
+}
+
+function isFocusableElement(el) {
+  if (!el || !el.isConnected) return false;
+  if (el.disabled || el.getAttribute?.('aria-hidden') === 'true') return false;
+  const tabIdx = el.getAttribute?.('tabindex');
+  if (tabIdx !== null && tabIdx !== undefined && Number(tabIdx) < 0) return false;
+  if (typeof el.getClientRects === 'function' && el.getClientRects().length === 0) return false;
+  return true;
+}
+
+function getFocusableElements(container) {
+  if (!container || typeof container.querySelectorAll !== 'function') return [];
+  const selector =
+    'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+  return Array.from(container.querySelectorAll(selector)).filter(isFocusableElement);
+}
+
+export function getModalCoordinator(doc = typeof document !== 'undefined' ? document : null) {
+  const win = doc?.defaultView || (typeof window !== 'undefined' ? window : null);
+  if (!doc || !win) return null;
+  if (win.__SC_MODAL_COORDINATOR__) return win.__SC_MODAL_COORDINATOR__;
+
+  const stack = [];
+
+  function findVisibleSearchFallback() {
+    for (const sel of ['#openSearch', 'button.myst-search-bar', '#openNav', 'button.myst-top-nav-menu-button']) {
+      const el = doc.querySelector(sel);
+      if (isFocusableElement(el)) return el;
+    }
+    return null;
+  }
+
+  function isModalActive(id) {
+    return stack.some((item) => item.id === id && item.el?.isConnected);
+  }
+
+  function topModal() {
+    while (stack.length > 0 && !stack[stack.length - 1].el?.isConnected) {
+      stack.pop();
+    }
+    return stack[stack.length - 1] || null;
+  }
+
+  function pushModal(id, el, opener = null, closeFn = null) {
+    const idx = stack.findIndex((item) => item.id === id);
+    if (idx >= 0) stack.splice(idx, 1);
+    const resolvedOpener =
+      opener && isFocusableElement(opener)
+        ? opener
+        : doc.activeElement && doc.activeElement !== doc.body
+          ? doc.activeElement
+          : null;
+    stack.push({ id, el, opener: resolvedOpener, closeFn });
+  }
+
+  function popModal(id, { restoreFocus = true, fallbackToSearch = false } = {}) {
+    const idx = stack.findIndex((item) => item.id === id);
+    let entry = null;
+    if (idx >= 0) {
+      entry = stack.splice(idx, 1)[0];
+    }
+    if (!restoreFocus) return;
+    const target =
+      (entry?.opener && isFocusableElement(entry.opener) && entry.opener) ||
+      (fallbackToSearch ? findVisibleSearchFallback() : findVisibleSearchFallback());
+    if (target && typeof target.focus === 'function') {
+      target.focus({ preventScroll: true });
+    }
+  }
+
+  function isNonSearchModalOpen() {
+    const detail = doc.getElementById('detail');
+    if (detail && detail.open) return true;
+    const authDialog = doc.querySelector('dialog.sc-auth-dialog[open]');
+    if (authDialog) return true;
+    return stack.some((item) => item.id !== 'finder' && item.id !== 'drawer' && item.el?.open);
+  }
+
+  function closeAllOnRouteChange() {
+    while (stack.length > 0) {
+      const entry = stack.pop();
+      try {
+        entry.closeFn?.();
+      } catch {
+        // Ignore teardown errors on detached nodes
+      }
+    }
+    for (const dlg of doc.querySelectorAll('dialog[open]')) {
+      try {
+        dlg.close();
+      } catch {
+        // Ignore
+      }
+    }
+  }
+
+  doc.addEventListener(
+    'keydown',
+    (event) => {
+      const current = topModal();
+      const activeDialog =
+        current?.el ||
+        doc.querySelector('dialog.sc-auth-dialog[open]') ||
+        (doc.getElementById('detail')?.open ? doc.getElementById('detail') : null) ||
+        (doc.getElementById('finder')?.open ? doc.getElementById('finder') : null);
+      if (!activeDialog) return;
+
+      if (event.key === 'Tab') {
+        const focusables = getFocusableElements(activeDialog);
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        const active = doc.activeElement;
+        if (event.shiftKey && (active === first || !activeDialog.contains(active))) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && (active === last || !activeDialog.contains(active))) {
+          event.preventDefault();
+          first.focus();
+        }
+        return;
+      }
+
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        event.stopPropagation();
+        if (typeof current?.closeFn === 'function') {
+          current.closeFn();
+        } else if (typeof activeDialog.close === 'function' && activeDialog.open) {
+          activeDialog.close();
+        }
+      }
+    },
+    true
+  );
+
+  const api = {
+    pushModal,
+    popModal,
+    isModalActive,
+    isNonSearchModalOpen,
+    findVisibleSearchFallback,
+    closeAllOnRouteChange,
+  };
+  win.__SC_MODAL_COORDINATOR__ = api;
+  return api;
 }
 
 function appendEnBadge(doc, linkEl, strings) {
@@ -585,6 +760,18 @@ export function ensureFinderDialog(doc = document, options = {}) {
   input.autocomplete = 'off';
   input.setAttribute('autofocus', '');
 
+  const clearBtn = doc.createElement('button');
+  clearBtn.type = 'button';
+  clearBtn.id = 'clearSearch';
+  clearBtn.className = 'tool search-clear-btn';
+  clearBtn.hidden = true;
+  clearBtn.setAttribute('aria-label', strings.searchClear || 'Clear query');
+  clearBtn.textContent = strings.searchClear || 'Clear query';
+
+  const divider = doc.createElement('span');
+  divider.className = 'search-divider';
+  divider.setAttribute('aria-hidden', 'true');
+
   const closeBtn = doc.createElement('button');
   closeBtn.type = 'button';
   closeBtn.id = 'closeSearch';
@@ -595,7 +782,7 @@ export function ensureFinderDialog(doc = document, options = {}) {
   closeIcon.setAttribute('aria-hidden', 'true');
   closeBtn.appendChild(closeIcon);
 
-  form.append(label, searchIcon, input, closeBtn);
+  form.append(label, searchIcon, input, clearBtn, divider, closeBtn);
 
   const matches = doc.createElement('p');
   matches.id = 'matches';
@@ -619,8 +806,10 @@ export function initSearchModal(options = {}) {
   const query = doc.getElementById('query');
   const results = doc.getElementById('results');
   const matches = doc.getElementById('matches');
+  const clearBtn = doc.getElementById('clearSearch');
   const closeBtn = doc.getElementById('closeSearch');
   const searchForm = finder.querySelector('.searchForm');
+  const coordinator = getModalCoordinator(doc);
 
   if (!finder || !query || !results || !matches) return null;
 
@@ -676,20 +865,12 @@ export function initSearchModal(options = {}) {
       locale: docLang,
     });
 
-    if (ranked.isEmptyQuery) {
-      matches.textContent = strings.searchSuggested || 'Suggested pages';
-    } else if (ranked.totalCount === 0) {
-      matches.textContent = formatNoMatchesMessage(ranked.query, strings);
-    } else if (ranked.totalCount === 1) {
-      matches.textContent = (strings.searchMatchOne || '{count} matching page').replace('{count}', '1');
-    } else {
-      matches.textContent = (strings.searchMatchMany || '{count} matching pages').replace(
-        '{count}',
-        String(ranked.totalCount)
-      );
+    if (clearBtn) {
+      clearBtn.hidden = query.value.length === 0;
     }
 
     results.replaceChildren();
+    let renderedCount = 0;
 
     if (!ranked.isEmptyQuery && ranked.totalCount === 0) {
       const notebooksList = Array.isArray(indexData?.notebooks)
@@ -709,29 +890,40 @@ export function initSearchModal(options = {}) {
         results.append(h3);
         appendItemRow(nbAll, 'notebooks', strings, baseUrl, docLang);
       }
-      results.scrollTop = 0;
-      return;
+    } else {
+      for (const group of ranked.groups) {
+        if (!group.items || group.items.length === 0) continue;
+        const h3 = doc.createElement('h3');
+        h3.className = 'finder-group';
+        h3.textContent = getGroupLabel(group.key, strings);
+        results.append(h3);
+        for (const item of group.items) {
+          appendItemRow(item, group.key, strings, baseUrl, docLang);
+          renderedCount += 1;
+        }
+      }
     }
 
-    for (const group of ranked.groups) {
-      if (!group.items || group.items.length === 0) continue;
-      const h3 = doc.createElement('h3');
-      h3.className = 'finder-group';
-      h3.textContent = getGroupLabel(group.key, strings);
-      results.append(h3);
-      for (const item of group.items) {
-        appendItemRow(item, group.key, strings, baseUrl, docLang);
-      }
+    const nextStatus = ranked.isEmptyQuery
+      ? strings.searchSuggested || 'Suggested pages'
+      : renderedCount === 0
+        ? formatNoMatchesMessage(ranked.query, strings)
+        : formatResultCountMessage(renderedCount, docLang, strings);
+    if (matches.textContent !== nextStatus) {
+      matches.textContent = nextStatus;
     }
 
     results.scrollTop = 0;
   }
 
-  function openFinderInstance() {
+  function openFinderInstance(triggerEl = null) {
     if (!finder.isConnected) {
       activeController = null;
       const fresh = initSearchModal(options);
-      fresh?.openFinder();
+      fresh?.openFinder(triggerEl);
+      return;
+    }
+    if (coordinator?.isNonSearchModalOpen()) {
       return;
     }
     if (typeof options.onBeforeOpen === 'function') {
@@ -740,6 +932,7 @@ export function initSearchModal(options = {}) {
     if (!finder.open) {
       query.value = '';
       renderResults();
+      coordinator?.pushModal('finder', finder, triggerEl, closeFinder);
       finder.showModal();
     }
     query.focus();
@@ -754,7 +947,15 @@ export function initSearchModal(options = {}) {
 
   if (!finder.__scBound) {
     finder.__scBound = true;
+    clearBtn?.addEventListener('click', () => {
+      query.value = '';
+      renderResults();
+      query.focus({ preventScroll: true });
+    });
     closeBtn?.addEventListener('click', closeFinder);
+    finder.addEventListener('close', () => {
+      coordinator?.popModal('finder', { fallbackToSearch: true });
+    });
     query.addEventListener('input', renderResults);
     searchForm?.addEventListener('submit', (event) => {
       event.preventDefault();
@@ -790,6 +991,7 @@ export function initSearchModal(options = {}) {
       const inEditable =
         active &&
         (['INPUT', 'TEXTAREA', 'SELECT'].includes(active.tagName || '') || active.isContentEditable);
+      const activeCoord = getModalCoordinator(doc);
 
       if (
         ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') ||
@@ -800,6 +1002,12 @@ export function initSearchModal(options = {}) {
           !event.altKey &&
           !inEditable)
       ) {
+        if (activeCoord?.isNonSearchModalOpen()) {
+          return;
+        }
+        if (inEditable && (!activeFinder || !activeFinder.contains(active))) {
+          return;
+        }
         event.preventDefault();
         openFinder(options);
         return;
@@ -816,10 +1024,6 @@ export function initSearchModal(options = {}) {
           const next = links[(i + links.length + (event.key === 'ArrowDown' ? 1 : -1)) % links.length];
           next?.focus();
           return;
-        }
-        if (event.key === 'Escape') {
-          event.preventDefault();
-          activeController?.closeFinder();
         }
       }
     });
@@ -840,7 +1044,7 @@ export function openFinder(options = {}) {
     activeController && activeController.dialog?.isConnected
       ? activeController
       : initSearchModal(options);
-  ctrl?.openFinder();
+  ctrl?.openFinder(options.opener || null);
   return ctrl;
 }
 
@@ -888,6 +1092,7 @@ function ensureDetailDialog(doc = document, strings) {
     installLightDismissFallback(dialog);
     dialog.addEventListener('close', () => {
       dialog.returnValue = '';
+      getModalCoordinator(doc)?.popModal('detail');
     });
   }
 
@@ -1048,6 +1253,9 @@ export function openCompareModal(options = {}) {
 
   detailBody.append(note, hint, input, out);
   if (!detailDialog.open) {
+    getModalCoordinator(doc)?.pushModal('detail', detailDialog, doc.activeElement, () => {
+      if (detailDialog.open) detailDialog.close();
+    });
     detailDialog.showModal();
   }
   detailDialog.scrollTop = 0;
@@ -1061,6 +1269,7 @@ export default {
   resolveMystSpaNavigationTarget,
   performMystSpaNavigate,
   installLightDismissFallback,
+  getModalCoordinator,
   rankSearchResults,
   ensureFinderDialog,
   initSearchModal,

@@ -14,6 +14,7 @@ import {
   initSearchModal,
   openFinder,
   openCompareModal,
+  getModalCoordinator,
   sanitizeSafeHref,
   resolveMystSpaNavigationTarget,
   performMystSpaNavigate,
@@ -1317,6 +1318,7 @@ export async function initHandbookShell(options = {}) {
           baseUrl: latest.baseUrl,
           locale: latest.locale,
           strings: latest.strings,
+          opener: searchBtn,
         });
       },
       true
@@ -1407,6 +1409,9 @@ export async function initHandbookShell(options = {}) {
       const curPath = normalizeRoutePath(window.location?.pathname, baseUrl);
       const routeChanged = curPath !== lastPath;
       lastPath = curPath;
+      if (routeChanged) {
+        getModalCoordinator(doc)?.closeAllOnRouteChange();
+      }
 
       const sidebarNav = doc.querySelector('#myst-primary-sidebar .myst-primary-sidebar-nav');
       let sidebar = sidebarNav?.querySelector('#sc-canonical-sidebar') || null;

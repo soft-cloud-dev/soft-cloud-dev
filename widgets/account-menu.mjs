@@ -698,6 +698,9 @@ function ensureAuthDialog(authClient, doc = document) {
     clearAlert();
     pwInput.value = "";
     otpInput.value = "";
+    if (typeof window !== "undefined" && window.__SC_MODAL_COORDINATOR__) {
+      window.__SC_MODAL_COORDINATOR__.popModal("auth");
+    }
   });
 
   activeDialogController = {
@@ -711,6 +714,11 @@ function ensureAuthDialog(authClient, doc = document) {
         showAlert(curState.error, { showRetry: true });
       }
       if (!dialog.open) {
+        if (typeof window !== "undefined" && window.__SC_MODAL_COORDINATOR__) {
+          window.__SC_MODAL_COORDINATOR__.pushModal("auth", dialog, doc.activeElement, () => {
+            if (dialog.open) dialog.close();
+          });
+        }
         dialog.showModal();
       }
       if (showCreds) {

@@ -98,6 +98,21 @@ if (nav) {
 
 safeBind('openNav', () => mobileNav(true));
 safeBind('closeNav', () => mobileNav(false));
+safeBind('drawerSearch', async () => {
+  mobileNav(false);
+  const mod = await searchModalPromise;
+  const fallbackTrigger = byId('openSearch');
+  mod?.openFinder({
+    baseUrl,
+    fallbackCatalog: catalog,
+    strings,
+    opener: fallbackTrigger,
+    onBeforeOpen: () => {
+      mobileNav(false);
+      collapsePopups();
+    },
+  });
+});
 
 if (sidebar) {
   sidebar.addEventListener('click', (event) => {
@@ -252,6 +267,7 @@ safeBind('openSearch', async () => {
     baseUrl,
     fallbackCatalog: catalog,
     strings,
+    opener: byId('openSearch'),
     onBeforeOpen: () => {
       mobileNav(false);
       collapsePopups();

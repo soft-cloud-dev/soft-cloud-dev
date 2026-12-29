@@ -540,8 +540,8 @@ body:has(.sc-handbook) article.article-grid {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 40px;
-  min-height: 40px;
+  min-width: 44px;
+  min-height: 44px;
   padding: 0;
   border: 1px solid var(--myst-color-border-strong, #cbd5e1);
   border-radius: 0.5rem;
@@ -549,6 +549,9 @@ body:has(.sc-handbook) article.article-grid {
   color: var(--myst-color-text-secondary, #475569);
   cursor: pointer;
   transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+.myst-primary-sidebar-header .sc-drawer-search-btn {
+  margin-left: auto;
 }
 
 .myst-drawer-close-button:hover {
@@ -2391,6 +2394,64 @@ dialog#detail:modal {
 
 #finder .searchForm:focus-within {
   border-color: var(--myst-color-focus-outline);
+}
+#finder #query::-webkit-search-cancel-button,
+#finder #query::-webkit-search-decoration,
+#detail input[type="search"]::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+  display: none;
+}
+#finder .search-clear-btn {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--myst-color-text-secondary);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+#finder .search-clear-btn:hover {
+  color: var(--myst-color-text);
+  background: var(--myst-color-surface-hover);
+}
+#finder .search-divider {
+  width: 1px;
+  height: 24px;
+  background: var(--myst-color-border-strong);
+  flex-shrink: 0;
+}
+#finder #closeSearch {
+  min-width: 44px;
+  min-height: 44px;
+  flex-shrink: 0;
+}
+main article h1,
+main article h2,
+main article h3,
+main article h4,
+[id="reproduce-locally"] {
+  scroll-margin-top: calc(var(--sc-toolbar-height, 66px) + 16px);
+}
+@media (forced-colors: active) {
+  .sc-nb-compare,
+  .sc-nb-download,
+  .sc-code-copy-btn,
+  .sc-code-wrap-toggle,
+  #finder .search-clear-btn,
+  #finder #closeSearch {
+    border: 1px solid ButtonText;
+  }
+  [aria-pressed="true"],
+  [aria-selected="true"] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
 }
 
 #query {
