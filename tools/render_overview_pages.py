@@ -2204,6 +2204,7 @@ def render_overview_html(
   <title>{t("page_title", "Executable Handbook — SoftCloud")}</title>
   <link rel="icon" href="{base_esc}/images/favicon.ico" />
   <script src="{base_esc}/static/softcloud-theme-init.js"></script>
+  <link rel="stylesheet" href="{base_esc}/static/shell-tokens.css" />
   <link rel="stylesheet" href="{base_esc}/static/overview/overview.css" />
   <link rel="stylesheet" href="{base_esc}/static/account.css" />
   <link rel="expect" href="#main" blocking="render" />
@@ -2212,7 +2213,7 @@ def render_overview_html(
 </head>
 <body>
   <a class="skip" href="#main">{t("skip_to_content", "Skip to content")}</a>
-  <div id="dock">
+  <div id="dock" data-sc-shell-rail="1">
     <aside id="sidebar" aria-label="{t("nav_label", "Handbook navigation")}">
       <div class="branding">
         <a class="logo" href="#main" aria-label="{t("home_aria", "Software Cloud home")}">
@@ -2222,12 +2223,14 @@ def render_overview_html(
         <button id="drawerSearch" class="compact tool sc-drawer-search-btn" type="button" aria-label="{t("search_label", "Search the handbook")}"><i class="icon search" aria-hidden="true"></i></button>
         <button id="closeNav" class="compact tool" type="button" aria-label="{t("close_nav", "Close navigation")}"><i class="icon close" aria-hidden="true"></i></button>
       </div>
+      <div class="sc-nav-scroll" data-sc-shell-nav-list="1">
 {render_sidebar_navs()}
+      </div>
     </aside>
   </div>
-  <dialog id="drawer" closedby="any" aria-label="{t("drawer_label", "Navigation")}"></dialog>
+  <dialog id="drawer" data-sc-shell-drawer="1" closedby="any" aria-label="{t("drawer_label", "Navigation")}"></dialog>
   <div id="page">
-    <header class="toolbar">
+    <header class="toolbar" data-sc-shell-header="1">
       <button id="openNav" class="compact" type="button" aria-label="{t("open_nav", "Open navigation")}" aria-controls="drawer" aria-expanded="false" aria-haspopup="dialog"><i class="icon menu" aria-hidden="true"></i></button>
       <div class="compact mobile-logo"></div>
       <button id="openSearch" type="button" aria-label="{t("search_label", "Search the handbook")}" aria-haspopup="dialog" aria-keyshortcuts="Control+k Meta+k"><i class="icon search" aria-hidden="true"></i><span class="sc-search-label-full">{t("search_label", "Search the handbook")}</span><span class="sc-search-label-short" aria-hidden="true">{t("search_short_label", "Search")}</span><kbd>Ctrl</kbd><kbd>K</kbd></button>
@@ -2240,7 +2243,7 @@ def render_overview_html(
       <button id="theme" type="button" aria-label="{t("theme_switch_dark", "Switch to dark mode")}"><i class="icon moon light-only" aria-hidden="true"></i><i class="icon sun dark-only" aria-hidden="true"></i></button>
       <div class="popup sc-acc-host" id="softcloud-account-menu-root" data-sc-account-menu="1" data-sc-base-url="{base_esc}" data-auth-state="unresolved"><div id="sc-account-trigger" class="sc-acc-trigger sc-acc-trigger--unresolved" role="status" aria-busy="true" aria-label="{t("account_checking", "Checking sign-in status")}" data-auth-state="unresolved"><span class="sc-acc-skeleton-dot" aria-hidden="true"></span><span class="sc-acc-skeleton-bar" aria-hidden="true"></span></div></div>
     </header>
-    <main id="main">
+    <main id="main" data-sc-shell-article="1">
       <div class="intro">
         <p class="label"><i class="icon mark" aria-hidden="true"></i>{t("brand_label", "SoftCloud")}</p>
         <h1>{t("title", "Executable Handbook")}</h1>
@@ -2371,7 +2374,7 @@ def render_overview_pages(
     # Ensure shared theme scripts exist even if stage-webawesome-assets hasn't run yet.
     static_dst = output_html_dir / "static"
     static_dst.mkdir(parents=True, exist_ok=True)
-    for helper in ("softcloud-theme-init.js", "softcloud-theme.js", "account.css", "calendar.css", "softcloud-account-config.json"):
+    for helper in ("shell-tokens.css", "softcloud-theme-init.js", "softcloud-theme.js", "account.css", "calendar.css", "softcloud-account-config.json"):
         src = root / "assets" / "static" / helper
         if src.is_file():
             shutil.copy2(src, static_dst / helper)

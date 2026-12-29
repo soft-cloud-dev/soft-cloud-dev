@@ -5,12 +5,22 @@
  * and mounts widgets/identity-showcase.mjs below Quick Links and Projects.
  */
 
+import {
+  initShellContext,
+  OVERLAY_OPEN_EVENT,
+  dispatchOverlayOpen,
+  dispatchOverlayClose,
+  scrollActiveNavLinkIntoView,
+} from '../../widgets/shell-context.mjs';
+
 const byId = (id) => document.getElementById(id);
 const safeBind = (id, fn) => {
   const el = byId(id);
   if (el) el.addEventListener('click', fn);
   return el;
 };
+
+initShellContext();
 
 const strings = window.__SC_OVERVIEW_STRINGS__ || {};
 const catalog = Array.isArray(window.__SC_OVERVIEW_CATALOG__) ? window.__SC_OVERVIEW_CATALOG__ : [];
@@ -24,7 +34,7 @@ const nav = byId('drawer');
 const sidebar = byId('sidebar');
 const toggle = byId('openNav');
 const closeNav = byId('closeNav');
-const mobile = window.matchMedia('(max-width:1010px)');
+const mobile = window.matchMedia('(max-width: 1023.98px)');
 const logo = document.querySelector('#sidebar .logo');
 const mobileLogoSlot = document.querySelector('.mobile-logo');
 
@@ -32,23 +42,74 @@ if (logo && mobileLogoSlot && !mobileLogoSlot.querySelector('.logo')) {
   mobileLogoSlot.append(logo.cloneNode(true));
 }
 
+function syncShellMode() {
+  document.documentElement.setAttribute('data-sc-shell-mode', mobile.matches ? 'compact' : 'wide');
+}
+
+function observeHeaderToken() {
+  const header = document.querySelector('[data-sc-shell-header="1"]') || document.querySelector('header.toolbar');
+  if (!header) return;
+  let prevHeight = null;
+  const update = (entry) => {
+    let nextHeight = null;
+    if (entry && entry.borderBoxSize) {
+      const box = Array.isArray(entry.borderBoxSize) ? entry.borderBoxSize[0] : entry.borderBoxSize;
+      if (box && Number.isFinite(box.blockSize) && box.blockSize > 0) {
+        nextHeight = box.blockSize;
+      }
+    }
+    if (nextHeight === null) {
+      const rect = header.getBoundingClientRect();
+      if (rect && Number.isFinite(rect.height) && rect.height > 0) {
+        nextHeight = rect.height;
+      }
+    }
+    if (nextHeight === null) return;
+    const rounded = Math.round(nextHeight * 100) / 100;
+    if (prevHeight !== null && Math.abs(rounded - prevHeight) < 0.5) return;
+    prevHeight = rounded;
+    document.documentElement.style.setProperty('--sc-header-height', `${rounded}px`);
+  };
+  if (typeof ResizeObserver === 'function') {
+    const ro = new ResizeObserver((entries) => {
+      for (const entry of entries) update(entry);
+    });
+    try {
+      ro.observe(header, { box: 'border-box' });
+    } catch {
+      ro.observe(header);
+    }
+  }
+  update(null);
+}
+
 function mountSidebar() {
+  syncShellMode();
   if (!nav || !sidebar) return;
-  if (nav.open) nav.close();
+  if (nav.open) {
+    nav.dataset.scBreakpointClose = '1';
+    nav.close();
+  }
   const target = mobile.matches ? nav : byId('dock');
   if (target && sidebar.parentElement !== target) {
     target.append(sidebar);
   }
+  if (!mobile.matches) {
+    scrollActiveNavLinkIntoView(document, window);
+  }
 }
 
+observeHeaderToken();
 mountSidebar();
 mobile.addEventListener('change', mountSidebar);
 
 function collapsePopups() {
   const langBtn = byId('langButton');
   const langMenu = byId('languages');
+  const wasLangOpen = Boolean(langMenu && !langMenu.hidden);
   if (langBtn) langBtn.setAttribute('aria-expanded', 'false');
   if (langMenu) langMenu.hidden = true;
+  if (wasLangOpen) dispatchOverlayClose('language-switcher', 'dismiss');
   if (window.SoftCloudAccount && typeof window.SoftCloudAccount.collapseMenu === 'function') {
     window.SoftCloudAccount.collapseMenu();
   }
@@ -58,9 +119,16 @@ function mobileNav(show) {
   if (!nav || !toggle) return;
   collapsePopups();
   if (show && mobile.matches) {
-    if (!nav.open) nav.showModal();
+    if (!nav.open) {
+      dispatchOverlayOpen('nav-drawer', nav);
+      nav.showModal();
+      window.__scShellContext?.locks?.acquire(nav, {
+        allowScrollSelector: '.sc-nav-scroll',
+        triggerEl: toggle,
+      });
+    }
     toggle.setAttribute('aria-expanded', 'true');
-    if (closeNav) closeNav.focus();
+    if (closeNav) closeNav.focus({ preventScroll: true });
   } else if (nav.open) {
     nav.close();
   }
@@ -87,9 +155,22 @@ function installLightDismissFallback(dialogEl) {
 if (nav) {
   nav.addEventListener('close', () => {
     if (toggle) toggle.setAttribute('aria-expanded', 'false');
+    const isBreakpoint = nav.dataset.scBreakpointClose === '1';
+    const isNav = nav.dataset.scNavClose === '1';
+    const isOverlay = nav.dataset.scOverlayClose === '1';
+    delete nav.dataset.scBreakpointClose;
+    delete nav.dataset.scNavClose;
+    delete nav.dataset.scOverlayClose;
+    const restoreFocus = !isBreakpoint && !isNav && !isOverlay;
+    window.__scShellContext?.locks?.release(nav, {
+      restoreFocus,
+      preserveScroll: restoreFocus,
+    });
+    dispatchOverlayClose('nav-drawer', isBreakpoint ? 'dock' : isNav ? 'navigation' : isOverlay ? 'overlay' : 'dismiss');
   });
   nav.addEventListener('click', (event) => {
     if (event.target.closest && event.target.closest('a')) {
+      nav.dataset.scNavClose = '1';
       mobileNav(false);
     }
   });
@@ -138,8 +219,29 @@ if (langButton && langMenu) {
     const nextOpen = langMenu.hidden;
     langMenu.hidden = !nextOpen;
     langButton.setAttribute('aria-expanded', String(nextOpen));
+    if (nextOpen) {
+      dispatchOverlayOpen('language-switcher', langButton);
+    } else {
+      dispatchOverlayClose('language-switcher', 'dismiss');
+    }
   });
 }
+
+window.addEventListener(OVERLAY_OPEN_EVENT, (event) => {
+  const id = event?.detail?.id;
+  if (!id) return;
+  if (id !== 'nav-drawer' && nav?.open) {
+    nav.dataset.scOverlayClose = '1';
+    nav.close();
+  }
+  if (id !== 'search-dialog' && finder?.open) {
+    finder.dataset.scOverlayClose = '1';
+    finder.close();
+  }
+  if (id !== 'language-switcher' && langMenu && !langMenu.hidden) {
+    collapsePopups();
+  }
+});
 
 for (const eventName of ['click', 'focusin']) {
   document.addEventListener(eventName, (event) => {
@@ -280,7 +382,7 @@ document.addEventListener('keydown', (event) => {
     const opener = popups.find((x) => x.getAttribute('aria-expanded') === 'true');
     if (opener) {
       collapsePopups();
-      opener.focus();
+      opener.focus({ preventScroll: true });
     }
   }
 });

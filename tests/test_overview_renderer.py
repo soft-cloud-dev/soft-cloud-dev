@@ -95,7 +95,11 @@ class TestOverviewRenderer(unittest.TestCase):
                     self.assertIsNotNone(calendar)
                     self.assertEqual(calendar["href"], f"{base_url}{expected_prefix}/calendar/")
                     self.assertIn(expected_h1, soup.select_one("main h1").get_text(" ", strip=True))
-                    self.assertIsNotNone(soup.select_one("#dock #sidebar"))
+                    self.assertIsNotNone(soup.select_one("#dock[data-sc-shell-rail='1'] #sidebar"))
+                    self.assertIsNotNone(soup.select_one("#sidebar > .sc-nav-scroll[data-sc-shell-nav-list='1']"))
+                    self.assertEqual(len(soup.select("#sidebar > .sc-nav-scroll > nav")), 3)
+                    self.assertIsNotNone(soup.select_one("header.toolbar[data-sc-shell-header='1']"))
+                    self.assertIsNotNone(soup.select_one("main#main[data-sc-shell-article='1']"))
                     self.assertIsNone(soup.select_one(".overview-projects"))
                     directory = soup.select("#identity-showcase-host a.project-directory")
                     self.assertEqual(len(directory), 1)
@@ -187,10 +191,16 @@ class TestOverviewRenderer(unittest.TestCase):
                     self.assertIsNotNone(source_link)
                     self.assertIsNotNone(edit_link)
                     self.assertLess(footer_links.index(source_link), footer_links.index(edit_link))
+                    stylesheets = [el.get("href") for el in soup.select("link[rel='stylesheet']")]
                     self.assertEqual(
-                        soup.select_one("link[rel='stylesheet']").get("href"),
-                        f"{base_url}/static/overview/overview.css",
+                        stylesheets,
+                        [
+                            f"{base_url}/static/shell-tokens.css",
+                            f"{base_url}/static/overview/overview.css",
+                            f"{base_url}/static/account.css",
+                        ],
                     )
+                    self.assertTrue((out_dir / "static" / "shell-tokens.css").is_file())
                     self.assertEqual(
                         soup.select_one("#theme") is not None,
                         True,
