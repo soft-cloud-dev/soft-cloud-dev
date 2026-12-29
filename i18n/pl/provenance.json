@@ -15,7 +15,7 @@
           "source_heading": "__frontmatter__",
           "source_sha256": "b924647c4f8ce340a46e9511e80184c8548349f86b3f9ff1fdc80b4697c6b86e",
           "translated_heading": "__frontmatter__",
-          "translated_sha256": "d1ca5f66d041bacc820903bc788c2bb6ea9ec83b117a797c4bafee978e61985f"
+          "translated_sha256": "5190088534cf5b039ce6848f9aca2b80199c8f1904c2454ac273d03302719ee1"
         },
         {
           "index": "0",
@@ -28,15 +28,15 @@
           "index": "1",
           "source_heading": "Executable Handbook",
           "source_sha256": "3e23e4d2c08edc2a004cd83b9379d56405195b84c00c64c5d5625a3cb4460b4b",
-          "translated_heading": "Podręcznik wykonywalny",
-          "translated_sha256": "f3417c1d8fb0099a5fecd6d3016d479bd114c1f54a4e5fef17f652a557d782b4"
+          "translated_heading": "Executable Handbook",
+          "translated_sha256": "9ed5ebc2a6bc407d61d3333c00b00aae29b195b9c846af07b9a6d30b92117f36"
         },
         {
           "index": "2",
           "source_heading": "Verify your Python environment",
           "source_sha256": "5fb1cad95d2b24002d77e3f5167e4d2234bf90c871cdc732ab634dec2834d992",
-          "translated_heading": "Zweryfikuj środowisko Python",
-          "translated_sha256": "5645e55aa3885fce1a5d051866a86768c5019cbb952543df9908915a08bb9320"
+          "translated_heading": "Sprawdź środowisko Pythona",
+          "translated_sha256": "f3107dbfadc7e5a12c5afe481b09b6809e34434fab9cefc6ede25196875d0302"
         },
         {
           "index": "3",
@@ -74,10 +74,10 @@
           "translated_sha256": "fe7d39e18b01293d7aad7b5f2da6f2958f7565ae40a733be65759cdd0a69b96b"
         }
       ],
-      "source_commit": "f099fd0e3a7d2a228038df73c5e51d0cc52ceba7",
+      "source_commit": "7252221c667d21706278ea798eb274eb598feb3c",
       "source_path": "README.md",
       "source_sha256": "b1c15e3cdbe4e259e1a91d42fc6eb223ab30ee66d0762a6669d8f317201abf4e",
-      "translated_sha256": "9bd7e309b4c2e7b5c4c4610219012053e9490b9396dbf3ce76914d3904603aa5",
+      "translated_sha256": "eeff03a9ee4d803c5c72b8a6821adc730557eddd5ab3f86ecc2a09df203d5628",
       "translation_model": "gemini-2.5-flash"
     },
     "architecture.md": {
@@ -538,9 +538,9 @@
         {
           "index": "cell-0",
           "source_heading": "markdown-0",
-          "source_sha256": "3b59b6c7bc8d04847cee86f6f7e24541117879bd85042c9283eea5fa81574890",
+          "source_sha256": "cebc67003dc41a8eb9bb038019c95a44b5e53288412517d6152db2be054a888a",
           "translated_heading": "markdown-0",
-          "translated_sha256": "75066f87b547ed8dd0be42a8c0177e16b82269ba95f1f68094327dac4ea45ed0"
+          "translated_sha256": "bfc6cf12658442dd3e15d8fc444daaf5f5c66a497dd24f48bbf405f46a456b5c"
         },
         {
           "index": "cell-1",
@@ -564,10 +564,10 @@
           "translated_sha256": "445a86d1f239e65989eaa3d582d742f7220897c71a3fe4620c16c04d9bc443e5"
         }
       ],
-      "source_commit": "7c7f6234da268b5eb7573d69f8f791618c713f2d",
+      "source_commit": "7252221c667d21706278ea798eb274eb598feb3c",
       "source_path": "notebooks/experiment.ipynb",
-      "source_sha256": "ca33ded036d482d150838730a66393cfe3a4d8aa298354957c796b06f095b7c8",
-      "translated_sha256": "c02527195ac9686061cb6985a554e35746c2e5c4e2dbc4b84e847dc877096128",
+      "source_sha256": "e41d8848e6d8ede18dbc3aa512438962f13ef1d590d97593a5b7a9125a2f7d8e",
+      "translated_sha256": "499973935073286b4828a7e2947615686d277ff0cd7c1d77750bd6b7cd522b34",
       "translation_model": "gemini-2.5-flash"
     },
     "notebooks/webawesome-docs.ipynb": {
@@ -1039,7 +1039,7 @@
   },
   "glossary_sha256": "7e61cfea188c43c644698c11ae5c977ace9779d96abca314fea4b54c22a51afb",
   "locale": "pl",
-  "provenance_sha256": "3a47e2c622ec533bdd6e8f7bfeb92e2bc90d8f7162c652a69dec67aa7181f2ed",
+  "provenance_sha256": "fa74c0ec514d9991a24936edb020060bb6ce23c40f543c94337a03e3165ad844",
   "schema_version": "1.0",
   "source_locale": "en"
 }

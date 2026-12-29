@@ -6,7 +6,7 @@ import { resolve } from 'node:path';
 
 const locales = [
   { code: 'en', prefix: '', headline: 'Executable Handbook', quickHeading: 'Quick links', designFoundations: 'Design foundations', nav: ['Guides', 'Notebooks', 'UI Library', 'Projects'], cta: 'Open notebook' },
-  { code: 'pl', prefix: '/pl', headline: 'Podręcznik wykonywalny', quickHeading: 'Szybkie linki', designFoundations: 'Podstawy projektowania', nav: ['Poradniki', 'Notatniki', 'Biblioteka UI', 'Projekty'], cta: 'Otwórz notatnik' },
+  { code: 'pl', prefix: '/pl', headline: 'Executable Handbook', quickHeading: 'Szybkie linki', designFoundations: 'Podstawy projektowania', nav: ['Poradniki', 'Notatniki', 'Biblioteka UI', 'Projekty'], cta: 'Otwórz notatnik' },
   { code: 'de', prefix: '/de', headline: 'Ausführbares Handbuch', quickHeading: 'Schnellzugriff', designFoundations: 'Gestaltungsgrundlagen', nav: ['Anleitungen', 'Notebooks', 'UI-Bibliothek', 'Projekte'], cta: 'Notebook öffnen' },
   { code: 'es', prefix: '/es', headline: 'Manual ejecutable', quickHeading: 'Enlaces rápidos', designFoundations: 'Fundamentos de diseño', nav: ['Guías', 'Cuadernos', 'Biblioteca UI', 'Proyectos'], cta: 'Abrir cuaderno' },
   { code: 'fr', prefix: '/fr', headline: 'Manuel exécutable', quickHeading: 'Liens rapides', designFoundations: 'Bases du design', nav: ['Guides', 'Notebooks', 'Bibliothèque UI', 'Projets'], cta: 'Ouvrir le notebook' },
@@ -16,7 +16,7 @@ const slugs = ['guides', 'notebooks', 'ui-library', 'projects'] as const;
 
 const outputLabels: Record<string, string> = {
   en: 'Recorded output',
-  pl: 'Zapisany wynik',
+  pl: 'Wynik wykonania',
   de: 'Aufgezeichnete Ausgabe',
   es: 'Salida registrada',
   fr: 'Sortie enregistrée',
@@ -430,7 +430,7 @@ test('overview copy button announces feedback and handles storage SecurityError 
   await page.locator('#langButton').click();
   await page.locator('#languages a[lang="pl"]').click();
   await expect(page).toHaveURL(new RegExp('^' + origin + '/pl/$'));
-  await expect(page.locator('main h1')).toHaveText('Podręcznik wykonywalny');
+  await expect(page.locator('main h1')).toHaveText('Executable Handbook');
   expect(pageErrors).toEqual([]);
 });
 

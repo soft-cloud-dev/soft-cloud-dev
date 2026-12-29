@@ -1,6 +1,6 @@
 ---
-title: Podręcznik wykonywalny — SoftCloud
-description: Poradniki inżynierskie i notatniki, które możesz odtworzyć ze źródeł.
+title: Executable Handbook — SoftCloud
+description: Przewodniki inżynierskie i notatniki, których wyniki możesz samodzielnie odtworzyć z kodu źródłowego.
 site:
   hide_title_block: true
   hide_outline: true
@@ -19,9 +19,9 @@ site:
 
 SOFTCLOUD
 
-# Podręcznik wykonywalny
+# Executable Handbook
 
-Poradniki inżynierskie i notatniki, które możesz odtworzyć ze źródeł.
+Przewodniki inżynierskie i notatniki, których wyniki możesz samodzielnie odtworzyć z kodu źródłowego.
 
 [Otwórz notatnik](notebooks/experiment.ipynb)
 
@@ -30,9 +30,9 @@ Poradniki inżynierskie i notatniki, które możesz odtworzyć ze źródeł.
 :::::{div}
 :class: sc-handbook__verification
 
-### Zweryfikuj środowisko Python
+### Sprawdź środowisko Pythona
 
-Sprawdź wersję interpretera względem przypiętego środowiska uruchomieniowego podręcznika.
+Sprawdź wersję interpretera względem wersji wymaganej przez podręcznik.
 
 ```python
 import sys
@@ -40,7 +40,7 @@ print(sys.version.split()[0])
 assert sys.version_info[:3] == (3, 12, 14)
 ```
 
-**Zapisany wynik**
+**Wynik wykonania**
 
 `3.12.14`
 

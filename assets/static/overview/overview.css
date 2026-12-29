@@ -380,6 +380,11 @@ details[open] > summary .down { transform: rotate(180deg); }
 }
 #openSearch .icon { width: 1.35em; height: 1.35em; }
 #openSearch span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+#openSearch .sc-search-label-short { display: none; }
+@media (min-width: 761px) and (max-width: 1120px) {
+  #openSearch .sc-search-label-full { display: none; }
+  #openSearch .sc-search-label-short { display: inline; }
+}
 #openSearch:hover { border-color: var(--muted); color: var(--text); }
 kbd {
   margin-left: auto;
@@ -664,6 +669,28 @@ h1 {
 .sc-code-wrap-toggle i { width: 18px; height: 18px; }
 .copy-wrap { position: relative; display: inline-flex; align-items: center; flex: none; }
 #copy { min-width: 44px; min-height: 44px; margin-right: -.45em; border-radius: 6px; }
+/* UX-12: two-row toolbar when inline width cannot fit filename + Wrap lines + Copy */
+@container (max-width: 420px) {
+  .cover {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding-block: .4rem .25rem;
+  }
+  .cover a {
+    min-height: 36px;
+    white-space: nowrap;
+    overflow: visible;
+    text-overflow: clip;
+  }
+  .code-actions {
+    justify-content: flex-end;
+    border-top: 1px solid color-mix(in srgb, var(--rule) 55%, transparent);
+    padding-top: .25rem;
+    gap: .35rem;
+  }
+  #copy { margin-right: 0; }
+}
 #copy[data-failed] { color: #ffb3be; }
 #feedback {
   position: absolute;
@@ -773,7 +800,10 @@ code u { color: #fff3a7; text-decoration: none; }
   color: #ff92a4;
   margin-left: auto;
   font: 500 14px Inter, sans-serif;
-  padding: 7px 0;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 4px;
 }
 #compare:hover,
 #compare:focus-visible {
@@ -1478,23 +1508,25 @@ section.design-foundations .sc-show-layer-link:hover {
 }
 #drawer::backdrop { background: #060d1b80; }
 #finder {
-  margin: 12vh auto 0;
+  margin: 10vh auto 0;
   background: var(--panel);
   border: 1px solid var(--line);
   border-radius: 14px;
   color: var(--text);
-  width: min(630px, 92vw);
+  width: min(640px, 92vw);
   padding: 0;
-  max-height: 76dvh;
-  box-shadow: 0 24px 80px #0004;
+  max-height: 78dvh;
+  box-shadow: 0 24px 64px rgb(2 5 12 / 0.28), 0 4px 16px rgb(2 5 12 / 0.12);
+  overflow: hidden;
 }
-#finder::backdrop { background: rgba(2, 5, 12, .69); }
+#finder::backdrop { background: rgba(2, 5, 12, .62); backdrop-filter: blur(2px); }
 .searchForm {
   display: flex;
   align-items: center;
-  gap: 13px;
-  border-bottom: 1px solid var(--line);
-  padding: 10px 10px 10px 20px;
+  gap: 10px;
+  border-bottom: 1px solid var(--subtle);
+  background: var(--base);
+  padding: 8px 10px 8px 18px;
 }
 #query {
   font-size: 18px;
@@ -1580,7 +1612,7 @@ main h1, main h2, main h3, main h4, [id="reproduce-locally"] {
 }
 @media (min-width: 1011px) and (max-width: 1279px) {
   main { width: 91%; }
-  #listen { font-size: 14px; min-height: 40px; }
+  #listen { font-size: 14px; min-height: 44px; }
 }
 @media (max-width: 1150px) {
   .stats a i,
@@ -1605,7 +1637,7 @@ main h1, main h2, main h3, main h4, [id="reproduce-locally"] {
   #sidebar h2 { margin-left: 1.5rem; }
   #sidebar .children a { font-size: 14px; min-height: 42px; }
   main { width: 92%; }
-  #listen { min-height: 40px; }
+  #listen { min-height: 44px; }
   #results { font-size: 16px; }
   #finder .icon { font-size: 17px; }
 }
@@ -1650,7 +1682,7 @@ main h1, main h2, main h3, main h4, [id="reproduce-locally"] {
   .label { grid-column: 1; align-self: center; gap: 8px; font-size: 13px; }
   .label i { width: 29px; height: 32px; }
   .listenBox { grid-row: 1; grid-column: 2; margin: 0; }
-  #listen { font-size: 14px; min-width: 9.5em; gap: .46em; min-height: 40px; }
+  #listen { font-size: 14px; min-width: 9.5em; gap: .46em; min-height: 44px; }
   #listen .icon { width: 23px; }
   .intro:has(#seek:not([hidden])) { row-gap: 21px; }
   h1 {
@@ -1679,7 +1711,7 @@ main h1, main h2, main h3, main h4, [id="reproduce-locally"] {
   .notebook pre { padding: 14px 0 17px; font-size: clamp(13px, 3.6vw, 14px); line-height: 1.62; }
   .cover { min-height: 50px; }
   .cover a { font-size: max(15px, 1em); }
-  #copy { margin-right: -9px; }
+  #copy { margin-right: 0; }
   #copy .icon { width: 22px; height: 22px; }
   .result { font-size: 14px; gap: 8px; padding: 12px 0 16px; }
   .result samp { font-size: 18px; }

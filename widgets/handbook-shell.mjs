@@ -991,6 +991,54 @@ function syncExperimentControls(doc, shellData, baseUrl, locale, strings) {
     });
     outputs.appendChild(compareBtn);
   }
+
+  // UX-17: display short 7-char revision SHA with accessible "Copy full revision" control
+  for (const codeEl of doc.querySelectorAll('.sc-nb-requirements dd code, .sc-nb-meta code')) {
+    if (codeEl.dataset.scRevEnhanced === '1') continue;
+    const fullRev = (codeEl.textContent || '').trim();
+    if (!/^[0-9a-f]{40}$/i.test(fullRev)) continue;
+    codeEl.dataset.scRevEnhanced = '1';
+    const shortRev = fullRev.slice(0, 7);
+    codeEl.textContent = shortRev;
+    codeEl.setAttribute('title', fullRev);
+    codeEl.setAttribute('data-sc-full-rev', fullRev);
+
+    const wrap = doc.createElement('span');
+    wrap.className = 'sc-rev-wrap';
+    codeEl.replaceWith(wrap);
+    wrap.appendChild(codeEl);
+
+    const btn = doc.createElement('button');
+    btn.type = 'button';
+    btn.className = 'sc-rev-copy-btn';
+    const defaultLabel = strings.copyFullRevision || 'Copy full SHA';
+    btn.textContent = defaultLabel;
+    btn.setAttribute('aria-label', `${defaultLabel}: ${fullRev}`);
+    const status = doc.createElement('span');
+    status.className = 'sr-only';
+    status.setAttribute('role', 'status');
+    status.setAttribute('aria-live', 'polite');
+    btn.addEventListener('click', async () => {
+      let ok = false;
+      try {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          await navigator.clipboard.writeText(fullRev);
+          ok = true;
+        }
+      } catch {
+        ok = false;
+      }
+      const message = ok ? strings.copied || 'Copied' : strings.copyFallback || 'Copy failed';
+      btn.textContent = message;
+      status.textContent = message;
+      setTimeout(() => {
+        btn.textContent = defaultLabel;
+        status.textContent = '';
+      }, 2000);
+    });
+    wrap.appendChild(btn);
+    wrap.appendChild(status);
+  }
 }
 
 let lastCodeCopyMessage = '';
@@ -1463,7 +1511,16 @@ export async function initHandbookShell(options = {}) {
       if (search && strings.searchLabel) {
         search.setAttribute('aria-label', strings.searchLabel);
         const placeholder = search.querySelector('.myst-search-text-placeholder');
-        if (placeholder) placeholder.textContent = strings.searchLabel;
+        if (placeholder && !placeholder.querySelector('.sc-search-label-full')) {
+          const fullSpan = doc.createElement('span');
+          fullSpan.className = 'sc-search-label-full';
+          fullSpan.textContent = strings.searchLabel;
+          const shortSpan = doc.createElement('span');
+          shortSpan.className = 'sc-search-label-short';
+          shortSpan.setAttribute('aria-hidden', 'true');
+          shortSpan.textContent = strings.searchShortLabel || 'Search';
+          placeholder.replaceChildren(fullSpan, shortSpan);
+        }
       }
       const themeBtn = doc.querySelector('.myst-theme-button');
       if (themeBtn) {

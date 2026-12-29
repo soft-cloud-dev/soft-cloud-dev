@@ -74,7 +74,7 @@
           "translated_sha256": "cf93d3e6d1e3d8b85ae5ccc9b6196053db79d8d2ce25b4bcd2e8ad183dc58fea"
         }
       ],
-      "source_commit": "f099fd0e3a7d2a228038df73c5e51d0cc52ceba7",
+      "source_commit": "7252221c667d21706278ea798eb274eb598feb3c",
       "source_path": "README.md",
       "source_sha256": "b1c15e3cdbe4e259e1a91d42fc6eb223ab30ee66d0762a6669d8f317201abf4e",
       "translated_sha256": "e492f00146921496e8436baf7c3001b7add8f44eeac053259ce111fabd16e2a3",
@@ -538,9 +538,9 @@
         {
           "index": "cell-0",
           "source_heading": "markdown-0",
-          "source_sha256": "3b59b6c7bc8d04847cee86f6f7e24541117879bd85042c9283eea5fa81574890",
+          "source_sha256": "cebc67003dc41a8eb9bb038019c95a44b5e53288412517d6152db2be054a888a",
           "translated_heading": "markdown-0",
-          "translated_sha256": "fd343423a7737ca624248b9abd15db555ce1128c1158dd79c364e24b74bb8a45"
+          "translated_sha256": "de5f2368feeb4070fee4e0c3d2e7c63201c385463e991199382089e2ecb4eac5"
         },
         {
           "index": "cell-1",
@@ -564,10 +564,10 @@
           "translated_sha256": "1040a090c56d60102a3fc8ffdd4eaef1e5fff64d084dcab02260a67ed66d0324"
         }
       ],
-      "source_commit": "7c7f6234da268b5eb7573d69f8f791618c713f2d",
+      "source_commit": "7252221c667d21706278ea798eb274eb598feb3c",
       "source_path": "notebooks/experiment.ipynb",
-      "source_sha256": "ca33ded036d482d150838730a66393cfe3a4d8aa298354957c796b06f095b7c8",
-      "translated_sha256": "075a2fcf4575262e521fe85aff84a7f145a5fc90b71c6c13736acf3c2ea200b8",
+      "source_sha256": "e41d8848e6d8ede18dbc3aa512438962f13ef1d590d97593a5b7a9125a2f7d8e",
+      "translated_sha256": "a394c81db45ce7fb4d81cbc5923740b41927b8b18a0ec4a262282b7812354a53",
       "translation_model": "gemini-2.5-flash"
     },
     "notebooks/webawesome-docs.ipynb": {
@@ -1039,7 +1039,7 @@
   },
   "glossary_sha256": "7e61cfea188c43c644698c11ae5c977ace9779d96abca314fea4b54c22a51afb",
   "locale": "fr",
-  "provenance_sha256": "ebfd197232dcbe9d629d9484e5197ebc5540221b6f52538dd4a771adb3eb851e",
+  "provenance_sha256": "515cdf17ca60fbc8fb42e61e719a5a91d7a20ec1cb140898803a518a1971a3aa",
   "schema_version": "1.0",
   "source_locale": "en"
 }

@@ -1020,6 +1020,7 @@ def build_shell_data(
         "groupProjects": s("group_projects", "Projects"),
         "groupDesign": s("group_design", "Design"),
         "searchLabel": s("search_label", "Search the handbook"),
+        "searchShortLabel": s("search_short_label", "Search"),
         "searchClose": s("search_close", "Close search"),
         "searchClear": s("search_clear", "Clear query"),
         "searchInputLabel": s("search_input_label", "Search handbook titles and descriptions"),
@@ -1050,6 +1051,7 @@ def build_shell_data(
         "notebookNextHeading": s("notebook_next_heading", "Next steps in computational notebooks"),
         "codeWrap": s("code_wrap", "Wrap lines"),
         "codeCopy": s("code_copy", "Copy"),
+        "copyFullRevision": s("copy_full_revision", "Copy full SHA"),
         "copied": s("copied", "Copied"),
         "copyFallback": s("copy_fallback", "Copy failed"),
         "copyFallbackLabel": s("copy_fallback_label", "Copy failed — press Ctrl+C or Cmd+C to copy selected code"),
@@ -2215,7 +2217,7 @@ def render_overview_html(
     <header class="toolbar">
       <button id="openNav" class="compact" type="button" aria-label="{t("open_nav", "Open navigation")}" aria-controls="drawer" aria-expanded="false" aria-haspopup="dialog"><i class="icon menu" aria-hidden="true"></i></button>
       <div class="compact mobile-logo"></div>
-      <button id="openSearch" type="button" aria-label="{t("search_label", "Search the handbook")}" aria-haspopup="dialog" aria-keyshortcuts="Control+k Meta+k"><i class="icon search" aria-hidden="true"></i><span>{t("search_label", "Search the handbook")}</span><kbd>Ctrl</kbd><kbd>K</kbd></button>
+      <button id="openSearch" type="button" aria-label="{t("search_label", "Search the handbook")}" aria-haspopup="dialog" aria-keyshortcuts="Control+k Meta+k"><i class="icon search" aria-hidden="true"></i><span class="sc-search-label-full">{t("search_label", "Search the handbook")}</span><span class="sc-search-label-short" aria-hidden="true">{t("search_short_label", "Search")}</span><kbd>Ctrl</kbd><kbd>K</kbd></button>
       <div class="popup" id="softcloud-lang-switcher-root" data-sc-lang-switcher="1" data-sc-base-url="{base_esc}">
         <button id="langButton" type="button" aria-label="{t("lang_button_aria", "Documentation language")}" aria-controls="languages" aria-expanded="false"><i class="icon globe" aria-hidden="true"></i><span class="sc-lang-current" aria-hidden="true">{t("lang_code", locale_code.upper())}</span></button>
         <div class="dropdown" id="languages" hidden>

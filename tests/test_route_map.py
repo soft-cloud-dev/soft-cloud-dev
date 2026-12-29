@@ -46,7 +46,7 @@ class TestCanonicalRouteMap(unittest.TestCase):
             self.assertEqual(rmap["experiment"]["parent"], "notebooks")
             self.assertEqual(rmap["experiment"]["filename"], "experiment.ipynb")
             self.assertEqual(rmap["experiment"]["titles"]["en"], "Verify your Python environment")
-            self.assertEqual(rmap["experiment"]["titles"]["pl"], "Zweryfikuj środowisko Python")
+            self.assertEqual(rmap["experiment"]["titles"]["pl"], "Sprawdź środowisko Pythona")
             self.assertEqual(rmap["experiment"]["titles"]["de"], "Python-Umgebung überprüfen")
             self.assertEqual(rmap["experiment"]["titles"]["es"], "Verifica tu entorno Python")
             self.assertEqual(rmap["experiment"]["titles"]["fr"], "Vérifier votre environnement Python")

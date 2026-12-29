@@ -78,7 +78,7 @@ class TestOverviewRenderer(unittest.TestCase):
                 # Verify English & Polish rendered outputs
                 for code, expected_prefix, expected_h1 in (
                     ("en", "", "Executable Handbook"),
-                    ("pl", "/pl", "Podręcznik wykonywalny"),
+                    ("pl", "/pl", "Executable Handbook"),
                     ("de", "/de", "Ausführbares Handbuch"),
                     ("es", "/es", "Manual ejecutable"),
                     ("fr", "/fr", "Manuel exécutable"),

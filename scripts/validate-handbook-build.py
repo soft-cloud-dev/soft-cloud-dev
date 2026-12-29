@@ -30,7 +30,7 @@ OVERVIEW_EXPECTED_COPY = {
         ),
     },
     "pl": {
-        "headline": "Podręcznik wykonywalny",
+        "headline": "Executable Handbook",
         "quick_heading": "Szybkie linki",
     },
     "de": {
