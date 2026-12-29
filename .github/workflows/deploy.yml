@@ -61,6 +61,31 @@ jobs:
           . .venv/bin/activate
           sh tools/build.sh
 
+      - name: Verify exact deployment candidate (assets, strict validators, handbook Playwright)
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/ms-playwright
+        run: |
+          . .venv/bin/activate
+          python scripts/verify-identity-assets.py
+          python scripts/validate-build.py --strict --verify-dir _build/html
+          python scripts/validate-handbook-build.py --verify-dir _build/html
+          npx playwright install --with-deps chromium webkit
+          npx playwright test --config playwright.handbook.config.ts
+          {
+            echo "### Pages artifact digest"
+            echo "- Commit: \`${GITHUB_SHA}\`"
+            echo "- SHA-256: \`$(find _build/html -type f | sort | xargs sha256sum | sha256sum | awk '{print $1}')\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload Playwright failure traces
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: deploy-candidate-playwright-traces
+          path: test-results/
+          if-no-files-found: ignore
+          retention-days: 7
+
       - name: Upload combined multilingual Pages artifact
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9
         with:

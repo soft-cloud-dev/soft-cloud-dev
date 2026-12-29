@@ -1546,7 +1546,7 @@ section.design-foundations .sc-show-layer-link:hover {
 #drawer .branding { gap: 4px; }
 #drawer #closeNav { margin-left: 0; }
 main h1, main h2, main h3, main h4, [id="reproduce-locally"] {
-  scroll-margin-top: calc(var(--sc-toolbar-height, 66px) + 16px);
+  scroll-margin-top: 24px;
 }
 .searchForm:focus-within { border-color: var(--focus); }
 #query::placeholder { color: var(--muted); }

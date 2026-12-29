@@ -2097,6 +2097,15 @@ def _enhance_tables_and_code_blocks_html(text: str) -> str:
     # 1. Explicit scope="col" on table header cells and labeled cells in .sc-registry-comparison
     for table in soup.select("main article table"):
         thead_ths = table.select("thead th")
+        if not thead_ths:
+            first_row = table.select_one("tbody > tr")
+            if first_row is not None:
+                direct_cells = [c for c in first_row.find_all(recursive=False) if getattr(c, "name", None) in ("th", "td")]
+                if direct_cells and all(c.name == "th" for c in direct_cells):
+                    thead_ths = direct_cells
+                    if first_row.get("data-sc-header-row") != "1":
+                        first_row["data-sc-header-row"] = "1"
+                        changed = True
         col_labels: list[str] = []
         for th in thead_ths:
             if not th.get("scope"):
@@ -2105,6 +2114,8 @@ def _enhance_tables_and_code_blocks_html(text: str) -> str:
             col_labels.append(re.sub(r"\s+", " ", th.get_text(" ", strip=True)))
         if table.find_parent(class_="sc-registry-comparison") is not None and col_labels:
             for tr in table.select("tbody tr"):
+                if tr.get("data-sc-header-row") == "1":
+                    continue
                 for idx, td in enumerate(tr.find_all("td", recursive=False)):
                     if idx < len(col_labels) and td.get("data-sc-col-label") != col_labels[idx]:
                         td["data-sc-col-label"] = col_labels[idx]

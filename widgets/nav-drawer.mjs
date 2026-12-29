@@ -256,7 +256,7 @@ export function installNavDrawerController(options = {}) {
         if (headerEl && typeof headerEl.insertBefore === "function" && typeof doc.createElementNS === "function" && !headerEl.querySelector?.(".sc-drawer-search-btn")) {
           const searchBtn = doc.createElement("button");
           searchBtn.type = "button";
-          searchBtn.className = "sc-drawer-search-btn myst-drawer-close-button";
+          searchBtn.className = "sc-drawer-search-btn";
           const sLabel =
             doc.querySelector?.("button.myst-search-bar")?.getAttribute?.("aria-label") ||
             "Search the handbook";

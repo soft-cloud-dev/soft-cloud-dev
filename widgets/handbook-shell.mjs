@@ -986,6 +986,7 @@ function syncExperimentControls(doc, shellData, baseUrl, locale, strings) {
         baseUrl,
         locale,
         strings,
+        opener: compareBtn,
       });
     });
     outputs.appendChild(compareBtn);
@@ -1110,7 +1111,7 @@ function syncCodeBlocks(doc, strings) {
 
     const copyBtn = doc.createElement('button');
     copyBtn.type = 'button';
-    copyBtn.className = 'sc-code-copy-btn';
+    copyBtn.className = 'sc-code-copy-btn myst-code-copy-icon';
     const copyLabelText = strings.codeCopy || 'Copy';
     copyBtn.setAttribute('aria-label', copyLabelText);
     copyBtn.setAttribute('title', copyLabelText);
@@ -1230,8 +1231,16 @@ function syncCodeBlocks(doc, strings) {
       );
     });
 
-    card.insertBefore(toolbar, pre);
-    card.insertBefore(fallbackWrap, pre);
+    let anchorChild = pre;
+    while (anchorChild && anchorChild.parentElement && anchorChild.parentElement !== card) {
+      anchorChild = anchorChild.parentElement;
+    }
+    if (anchorChild && anchorChild.parentElement === card) {
+      card.insertBefore(toolbar, anchorChild);
+      card.insertBefore(fallbackWrap, anchorChild);
+    } else {
+      card.prepend(toolbar, fallbackWrap);
+    }
     card.dataset.scCodeEnhanced = '1';
 
     if (typeof ResizeObserver === 'function') {
@@ -1245,13 +1254,23 @@ function syncCodeBlocks(doc, strings) {
 
 function syncResponsiveTables(doc) {
   for (const table of doc.querySelectorAll('main article table')) {
-    const theadThs = Array.from(table.querySelectorAll('thead th'));
-    const labels = theadThs.map((th) => {
+    let headerThs = Array.from(table.querySelectorAll('thead th'));
+    if (headerThs.length === 0) {
+      const firstBodyRow = table.querySelector('tbody > tr');
+      if (firstBodyRow) {
+        const rowCells = Array.from(firstBodyRow.children);
+        if (rowCells.length > 0 && rowCells.every((c) => c.tagName === 'TH')) {
+          headerThs = rowCells;
+          firstBodyRow.setAttribute('data-sc-header-row', '1');
+        }
+      }
+    }
+    const labels = headerThs.map((th) => {
       if (!th.getAttribute('scope')) th.setAttribute('scope', 'col');
       return (th.textContent || '').replace(/\s+/g, ' ').trim();
     });
     if (table.closest('.sc-registry-comparison') && labels.length > 0) {
-      for (const tr of table.querySelectorAll('tbody tr')) {
+      for (const tr of table.querySelectorAll('tbody tr:not([data-sc-header-row="1"])')) {
         const tds = Array.from(tr.children).filter((n) => n.tagName === 'TD');
         tds.forEach((td, idx) => {
           if (labels[idx] && td.getAttribute('data-sc-col-label') !== labels[idx]) {

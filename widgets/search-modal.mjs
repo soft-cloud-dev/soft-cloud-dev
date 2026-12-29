@@ -1144,7 +1144,7 @@ export function openCompareModal(options = {}) {
 
   const hint = doc.createElement('p');
   hint.id = 'sc-compare-hint';
-  hint.className = 'sc-compare-hint sc-compare-detail';
+  hint.className = 'sc-compare-hint';
   hint.textContent =
     strings.compareEmptyHint ||
     'Enter your Python version (for example 3.12.14 or 3.12.13).';
@@ -1253,7 +1253,7 @@ export function openCompareModal(options = {}) {
 
   detailBody.append(note, hint, input, out);
   if (!detailDialog.open) {
-    getModalCoordinator(doc)?.pushModal('detail', detailDialog, doc.activeElement, () => {
+    getModalCoordinator(doc)?.pushModal('detail', detailDialog, options.opener || doc.activeElement, () => {
       if (detailDialog.open) detailDialog.close();
     });
     detailDialog.showModal();

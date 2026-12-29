@@ -536,7 +536,8 @@ body:has(.sc-handbook) article.article-grid {
   letter-spacing: -0.01em;
 }
 
-.myst-drawer-close-button {
+.myst-drawer-close-button,
+.myst-primary-sidebar-header .sc-drawer-search-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -554,12 +555,14 @@ body:has(.sc-handbook) article.article-grid {
   margin-left: auto;
 }
 
-.myst-drawer-close-button:hover {
+.myst-drawer-close-button:hover,
+.myst-primary-sidebar-header .sc-drawer-search-btn:hover {
   background-color: var(--myst-color-surface, #f1f5f9);
   color: var(--myst-color-text, #0f172a);
 }
 
 .myst-drawer-close-button:focus-visible,
+.myst-primary-sidebar-header .sc-drawer-search-btn:focus-visible,
 .myst-top-nav-menu-button:focus-visible {
   outline: 2px solid var(--myst-color-focus-outline, #2458ae);
   outline-offset: 2px;
@@ -1437,7 +1440,7 @@ body {
   min-height: var(--sc-toolbar-height);
   box-sizing: border-box;
   padding-block: 0;
-  padding-inline: var(--sc-toolbar-padding-x);
+  padding-inline: var(--sc-toolbar-padding-x) !important;
   display: flex;
   align-items: center;
   background-color: var(--myst-color-bg) !important;
@@ -1629,7 +1632,7 @@ body {
 @media (max-width: 640px) {
   :root { --sc-toolbar-padding-x: 8px; }
   .myst-top-nav {
-    padding-inline: var(--sc-toolbar-padding-x);
+    padding-inline: var(--sc-toolbar-padding-x) !important;
   }
   .myst-top-nav-bar > div:first-child {
     width: auto;
@@ -1673,7 +1676,7 @@ body {
     margin-inline: 0 !important;
   }
   .myst-top-nav-bar .myst-theme-button {
-    margin: 0;
+    margin: 0 !important;
     width: 44px;
     height: 44px;
   }
@@ -1686,7 +1689,7 @@ body {
     --sc-lang-slot-width: 44px;
   }
   .myst-top-nav {
-    padding-inline: var(--sc-toolbar-padding-x);
+    padding-inline: var(--sc-toolbar-padding-x) !important;
   }
   .myst-top-nav-bar .myst-home-link,
   .myst-top-nav-bar .myst-home-link-logo,
@@ -1755,7 +1758,7 @@ body {
 @media (min-width: 1024px) {
   :root { --sc-toolbar-height: clamp(70px, 6.05vw, 90px); }
 
-  .myst-top-nav { padding-inline: 1.5rem; }
+  .myst-top-nav { padding-inline: 1.5rem !important; }
   .myst-top-nav-bar { max-width: none; }
   .myst-top-nav-bar > div:first-child {
     min-width: 0;
@@ -1774,7 +1777,7 @@ body {
 
 /* Use Overview's desktop breakpoint even where MyST would use a drawer. */
 @media (min-width: 1011px) {
-  .myst-top-nav { padding-left: 0; }
+  .myst-top-nav { padding-left: 0 !important; }
   body:has(#myst-primary-sidebar[data-sc-hide-toc="false"]) .myst-top-nav-menu-button { display: none; }
   #myst-primary-sidebar[data-sc-hide-toc="false"] {
     display: block;
@@ -2436,7 +2439,7 @@ main article h2,
 main article h3,
 main article h4,
 [id="reproduce-locally"] {
-  scroll-margin-top: calc(var(--sc-toolbar-height, 66px) + 16px);
+  scroll-margin-top: 12px;
 }
 @media (forced-colors: active) {
   .sc-nb-compare,
@@ -2918,7 +2921,7 @@ main article .myst-code {
 }
 
 /* Hide React-owned overlaid copy icon once the external toolbar mounts (never remove React nodes). */
-main article .myst-code[data-sc-code-enhanced="1"] .myst-code-copy-icon {
+main article .myst-code[data-sc-code-enhanced="1"] > button.myst-code-copy-icon {
   display: none !important;
 }
 
@@ -3175,8 +3178,10 @@ main article .myst-code[data-sc-code-wrap="true"] .sc-code-line {
     min-width: 0;
     box-sizing: border-box;
   }
-  .sc-registry-comparison thead {
-    display: none;
+  .sc-registry-comparison thead,
+  .sc-registry-comparison tbody > tr[data-sc-header-row="1"],
+  .sc-registry-comparison tbody > tr:has(> th) {
+    display: none !important;
   }
   .sc-registry-comparison tbody {
     display: grid;
@@ -3227,8 +3232,10 @@ main article .myst-code[data-sc-code-wrap="true"] .sc-code-line {
     min-width: 0;
     box-sizing: border-box;
   }
-  .sc-registry-comparison thead {
-    display: none;
+  .sc-registry-comparison thead,
+  .sc-registry-comparison tbody > tr[data-sc-header-row="1"],
+  .sc-registry-comparison tbody > tr:has(> th) {
+    display: none !important;
   }
   .sc-registry-comparison tbody {
     display: grid;

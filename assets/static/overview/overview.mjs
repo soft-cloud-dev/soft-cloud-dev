@@ -622,6 +622,7 @@ if (detailDialog && detailTitle && detailBody) {
       pinnedVersion,
       baseUrl,
       strings,
+      opener: byId('compare'),
       onBeforeOpen: () => {
         mobileNav(false);
         collapsePopups();

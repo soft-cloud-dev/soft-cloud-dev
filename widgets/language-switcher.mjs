@@ -991,12 +991,6 @@ const SWITCHER_STYLES = `
       min-width: 0;
       overflow-wrap: anywhere;
     }
-    pre,
-    pre code {
-      white-space: pre-wrap !important;
-      word-break: break-word !important;
-      overflow-wrap: anywhere !important;
-    }
     article h1,
     article h2,
     article h3,
@@ -1014,8 +1008,8 @@ const SWITCHER_STYLES = `
 
   @media (max-width: 380px) {
     .myst-top-nav {
-      padding-left: 0.375rem !important;
-      padding-right: 0.375rem !important;
+      padding-left: var(--sc-toolbar-padding-x, 4px) !important;
+      padding-right: var(--sc-toolbar-padding-x, 4px) !important;
     }
     .myst-home-link-logo img {
       width: auto;
