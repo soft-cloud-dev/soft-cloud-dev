@@ -1568,17 +1568,43 @@ section.design-foundations .sc-show-layer-link:hover {
 
 .tool { min-height: 42px; width: 42px; }
 #drawer {
+  position: fixed;
+  inset-block: 0;
+  inset-inline-start: 0;
+  inset-inline-end: auto;
   padding: 0;
   border: none;
   color: var(--text);
   background: var(--rail);
   margin: 0;
-  max-height: 100dvh;
   height: 100dvh;
+  height: 100%;
+  max-height: none;
   width: min(320px, 90vw);
   max-width: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
 }
-#drawer::backdrop { background: #060d1b80; }
+#drawer[open] {
+  display: flex;
+  flex-direction: column;
+}
+#drawer #sidebar {
+  position: static;
+  flex: 1 1 auto;
+  min-height: 0;
+  height: auto;
+  max-height: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: calc(18px + env(safe-area-inset-top, 0px)) 0 calc(40px + env(safe-area-inset-bottom, 0px)) env(safe-area-inset-left, 0px);
+}
+#drawer::backdrop {
+  position: fixed;
+  inset: 0;
+  background: #060d1b80;
+}
 #finder {
   margin: 10vh auto 0;
   background: var(--panel);

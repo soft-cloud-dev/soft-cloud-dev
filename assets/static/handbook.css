@@ -568,27 +568,49 @@ body:has(.sc-handbook) article.article-grid {
   outline-offset: 2px;
 }
 
-@media (max-width: 1010px) {
+@media (max-width: 1023px) {
   .myst-primary-sidebar[data-sc-drawer-open="true"] {
+    position: fixed !important;
+    inset-block: 0 !important;
+    inset-inline-start: 0 !important;
+    inset-inline-end: auto !important;
     z-index: 50 !important;
-    top: 0 !important;
-    height: 100vh;
-    height: 100svh;
-    max-height: 100svh;
+    display: flex !important;
+    flex-direction: column !important;
+    height: auto !important;
+    max-height: none !important;
     max-width: min(85vw, 350px);
+    box-sizing: border-box;
+    overflow: hidden !important;
     overscroll-behavior: contain;
   }
 
   .myst-primary-sidebar[data-sc-drawer-open="true"] .myst-primary-sidebar-pointer {
-    height: 100%;
-    max-height: 100%;
+    flex: 1 1 auto;
+    min-height: 0;
+    height: 100% !important;
+    max-height: none !important;
+    width: 100%;
+    display: flex !important;
+    flex-direction: column;
+    overflow: hidden;
     background-color: var(--myst-color-bg, #ffffff);
     box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.16), 0 8px 10px -6px rgb(0 0 0 / 0.1);
   }
 
   .myst-primary-sidebar[data-sc-drawer-open="true"] .myst-primary-sidebar-nav {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
     overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
     padding-top: 0.75rem;
+    padding-bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
+    padding-inline-start: env(safe-area-inset-left, 0px);
+  }
+
+  .myst-primary-sidebar[data-sc-drawer-open="true"] .myst-primary-sidebar-footer:not(:has(.sc-acc-host)) {
+    display: none !important;
   }
 }
 
@@ -2247,7 +2269,7 @@ main.article-grid:has([data-sc-page-slug="calendar"]) .myst-fm-block-header {
   }
   #myst-primary-sidebar .myst-primary-sidebar-header {
     border: 0;
-    padding: 1rem 0.75rem 1rem 1.5rem;
+    padding: calc(1rem + env(safe-area-inset-top, 0px)) 0.75rem 1rem calc(1.5rem + env(safe-area-inset-left, 0px));
   }
   .myst-primary-sidebar-header .myst-home-link-logo img { width: 149px; height: auto; }
   .myst-primary-sidebar-header .myst-home-link-logo + .myst-primary-sidebar-title { display: none; }
