@@ -340,10 +340,10 @@ window.addEventListener('pageshow', () => {
 const finder = byId('finder');
 const normalized = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
 
-const kbdEl = document.querySelector('#openSearch kbd');
-if (kbdEl && /Mac|iPhone|iPad/.test(navigator.platform || '')) {
-  kbdEl.textContent = '⌘';
-}
+const kbdEls = document.querySelectorAll('#openSearch kbd');
+const isApplePlatform = /Mac|iPhone|iPad/i.test(navigator.platform || navigator.userAgent || '');
+if (kbdEls[0]) kbdEls[0].textContent = isApplePlatform ? '⌘' : 'Ctrl';
+if (kbdEls[1]) kbdEls[1].textContent = 'K';
 
 const searchModalPromise = import(`${baseUrl}/widgets/search-modal.mjs`)
   .then((mod) => {
