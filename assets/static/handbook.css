@@ -2409,12 +2409,18 @@ dialog#detail:modal {
 
 #finder .searchForm {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto 1px 44px;
+  grid-template-columns: 24px minmax(0, 1fr) 44px 1px 44px;
   align-items: center;
   gap: 8px;
   border-bottom: 1px solid var(--myst-color-border);
   background: var(--myst-color-bg);
   padding: 8px 10px 8px 16px;
+}
+#finder .searchForm:has(.search-clear-btn[hidden]) {
+  grid-template-columns: 24px minmax(0, 1fr) 44px;
+}
+#finder .searchForm:has(.search-clear-btn[hidden]) .search-divider {
+  display: none;
 }
 
 #finder .searchForm:focus-within {
@@ -2435,23 +2441,24 @@ dialog#detail:modal {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  inline-size: 44px;
+  block-size: 44px;
   min-height: 44px;
   min-width: 44px;
-  padding: 0 10px;
+  padding: 0;
   border: 0;
   border-radius: 7px;
   background: transparent;
   color: var(--myst-color-text-secondary);
-  font-size: 0.8125rem;
-  font-weight: 600;
-  white-space: nowrap;
   cursor: pointer;
   overflow: hidden;
 }
+#finder .search-clear-label {
+  display: none;
+}
 #finder .search-clear-btn .icon {
-  width: 18px;
-  height: 18px;
+  width: 19px;
+  height: 19px;
   flex: none;
 }
 #finder .search-clear-btn[hidden] {
@@ -2467,28 +2474,15 @@ dialog#detail:modal {
   background: var(--myst-color-border-strong);
 }
 #finder #closeSearch {
-  width: 44px;
+  inline-size: 44px;
+  block-size: 44px;
   min-width: 44px;
   min-height: 44px;
 }
 @media (max-width: 480px) {
   #finder .searchForm {
-    grid-template-columns: auto minmax(0, 1fr) 44px 1px 44px;
     gap: 6px;
     padding: 8px 8px 8px 12px;
-  }
-  #finder .search-clear-btn {
-    width: 44px;
-    padding: 0;
-  }
-  #finder .search-clear-label {
-    display: none;
-  }
-  #finder .searchForm:has(.search-clear-btn[hidden]) {
-    grid-template-columns: auto minmax(0, 1fr) 44px;
-  }
-  #finder .searchForm:has(.search-clear-btn[hidden]) .search-divider {
-    display: none;
   }
 }
 main article h1,
@@ -2820,11 +2814,36 @@ main article h4,
 
 .sc-nb-requirements dl {
   display: grid;
-  grid-template-columns: minmax(11rem, max-content) minmax(0, 1fr);
-  gap: 0.45rem 1.25rem;
-  margin: 0;
+  grid-template-columns: minmax(9.5rem, max-content) minmax(0, 1fr);
+  gap: 0.35rem 1rem;
+  margin: 0 !important;
   padding: 0;
   align-items: baseline;
+}
+
+/* UX-28: reduce excessive vertical chrome above executable notebook examples */
+main article:has(.sc-nb-requirements) .myst-fm-block {
+  padding-top: 0.65rem !important;
+  margin-bottom: 0.5rem !important;
+}
+main article:has(.sc-nb-requirements) .myst-fm-block-header {
+  margin-bottom: 0.25rem !important;
+}
+main article:has(.sc-nb-requirements) .myst-jp-nb-block > p:first-child {
+  margin-top: 0.35rem !important;
+  margin-bottom: 0.5rem !important;
+}
+@media (max-width: 1279px) {
+  main article > div:has(> .myst-outline-section) {
+    margin-block: 0.25rem !important;
+  }
+  main article nav.myst-outline {
+    margin-top: 0 !important;
+    padding-block: 0.2rem !important;
+  }
+  main article .myst-outline-section[data-state="closed"] .myst-outline-header {
+    margin-bottom: 0 !important;
+  }
 }
 
 /* UX-27: keep metadata labels in neutral secondary ink so red stays reserved for actions/links */
@@ -2851,15 +2870,21 @@ main article h4,
 @media (max-width: 520px) {
   .sc-nb-requirements dl {
     grid-template-columns: minmax(0, 1fr);
-    gap: 0.12rem;
+    gap: 0.08rem;
   }
 
   .sc-nb-requirements dt {
-    margin-top: 0.45rem;
+    margin-top: 0.3rem;
+    font-size: 0.75rem;
   }
 
   .sc-nb-requirements dt:first-child {
     margin-top: 0;
+  }
+
+  .sc-nb-requirements dd {
+    font-size: 0.8125rem;
+    line-height: 1.35;
   }
 }
 
@@ -3162,18 +3187,21 @@ main article .myst-code[data-sc-code-enhanced="1"] > button.myst-code-copy-icon 
   display: none !important;
 }
 
-/* UX-25: localize MyST Contents heading cleanly without mutating React-owned text nodes */
-html:lang(pl) .myst-outline-header {
+/* UX-25 / UX-31: localize MyST Contents heading cleanly without mutating React-owned text nodes */
+html:is(:lang(pl), :lang(de), :lang(es), :lang(fr)) .myst-outline-header {
   font-size: 0;
   align-items: center;
 }
-html:lang(pl) .myst-outline-header::before {
-  content: "SPIS TREŚCI";
+html:is(:lang(pl), :lang(de), :lang(es), :lang(fr)) .myst-outline-header::before {
   font-size: 0.875rem;
   line-height: 1.5rem;
   letter-spacing: 0.04em;
   color: var(--myst-color-text);
 }
+html:lang(pl) .myst-outline-header::before { content: "SPIS TREŚCI"; }
+html:lang(de) .myst-outline-header::before { content: "INHALT"; }
+html:lang(es) .myst-outline-header::before { content: "CONTENIDO"; }
+html:lang(fr) .myst-outline-header::before { content: "CONTENU"; }
 
 /* UX-26: trailing overflow cue and keyboard focus ring on MyST code blocks */
 main article .myst-code .sc-code-scroll-wrap {
@@ -3275,9 +3303,8 @@ main article .myst-code pre:focus-visible {
   color: var(--myst-color-text-secondary);
   white-space: nowrap;
   position: absolute;
-  right: calc(100% + 6px);
-  top: 50%;
-  transform: translateY(-50%);
+  right: 0;
+  top: calc(100% + 4px);
   padding: 0.25rem 0.55rem;
   border-radius: 5px;
   border: 1px solid var(--myst-color-border-strong);
@@ -3285,7 +3312,7 @@ main article .myst-code pre:focus-visible {
   pointer-events: none;
   opacity: 0;
   transition: opacity 0.15s ease;
-  z-index: 3;
+  z-index: 4;
 }
 
 .sc-code-feedback:not(:empty) {

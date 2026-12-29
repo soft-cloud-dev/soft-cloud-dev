@@ -77,10 +77,10 @@ domain_terms:
     fr: "Notebooks de calcul"
   executable_handbook:
     en: "Executable Handbook"
-    pl: "Podręcznik wykonywalny"
-    de: "Ausführbares Handbuch"
-    es: "Manual ejecutable"
-    fr: "Manuel exécutable"
+    pl: "Executable Handbook"
+    de: "Executable Handbook"
+    es: "Executable Handbook"
+    fr: "Executable Handbook"
   ui_library:
     en: "UI Library"
     pl: "Biblioteka UI"

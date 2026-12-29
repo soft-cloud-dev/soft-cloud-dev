@@ -1,5 +1,5 @@
 ---
-title: Ausführbares Handbuch — SoftCloud
+title: Executable Handbook — SoftCloud
 description: Technische Anleitungen und Notebooks, die sich aus dem Quellcode reproduzieren lassen.
 site:
   hide_title_block: true
@@ -19,7 +19,7 @@ site:
 
 SOFTCLOUD
 
-# Ausführbares Handbuch
+# Executable Handbook
 
 Technische Anleitungen und Notebooks, die sich aus dem Quellcode reproduzieren lassen.
 

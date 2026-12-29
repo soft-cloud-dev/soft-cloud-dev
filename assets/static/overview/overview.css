@@ -696,18 +696,19 @@ h1 {
 #copy[data-failed] { color: #ffb3be; }
 #feedback {
   position: absolute;
-  right: calc(100% + 6px);
+  right: 0;
+  top: calc(100% + 4px);
   background: #101725;
   color: #fff;
   padding: 4px 10px;
-  font: 550 14px/1.4 Inter, sans-serif;
+  font: 550 13px/1.35 Inter, sans-serif;
   border: 1px solid var(--rule);
   border-radius: 5px;
   white-space: nowrap;
   opacity: 0;
   pointer-events: none;
   transition: opacity .15s;
-  z-index: 2;
+  z-index: 4;
 }
 #feedback:not(:empty) { opacity: 1; }
 .sc-code-copy-fallback-wrap {
@@ -1593,12 +1594,18 @@ section.design-foundations .sc-show-layer-link:hover {
 #finder::backdrop { background: rgba(2, 5, 12, .62); backdrop-filter: blur(2px); }
 .searchForm {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto 1px 44px;
+  grid-template-columns: 24px minmax(0, 1fr) 44px 1px 44px;
   align-items: center;
   gap: 8px;
   border-bottom: 1px solid var(--subtle);
   background: var(--base);
   padding: 8px 10px 8px 16px;
+}
+.searchForm:has(.search-clear-btn[hidden]) {
+  grid-template-columns: 24px minmax(0, 1fr) 44px;
+}
+.searchForm:has(.search-clear-btn[hidden]) .search-divider {
+  display: none;
 }
 #query {
   font-size: 18px;
@@ -1620,20 +1627,21 @@ section.design-foundations .sc-show-layer-link:hover {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  inline-size: 44px;
+  block-size: 44px;
   min-height: 44px;
   min-width: 44px;
-  padding: 0 10px;
-  font-size: 13px;
-  font-weight: 600;
+  padding: 0;
   color: var(--muted);
   border-radius: 7px;
-  white-space: nowrap;
   overflow: hidden;
 }
+.search-clear-label {
+  display: none;
+}
 .search-clear-btn .icon {
-  width: 18px;
-  height: 18px;
+  width: 19px;
+  height: 19px;
   flex: none;
 }
 .search-clear-btn[hidden] {
@@ -1646,28 +1654,15 @@ section.design-foundations .sc-show-layer-link:hover {
   background: var(--line);
 }
 #closeSearch {
-  width: 44px;
+  inline-size: 44px;
+  block-size: 44px;
   min-width: 44px;
   min-height: 44px;
 }
 @media (max-width: 480px) {
   .searchForm {
-    grid-template-columns: auto minmax(0, 1fr) 44px 1px 44px;
     gap: 6px;
     padding: 8px 8px 8px 12px;
-  }
-  .search-clear-btn {
-    width: 44px;
-    padding: 0;
-  }
-  .search-clear-label {
-    display: none;
-  }
-  .searchForm:has(.search-clear-btn[hidden]) {
-    grid-template-columns: auto minmax(0, 1fr) 44px;
-  }
-  .searchForm:has(.search-clear-btn[hidden]) .search-divider {
-    display: none;
   }
 }
 .sc-drawer-search-btn {

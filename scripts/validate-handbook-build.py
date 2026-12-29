@@ -34,15 +34,15 @@ OVERVIEW_EXPECTED_COPY = {
         "quick_heading": "Szybkie linki",
     },
     "de": {
-        "headline": "Ausführbares Handbuch",
+        "headline": "Executable Handbook",
         "quick_heading": "Schnellzugriff",
     },
     "es": {
-        "headline": "Manual ejecutable",
+        "headline": "Executable Handbook",
         "quick_heading": "Enlaces rápidos",
     },
     "fr": {
-        "headline": "Manuel exécutable",
+        "headline": "Executable Handbook",
         "quick_heading": "Liens rapides",
     },
 }

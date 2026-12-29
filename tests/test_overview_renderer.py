@@ -80,9 +80,9 @@ class TestOverviewRenderer(unittest.TestCase):
                 for code, expected_prefix, expected_h1 in (
                     ("en", "", "Executable Handbook"),
                     ("pl", "/pl", "Executable Handbook"),
-                    ("de", "/de", "Ausführbares Handbuch"),
-                    ("es", "/es", "Manual ejecutable"),
-                    ("fr", "/fr", "Manuel exécutable"),
+                    ("de", "/de", "Executable Handbook"),
+                    ("es", "/es", "Executable Handbook"),
+                    ("fr", "/fr", "Executable Handbook"),
                 ):
                     html_path = out_dir / "index.html" if code == "en" else out_dir / code / "index.html"
                     self.assertTrue(html_path.is_file())

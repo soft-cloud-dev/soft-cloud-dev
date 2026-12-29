@@ -1,5 +1,5 @@
 ---
-title: Manual ejecutable — SoftCloud
+title: Executable Handbook — SoftCloud
 description: Guías de ingeniería y cuadernos que puedes reproducir desde las fuentes.
 site:
   hide_title_block: true
@@ -19,7 +19,7 @@ site:
 
 SOFTCLOUD
 
-# Manual ejecutable
+# Executable Handbook
 
 Guías de ingeniería y cuadernos que puedes reproducir desde las fuentes.
 

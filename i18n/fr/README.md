@@ -1,5 +1,5 @@
 ---
-title: Manuel exécutable — SoftCloud
+title: Executable Handbook — SoftCloud
 description: Guides d’ingénierie et notebooks reproductibles depuis leurs sources.
 site:
   hide_title_block: true
@@ -19,7 +19,7 @@ site:
 
 SOFTCLOUD
 
-# Manuel exécutable
+# Executable Handbook
 
 Guides d’ingénierie et notebooks reproductibles depuis leurs sources.
 

@@ -1590,6 +1590,36 @@ export async function initHandbookShell(options = {}) {
         themeBtn.setAttribute('aria-label', themeLabel);
         themeBtn.setAttribute('title', themeLabel);
       }
+      // UX-31: localize MyST-generated shell accessibility labels post-hydration
+      const skipWrap = doc.querySelector('.myst-skip-to-article');
+      if (skipWrap && strings.skipOptionsLabel) {
+        skipWrap.setAttribute('aria-label', strings.skipOptionsLabel);
+      }
+      const skipFm = doc.querySelector('.myst-skip-to-link[href="#skip-to-frontmatter"]');
+      if (skipFm && strings.skipToFrontmatter && skipFm.textContent !== strings.skipToFrontmatter) {
+        skipFm.textContent = strings.skipToFrontmatter;
+      }
+      const skipArticle = doc.querySelector('.myst-skip-to-link[href="#skip-to-article"]');
+      if (skipArticle && strings.skipToArticle && skipArticle.textContent !== strings.skipToArticle) {
+        skipArticle.textContent = strings.skipToArticle;
+      }
+      const dlBtn = doc.querySelector('.myst-fm-downloads-button');
+      if (dlBtn && strings.downloadsLabel) {
+        dlBtn.setAttribute('aria-label', strings.downloadsLabel);
+        dlBtn.setAttribute('title', strings.downloadsLabel);
+        const dlSr = dlBtn.querySelector('.sr-only');
+        if (dlSr && dlSr.textContent !== strings.downloadsLabel) {
+          dlSr.textContent = strings.downloadsLabel;
+        }
+      }
+      const outlineNav = doc.querySelector('nav.myst-outline');
+      if (outlineNav && strings.outlineHeading) {
+        outlineNav.setAttribute('aria-label', strings.outlineHeading);
+      }
+      const outlineToggle = doc.querySelector('.myst-outline-collapsible');
+      if (outlineToggle && strings.outlineOpen) {
+        outlineToggle.setAttribute('aria-label', strings.outlineOpen);
+      }
       syncExperimentControls(doc, shellData, baseUrl, locale, strings);
       syncResponsiveTables(doc);
       syncCodeBlocks(doc, strings);

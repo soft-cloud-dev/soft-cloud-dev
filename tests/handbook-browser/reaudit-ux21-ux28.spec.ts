@@ -17,6 +17,7 @@ test.describe('UX-21..UX-28 · Re-audit stabilization regressions', () => {
       for (const vp of [
         { width: 320, height: 700 },
         { width: 390, height: 844 },
+        { width: 768, height: 1024 },
       ]) {
         await page.setViewportSize(vp);
         await page.goto(route, { waitUntil: 'load' });
@@ -213,5 +214,70 @@ test.describe('UX-21..UX-28 · Re-audit stabilization regressions', () => {
     await page.reload({ waitUntil: 'load' });
     await page.evaluate(() => document.fonts.ready);
     await expect(page.locator('#wrapCode')).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  test('UX-28: first executable code block stays within vertical depth targets across mobile, tablet, and desktop', async ({ page }) => {
+    await stubAccountApi(page);
+    const targets = [
+      { width: 320, height: 700, maxY: 700 },
+      { width: 390, height: 844, maxY: 650 },
+      { width: 768, height: 1024, maxY: 600 },
+      { width: 1024, height: 768, maxY: 550 },
+      { width: 1366, height: 850, maxY: 500 },
+    ];
+    for (const t of targets) {
+      await page.setViewportSize({ width: t.width, height: t.height });
+      await page.goto('/experiment/', { waitUntil: 'networkidle' });
+      await page.evaluate(() => document.fonts.ready);
+      const codeY = await page.evaluate(() => {
+        const el = document.querySelector('main article .myst-code');
+        return el ? el.getBoundingClientRect().top + window.scrollY : 9999;
+      });
+      expect(codeY, `first code block Y at ${t.width}px`).toBeLessThanOrEqual(t.maxY);
+    }
+  });
+
+  test('UX-29: copy confirmation pill never overlaps Wrap lines button on mobile', async ({ page }) => {
+    await stubAccountApi(page);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/', { waitUntil: 'load' });
+    await page.evaluate(() => {
+      window.localStorage.removeItem('softcloud-code-wrap');
+      Object.defineProperty(navigator, 'clipboard', {
+        configurable: true,
+        value: { writeText: async () => undefined },
+      });
+      return document.fonts.ready;
+    });
+    await page.locator('#copy').click();
+    await expect(page.locator('#feedback')).not.toBeEmpty();
+
+    const overlap = await page.evaluate(() => {
+      const fb = document.querySelector('#feedback')!.getBoundingClientRect();
+      const wrap = document.querySelector('#wrapCode')!.getBoundingClientRect();
+      const intersects = !(
+        fb.right <= wrap.left + 0.5 ||
+        fb.left >= wrap.right - 0.5 ||
+        fb.bottom <= wrap.top + 0.5 ||
+        fb.top >= wrap.bottom - 0.5
+      );
+      return { intersects, fb, wrap };
+    });
+    expect(overlap.intersects, 'Copied pill overlaps Wrap lines').toBe(false);
+  });
+
+  test('UX-31 & UX-32: shell accessibility labels localize on /pl/experiment/ and Executable Handbook is canonical across all 5 locales', async ({ page }) => {
+    await stubAccountApi(page);
+    await page.setViewportSize({ width: 1280, height: 800 });
+    for (const route of ['/', '/pl/', '/de/', '/es/', '/fr/']) {
+      await page.goto(route, { waitUntil: 'load' });
+      await expect(page.locator('main h1')).toHaveText('Executable Handbook');
+    }
+
+    await page.goto('/pl/experiment/', { waitUntil: 'networkidle' });
+    await expect(page.locator('.myst-skip-to-link[href="#skip-to-frontmatter"]')).toHaveText('Przejdź do informacji o artykule');
+    await expect(page.locator('.myst-skip-to-link[href="#skip-to-article"]')).toHaveText('Przejdź do treści artykułu');
+    await expect(page.locator('.myst-fm-downloads-button')).toHaveAttribute('aria-label', 'Pliki do pobrania');
+    await expect(page.locator('.myst-outline-collapsible')).toHaveAttribute('aria-label', 'Otwórz spis treści');
   });
 });

@@ -1053,6 +1053,11 @@ def build_shell_data(
         "notebookRevisionLabel": s("notebook_revision_label", "Source revision"),
         "notebookReproduceHeading": s("notebook_reproduce_heading", "Reproduce locally"),
         "outlineHeading": s("outline_heading", "Contents"),
+        "outlineOpen": s("outline_open", "Open Contents"),
+        "downloadsLabel": s("downloads_label", "Downloads"),
+        "skipToFrontmatter": s("skip_to_frontmatter", "Skip to article frontmatter"),
+        "skipToArticle": s("skip_to_article", "Skip to article content"),
+        "skipOptionsLabel": s("skip_options_label", "Skip to content options"),
         "notebookNextHeading": s("notebook_next_heading", "Next steps in computational notebooks"),
         "codeWrap": s("code_wrap", "Wrap lines"),
         "codeCopy": s("code_copy", "Copy"),
@@ -2305,7 +2310,7 @@ def render_overview_html(
       <label id="searchLabel" class="sr" for="query">{t("search_input_label", "Search handbook titles and descriptions")}</label>
       <i class="icon search" aria-hidden="true"></i>
       <input id="query" type="search" placeholder="{t("search_label", "Search the handbook")}" autocomplete="off" autofocus />
-      <button aria-label="{t("search_clear", "Clear query")}" type="button" class="tool search-clear-btn" id="clearSearch" hidden><i class="icon eraser" aria-hidden="true"></i><span class="search-clear-label">{t("search_clear", "Clear query")}</span></button>
+      <button aria-label="{t("search_clear", "Clear query")}" title="{t("search_clear", "Clear query")}" type="button" class="tool search-clear-btn" id="clearSearch" hidden><i class="icon eraser" aria-hidden="true"></i><span class="search-clear-label">{t("search_clear", "Clear query")}</span></button>
       <span class="search-divider" aria-hidden="true"></span>
       <button aria-label="{t("search_close", "Close search")}" type="button" class="tool" id="closeSearch"><i class="icon close" aria-hidden="true"></i></button>
     </form>

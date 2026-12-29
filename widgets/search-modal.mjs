@@ -781,6 +781,7 @@ export function ensureFinderDialog(doc = document, options = {}) {
   clearBtn.className = 'tool search-clear-btn';
   clearBtn.hidden = true;
   clearBtn.setAttribute('aria-label', strings.searchClear || 'Clear query');
+  clearBtn.setAttribute('title', strings.searchClear || 'Clear query');
   const clearIcon = doc.createElement('i');
   clearIcon.className = 'icon eraser';
   clearIcon.setAttribute('aria-hidden', 'true');
