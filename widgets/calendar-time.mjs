@@ -436,17 +436,42 @@ export function eventOccursOnDay(event, dayKey, targetTimeZone = getLocalTimeZon
 }
 
 /**
- * Format a localized time label (e.g. "14:00" or "2:00 PM").
+ * Format a compact UTC offset label for a timezone (e.g. "UTC", "UTC+01:00", "UTC-05:00").
+ * @param {string} timeZone
+ * @param {Date|number} [instant]
+ * @returns {string}
  */
-export function formatTimeLabel(isoStr, timeZone = getLocalTimeZone(), locale = "en") {
+export function formatTimeZoneOffsetLabel(timeZone = getLocalTimeZone(), instant = new Date()) {
+  const tz = isValidTimeZone(timeZone) ? timeZone : "UTC";
+  if (tz === "UTC" || tz === "Etc/UTC") return "UTC";
+  const offsetMin = getTimeZoneOffsetMinutes(instant, tz);
+  if (offsetMin === 0) return "UTC";
+  return `UTC${formatOffset(offsetMin)}`;
+}
+
+/**
+ * Format a localized time label (e.g. "14:00" or "2:00 PM").
+ * @param {string|number|Date} isoStr
+ * @param {string} [timeZone]
+ * @param {string} [locale]
+ * @param {"auto"|"24h"|"12h"} [hourFormat]
+ */
+export function formatTimeLabel(isoStr, timeZone = getLocalTimeZone(), locale = "en", hourFormat = "auto") {
   const date = new Date(isoStr);
   if (Number.isNaN(date.getTime())) return "";
   const tz = isValidTimeZone(timeZone) ? timeZone : "UTC";
-  return new Intl.DateTimeFormat(locale, {
+  const opts = {
     timeZone: tz,
     hour: "2-digit",
     minute: "2-digit",
-  }).format(date);
+  };
+  if (hourFormat === "24h") {
+    opts.hourCycle = "h23";
+  } else if (hourFormat === "12h") {
+    opts.hour = "numeric";
+    opts.hour12 = true;
+  }
+  return new Intl.DateTimeFormat(locale, opts).format(date);
 }
 
 /**

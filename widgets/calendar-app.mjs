@@ -73,6 +73,15 @@ const CAL_COPY = {
     updatedLabel: "Updated",
     uidLabel: "UID",
     diagnosticsLabel: "Sync details",
+    moreActions: "More actions",
+    syncDetailsAria: "Synchronization details",
+    timeFormatAria: "Time format",
+    format24h: "24h",
+    format12h: "12h",
+    deviceTzNote: "Device: {tz}",
+    useDeviceTz: "Use device zone",
+    pendingLabel: "Pending changes",
+    accountLabel: "Account",
   },
   pl: {
     gateEyebrow: "Wymagane konto FreeIPA",
@@ -138,6 +147,15 @@ const CAL_COPY = {
     updatedLabel: "Zaktualizowano",
     uidLabel: "UID",
     diagnosticsLabel: "Szczegóły synchronizacji",
+    moreActions: "Więcej akcji",
+    syncDetailsAria: "Szczegóły synchronizacji",
+    timeFormatAria: "Format godziny",
+    format24h: "24h",
+    format12h: "12h",
+    deviceTzNote: "Urządzenie: {tz}",
+    useDeviceTz: "Użyj strefy urządzenia",
+    pendingLabel: "Oczekujące zmiany",
+    accountLabel: "Konto",
   },
   de: {
     gateEyebrow: "FreeIPA-Konto erforderlich",
@@ -203,6 +221,15 @@ const CAL_COPY = {
     updatedLabel: "Aktualisiert",
     uidLabel: "UID",
     diagnosticsLabel: "Sync-Details",
+    moreActions: "Weitere Aktionen",
+    syncDetailsAria: "Synchronisierungsdetails",
+    timeFormatAria: "Zeitformat",
+    format24h: "24h",
+    format12h: "12h",
+    deviceTzNote: "Gerät: {tz}",
+    useDeviceTz: "Gerätezeitzone nutzen",
+    pendingLabel: "Ausstehende Änderungen",
+    accountLabel: "Konto",
   },
   es: {
     gateEyebrow: "Cuenta FreeIPA requerida",
@@ -268,6 +295,15 @@ const CAL_COPY = {
     updatedLabel: "Actualizado",
     uidLabel: "UID",
     diagnosticsLabel: "Detalles de sincronización",
+    moreActions: "Más acciones",
+    syncDetailsAria: "Detalles de sincronización",
+    timeFormatAria: "Formato de hora",
+    format24h: "24h",
+    format12h: "12h",
+    deviceTzNote: "Dispositivo: {tz}",
+    useDeviceTz: "Usar zona del dispositivo",
+    pendingLabel: "Cambios pendientes",
+    accountLabel: "Cuenta",
   },
   fr: {
     gateEyebrow: "Compte FreeIPA requis",
@@ -333,6 +369,15 @@ const CAL_COPY = {
     updatedLabel: "Mis à jour",
     uidLabel: "UID",
     diagnosticsLabel: "Détails de sync",
+    moreActions: "Plus d’actions",
+    syncDetailsAria: "Détails de synchronisation",
+    timeFormatAria: "Format d’heure",
+    format24h: "24h",
+    format12h: "12h",
+    deviceTzNote: "Appareil : {tz}",
+    useDeviceTz: "Utiliser le fuseau local",
+    pendingLabel: "Modifications en attente",
+    accountLabel: "Compte",
   },
 };
 
@@ -593,6 +638,7 @@ function render({ model, el, signal }) {
   let formatFullDateHeading;
   let formatMonthHeading;
   let formatTimeLabel;
+  let formatTimeZoneOffsetLabel;
   let getLocalTimeZone;
   let getTodayKey;
   let getWeekdayLabels;
@@ -605,7 +651,21 @@ function render({ model, el, signal }) {
   let initSiteAccountMenu;
 
   let displayTimeZone = "UTC";
+  let userSelectedTimeZone = false;
+  let timeFormat = "24h";
+  if (siteRoute) {
+    try {
+      const savedFmt = window.localStorage.getItem("sc-cal-time-format");
+      if (savedFmt === "12h" || savedFmt === "24h") timeFormat = savedFmt;
+      const savedTz = window.sessionStorage.getItem("sc-cal-tz");
+      if (savedTz) {
+        displayTimeZone = savedTz;
+        userSelectedTimeZone = true;
+      }
+    } catch { /* Storage is optional. */ }
+  }
   let anchorDateKey = new Date().toISOString().slice(0, 10);
+  let selectedDateKey = anchorDateKey;
   let disposed = false;
   let authClient = null;
   let store = null;
@@ -1091,12 +1151,13 @@ function render({ model, el, signal }) {
     }
     const startDate = eventBoundaryToZonedInput(evt.start, false, displayTimeZone).date;
     const endDate = eventBoundaryToZonedInput(evt.end, false, displayTimeZone).date;
-    const startTime = formatTimeLabel(evt.start, displayTimeZone, locale);
-    const endTime = formatTimeLabel(evt.end, displayTimeZone, locale);
+    const startTime = formatTimeLabel(evt.start, displayTimeZone, locale, timeFormat);
+    const endTime = formatTimeLabel(evt.end, displayTimeZone, locale, timeFormat);
+    const tzTag = formatTimeZoneOffsetLabel ? ` (${formatTimeZoneOffsetLabel(displayTimeZone, evt.start)})` : "";
     if (startDate === endDate) {
-      return `${formatFullDateHeading(startDate, locale)} · ${startTime} – ${endTime}`;
+      return `${formatFullDateHeading(startDate, locale)} · ${startTime} – ${endTime}${tzTag}`;
     }
-    return `${formatFullDateHeading(startDate, locale)} ${startTime} – ${formatFullDateHeading(endDate, locale)} ${endTime}`;
+    return `${formatFullDateHeading(startDate, locale)} ${startTime} – ${formatFullDateHeading(endDate, locale)} ${endTime}${tzTag}`;
   }
 
   function patchDetailsPanel(panel, evt, copy, locale) {
@@ -1213,7 +1274,7 @@ function render({ model, el, signal }) {
 
     if (evt.version != null) addDiagItem(copy.versionLabel, `v${evt.version}`);
     if (evt.updatedAt) {
-      addDiagItem(copy.updatedLabel, formatTimeLabel(evt.updatedAt, displayTimeZone, locale));
+      addDiagItem(copy.updatedLabel, formatTimeLabel(evt.updatedAt, displayTimeZone, locale, timeFormat));
     }
     if (evt.uid) addDiagItem(copy.uidLabel, evt.uid);
 
@@ -1230,18 +1291,23 @@ function render({ model, el, signal }) {
       btn.classList.add("sc-cal-pill--selected");
       btn.setAttribute("aria-pressed", "true");
     }
+    const locale = getLocale();
     if (!evt.allDay) {
       const t = document.createElement("span");
       t.className = "sc-cal-pill__time";
-      t.textContent = formatTimeLabel(evt.start, displayTimeZone, getLocale());
+      t.textContent = formatTimeLabel(evt.start, displayTimeZone, locale, timeFormat);
       btn.appendChild(t);
     }
     const title = document.createElement("span");
     title.className = "sc-cal-pill__title";
     title.textContent = evt.title;
     btn.appendChild(title);
-    const labelTime = evt.allDay ? copy.allDay : formatTimeLabel(evt.start, displayTimeZone, getLocale());
-    const fullLabel = `${evt.title} (${labelTime})`;
+    const labelTime = evt.allDay
+      ? copy.allDay
+      : `${formatTimeLabel(evt.start, displayTimeZone, locale, timeFormat)}–${formatTimeLabel(evt.end, displayTimeZone, locale, timeFormat)} ${formatTimeZoneOffsetLabel ? formatTimeZoneOffsetLabel(displayTimeZone, evt.start) : displayTimeZone}`;
+    const fullLabel = evt.location
+      ? `${evt.title} (${labelTime}) — ${evt.location}`
+      : `${evt.title} (${labelTime})`;
     btn.setAttribute("aria-label", fullLabel);
     btn.title = fullLabel;
     btn.addEventListener("click", (e) => {
@@ -1335,6 +1401,7 @@ function render({ model, el, signal }) {
   todayBtn.className = "sc-cal-btn";
   todayBtn.addEventListener("click", () => {
     anchorDateKey = getTodayKey(displayTimeZone);
+    selectedDateKey = anchorDateKey;
     paint();
   });
   const nextBtn = document.createElement("button");
@@ -1375,46 +1442,159 @@ function render({ model, el, signal }) {
     tablistEl.appendChild(tab);
   }
   const tzSel = document.createElement("select");
-  tzSel.className = "sc-cal-select";
+  tzSel.className = "sc-cal-select sc-cal-tz-select";
   tzSel.addEventListener("change", () => {
     displayTimeZone = tzSel.value;
+    userSelectedTimeZone = true;
+    if (siteRoute) {
+      try {
+        window.sessionStorage.setItem("sc-cal-tz", displayTimeZone);
+      } catch { /* Storage is optional. */ }
+    }
     paint();
   });
   const newBtn = document.createElement("button");
   newBtn.type = "button";
   newBtn.className = "sc-cal-btn sc-cal-btn--primary";
-  newBtn.addEventListener("click", () => openEditor({ defaultDate: anchorDateKey }));
-  viewGroup.append(tablistEl, tzSel, newBtn);
+  newBtn.addEventListener("click", () => openEditor({ defaultDate: selectedDateKey || anchorDateKey }));
+  viewGroup.append(tablistEl, newBtn);
   toolbarEl.append(navGroup, viewGroup);
 
-  // 2. Status bar (persistent, zero-reflow)
+  // 2. Compact Status & Workspace Controls Bar (CAL-02 / CAL-03)
   const statusBarEl = document.createElement("div");
   statusBarEl.className = "sc-cal-status-bar";
   const statusLeft = document.createElement("div");
-  statusLeft.className = "sc-cal-toolbar__group";
+  statusLeft.className = "sc-cal-toolbar__group sc-cal-status-left";
+
+  const syncInfoEl = document.createElement("details");
+  syncInfoEl.className = "sc-cal-sync-info";
+  const syncSummaryEl = document.createElement("summary");
+  syncSummaryEl.className = "sc-cal-sync-summary";
   const pillEl = document.createElement("span");
   pillEl.className = "sc-cal-sync-pill sc-cal-sync-pill--idle";
   pillEl.setAttribute("role", "status");
-  const principalEl = document.createElement("span");
-  principalEl.className = "sc-cal-principal";
   const lastSyncedEl = document.createElement("span");
   lastSyncedEl.className = "sc-cal-sync-meta";
-  statusLeft.append(pillEl, principalEl, lastSyncedEl);
+  syncSummaryEl.append(pillEl, lastSyncedEl);
 
-  const statusRight = document.createElement("div");
-  statusRight.className = "sc-cal-toolbar__group";
+  const syncPopoverEl = document.createElement("div");
+  syncPopoverEl.className = "sc-cal-sync-popover";
+  const syncPopDl = document.createElement("dl");
+  syncPopDl.className = "sc-cal-sync-popover__list";
+  const makeSyncPopRow = (valEl) => {
+    const row = document.createElement("div");
+    row.className = "sc-cal-sync-popover__row";
+    const dt = document.createElement("dt");
+    const dd = document.createElement("dd");
+    dd.appendChild(valEl);
+    row.append(dt, dd);
+    return { row, dt, dd };
+  };
+  const principalEl = document.createElement("span");
+  principalEl.className = "sc-cal-principal";
+  const popPrincipalRow = makeSyncPopRow(principalEl);
+  const popLastSyncVal = document.createElement("span");
+  const popLastSyncRow = makeSyncPopRow(popLastSyncVal);
+  const popTzVal = document.createElement("span");
+  const popTzRow = makeSyncPopRow(popTzVal);
+  const popDeviceTzVal = document.createElement("span");
+  const popDeviceTzRow = makeSyncPopRow(popDeviceTzVal);
+  const popPendingVal = document.createElement("span");
+  const popPendingRow = makeSyncPopRow(popPendingVal);
+  syncPopDl.append(popPrincipalRow.row, popLastSyncRow.row, popTzRow.row, popDeviceTzRow.row, popPendingRow.row);
+  syncPopoverEl.appendChild(syncPopDl);
+  syncInfoEl.append(syncSummaryEl, syncPopoverEl);
+
   const syncBtn = document.createElement("button");
   syncBtn.type = "button";
-  syncBtn.className = "sc-cal-btn";
+  syncBtn.className = "sc-cal-btn sc-cal-sync-btn";
   syncBtn.addEventListener("click", () => void store?.syncNow());
+  statusLeft.append(syncBtn, syncInfoEl);
+
+  const statusRight = document.createElement("div");
+  statusRight.className = "sc-cal-toolbar__group sc-cal-status-right";
+
+  const tzMismatchBtn = document.createElement("button");
+  tzMismatchBtn.type = "button";
+  tzMismatchBtn.className = "sc-cal-tz-mismatch";
+  tzMismatchBtn.hidden = true;
+  tzMismatchBtn.addEventListener("click", () => {
+    displayTimeZone = getLocalTimeZone();
+    userSelectedTimeZone = true;
+    if (siteRoute) {
+      try {
+        window.sessionStorage.setItem("sc-cal-tz", displayTimeZone);
+      } catch { /* Storage is optional. */ }
+    }
+    paint();
+  });
+
+  const timeFmtGroup = document.createElement("div");
+  timeFmtGroup.className = "sc-cal-timefmt";
+  timeFmtGroup.setAttribute("role", "group");
+  const fmt24Btn = document.createElement("button");
+  fmt24Btn.type = "button";
+  fmt24Btn.className = "sc-cal-timefmt__btn";
+  fmt24Btn.dataset.timeFormat = "24h";
+  const fmt12Btn = document.createElement("button");
+  fmt12Btn.type = "button";
+  fmt12Btn.className = "sc-cal-timefmt__btn";
+  fmt12Btn.dataset.timeFormat = "12h";
+  const setTimeFormat = (nextFmt) => {
+    if (nextFmt !== "24h" && nextFmt !== "12h") return;
+    if (timeFormat === nextFmt) return;
+    timeFormat = nextFmt;
+    if (siteRoute) {
+      try {
+        window.localStorage.setItem("sc-cal-time-format", timeFormat);
+      } catch { /* Storage is optional. */ }
+    }
+    paint();
+  };
+  fmt24Btn.addEventListener("click", () => setTimeFormat("24h"));
+  fmt12Btn.addEventListener("click", () => setTimeFormat("12h"));
+  timeFmtGroup.append(fmt24Btn, fmt12Btn);
+
+  const overflowWrap = document.createElement("div");
+  overflowWrap.className = "sc-cal-overflow";
+  const overflowBtn = document.createElement("button");
+  overflowBtn.type = "button";
+  overflowBtn.className = "sc-cal-btn sc-cal-overflow__btn";
+  overflowBtn.textContent = "⋯";
+  overflowBtn.setAttribute("aria-haspopup", "menu");
+  overflowBtn.setAttribute("aria-expanded", "false");
+  const overflowMenu = document.createElement("div");
+  overflowMenu.className = "sc-cal-overflow__menu";
+  overflowMenu.setAttribute("role", "menu");
+  overflowMenu.hidden = true;
+
+  const setOverflowOpen = (open, restoreFocus = false) => {
+    const next = Boolean(open);
+    overflowMenu.hidden = !next;
+    overflowBtn.setAttribute("aria-expanded", String(next));
+    if (!next && restoreFocus) overflowBtn.focus({ preventScroll: true });
+  };
+  overflowBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const open = overflowMenu.hidden;
+    setOverflowOpen(open);
+    if (open) syncInfoEl.open = false;
+  });
+
   const importBtn = document.createElement("button");
   importBtn.type = "button";
-  importBtn.className = "sc-cal-btn";
-  importBtn.addEventListener("click", () => fileInput.click());
+  importBtn.className = "sc-cal-overflow__item";
+  importBtn.setAttribute("role", "menuitem");
+  importBtn.addEventListener("click", () => {
+    setOverflowOpen(false);
+    fileInput.click();
+  });
   const exportBtn = document.createElement("button");
   exportBtn.type = "button";
-  exportBtn.className = "sc-cal-btn";
+  exportBtn.className = "sc-cal-overflow__item";
+  exportBtn.setAttribute("role", "menuitem");
   exportBtn.addEventListener("click", () => {
+    setOverflowOpen(false);
     if (!store) return;
     const copy = getCopy();
     const snap = store.getSnapshot();
@@ -1427,7 +1607,10 @@ function render({ model, el, signal }) {
     downloadIcsFile(ics, `softcloud-${uid}.ics`);
     setToast(fmt(copy.exportedToast, { count: snap.events.length }));
   });
-  statusRight.append(syncBtn, importBtn, exportBtn);
+  overflowMenu.append(importBtn, exportBtn);
+  overflowWrap.append(overflowBtn, overflowMenu);
+
+  statusRight.append(tzSel, tzMismatchBtn, timeFmtGroup, overflowWrap);
   statusBarEl.append(statusLeft, statusRight);
 
   // 3. Docked workspace (main surface + docked details panel)
@@ -1505,7 +1688,8 @@ function render({ model, el, signal }) {
       for (const tz of listTimeZones(displayTimeZone)) {
         const opt = document.createElement("option");
         opt.value = tz;
-        opt.textContent = tz;
+        const offsetLbl = formatTimeZoneOffsetLabel ? formatTimeZoneOffsetLabel(tz) : "";
+        opt.textContent = offsetLbl && offsetLbl !== tz ? `${tz} (${offsetLbl})` : tz;
         if (tz === displayTimeZone) opt.selected = true;
         frag.appendChild(opt);
       }
@@ -1526,13 +1710,18 @@ function render({ model, el, signal }) {
         elNode.setAttribute("aria-pressed", String(isSelected));
       }
     }
+    for (const dayEl of surfaceEl.querySelectorAll(".sc-cal-day[data-date]")) {
+      const isDaySel = dayEl.dataset.date === selectedDateKey;
+      dayEl.classList.toggle("sc-cal-day--selected", isDaySel);
+      dayEl.dataset.selected = String(isDaySel);
+    }
   }
 
   function renderSurfaceInPlace(snap, copy, locale, todayKey) {
     const eventsSig = snap.events
       .map((e) => `${e.id}:${e.version ?? 0}:${e.updatedAt || ""}:${e.start}:${e.end}:${e.title}:${e.category}:${e.allDay}:${e.location || ""}:${e.description || ""}`)
       .join("|");
-    const sig = `${view.current}|${anchorDateKey}|${displayTimeZone}|${locale}|${todayKey}|${canMutate}|${eventsSig}`;
+    const sig = `${view.current}|${anchorDateKey}|${displayTimeZone}|${timeFormat}|${locale}|${todayKey}|${canMutate}|${eventsSig}`;
     if (sig === lastSurfaceSig) {
       updateSelectedStateInPlace();
       return;
@@ -1555,8 +1744,16 @@ function render({ model, el, signal }) {
         const cellEl = document.createElement("div");
         cellEl.className = "sc-cal-day";
         cellEl.dataset.date = cell.dateKey;
+        const isDaySel = cell.dateKey === selectedDateKey;
+        cellEl.dataset.selected = String(isDaySel);
+        if (isDaySel) cellEl.classList.add("sc-cal-day--selected");
         if (!cell.inCurrentMonth) cellEl.classList.add("sc-cal-day--outside");
         if (cell.dateKey === todayKey) cellEl.classList.add("sc-cal-day--today");
+        cellEl.addEventListener("click", () => {
+          selectedDateKey = cell.dateKey;
+          anchorDateKey = cell.dateKey;
+          updateSelectedStateInPlace();
+        });
 
         const head = document.createElement("div");
         head.className = "sc-cal-day__head";
@@ -1565,7 +1762,9 @@ function render({ model, el, signal }) {
         numBtn.className = "sc-cal-day__num";
         numBtn.textContent = String(cell.day);
         numBtn.setAttribute("aria-label", formatFullDateHeading(cell.dateKey, locale));
-        numBtn.addEventListener("click", () => {
+        numBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          selectedDateKey = cell.dateKey;
           anchorDateKey = cell.dateKey;
           setView("day");
         });
@@ -1575,7 +1774,12 @@ function render({ model, el, signal }) {
         addBtn.textContent = "+";
         addBtn.disabled = !canMutate;
         addBtn.setAttribute("aria-label", `${copy.newEvent}: ${cell.dateKey}`);
-        addBtn.addEventListener("click", () => openEditor({ defaultDate: cell.dateKey }));
+        addBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          selectedDateKey = cell.dateKey;
+          anchorDateKey = cell.dateKey;
+          openEditor({ defaultDate: cell.dateKey });
+        });
         head.append(numBtn, addBtn);
         cellEl.appendChild(head);
 
@@ -1645,7 +1849,7 @@ function render({ model, el, signal }) {
             t.className = "sc-cal-week-card__time";
             t.textContent = evt.allDay
               ? copy.allDay
-              : `${formatTimeLabel(evt.start, displayTimeZone, locale)}–${formatTimeLabel(evt.end, displayTimeZone, locale)}`;
+              : `${formatTimeLabel(evt.start, displayTimeZone, locale, timeFormat)}–${formatTimeLabel(evt.end, displayTimeZone, locale, timeFormat)}`;
             const ttl = document.createElement("span");
             ttl.className = "sc-cal-week-card__title";
             ttl.textContent = evt.title;
@@ -1687,7 +1891,7 @@ function render({ model, el, signal }) {
           metaEl.className = "sc-cal-event-card__meta";
           const timeText = evt.allDay
             ? copy.allDay
-            : `${formatTimeLabel(evt.start, displayTimeZone, locale)} – ${formatTimeLabel(evt.end, displayTimeZone, locale)} (${displayTimeZone})`;
+            : `${formatTimeLabel(evt.start, displayTimeZone, locale, timeFormat)} – ${formatTimeLabel(evt.end, displayTimeZone, locale, timeFormat)} (${displayTimeZone}${formatTimeZoneOffsetLabel ? `, ${formatTimeZoneOffsetLabel(displayTimeZone, evt.start)}` : ""})`;
           metaEl.textContent = evt.location ? `${timeText} · ${evt.location}` : timeText;
           main.append(badge, titleEl, metaEl);
           if (evt.description) {
@@ -1836,9 +2040,45 @@ function render({ model, el, signal }) {
     }
 
     principalEl.textContent = activePrincipal;
-    lastSyncedEl.textContent = snap.lastSyncedAt
-      ? fmt(copy.lastSynced, { time: formatTimeLabel(snap.lastSyncedAt, displayTimeZone, locale) })
+    const tzOffsetLbl = formatTimeZoneOffsetLabel ? formatTimeZoneOffsetLabel(displayTimeZone) : displayTimeZone;
+    const localTz = getLocalTimeZone ? getLocalTimeZone() : "UTC";
+    const localOffsetLbl = formatTimeZoneOffsetLabel ? formatTimeZoneOffsetLabel(localTz) : localTz;
+    const formattedSyncTime = snap.lastSyncedAt
+      ? formatTimeLabel(snap.lastSyncedAt, displayTimeZone, locale, timeFormat)
+      : "";
+    lastSyncedEl.textContent = formattedSyncTime || copy.lastSyncedNone;
+    syncSummaryEl.setAttribute("aria-label", copy.syncDetailsAria);
+    popPrincipalRow.dt.textContent = copy.accountLabel;
+    popLastSyncRow.dt.textContent = copy.syncSynced;
+    popLastSyncVal.textContent = formattedSyncTime
+      ? fmt(copy.lastSynced, { time: `${formattedSyncTime} (${tzOffsetLbl})` })
       : copy.lastSyncedNone;
+    popTzRow.dt.textContent = copy.timeZoneLabel;
+    popTzVal.textContent = `${displayTimeZone} (${tzOffsetLbl})`;
+    popDeviceTzRow.dt.textContent = copy.useDeviceTz;
+    popDeviceTzVal.textContent = `${localTz} (${localOffsetLbl})`;
+    popPendingRow.dt.textContent = copy.pendingLabel;
+    popPendingVal.textContent = String(snap.pendingCount || 0);
+
+    if (displayTimeZone !== localTz) {
+      const shortLocalTz = localTz.includes("/") ? localTz.split("/").pop().replace(/_/g, " ") : localTz;
+      const fullMismatch = fmt(copy.deviceTzNote, { tz: `${localTz} (${localOffsetLbl})` });
+      tzMismatchBtn.textContent = fmt(copy.deviceTzNote, { tz: `${shortLocalTz} · ${localOffsetLbl}` });
+      tzMismatchBtn.title = `${fullMismatch} — ${copy.useDeviceTz}`;
+      tzMismatchBtn.setAttribute("aria-label", `${fullMismatch}. ${copy.useDeviceTz}`);
+      tzMismatchBtn.hidden = false;
+    } else {
+      tzMismatchBtn.hidden = true;
+    }
+
+    timeFmtGroup.setAttribute("aria-label", copy.timeFormatAria);
+    fmt24Btn.textContent = copy.format24h;
+    fmt12Btn.textContent = copy.format12h;
+    fmt24Btn.setAttribute("aria-pressed", String(timeFormat === "24h"));
+    fmt12Btn.setAttribute("aria-pressed", String(timeFormat === "12h"));
+
+    overflowBtn.setAttribute("aria-label", copy.moreActions);
+    overflowBtn.title = copy.moreActions;
 
     syncBtn.textContent = copy.syncNow;
     syncBtn.disabled = !canMutate || snap.syncStatus === "syncing";
@@ -1860,7 +2100,7 @@ function render({ model, el, signal }) {
     if (selectedEvent) {
       workspaceEl.classList.add("sc-cal-workspace--with-details");
       detailsEl.hidden = false;
-      const dSig = `${selectedEvent.id}:${selectedEvent.version ?? 0}:${selectedEvent.updatedAt || ""}:${selectedEvent.title}:${selectedEvent.start}:${selectedEvent.end}:${selectedEvent.location || ""}:${selectedEvent.description || ""}:${selectedEvent.category}:${selectedEvent.timeZone || ""}:${displayTimeZone}:${locale}:${deleteArmedEventId === selectedEvent.id}:${canMutate}`;
+      const dSig = `${selectedEvent.id}:${selectedEvent.version ?? 0}:${selectedEvent.updatedAt || ""}:${selectedEvent.title}:${selectedEvent.start}:${selectedEvent.end}:${selectedEvent.location || ""}:${selectedEvent.description || ""}:${selectedEvent.category}:${selectedEvent.timeZone || ""}:${displayTimeZone}:${timeFormat}:${locale}:${deleteArmedEventId === selectedEvent.id}:${canMutate}`;
       if (dSig !== lastDetailsSig) {
         lastDetailsSig = dSig;
         patchDetailsPanel(detailsEl, selectedEvent, copy, locale);
@@ -1933,9 +2173,29 @@ function render({ model, el, signal }) {
       void store?.syncNow();
     }
   };
+  const onDocClick = (e) => {
+    const path = typeof e.composedPath === "function" ? e.composedPath() : [];
+    if (!overflowMenu.hidden && !path.includes(overflowWrap) && !overflowWrap.contains(e.target)) {
+      setOverflowOpen(false);
+    }
+    if (syncInfoEl.open && !path.includes(syncInfoEl) && !syncInfoEl.contains(e.target)) {
+      syncInfoEl.open = false;
+    }
+  };
   const onKeyDown = (e) => {
-    if (e.key === "Escape" && selectedEventId && !editorDialog) {
-      selectEvent(null);
+    if (e.key === "Escape") {
+      if (!overflowMenu.hidden) {
+        setOverflowOpen(false, true);
+        return;
+      }
+      if (syncInfoEl.open) {
+        syncInfoEl.open = false;
+        syncSummaryEl.focus({ preventScroll: true });
+        return;
+      }
+      if (selectedEventId && !editorDialog) {
+        selectEvent(null);
+      }
     }
   };
 
@@ -1981,6 +2241,7 @@ function render({ model, el, signal }) {
       formatFullDateHeading,
       formatMonthHeading,
       formatTimeLabel,
+      formatTimeZoneOffsetLabel,
       getLocalTimeZone,
       getTodayKey,
       getWeekdayLabels,
@@ -1991,8 +2252,11 @@ function render({ model, el, signal }) {
     ({ downloadIcsFile, parseIcsToEvents, serializeEventsToIcs } = icsMod);
     ({ initSiteAccountMenu } = menuMod);
 
-    displayTimeZone = getLocalTimeZone();
+    if (!userSelectedTimeZone) {
+      displayTimeZone = getLocalTimeZone();
+    }
     anchorDateKey = getTodayKey(displayTimeZone);
+    selectedDateKey = anchorDateKey;
 
     // Ensure global account menu & modal exist even if opened standalone.
     if (!window.SoftCloudAccount) {
@@ -2012,7 +2276,7 @@ function render({ model, el, signal }) {
         if (meta.previousPrincipal && meta.previousPrincipal !== state.user.principal) {
           await store.clearAccountData(meta.previousPrincipal);
         }
-        if (state.user.timezone) {
+        if (!userSelectedTimeZone && state.user.timezone) {
           displayTimeZone = state.user.timezone;
         }
         await store.setActivePrincipal(state.user.principal, state.user.timezone);
@@ -2042,6 +2306,7 @@ function render({ model, el, signal }) {
     window.addEventListener("online", onOnline);
     document.addEventListener("visibilitychange", onVisibility);
     document.addEventListener("keydown", onKeyDown);
+    document.addEventListener("click", onDocClick);
 
     const intervalMs = authClient.getConfig().syncIntervalMs || 60_000;
     syncTimer = setInterval(() => {
@@ -2086,6 +2351,7 @@ function render({ model, el, signal }) {
     window.removeEventListener("online", onOnline);
     document.removeEventListener("visibilitychange", onVisibility);
     document.removeEventListener("keydown", onKeyDown);
+    document.removeEventListener("click", onDocClick);
   }
   signal?.addEventListener("abort", dispose, { once: true });
   return dispose;
