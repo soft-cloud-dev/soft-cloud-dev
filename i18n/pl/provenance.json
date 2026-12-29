@@ -538,9 +538,9 @@
         {
           "index": "cell-0",
           "source_heading": "markdown-0",
-          "source_sha256": "fc6e7b48e1b5709f8a022dfe891f72d237b1051500ca8bfccc94c61fcf1d4714",
+          "source_sha256": "3b59b6c7bc8d04847cee86f6f7e24541117879bd85042c9283eea5fa81574890",
           "translated_heading": "markdown-0",
-          "translated_sha256": "1d58bcc7c67761de76cd035259deb99e8834ddd492ba48796a1d9db66e78d7be"
+          "translated_sha256": "75066f87b547ed8dd0be42a8c0177e16b82269ba95f1f68094327dac4ea45ed0"
         },
         {
           "index": "cell-1",
@@ -552,9 +552,9 @@
         {
           "index": "cell-2",
           "source_heading": "markdown-2",
-          "source_sha256": "99ed60804eeab9863cf02897db35ae996a2a06102ad503142a26dfb1fb5ebb47",
+          "source_sha256": "f93190a22a41ecfc8987ba5c8ef38703b8ba9c8775909ba196037e604455bfd4",
           "translated_heading": "markdown-2",
-          "translated_sha256": "bd6ddcdaa4b039e63eecaaa2e636a5cc6d289ce41c1ef11d72a63d5927b73531"
+          "translated_sha256": "16ea1b561cd1bfa1eeef583af83275989347129858ef9a61c85abb98a581e4ff"
         },
         {
           "index": "cell-3",
@@ -564,10 +564,10 @@
           "translated_sha256": "445a86d1f239e65989eaa3d582d742f7220897c71a3fe4620c16c04d9bc443e5"
         }
       ],
-      "source_commit": "5cd7b1d313025013a4608ec9a4c1f59485d9422f",
+      "source_commit": "7c7f6234da268b5eb7573d69f8f791618c713f2d",
       "source_path": "notebooks/experiment.ipynb",
-      "source_sha256": "17bf120cb5867c3b098d9edeacf900a3f749a2427a484c6606e540382310de05",
-      "translated_sha256": "46e53e8db8a40f648e7eba55fe355ac2568c2856a56f5657bdad0dcd22619a99",
+      "source_sha256": "ca33ded036d482d150838730a66393cfe3a4d8aa298354957c796b06f095b7c8",
+      "translated_sha256": "c02527195ac9686061cb6985a554e35746c2e5c4e2dbc4b84e847dc877096128",
       "translation_model": "gemini-2.5-flash"
     },
     "notebooks/webawesome-docs.ipynb": {
@@ -1039,7 +1039,7 @@
   },
   "glossary_sha256": "7e61cfea188c43c644698c11ae5c977ace9779d96abca314fea4b54c22a51afb",
   "locale": "pl",
-  "provenance_sha256": "b82a7a9e8f3c86838c5d82bd56461f2fab95f35bb05657cb4949a0ed78576fb6",
+  "provenance_sha256": "3a47e2c622ec533bdd6e8f7bfeb92e2bc90d8f7162c652a69dec67aa7181f2ed",
   "schema_version": "1.0",
   "source_locale": "en"
 }

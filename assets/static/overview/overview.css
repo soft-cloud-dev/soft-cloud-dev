@@ -1617,6 +1617,7 @@ section.design-foundations .sc-show-layer-link:hover {
   .toolbar { padding-inline: var(--sc-toolbar-padding-x); }
   .toolbar #openNav { width: 44px; min-width: 44px; height: 44px; min-height: 44px; }
   .toolbar .logo { width: 115px; }
+  .mobile-logo { margin-left: calc(4px - var(--sc-utility-gap)); }
   .toolbar #softcloud-lang-switcher-root { margin-inline: 0; }
 }
 @media (max-width: 480px) {
@@ -1628,7 +1629,6 @@ section.design-foundations .sc-show-layer-link:hover {
   #theme { margin: 0; }
 }
 @media (max-width: 415px) {
-  .mobile-logo { margin-left: 2px; }
   .intro .label { font-size: 12px; letter-spacing: .14em; gap: 5px; }
   .intro .label i { width: 26px; }
   #listen { font-size: 13px; min-width: 9.24em; }

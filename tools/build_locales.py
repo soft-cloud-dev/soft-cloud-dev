@@ -705,6 +705,21 @@ def stage_locale_workspace(
 
         # Progressive audio controls: only render voice-player if narration is current
         text_content = src_path.read_text(encoding="utf-8")
+        if rel_file == "notebooks/experiment.ipynb" and "SOFTCLOUD_PUBLISHED_REV" in text_content:
+            pub_rev = "main"
+            try:
+                rev_res = subprocess.run(
+                    ["git", "rev-parse", "HEAD"],
+                    cwd=str(root),
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                )
+                if rev_res.returncode == 0 and rev_res.stdout.strip():
+                    pub_rev = rev_res.stdout.strip()
+            except Exception:
+                pass
+            text_content = text_content.replace("SOFTCLOUD_PUBLISHED_REV", pub_rev)
         if not is_page_narration_current(root, locale_code, default_locale, rel_file):
             text_content = strip_voice_player_widget(text_content)
         if unstaged_routes:

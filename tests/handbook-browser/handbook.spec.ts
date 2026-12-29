@@ -711,6 +711,8 @@ test('notebook visual parity, compact mobile breadcrumbs, and theme sync across 
   expect(gap390.actionsTopDelta).toBeLessThanOrEqual(48);
 
   await page.setViewportSize({ width: 320, height: 740 });
+  await expect(page.locator('nav.sc-breadcrumbs li:visible')).toHaveCount(3);
+  await page.goto('/design-system/tokens/', { waitUntil: 'load' });
   const expandBtn = page.locator('nav.sc-breadcrumbs .sc-breadcrumbs__expand');
   await expect(page.locator('nav.sc-breadcrumbs li:visible')).toHaveCount(2);
   await expect(expandBtn).toBeVisible();

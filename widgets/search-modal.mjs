@@ -53,6 +53,9 @@ const DEFAULT_STRINGS = {
     compareMatchBody: 'Your version is {actual}. This matches the pinned {required} runtime.',
     compareMismatchTitle: 'Python version mismatch',
     compareMismatchBody: 'Your version is {actual}. This notebook requires {required}.',
+    compareEmptyHint: 'Enter your Python version (for example 3.12.14 or 3.12.13).',
+    compareInvalidTitle: 'Unrecognized Python version format',
+    compareInvalidBody: 'Could not parse “{actual}” as a Python version. Expected a value like {required}.',
     compareSetupCta: 'View environment setup →',
     detailClose: 'Close',
   },
@@ -75,6 +78,9 @@ const DEFAULT_STRINGS = {
     compareMatchBody: 'Twoja wersja to {actual}. Jest zgodna z przypiętym środowiskiem {required}.',
     compareMismatchTitle: 'Niezgodność wersji Pythona',
     compareMismatchBody: 'Twoja wersja to {actual}. Ten notatnik wymaga {required}.',
+    compareEmptyHint: 'Wpisz swoją wersję Pythona (np. 3.12.14 lub 3.12.13).',
+    compareInvalidTitle: 'Nierozpoznany format wersji Pythona',
+    compareInvalidBody: 'Nie udało się odczytać „{actual}” jako wersji Pythona. Oczekiwany format to np. {required}.',
     compareSetupCta: 'Zobacz konfigurację środowiska →',
     detailClose: 'Zamknij',
   },
@@ -97,6 +103,9 @@ const DEFAULT_STRINGS = {
     compareMatchBody: 'Ihre Version ist {actual}. Dies entspricht der fixierten Laufzeit {required}.',
     compareMismatchTitle: 'Python-Versionskonflikt',
     compareMismatchBody: 'Ihre Version ist {actual}. Dieses Notebook benötigt {required}.',
+    compareEmptyHint: 'Geben Sie Ihre Python-Version ein (z. B. 3.12.14 oder 3.12.13).',
+    compareInvalidTitle: 'Unbekanntes Python-Versionsformat',
+    compareInvalidBody: '„{actual}“ konnte nicht als Python-Version erkannt werden. Erwartet wird z. B. {required}.',
     compareSetupCta: 'Umgebungseinrichtung ansehen →',
     detailClose: 'Schließen',
   },
@@ -119,6 +128,9 @@ const DEFAULT_STRINGS = {
     compareMatchBody: 'Tu versión es {actual}. Coincide con el entorno fijado {required}.',
     compareMismatchTitle: 'Incompatibilidad de versión de Python',
     compareMismatchBody: 'Tu versión es {actual}. Este cuaderno requiere {required}.',
+    compareEmptyHint: 'Introduce tu versión de Python (por ejemplo 3.12.14 o 3.12.13).',
+    compareInvalidTitle: 'Formato de versión de Python no reconocido',
+    compareInvalidBody: 'No se pudo interpretar «{actual}» como una versión de Python. Se esperaba un formato como {required}.',
     compareSetupCta: 'Ver configuración del entorno →',
     detailClose: 'Cerrar',
   },
@@ -141,6 +153,9 @@ const DEFAULT_STRINGS = {
     compareMatchBody: 'Votre version est {actual}. Elle correspond à l’environnement figé {required}.',
     compareMismatchTitle: 'Incompatibilité de version Python',
     compareMismatchBody: 'Votre version est {actual}. Ce notebook requiert {required}.',
+    compareEmptyHint: 'Saisissez votre version Python (par exemple 3.12.14 ou 3.12.13).',
+    compareInvalidTitle: 'Format de version Python non reconnu',
+    compareInvalidBody: 'Impossible d’interpréter « {actual} » comme une version Python. Format attendu : {required}.',
     compareSetupCta: 'Voir la configuration de l’environnement →',
     detailClose: 'Fermer',
   },
@@ -922,10 +937,18 @@ export function openCompareModal(options = {}) {
   const note = doc.createElement('p');
   note.textContent = `${strings.compareLocalNote || 'Local comparison only'} · Python ${pinnedVersion}`;
 
+  const hint = doc.createElement('p');
+  hint.id = 'sc-compare-hint';
+  hint.className = 'sc-compare-hint sc-compare-detail';
+  hint.textContent =
+    strings.compareEmptyHint ||
+    'Enter your Python version (for example 3.12.14 or 3.12.13).';
+
   const input = doc.createElement('input');
   input.type = 'search';
   input.placeholder = `Python ${pinnedVersion}`;
   input.setAttribute('aria-label', `Python ${pinnedVersion}`);
+  input.setAttribute('aria-describedby', 'sc-compare-hint');
   input.autocomplete = 'off';
   input.setAttribute('autofocus', '');
 
@@ -933,8 +956,45 @@ export function openCompareModal(options = {}) {
   out.className = 'sc-compare-output';
   out.setAttribute('aria-live', 'polite');
 
-  input.addEventListener('input', () => {
-    const raw = input.value.trim().replace(/^python\s+/i, '');
+  function appendSetupLink(container) {
+    const setupLink = doc.createElement('a');
+    setupLink.className = 'compare-setup-link';
+    setupLink.href = setupHref;
+    setupLink.textContent = strings.compareSetupCta || 'View environment setup →';
+    setupLink.addEventListener('click', (event) => {
+      if (detailDialog.open) {
+        detailDialog.close();
+      }
+      const curPath = normalizePathNoSlash(window.location?.pathname);
+      const targetPath = normalizePathNoSlash(experimentPath);
+      if (curPath === targetPath || curPath === `${baseUrl}${localePrefix}/notebooks/experiment`) {
+        const targetEl = doc.getElementById('reproduce-locally');
+        if (targetEl) {
+          event.preventDefault();
+          const reduced =
+            typeof window.matchMedia === 'function' &&
+            window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          targetEl.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+          if (window.history?.replaceState) {
+            window.history.replaceState(null, '', '#reproduce-locally');
+          } else {
+            window.location.hash = '#reproduce-locally';
+          }
+          if (!targetEl.hasAttribute('tabindex')) {
+            targetEl.setAttribute('tabindex', '-1');
+          }
+          targetEl.focus({ preventScroll: true });
+        }
+      }
+    });
+    container.appendChild(setupLink);
+  }
+
+  const versionPattern = /^\d+\.\d+(?:\.\d+)?(?:(?:a|b|rc)\d+|\.post\d+|\.dev\d+)?$/i;
+
+  function evaluateComparison() {
+    const rawOriginal = input.value.trim();
+    const raw = rawOriginal.replace(/^(?:cpython|python)\s+/i, '').trim();
     out.replaceChildren();
     if (!raw) {
       return;
@@ -944,6 +1004,20 @@ export function openCompareModal(options = {}) {
     status.className = 'sc-compare-status';
     const detail = doc.createElement('span');
     detail.className = 'sc-compare-detail';
+
+    if (!versionPattern.test(raw)) {
+      status.classList.add('is-invalid', 'is-mismatch');
+      status.textContent = strings.compareInvalidTitle || 'Unrecognized Python version format';
+      detail.textContent = (
+        strings.compareInvalidBody ||
+        'Could not parse “{actual}” as a Python version. Expected a value like {required}.'
+      )
+        .replace('{actual}', rawOriginal)
+        .replace('{required}', pinnedVersion);
+      out.append(status, detail);
+      appendSetupLink(out);
+      return;
+    }
 
     if (raw === pinnedVersion) {
       status.classList.add('is-match');
@@ -964,43 +1038,15 @@ export function openCompareModal(options = {}) {
       )
         .replace('{actual}', raw)
         .replace('{required}', pinnedVersion);
-
-      const setupLink = doc.createElement('a');
-      setupLink.className = 'compare-setup-link';
-      setupLink.href = setupHref;
-      setupLink.textContent = strings.compareSetupCta || 'View environment setup →';
-      setupLink.addEventListener('click', (event) => {
-        if (detailDialog.open) {
-          detailDialog.close();
-        }
-        const curPath = normalizePathNoSlash(window.location?.pathname);
-        const targetPath = normalizePathNoSlash(experimentPath);
-        if (curPath === targetPath || curPath === `${baseUrl}${localePrefix}/notebooks/experiment`) {
-          const targetEl = doc.getElementById('reproduce-locally');
-          if (targetEl) {
-            event.preventDefault();
-            const reduced =
-              typeof window.matchMedia === 'function' &&
-              window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-            targetEl.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
-            if (window.history?.replaceState) {
-              window.history.replaceState(null, '', '#reproduce-locally');
-            } else {
-              window.location.hash = '#reproduce-locally';
-            }
-            if (!targetEl.hasAttribute('tabindex')) {
-              targetEl.setAttribute('tabindex', '-1');
-            }
-            targetEl.focus({ preventScroll: true });
-          }
-        }
-      });
-
-      out.append(status, detail, setupLink);
+      out.append(status, detail);
+      appendSetupLink(out);
     }
-  });
+  }
 
-  detailBody.append(note, input, out);
+  input.addEventListener('input', evaluateComparison);
+  evaluateComparison();
+
+  detailBody.append(note, hint, input, out);
   if (!detailDialog.open) {
     detailDialog.showModal();
   }

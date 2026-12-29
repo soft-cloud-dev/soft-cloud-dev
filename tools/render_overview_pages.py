@@ -817,7 +817,24 @@ def _stage_experiment_notebook(
     dst_nb = overview_static_dst / "notebooks" / f"experiment-{locale_code}.ipynb"
     if src_nb.is_file():
         dst_nb.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(src_nb, dst_nb)
+        nb_text = src_nb.read_text(encoding="utf-8")
+        if "SOFTCLOUD_PUBLISHED_REV" in nb_text:
+            pub_rev = _git_short_revision(root)
+            try:
+                full_res = subprocess.run(
+                    ["git", "rev-parse", "HEAD"],
+                    cwd=str(root),
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                )
+                if full_res.returncode == 0 and full_res.stdout.strip():
+                    pub_rev = full_res.stdout.strip()
+            except Exception:
+                pass
+            if pub_rev and pub_rev != "unknown":
+                nb_text = nb_text.replace("SOFTCLOUD_PUBLISHED_REV", pub_rev)
+        atomic_write_text(dst_nb, nb_text)
     return f"{base_url}/static/overview/notebooks/experiment-{locale_code}.ipynb"
 
 
@@ -1020,6 +1037,9 @@ def build_shell_data(
         "compareMatchBody": s("compare_match_body", "Your version is {actual}. This matches the pinned {required} runtime."),
         "compareMismatchTitle": s("compare_mismatch_title", "Python version mismatch"),
         "compareMismatchBody": s("compare_mismatch_body", "Your version is {actual}. This notebook requires {required}."),
+        "compareEmptyHint": s("compare_empty_hint", "Enter your Python version (for example 3.12.14 or 3.12.13)."),
+        "compareInvalidTitle": s("compare_invalid_title", "Unrecognized Python version format"),
+        "compareInvalidBody": s("compare_invalid_body", "Could not parse “{actual}” as a Python version. Expected a value like {required}."),
         "compareSetupCta": s("compare_setup_cta", "View environment setup →"),
         "notebookDownload": s("notebook_download", "Download notebook"),
         "notebookRuntimeLabel": s("notebook_runtime_label", "Pinned runtime"),
@@ -1923,6 +1943,9 @@ def render_overview_html(
         "compareMatchBody": raw_t("compare_match_body", "Your version is {actual}. This matches the pinned {required} runtime."),
         "compareMismatchTitle": raw_t("compare_mismatch_title", "Python version mismatch"),
         "compareMismatchBody": raw_t("compare_mismatch_body", "Your version is {actual}. This notebook requires {required}."),
+        "compareEmptyHint": raw_t("compare_empty_hint", "Enter your Python version (for example 3.12.14 or 3.12.13)."),
+        "compareInvalidTitle": raw_t("compare_invalid_title", "Unrecognized Python version format"),
+        "compareInvalidBody": raw_t("compare_invalid_body", "Could not parse “{actual}” as a Python version. Expected a value like {required}."),
         "compareSetupCta": raw_t("compare_setup_cta", "View environment setup →"),
         "referencePlatformHeading": raw_t("reference_platform_heading", "Reference Platform"),
         "statsGuides": raw_t("stats_guides", "Guides"),
