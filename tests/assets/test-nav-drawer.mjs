@@ -339,6 +339,10 @@ test('controller syncs data-sc-shell-mode and data-sc-shell-* hooks across B1/B2
 
   win.innerWidth = 1280;
   win.dispatchEvent({ type: 'resize' });
+  assert.equal(doc.documentElement.getAttribute('data-sc-shell-mode'), 'intermediate');
+
+  win.innerWidth = 1360;
+  win.dispatchEvent({ type: 'resize' });
   assert.equal(doc.documentElement.getAttribute('data-sc-shell-mode'), 'wide');
 
   cleanup();

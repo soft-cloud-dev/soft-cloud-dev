@@ -150,7 +150,7 @@ async function waitForSettledLayout(page: Page, isOverview: boolean): Promise<vo
           if (w.__SC_MYST_HYDRATED__ !== true) return false;
           if (!document.getElementById('sc-canonical-sidebar')) return false;
           if (!document.querySelector('[data-sc-shell-header="1"]')) return false;
-          if (window.innerWidth >= 1280) {
+          if (window.innerWidth >= 1360) {
             const outlineBtn = document.querySelector('[data-sc-shell-outline="1"] .myst-outline-collapsible');
             if (outlineBtn && outlineBtn.getAttribute('aria-expanded') !== 'true') return false;
           }
@@ -278,7 +278,7 @@ async function measureShellState(page: Page, route: RouteDef) {
 
 function expectedModeForWidth(width: number, isOverview: boolean): 'compact' | 'intermediate' | 'wide' {
   if (width < 1024) return 'compact';
-  if (isOverview || width >= 1280) return 'wide';
+  if (isOverview || width >= 1360) return 'wide';
   return 'intermediate';
 }
 
@@ -597,8 +597,8 @@ test.describe('R03–R05 Cold-Start Viewport, Theme, and Locale Matrix (AS-01, A
   }
 });
 
-test.describe('R06–R07 Boundary Sweeps (B1=1024, B2=1280), Collapsed Groups, Short Page, & Nav Scroll Isolation (AS-04, AS-05, AS-07)', () => {
-  test('B1 (1023, 1024, 1025) & B2 (1279, 1280, 1281) deterministic boundary sweep across H, V, D', async ({
+test.describe('R06–R07 Boundary Sweeps (B1=1024, B2=1360), Collapsed Groups, Short Page, & Nav Scroll Isolation (AS-04, AS-05, AS-07)', () => {
+  test('B1 (1023, 1024, 1025) & B2 (1359, 1360, 1361) deterministic boundary sweep across H, V, D', async ({
     page,
   }, testInfo) => {
     await runWithEvidence(
@@ -609,9 +609,9 @@ test.describe('R06–R07 Boundary Sweeps (B1=1024, B2=1280), Collapsed Groups, S
         locale: 'en',
         theme: 'light',
         orientationBefore: '1023x900',
-        orientationAfter: '1281x900',
-        layoutViewport: '1023..1281x900',
-        visualViewport: '1023..1281x900',
+        orientationAfter: '1361x900',
+        layoutViewport: '1023..1361x900',
+        visualViewport: '1023..1361x900',
         zoom: '100%',
         keyboard: 'none',
         testId: 'R06/AS-06..AS-07',
@@ -623,7 +623,7 @@ test.describe('R06–R07 Boundary Sweeps (B1=1024, B2=1280), Collapsed Groups, S
           await page.setViewportSize({ width: 1023, height: 900 });
           await page.goto(route.path, { waitUntil: 'load' });
           await waitForSettledLayout(page, route.isOverview);
-          for (const width of [1023, 1024, 1025, 1279, 1280, 1281]) {
+          for (const width of [1023, 1024, 1025, 1359, 1360, 1361]) {
             await page.setViewportSize({ width, height: 900 });
             await page.evaluate(
               () => new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r())))
@@ -1362,17 +1362,17 @@ test.describe('R11–R12 Code Controls, Deep Links/Outline, & 200% Zoom/Accessib
         route: '/design-tokens-preview/',
         locale: 'en',
         theme: 'light',
-        orientationBefore: '1280x700',
+        orientationBefore: '1366x700',
         orientationAfter: '820x1180',
-        layoutViewport: '1280x700 / 820x1180',
-        visualViewport: '1280x700 / 820x1180',
+        layoutViewport: '1366x700 / 820x1180',
+        visualViewport: '1366x700 / 820x1180',
         zoom: '100%',
         keyboard: 'none',
         testId: 'R12/AS-13',
         expected: 'Deep links expose heading below header, outline updates across wrap/rotation/Back, last section reachable',
       },
       async () => {
-        await page.setViewportSize({ width: 1280, height: 700 });
+        await page.setViewportSize({ width: 1366, height: 700 });
         await page.goto('/design-tokens-preview/', { waitUntil: 'load' });
         await waitForSettledLayout(page, false);
 
@@ -1399,7 +1399,7 @@ test.describe('R11–R12 Code Controls, Deep Links/Outline, & 200% Zoom/Accessib
         await page.locator('.myst-code .sc-code-wrap-btn').first().click();
         await page.setViewportSize({ width: 820, height: 1180 });
         await page.evaluate(() => new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r()))));
-        await page.setViewportSize({ width: 1280, height: 700 });
+        await page.setViewportSize({ width: 1366, height: 700 });
         await page.evaluate(() => new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r()))));
 
         // Navigate to last section (pushing a history entry) and verify reachability + Back navigation

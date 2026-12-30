@@ -804,7 +804,7 @@ test('Overview and notebook keep the same mobile logo position and toolbar heigh
 });
 
 test('Contents follows the reader, without moving focus or scrolling the article', async ({ page }) => {
-  await page.setViewportSize({ width: 1280, height: 640 });
+  await page.setViewportSize({ width: 1366, height: 640 });
   await page.goto('/architecture/');
   const nav = page.locator('nav.myst-outline');
   const current = nav.locator('a[aria-current="location"]');
@@ -833,7 +833,7 @@ test('Contents follows the reader, without moving focus or scrolling the article
 });
 
 test('Contents tracks keyboard focus inside a section and leaves the inline mobile list alone', async ({ page }) => {
-  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.setViewportSize({ width: 1366, height: 900 });
   await page.goto('/architecture/#id-3-2-gitignore');
   const current = page.locator('nav.myst-outline a[aria-current="location"]');
   await expect(current).toHaveAttribute('href', '#id-3-2-gitignore');
