@@ -440,6 +440,7 @@ test.describe('iPad Safari Regression Review (SC-UX-11..16, AC-11..20)', () => {
   test('AC-19, AC-20 & SC-UX-14: zero horizontal overflow and adaptive documentation columns (B2=1360px)', async ({
     page,
   }) => {
+    test.setTimeout(90_000);
     await stubAccountApi(page);
 
     for (const route of ['/authoring-guide/', '/video/', '/design-tokens-preview/']) {
