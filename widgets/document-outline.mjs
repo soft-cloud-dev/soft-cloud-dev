@@ -96,8 +96,8 @@ export function initDocumentOutline() {
   if (window.__SC_DOC_OUTLINE_INITIALIZED__) return;
   window.__SC_DOC_OUTLINE_INITIALIZED__ = true;
 
-  const desktop = matchMedia("(min-width: 1280px)");
-  const inline = matchMedia("(min-width: 1024px) and (max-width: 1279px)");
+  const desktop = matchMedia("(min-width: 1360px)");
+  const inline = matchMedia("(min-width: 1024px) and (max-width: 1359.98px)");
   const mobile = matchMedia("(max-width: 1023px)");
   const userExpandedByArticle = new WeakMap();
   let boundToggle = null;
@@ -145,7 +145,7 @@ export function initDocumentOutline() {
       return;
     }
     // UX-22: deterministic defaults regardless of viewport transition history.
-    // Desktop (>= 1280px) defaults expanded; tablet/mobile (< 1280px) defaults collapsed.
+    // Desktop (>= 1360px) defaults expanded; tablet/mobile (< 1360px) defaults collapsed.
     setToggleExpanded(toggle, desktop.matches);
   }
 
@@ -344,6 +344,7 @@ export function initDocumentOutline() {
   window.addEventListener("resize", schedule);
   window.addEventListener("pageshow", schedule);
   window.addEventListener("sc:code-wrap-change", schedule);
+  window.addEventListener("sc:width-transition-settled", schedule);
   const handleViewportChange = () => {
     const toggle = nav?.querySelector(".myst-outline-collapsible");
     if (toggle) {

@@ -1948,8 +1948,8 @@ article.article-grid {
   }
 }
 
-/* In the intermediate layout (1024px <= width < 1280px), put Contents in the article flow before the text. */
-@media (1024px <= width < 1280px) {
+/* In the intermediate layout (1024px <= width < 1360px), put Contents in the article flow before the text. */
+@media (1024px <= width < 1360px) {
   main.article-grid:not(:has(.sc-handbook)) {
     margin-left: var(--sc-rail-width);
     width: calc(100% - var(--sc-rail-width));
@@ -1959,7 +1959,7 @@ article.article-grid {
     grid-template-columns:
       [screen-start screen-inset-start] max(8px, calc(var(--sc-shell-gutter-left) - 0.5rem))
       [page-start page-inset-start body-outset-start body-start gutter-left-start body-inset-start middle-start]
-      minmax(0, 48rem)
+      minmax(0, 54rem)
       [middle-end body-inset-end body-end gutter-right-end body-outset-end page-inset-end page-end]
       minmax(1.5rem, 1fr) [screen-inset-end screen-end] !important;
   }
@@ -2022,7 +2022,7 @@ article.article-grid {
   }
 }
 
-@media (min-width: 1280px) {
+@media (min-width: 1360px) {
   :root { --sc-grid-gap: 0.75rem; }
   /* Desktop Content Gutter matched to Overview (--sc-shell-gutter-left minus 2x MyST grid-gap) */
   main.article-grid:not(:has(.sc-handbook)):not(:has([data-sc-page-slug="calendar"])),
@@ -2031,15 +2031,13 @@ article.article-grid {
       [screen-start] var(--sc-rail-width)
       [screen-inset-start] max(8px, calc(var(--sc-shell-gutter-left) - 2 * var(--sc-grid-gap)))
       [page-start page-inset-start body-outset-start body-start gutter-left-start body-inset-start middle-start]
-      repeat(2, minmax(6ch, 11ch))
+      repeat(2, minmax(6ch, 15.5ch))
       [gutter-left-end]
-      repeat(2, minmax(6ch, 11ch))
+      repeat(2, minmax(6ch, 15.5ch))
       [gutter-right-start]
-      repeat(2, minmax(6ch, 11ch))
-      [middle-end body-inset-end body-end gutter-right-end]
-      minmax(0.75rem, 1.5rem)
-      [body-outset-end]
-      minmax(11rem, 14.5rem)
+      repeat(2, minmax(6ch, 15.5ch))
+      [middle-end body-inset-end body-end gutter-right-end body-outset-end]
+      minmax(10.5rem, 12.25rem)
       [page-inset-end page-end]
       minmax(1rem, 1fr)
       [screen-inset-end screen-end] !important;
@@ -2093,9 +2091,9 @@ article.article-grid {
   }
 }
 
-/* Keep prose paragraphs readable when outline column is released */
-main:not(:has(.sc-handbook)):not(:has([data-sc-page-slug="calendar"])) article.article-grid:not(:has(nav.myst-outline, [data-sc-outline-ssr="1"])) > :is(p, ul, ol, blockquote) {
-  max-inline-size: 68ch;
+/* Keep prose paragraphs readable across expanded code/table documentation tracks */
+main:not(:has(.sc-handbook)):not(:has([data-sc-page-slug="calendar"])) article.article-grid > :is(p, ul, ol, blockquote) {
+  max-inline-size: 72ch;
 }
 
 /* Calendar Light-DOM compact workspace framing (CAL-01 / UX-03) */
@@ -2574,13 +2572,13 @@ dialog#detail:modal {
 }
 
 #finder {
-  margin: 10vh auto 0;
+  margin: 0;
   background: var(--myst-color-surface);
   border: 1px solid var(--myst-color-border-strong);
-  border-radius: 14px;
-  width: min(640px, calc(100% - 1.5rem));
+  border-radius: var(--sc-modal-radius, 14px);
+  width: min(var(--sc-modal-max-width, 640px), calc(100vw - 1.5rem));
   padding: 0;
-  max-height: 78dvh;
+  max-height: var(--sc-vv-max-height, calc(100dvh - 32px));
   box-shadow: 0 24px 64px rgb(2 5 12 / 0.28), 0 4px 16px rgb(2 5 12 / 0.12);
   overflow: hidden;
   transition: none !important;
@@ -2590,11 +2588,11 @@ dialog#detail:modal {
   display: flex;
   flex-direction: column;
   position: fixed;
-  top: calc(var(--sc-vv-top, 0px) + clamp(8px, 6dvh, 48px));
+  top: var(--sc-vv-dialog-top, clamp(12px, 5dvh, 44px));
   left: 50%;
   transform: translateX(-50%);
   margin: 0;
-  max-height: calc(var(--sc-vv-height, 100dvh) - clamp(16px, 8dvh, 72px));
+  max-height: var(--sc-vv-max-height, calc(100dvh - 32px));
   overflow: hidden;
   transition: none !important;
 }
@@ -2603,6 +2601,7 @@ dialog#detail:modal {
   flex: 1 1 auto;
   min-block-size: 0;
   max-height: none;
+  -webkit-overflow-scrolling: touch;
   overscroll-behavior: contain;
 }
 
@@ -2616,9 +2615,10 @@ dialog#detail:modal {
 }
 
 @media (max-width: 760px) {
-  #finder[open] {
-    top: calc(var(--sc-vv-top, 0px) + 8px);
-    max-height: calc(var(--sc-vv-height, 100dvh) - 16px);
+  #finder[open],
+  #detail[open] {
+    top: var(--sc-vv-dialog-top, 8px);
+    max-height: var(--sc-vv-max-height, calc(100dvh - 16px));
   }
 }
 
@@ -2637,27 +2637,37 @@ dialog#detail:modal {
 }
 
 #finder .searchForm {
-  display: grid;
-  grid-template-columns: 24px minmax(0, 1fr) 44px 1px 44px;
+  display: flex;
   align-items: center;
-  gap: 8px;
+  width: 100%;
+  align-self: stretch;
+  box-sizing: border-box;
+  gap: 10px;
   border-bottom: 1px solid var(--myst-color-border);
   background: var(--myst-color-bg);
-  padding: 8px 10px 8px 16px;
+  padding: 8px calc(var(--sc-modal-pad-x, 20px) - 8px) 8px var(--sc-modal-pad-x, 20px);
 }
-#finder .searchForm:has(.search-clear-btn[hidden]) {
-  grid-template-columns: 24px minmax(0, 1fr) 44px;
-}
-#finder .searchForm:has(.search-clear-btn[hidden]) .search-divider {
-  display: none;
+#finder .searchForm > .icon.search {
+  flex: 0 0 20px;
+  width: 20px;
+  height: 20px;
 }
 
 #finder .searchForm:focus-within {
   border-color: var(--myst-color-focus-outline);
 }
 #finder #query {
-  min-width: 0;
+  flex: 1 1 0%;
   width: 100%;
+  min-width: 0;
+  max-width: none;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-size: 17px;
+  border-radius: 0;
+  -webkit-appearance: none;
+  appearance: none;
 }
 #finder #query::-webkit-search-cancel-button,
 #finder #query::-webkit-search-decoration,
@@ -2670,6 +2680,7 @@ dialog#detail:modal {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  flex: 0 0 44px;
   inline-size: 44px;
   block-size: 44px;
   min-height: 44px;
@@ -2693,16 +2704,22 @@ dialog#detail:modal {
 #finder .search-clear-btn[hidden] {
   display: none !important;
 }
+#finder .search-clear-btn[hidden] + .search-divider {
+  display: none !important;
+}
 #finder .search-clear-btn:hover {
   color: var(--myst-color-text);
   background: var(--myst-color-surface-hover);
 }
 #finder .search-divider {
+  flex: 0 0 1px;
   width: 1px;
   height: 24px;
   background: var(--myst-color-border-strong);
 }
 #finder #closeSearch {
+  flex: 0 0 44px;
+  margin-left: auto;
   inline-size: 44px;
   block-size: 44px;
   min-width: 44px;
@@ -2711,7 +2728,7 @@ dialog#detail:modal {
 @media (max-width: 480px) {
   #finder .searchForm {
     gap: 6px;
-    padding: 8px 8px 8px 12px;
+    padding: 8px calc(var(--sc-modal-pad-x, 14px) - 8px) 8px var(--sc-modal-pad-x, 14px);
   }
 }
 main article h1,
@@ -2782,21 +2799,23 @@ main article h4,
 }
 
 #matches {
-  font: 500 14px/1.4 var(--sc-id-font-mono);
+  font: 500 13.5px/1.35 var(--sc-id-font-mono);
   color: var(--myst-color-text-secondary);
-  padding: 16px 22px 10px;
+  padding: 10px var(--sc-modal-pad-x, 20px) 6px;
   margin: 0;
 }
 
 #results {
   max-height: calc(70dvh - 125px);
   overflow-y: auto;
-  padding: 0 10px 12px;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  padding: 0 var(--sc-modal-pad-x, 20px) 12px;
 }
 
 #results .finder-group {
-  margin: 0.75rem 0 0.25rem;
-  padding: 0.25rem 12px;
+  margin: 0.5rem 0 0.15rem;
+  padding: 0.2rem 0;
   font: 700 12px/1.3 var(--sc-id-font-mono);
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -2809,11 +2828,18 @@ main article h4,
 
 #results a {
   display: block;
-  padding: 12px;
+  padding: 9px 10px;
+  margin-inline: -10px;
   border-radius: 7px;
-  line-height: 1.35;
+  line-height: 1.3;
   color: var(--myst-color-text);
   text-decoration: none;
+  border-bottom: 1px solid color-mix(in srgb, var(--myst-color-border) 65%, transparent);
+}
+
+#results a:last-child,
+#results a:has(+ .finder-group) {
+  border-bottom-color: transparent;
 }
 
 #results a:hover,
@@ -2830,36 +2856,87 @@ main article h4,
 #results small {
   display: block;
   color: var(--myst-color-text-secondary);
-  font: 400 13px var(--sc-id-font-mono);
-  margin-top: 4px;
+  font: 400 12.5px var(--sc-id-font-mono);
+  margin-top: 2px;
+}
+
+html[data-sc-vv-compact="1"] #finder .searchForm,
+html[data-sc-vv-compact="1"] #detail form {
+  padding-top: 5px;
+  padding-bottom: 5px;
+}
+
+html[data-sc-vv-compact="1"] #matches {
+  padding-top: 6px;
+  padding-bottom: 4px;
+  font-size: 13px;
+}
+
+html[data-sc-vv-compact="1"] #results a {
+  padding-top: 6px;
+  padding-bottom: 6px;
+}
+
+html[data-sc-vv-compact="1"] #results small {
+  margin-top: 1px;
+  font-size: 12px;
 }
 
 #detail {
-  width: min(94vw, 560px);
-  max-height: 80dvh;
+  width: min(var(--sc-modal-max-width, 640px), calc(100vw - 1.5rem));
+  max-height: var(--sc-vv-max-height, calc(100dvh - 32px));
   margin: auto;
   background: var(--myst-color-bg);
-  border-radius: 15px;
+  border-radius: var(--sc-modal-radius, 14px);
   border: 1px solid var(--myst-color-border-strong);
-  padding: 0 22px 18px;
+  padding: 0;
   font-size: 16px;
+  box-shadow: 0 24px 64px rgb(2 5 12 / 0.28), 0 4px 16px rgb(2 5 12 / 0.12);
+  overflow: hidden;
+  transition: none !important;
+}
+
+#detail[open] {
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  top: var(--sc-vv-dialog-top, clamp(12px, 5dvh, 44px));
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  max-height: var(--sc-vv-max-height, calc(100dvh - 32px));
+  overflow: hidden;
+  transition: none !important;
 }
 
 #detail::backdrop {
-  background: rgba(4, 9, 22, 0.67);
-  backdrop-filter: blur(4px);
+  background: rgba(2, 5, 12, 0.62);
+  backdrop-filter: blur(2px);
 }
 
 #detail form {
-  position: sticky;
-  top: 0;
+  flex: none;
+  position: relative;
+  top: auto;
+  width: 100%;
+  box-sizing: border-box;
   background: var(--myst-color-bg);
-  padding: 18px 0;
+  padding: 10px calc(var(--sc-modal-pad-x, 20px) - 8px) 10px var(--sc-modal-pad-x, 20px);
+  border-bottom: 1px solid var(--myst-color-border);
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 12px;
   z-index: 1;
+}
+
+#detailBody {
+  flex: 1 1 auto;
+  min-block-size: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  padding: 14px var(--sc-modal-pad-x, 20px) 18px;
 }
 
 #detail h2 {
@@ -2886,6 +2963,8 @@ main article h4,
   margin-bottom: 10px;
   color: var(--myst-color-text);
   font: inherit;
+  -webkit-appearance: none;
+  appearance: none;
 }
 
 #detail input::placeholder {
@@ -3062,7 +3141,7 @@ main article:has(.sc-nb-requirements) .myst-jp-nb-block > p:first-child {
   margin-top: 0.35rem !important;
   margin-bottom: 0.5rem !important;
 }
-@media (max-width: 1279px) {
+@media (max-width: 1359.98px) {
   main article > div:has(> .myst-outline-section) {
     margin-block: 0.25rem !important;
   }
@@ -4053,7 +4132,7 @@ main article .myst-code button[aria-label*="Copy"]:focus-visible {
 }
 
 /* The desktop outline has its own scroll area below a stationary Contents toggle. */
-@media (min-width: 1280px) {
+@media (min-width: 1360px) {
   main article > .lg\:sticky:has(> .myst-outline-section) {
     top: var(--sc-header-target-height) !important;
   }

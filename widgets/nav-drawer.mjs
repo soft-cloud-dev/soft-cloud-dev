@@ -548,10 +548,40 @@ export function installNavDrawerController(options = {}) {
         wasOpen = false;
         clearBackgroundInert();
         detachScrollContainment();
-        const reason = lastDismissReason;
+        const inferredBreakpoint =
+          !lastDismissReason && Boolean(sidebar && !isDrawerViewport(sidebar, win));
+        const reason = inferredBreakpoint ? "breakpoint" : lastDismissReason;
         lastDismissReason = null;
         dispatchOverlayClose("nav-drawer", reason || "dismiss", win);
         if (reason === "breakpoint") {
+          const active = doc.activeElement;
+          const wasDrawerControl =
+            !active ||
+            active === doc.body ||
+            Boolean(active.classList?.contains?.("myst-drawer-close-button"));
+          if (wasDrawerControl && sidebar) {
+            const target = sidebar.querySelector(
+              '#sc-canonical-sidebar a[aria-current="page"], #sc-canonical-sidebar .selected, #sc-canonical-sidebar a.entry'
+            );
+            if (target && typeof target.focus === "function") {
+              const applyDockFocus = () => {
+                try {
+                  target.focus({ preventScroll: true });
+                } catch {
+                  target.focus();
+                }
+              };
+              applyDockFocus();
+              if (typeof win.requestAnimationFrame === "function") {
+                win.requestAnimationFrame(() => {
+                  const cur = doc.activeElement;
+                  if (!cur || cur === doc.body) {
+                    applyDockFocus();
+                  }
+                });
+              }
+            }
+          }
           scrollActiveNavLinkIntoView(doc, win);
         } else if (reason !== "navigation" && reason !== "overlay" && reason !== "pageshow") {
           const curW = win.innerWidth ?? doc.documentElement?.clientWidth ?? widthAtOpen;
@@ -663,8 +693,8 @@ export function installNavDrawerController(options = {}) {
     if (!rootEl || typeof rootEl.setAttribute !== "function") return;
     const isWide =
       typeof win.matchMedia === "function"
-        ? win.matchMedia("(min-width: 1280px)").matches
-        : (win.innerWidth ?? rootEl.clientWidth ?? 1280) >= 1280;
+        ? win.matchMedia("(min-width: 1360px)").matches
+        : (win.innerWidth ?? rootEl.clientWidth ?? 1360) >= 1360;
     const isDocked =
       typeof win.matchMedia === "function"
         ? win.matchMedia("(min-width: 1024px)").matches
@@ -752,7 +782,7 @@ export function installNavDrawerController(options = {}) {
   win.addEventListener("resize", onBreakpointOrResize);
 
   const mqLg = typeof win.matchMedia === "function" ? win.matchMedia("(min-width: 1024px)") : null;
-  const mqXl = typeof win.matchMedia === "function" ? win.matchMedia("(min-width: 1280px)") : null;
+  const mqXl = typeof win.matchMedia === "function" ? win.matchMedia("(min-width: 1360px)") : null;
   mqLg?.addEventListener?.("change", onBreakpointOrResize);
   mqXl?.addEventListener?.("change", onBreakpointOrResize);
 
