@@ -40,11 +40,24 @@
   --sc-syntax-light-comment: #5b6678;
   --sc-syntax-light-attr: #1d4ed8;
 
+  /* Canonical Modal & Visual Viewport Tokens (SC-UX-11..13) */
+  --sc-modal-max-width: 640px;
+  --sc-modal-pad-x: 20px;
+  --sc-modal-radius: 14px;
+
   --sc-vv-top: 0px;
   --sc-vv-height: 100vh;
   --sc-vv-height: 100dvh;
-  --sc-vv-max-height: 90vh;
-  --sc-vv-max-height: 90dvh;
+  --sc-vv-dialog-top: 12px;
+  --sc-vv-dialog-top: clamp(12px, 5dvh, 44px);
+  --sc-vv-max-height: calc(100vh - 32px);
+  --sc-vv-max-height: calc(100dvh - 32px);
+}
+
+@media (max-width: 480px) {
+  :root {
+    --sc-modal-pad-x: 14px;
+  }
 }
 
 html[data-sc-overview-shell="1"] {

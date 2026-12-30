@@ -2237,6 +2237,7 @@ def render_overview_html(
 {render_sidebar_navs()}
       </div>
     </aside>
+    <script>(function(){{try{{var r=sessionStorage.getItem("sc-sidebar-expanded-v1");if(!r)return;var m=JSON.parse(r);if(!m||typeof m!=="object")return;var s=document.getElementById("sidebar");if(!s)return;s.querySelectorAll("details[data-group-id]").forEach(function(d){{var k=d.getAttribute("data-group-id");if(k&&typeof m[k]==="boolean")d.open=m[k];}});}}catch(e){{}}}})();</script>
   </div>
   <dialog id="drawer" data-sc-shell-drawer="1" closedby="any" aria-label="{t("drawer_label", "Navigation")}"></dialog>
   <div id="page">
@@ -2318,7 +2319,7 @@ def render_overview_html(
       </footer>
     </main>
   </div>
-  <dialog id="finder" closedby="any" aria-labelledby="searchLabel">
+  <dialog id="finder" class="sc-modal" closedby="any" aria-labelledby="searchLabel">
     <form method="dialog" class="searchForm">
       <label id="searchLabel" class="sr" for="query">{t("search_input_label", "Search handbook titles and descriptions")}</label>
       <i class="icon search" aria-hidden="true"></i>
@@ -2330,7 +2331,7 @@ def render_overview_html(
     <p id="matches" role="status"></p>
     <div id="results"></div>
   </dialog>
-  <dialog id="detail" closedby="any" aria-labelledby="detailTitle">
+  <dialog id="detail" class="sc-modal" closedby="any" aria-labelledby="detailTitle">
     <form method="dialog">
       <h2 id="detailTitle"></h2>
       <button type="submit" class="tool" aria-label="{t("detail_close", "Close")}"><i class="icon close" aria-hidden="true"></i></button>

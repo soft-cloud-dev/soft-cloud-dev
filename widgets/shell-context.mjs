@@ -303,7 +303,7 @@ export function createModalLockManager(doc = typeof document !== "undefined" ? d
     }
   }
 
-  return { acquire, release, releaseAll, has: (el) => activeLocks.has(el) };
+  return { acquire, release, releaseAll, has: (el) => activeLocks.has(el), isLocked: () => activeLocks.size > 0 };
 }
 
 export function installShellContext(options = {}) {
@@ -330,6 +330,7 @@ export function installShellContext(options = {}) {
   let mystSearchNavClose = false;
   let mystSearchDialogEl = null;
   let vvCleanup = null;
+  let vvSyncNow = null;
 
   function clearWidthSettleTimer() {
     if (widthSettleTimer && typeof win.clearTimeout === "function") {
@@ -346,6 +347,9 @@ export function installShellContext(options = {}) {
         pendingWidthTransition = false;
         isProgrammaticScroll = false;
         currentAnchor = captureReadingAnchor(doc, win);
+        if (typeof win.CustomEvent === "function") {
+          win.dispatchEvent(new win.CustomEvent("sc:width-transition-settled"));
+        }
       }, WIDTH_SETTLE_MS);
     }
   }
@@ -383,7 +387,18 @@ export function installShellContext(options = {}) {
     refreshAnchor();
   }
 
-  function onUserScrollIntent() {
+  function onUserScrollIntent(event) {
+    const rawTarget = event?.target;
+    const target =
+      rawTarget && typeof rawTarget.closest === "function"
+        ? rawTarget
+        : rawTarget?.parentElement;
+    if (
+      locks.isLocked() ||
+      target?.closest?.("dialog[open], .myst-search-dialog, #myst-primary-sidebar")
+    ) {
+      return;
+    }
     const curWidth = win.innerWidth ?? doc.documentElement?.clientWidth ?? lastLayoutWidth;
     lastLayoutWidth = curWidth;
     lastResizeEventWidth = curWidth;
@@ -466,6 +481,9 @@ export function installShellContext(options = {}) {
         }
       }
 
+      if (typeof win.CustomEvent === "function") {
+        win.dispatchEvent(new win.CustomEvent("sc:width-transition-settled"));
+      }
       if (typeof win.setTimeout === "function") {
         scheduleWidthSettle();
       } else {
@@ -501,25 +519,39 @@ export function installShellContext(options = {}) {
     reconcileAllOverlays({ reason: "navigation" });
   }
 
-  function attachSearchVisualViewport() {
-    if (vvCleanup) return;
+  function attachVisualViewport() {
+    if (vvCleanup) {
+      vvSyncNow?.();
+      return;
+    }
     const rootStyle = doc.documentElement?.style;
     if (!rootStyle) return;
 
     const syncVv = () => {
       const vv = win.visualViewport;
+      const layoutH = Math.max(200, Math.round(win.innerHeight || doc.documentElement?.clientHeight || 600));
       const vvTop = Math.max(0, Math.round(vv?.offsetTop || 0));
-      const vvHeight = Math.max(200, Math.round(vv?.height || win.innerHeight || doc.documentElement?.clientHeight || 600));
+      const vvHeight = Math.max(180, Math.round(vv?.height || layoutH));
+      const keyboardOpen = vvHeight < layoutH - 80 || vvHeight <= 520;
       const isWide = (win.innerWidth ?? doc.documentElement?.clientWidth ?? 1024) >= 640;
-      const headerHeight = Math.max(56, Math.round(getHeaderBottom(doc) || 66));
-      const topGap = isWide ? Math.min(headerHeight, Math.round(vvHeight * 0.14)) : 0;
-      const vvMaxHeight = Math.max(160, vvHeight - topGap - (isWide ? 16 : 0));
+      const padTop = keyboardOpen ? 6 : isWide ? Math.min(40, Math.max(12, Math.round(vvHeight * 0.05))) : 8;
+      const padBottom = keyboardOpen ? 6 : isWide ? 16 : 8;
+      const vvDialogTop = vvTop + padTop;
+      const vvMaxHeight = Math.max(160, vvHeight - padTop - padBottom);
 
       rootStyle.setProperty("--sc-vv-top", `${vvTop}px`);
       rootStyle.setProperty("--sc-vv-height", `${vvHeight}px`);
+      rootStyle.setProperty("--sc-vv-dialog-top", `${vvDialogTop}px`);
       rootStyle.setProperty("--sc-vv-max-height", `${vvMaxHeight}px`);
+      const next = Boolean(doc.documentElement.hasAttribute("data-sc-vv-compact"));
+      if (keyboardOpen) {
+        if (!next) doc.documentElement.setAttribute("data-sc-vv-compact", "1");
+      } else if (next) {
+        doc.documentElement.removeAttribute("data-sc-vv-compact");
+      }
     };
 
+    vvSyncNow = syncVv;
     syncVv();
     const vv = win.visualViewport;
     if (vv && typeof vv.addEventListener === "function") {
@@ -527,6 +559,7 @@ export function installShellContext(options = {}) {
       vv.addEventListener("scroll", syncVv);
     }
     win.addEventListener("resize", syncVv);
+    win.addEventListener("orientationchange", syncVv);
 
     vvCleanup = () => {
       if (vv && typeof vv.removeEventListener === "function") {
@@ -534,19 +567,28 @@ export function installShellContext(options = {}) {
         vv.removeEventListener("scroll", syncVv);
       }
       win.removeEventListener("resize", syncVv);
+      win.removeEventListener("orientationchange", syncVv);
       rootStyle.removeProperty("--sc-vv-top");
       rootStyle.removeProperty("--sc-vv-height");
+      rootStyle.removeProperty("--sc-vv-dialog-top");
       rootStyle.removeProperty("--sc-vv-max-height");
+      doc.documentElement.removeAttribute("data-sc-vv-compact");
+      vvSyncNow = null;
       vvCleanup = null;
     };
   }
 
-  function detachSearchVisualViewportIfIdle() {
+  function detachVisualViewportIfIdle() {
     const finder = doc.getElementById?.("finder");
-    if (!finder?.open && !mystSearchOpen) {
+    const detail = doc.getElementById?.("detail");
+    const authDialog = doc.querySelector?.("dialog.sc-auth-dialog[open]");
+    if (!finder?.open && !detail?.open && !authDialog && !mystSearchOpen) {
       vvCleanup?.();
     }
   }
+
+  const attachSearchVisualViewport = attachVisualViewport;
+  const detachSearchVisualViewportIfIdle = detachVisualViewportIfIdle;
 
   function syncMystSearchState(open) {
     const next = Boolean(open);
@@ -593,6 +635,14 @@ export function installShellContext(options = {}) {
       if (finder && finder.open && typeof finder.close === "function") {
         finder.close();
       }
+    } else {
+      const detail = doc.getElementById?.("detail");
+      if (detail && detail.open && typeof detail.close === "function") {
+        detail.close();
+      }
+    }
+    if (id === "search-dialog" || id === "detail-dialog" || id === "auth-dialog") {
+      attachVisualViewport();
     }
   }
 
@@ -608,6 +658,10 @@ export function installShellContext(options = {}) {
     if (finder && finder.open && typeof finder.close === "function") {
       finder.dataset.scNavClose = "1";
       finder.close();
+    }
+    const detail = doc.getElementById?.("detail");
+    if (detail && detail.open && typeof detail.close === "function") {
+      detail.close();
     }
     const drawer = doc.getElementById?.("drawer");
     if (drawer && drawer.open && typeof drawer.close === "function") {
@@ -726,6 +780,8 @@ export function installShellContext(options = {}) {
   doc.addEventListener("click", onDocumentClick, true);
 
   win.__scShellContext = {
+    attachVisualViewport,
+    detachVisualViewportIfIdle,
     attachSearchVisualViewport,
     detachSearchVisualViewportIfIdle,
     reconcileAllOverlays,

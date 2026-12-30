@@ -12,6 +12,9 @@ import {
   dispatchOverlayClose,
   scrollActiveNavLinkIntoView,
 } from '../../widgets/shell-context.mjs';
+import { getModalCoordinator } from '../../widgets/search-modal.mjs';
+
+const SIDEBAR_EXPANDED_KEY = 'sc-sidebar-expanded-v1';
 
 const byId = (id) => document.getElementById(id);
 const safeBind = (id, fn) => {
@@ -83,9 +86,43 @@ function observeHeaderToken() {
   update(null);
 }
 
+function readExpandedSidebarMap() {
+  try {
+    const raw = window.sessionStorage?.getItem(SIDEBAR_EXPANDED_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+function writeExpandedSidebarState(groupId, isOpen) {
+  if (!groupId) return;
+  try {
+    const next = readExpandedSidebarMap();
+    next[groupId] = Boolean(isOpen);
+    window.sessionStorage?.setItem(SIDEBAR_EXPANDED_KEY, JSON.stringify(next));
+  } catch {
+    // Storage is optional.
+  }
+}
+
+if (sidebar) {
+  for (const detailsEl of sidebar.querySelectorAll('details[data-group-id]')) {
+    const groupId = detailsEl.getAttribute('data-group-id');
+    detailsEl.addEventListener('toggle', () => {
+      writeExpandedSidebarState(groupId, detailsEl.open);
+    });
+  }
+}
+
 function mountSidebar() {
   syncShellMode();
   if (!nav || !sidebar) return;
+  const focusedInSidebar = sidebar.contains(document.activeElement) ? document.activeElement : null;
+  const wasCloseNavFocused = document.activeElement === closeNav;
+  const wasMovingToDock = !mobile.matches && sidebar.parentElement !== byId('dock');
   if (nav.open) {
     nav.dataset.scBreakpointClose = '1';
     nav.close();
@@ -95,6 +132,24 @@ function mountSidebar() {
     target.append(sidebar);
   }
   if (!mobile.matches) {
+    if (wasMovingToDock) {
+      if (focusedInSidebar && typeof focusedInSidebar.focus === 'function') {
+        try {
+          focusedInSidebar.focus({ preventScroll: true });
+        } catch {
+          focusedInSidebar.focus();
+        }
+      } else if (wasCloseNavFocused) {
+        const fallback = sidebar.querySelector('.selected, a.entry');
+        if (fallback && typeof fallback.focus === 'function') {
+          try {
+            fallback.focus({ preventScroll: true });
+          } catch {
+            fallback.focus();
+          }
+        }
+      }
+    }
     scrollActiveNavLinkIntoView(document, window);
   }
 }
@@ -722,19 +777,38 @@ const libraryGroups = (libraryData.groups && typeof libraryData.groups === 'obje
 const copyHtmlTimers = new WeakMap();
 
 if (detailDialog && detailTitle && detailBody) {
-  installLightDismissFallback(detailDialog);
-  detailDialog.addEventListener('close', () => {
-    detailDialog.returnValue = '';
-  });
+  detailDialog.classList.add('sc-modal');
+  if (!detailDialog.__scDetailBound) {
+    detailDialog.__scDetailBound = true;
+    installLightDismissFallback(detailDialog);
+    detailDialog.addEventListener('close', () => {
+      detailDialog.returnValue = '';
+      window.__scShellContext?.locks?.release?.(detailDialog, { restoreFocus: false, preserveScroll: true });
+      window.__scShellContext?.detachSearchVisualViewportIfIdle?.();
+      dispatchOverlayClose('detail-dialog', 'dismiss');
+      getModalCoordinator(document)?.popModal('detail');
+    });
+  }
 
-  function openDetail(title) {
+  function openDetail(title, openerEl = null) {
+    const opener = openerEl || document.activeElement;
     mobileNav(false);
     collapsePopups();
     detailBody.replaceChildren();
     detailTitle.textContent = title;
     if (!detailDialog.open) {
+      dispatchOverlayOpen('detail-dialog', detailDialog);
+      getModalCoordinator(document)?.pushModal('detail', detailDialog, opener, () => {
+        if (detailDialog.open) detailDialog.close();
+      });
       detailDialog.showModal();
+      window.__scShellContext?.locks?.acquire?.(detailDialog, {
+        allowScrollSelector: '#detailBody',
+        triggerEl: opener,
+      });
+      window.__scShellContext?.attachSearchVisualViewport?.();
     }
+    detailBody.scrollTop = 0;
     detailDialog.scrollTop = 0;
   }
 
@@ -774,8 +848,8 @@ if (detailDialog && detailTitle && detailBody) {
     });
   });
 
-  function openGroupModal(groupKey, title, viewAllHref, viewAllEnOnly) {
-    openDetail(title);
+  function openGroupModal(groupKey, title, viewAllHref, viewAllEnOnly, openerEl = null) {
+    openDetail(title, openerEl);
     const items = Array.isArray(libraryGroups[groupKey]) ? libraryGroups[groupKey] : [];
     for (const item of items) {
       const row = document.createElement('div');
@@ -801,8 +875,8 @@ if (detailDialog && detailTitle && detailBody) {
     }
   }
 
-  function openLibraryModal(category, title) {
-    openDetail(title);
+  function openLibraryModal(category, title, openerEl = null) {
+    openDetail(title, openerEl);
     const filterInput = createSearchInput(strings.detailFilter || 'Filter');
     const list = document.createElement('div');
     detailBody.append(filterInput, list);
@@ -905,13 +979,13 @@ if (detailDialog && detailTitle && detailBody) {
         catBtn.querySelector(':scope > span')?.textContent?.trim() ||
         catBtn.textContent?.trim() ||
         catId;
-      openLibraryModal(catId, label);
+      openLibraryModal(catId, label, catBtn);
     });
   }
 
   for (const allBtn of document.querySelectorAll('.catalog-all')) {
     allBtn.addEventListener('click', () => {
-      openLibraryModal('', strings.galleryHeading || 'Web Awesome');
+      openLibraryModal('', strings.galleryHeading || 'Web Awesome', allBtn);
     });
   }
 }

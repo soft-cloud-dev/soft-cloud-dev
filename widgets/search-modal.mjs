@@ -745,12 +745,16 @@ function appendEnBadge(doc, linkEl, strings) {
 
 export function ensureFinderDialog(doc = document, options = {}) {
   let finder = doc.getElementById('finder');
-  if (finder) return finder;
+  if (finder) {
+    finder.classList.add('sc-modal');
+    return finder;
+  }
 
   const strings = getStrings(doc, options.locale, options.strings);
 
   finder = doc.createElement('dialog');
   finder.id = 'finder';
+  finder.className = 'sc-modal';
   finder.setAttribute('closedby', 'any');
   finder.setAttribute('aria-labelledby', 'searchLabel');
 
@@ -1037,6 +1041,21 @@ export function initSearchModal(options = {}) {
         setSelectedResult(link);
       }
     });
+    const keepSelectedResultVisible = () => {
+      if (!finder.open) return;
+      const selected = results.querySelector('a[data-sc-selected]');
+      if (!selected) return;
+      const lr = results.getBoundingClientRect();
+      const ir = selected.getBoundingClientRect();
+      if (lr.height <= 0 || ir.height <= 0) return;
+      if (ir.top < lr.top) {
+        results.scrollTop -= lr.top - ir.top;
+      } else if (ir.bottom > lr.bottom) {
+        results.scrollTop += ir.bottom - lr.bottom;
+      }
+    };
+    win?.addEventListener?.('resize', keepSelectedResultVisible);
+    win?.visualViewport?.addEventListener?.('resize', keepSelectedResultVisible);
     results.addEventListener('click', (event) => {
       const link = event.target?.closest?.('a[href]');
       if (!link) return;
@@ -1140,6 +1159,7 @@ function ensureDetailDialog(doc = document, strings) {
   if (!dialog) {
     dialog = doc.createElement('dialog');
     dialog.id = 'detail';
+    dialog.className = 'sc-modal';
     dialog.setAttribute('closedby', 'any');
     dialog.setAttribute('aria-labelledby', 'detailTitle');
 
@@ -1167,11 +1187,20 @@ function ensureDetailDialog(doc = document, strings) {
     doc.body.appendChild(dialog);
   }
 
+  dialog.classList.add('sc-modal');
   if (!dialog.__scDetailBound) {
     dialog.__scDetailBound = true;
+    const win = doc.defaultView || (typeof window !== 'undefined' ? window : null);
     installLightDismissFallback(dialog);
     dialog.addEventListener('close', () => {
       dialog.returnValue = '';
+      win?.__scShellContext?.locks?.release?.(dialog, { restoreFocus: false, preserveScroll: true });
+      win?.__scShellContext?.detachSearchVisualViewportIfIdle?.();
+      win?.dispatchEvent?.(
+        new win.CustomEvent('sc:overlay-close', {
+          detail: { id: 'detail-dialog', reason: 'dismiss' },
+        })
+      );
       getModalCoordinator(doc)?.popModal('detail');
     });
   }
@@ -1380,11 +1409,20 @@ export function openCompareModal(options = {}) {
 
   detailBody.append(note, hint, input, out);
   if (!detailDialog.open) {
-    getModalCoordinator(doc)?.pushModal('detail', detailDialog, options.opener || doc.activeElement, () => {
+    const win = doc.defaultView || (typeof window !== 'undefined' ? window : null);
+    const opener = options.opener || doc.activeElement;
+    win?.dispatchEvent?.(new win.CustomEvent('sc:overlay-open', { detail: { id: 'detail-dialog', source: detailDialog } }));
+    getModalCoordinator(doc)?.pushModal('detail', detailDialog, opener, () => {
       if (detailDialog.open) detailDialog.close();
     });
     detailDialog.showModal();
+    win?.__scShellContext?.locks?.acquire?.(detailDialog, {
+      allowScrollSelector: '#detailBody',
+      triggerEl: opener,
+    });
+    win?.__scShellContext?.attachSearchVisualViewport?.();
   }
+  detailBody.scrollTop = 0;
   detailDialog.scrollTop = 0;
   input.focus();
   return detailDialog;
